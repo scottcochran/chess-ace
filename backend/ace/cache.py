@@ -22,6 +22,10 @@ class Cache:
         with self._lock, self._db:
             self._db.execute("INSERT OR REPLACE INTO cache VALUES (?, ?)", (key, value))
 
+    def clear(self) -> None:
+        with self._lock, self._db:
+            self._db.execute("DELETE FROM cache")
+
     def close(self) -> None:
         with self._lock:
             self._db.close()

@@ -126,6 +126,19 @@ button.quiet {
 .controls button:last-child {
   margin-inline-start: auto;
 }
+.wide {
+  flex-basis: 100%;
+}
+.row .apart {
+  margin-inline-start: auto;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
 .status {
   color: var(--muted);
 }

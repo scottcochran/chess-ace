@@ -8,11 +8,13 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from langchain_core.runnables import Runnable
 from langchain_openai import ChatOpenAI
 
-from ace.providers.settings import Connection
+from ace.providers.settings import Connection, is_local
 
 log = logging.getLogger(__name__)
 
 TIMEOUT_SECONDS = 90
+# A model on this computer is slower.
+LOCAL_TIMEOUT_SECONDS = 600
 MAX_REPLY_TOKENS = 4000
 CUT_OFF = "The model's reply was too long and got cut off."
 
@@ -35,18 +37,26 @@ class ChatModel:
     def __init__(self, connection: Connection, http: httpx.AsyncClient | None = None) -> None:
         self._name = connection.preset.name
         self._model = connection.model
+        self._can_forbid_tools = connection.preset.can_forbid_tools
+        self._local = is_local(connection.preset.base_url)
         self._chat = ChatOpenAI(
             model=connection.model,
             api_key=connection.key,
             base_url=connection.preset.base_url,
             max_retries=0,
-            timeout=TIMEOUT_SECONDS,
+            timeout=LOCAL_TIMEOUT_SECONDS if self._local else TIMEOUT_SECONDS,
             max_tokens=MAX_REPLY_TOKENS,
             http_async_client=http,
-            # The one API that every provider offers. LangChain would otherwise
-            # switch some models to OpenAI's Responses API when given a tool.
-            use_responses_api=False,
+            # Stated, because LangChain would otherwise choose by model name, and
+            # most providers do not offer OpenAI's Responses API.
+            use_responses_api=connection.preset.responses_api,
         )
+
+        if connection.preset.id != "openai":
+            # The library reads these from OPENAI_ORG_ID and OPENAI_PROJECT_ID
+            # and would send them to every provider.
+            client = self._chat.root_async_client
+            client.organization = client.project = None
 
     async def reply(self, system: str, user: str, name: str, schema: dict[str, Any]) -> str:
         """Ask for JSON. Uses the schema as a constraint where the model allows it."""
@@ -66,8 +76,11 @@ class ChatModel:
         """Continue a conversation, where the model may ask to use a tool.
 
         ``may_call`` is False once the tool has been used. The tools are still
-        sent, because some providers need them to read the earlier call.
+        sent, because some providers need them to read the earlier call. A
+        provider that cannot be told to leave them alone does not get them.
         """
+        if not may_call and not self._can_forbid_tools:
+            tools = []
         choice = "auto" if may_call else "none"
         chat = self._chat.bind_tools(tools, tool_choice=choice) if tools else self._chat
         return await self._ask(chat, messages, "chat")
@@ -85,7 +98,8 @@ class ChatModel:
                 message = await self._chat.ainvoke(messages)
         except openai.OpenAIError as error:
             raise ModelError(self._explain(error)) from None
-        if message.response_metadata.get("finish_reason") == "length":
+        about = message.response_metadata
+        if about.get("finish_reason") == "length" or about.get("status") == "incomplete":
             raise ModelError(CUT_OFF)
         usage = message.usage_metadata or {}
         log.info(
@@ -113,9 +127,13 @@ class ChatModel:
         if isinstance(error, openai.APITimeoutError):
             return f"{name} took too long to reply."
         if isinstance(error, openai.APIConnectionError):
-            return f"{name} could not be reached. Check your connection."
+            hint = "Is it running?" if self._local else "Check your connection."
+            return f"{name} could not be reached. {hint}"
         if isinstance(error, openai.APIStatusError):
             if error.status_code in (402, 403):
                 return f"{name} refused the request. Check your credit and the model you chose."
-            return f"{name} could not answer (error {error.status_code})."
+            hint = ""
+            if self._local and error.status_code >= 500:
+                hint = " This computer may be short of memory. Try a smaller model."
+            return f"{name} could not answer (error {error.status_code}).{hint}"
         return f"{name} could not answer."

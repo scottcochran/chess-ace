@@ -34,7 +34,9 @@ export interface Provider {
   default_model: string;
   key_url: string;
   key_name: string;
-  free: boolean;
+  key_needed: boolean;
+  models_url: string;
+  cost: string;
   key_from: "env" | "screen" | null;
 }
 
@@ -42,6 +44,7 @@ export interface Settings {
   provider: string;
   model: string;
   ready: boolean;
+  custom_url: string;
   providers: Provider[];
 }
 
@@ -91,8 +94,11 @@ export const api = {
   ask: (fen: string, history: string[], question: string, turns: Turn[]) =>
     post<ChatReply>("/chat", { fen, history, question, turns }),
   settings: async (): Promise<Settings> => (await request("/settings")).json(),
-  choose: (provider: string, model: string) => post<Settings>("/settings", { provider, model }),
-  setKey: (provider: string, key: string) => post<Settings>("/settings/key", { provider, key }),
+  /** An empty key keeps the current one. */
+  choose: (provider: string, model: string, url: string, key: string) =>
+    post<Settings>("/settings", { provider, model, url, key: key || null }),
+  removeKey: (provider: string) => post<Settings>("/settings/remove-key", { provider }),
+  clearSaved: async () => void (await request("/settings/clear-saved", {})),
   fromFen: (fen: string) => post<Game>("/games/fen", { fen }),
   fromPgn: (pgn: string, index?: number) => post<LoadedGames>("/games/pgn", { pgn, index }),
   fromLichess: (url: string) => post<LoadedGames>("/games/lichess", { url }),

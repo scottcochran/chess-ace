@@ -1,7 +1,13 @@
 {
   "providers": {
     "mammouth": { "models": ["*"] },
-    "groq": { "models": ["*"] }
+    "groq": { "models": ["*"] },
+    "ollama": { "models": ["*"] },
+    "openrouter": { "models": ["*"] },
+    "gemini": { "models": ["*"] },
+    "openai": { "models": ["*"] },
+    "anthropic": { "models": ["*"] },
+    "custom": { "models": ["*"] }
   },
   "tools": {
     "chat": ["analyze_line"]

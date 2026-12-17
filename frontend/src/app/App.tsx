@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AcePanels } from "../ace-panels/AcePanels";
 import { Chat } from "../ace-panels/Chat";
-import { Commentator } from "../ace-panels/commentary";
+import { Commentator, untouched } from "../ace-panels/commentary";
 import { FactLoader, type FactSheet } from "../ace-panels/facts";
+import type { Highlight } from "../ace-panels/highlight";
 import { Board } from "../board/Board";
+import { annotated } from "./annotate";
 import { api, type GameSummary, type Position, type Settings } from "./api";
 import { detect, download, readText } from "./files";
 import { MoveList } from "./MoveList";
@@ -26,6 +28,9 @@ interface Choice {
 }
 
 type Notice = { kind: "error" | "info"; lines: string[] } | null;
+
+/** How long to stay on a position before it is analyzed automatically. */
+const PAUSE_MS = 1500;
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -54,6 +59,11 @@ export function App() {
   );
   const [settings, setSettings] = useState<Settings | null>(null);
   const [choosing, setChoosing] = useState(false);
+  // Never remembered between visits, because it spends requests.
+  const [automatic, setAutomatic] = useState(false);
+  const [highlighting, setHighlighting] = useState(true);
+  const [highlight, setHighlight] = useState<Highlight | null>(null);
+  const [withAnalysis, setWithAnalysis] = useState(false);
   const filePicker = useRef<HTMLInputElement>(null);
 
   const { game, current } = session;
@@ -98,6 +108,33 @@ export function App() {
 
   const earlier = before ? before.split("|") : [];
   const provider = settings?.providers.find((item) => item.id === settings.provider);
+
+  const commentary = commentator.get(Commentator.key(node.fen, earlier));
+  const due =
+    automatic &&
+    settings?.ready === true &&
+    ready !== null &&
+    ready.outcome === null &&
+    // One at a time, so stepping through a game never builds up a queue.
+    !commentator.busy &&
+    untouched(commentary);
+  useEffect(() => {
+    if (!due) return;
+    const timer = setTimeout(
+      () => void commentator.run(node.fen, before ? before.split("|") : []),
+      PAUSE_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [due, commentator, node.fen, before]);
+
+  const annotate = () =>
+    annotated(
+      latest.current.game,
+      ({ id, fen }) =>
+        commentator.get(Commentator.key(fen, history(latest.current.game, id))).results,
+      settings?.model ?? "",
+    );
+  const analyzed = annotate().count;
 
   const goTo = useCallback(
     (id: number) => setSession((now) => (now.current === id ? now : { ...now, current: id })),
@@ -219,7 +256,8 @@ export function App() {
       setNotice({ kind: "info", lines: [`${what} copied.`] });
     });
 
-  const pgn = async () => (await api.toPgn(latest.current.game)).pgn;
+  const pgn = async () =>
+    (await api.toPgn(withAnalysis ? annotate().game : latest.current.game)).pgn;
   const named = header(game, "White") !== "?" || header(game, "Black") !== "?";
   const details = [header(game, "Event"), header(game, "Date")].filter((v) => !v.startsWith("?"));
 
@@ -246,6 +284,7 @@ export function App() {
             dests={ready?.dests ?? null}
             promotions={ready?.promotions ?? []}
             lastMove={node.uci}
+            highlight={highlighting ? highlight : null}
             onMove={play}
           />
           <div className="controls">
@@ -362,6 +401,15 @@ export function App() {
           <div className="card">
             <h3>Export</h3>
             <code className="fen">{node.fen}</code>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={withAnalysis}
+                onChange={(event) => setWithAnalysis(event.target.checked)}
+              />
+              Add AI analysis to the PGN as comments ({analyzed}{" "}
+              {analyzed === 1 ? "position" : "positions"} analyzed)
+            </label>
             <div className="row">
               <button type="button" disabled={busy} onClick={() => void copy("FEN", async () => node.fen, false)}>
                 Copy FEN
@@ -403,7 +451,8 @@ export function App() {
           <AcePanels
             sheet={sheet}
             factsError={factsError}
-            commentary={commentator.get(Commentator.key(node.fen, earlier))}
+            commentary={commentary}
+            onHighlight={setHighlight}
             onAnalyze={(group) =>
               settings && !settings.ready
                 ? setChoosing(true)
@@ -418,8 +467,33 @@ export function App() {
                 <span className="hint">
                   {settings.ready
                     ? `${settings.model} on ${provider?.name}`
-                    : `Add a ${provider?.name} API key to use AI analysis`}
+                    : `Finish setting up ${provider?.name} to use AI analysis`}
                 </span>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={automatic}
+                    onChange={(event) => {
+                      if (settings.ready) setAutomatic(event.target.checked);
+                      else setChoosing(true);
+                    }}
+                  />
+                  Analyze every position
+                </label>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={highlighting}
+                    onChange={(event) => setHighlighting(event.target.checked)}
+                  />
+                  Show on board
+                </label>
+                {automatic && (
+                  <p className="hint wide" role="status">
+                    Each new position you stay on uses 3 model requests
+                    {provider?.cost === "paid" && ", which cost money"}. Saved positions use none.
+                  </p>
+                )}
               </>
             )}
           </AcePanels>
@@ -428,9 +502,17 @@ export function App() {
       {choosing && settings && (
         <SettingsDialog
           settings={settings}
+          onCleared={() => {
+            setAutomatic(false);
+            commentator.clear();
+          }}
           onClose={() => setChoosing(false)}
           onChange={(next) => {
-            if (next.provider !== settings.provider || next.model !== settings.model) {
+            if (
+              next.provider !== settings.provider ||
+              next.model !== settings.model ||
+              next.custom_url !== settings.custom_url
+            ) {
               commentator.clear();
             }
             setSettings(next);

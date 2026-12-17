@@ -195,6 +195,7 @@ def test_lines_are_replayed(line, legal, check, capture):
         ("Black may answer 4...g6, then Qf3.", []),
         ("The Nc6 guards e5.", []),
         ("Try Rh4, or exd5, or O-O-O.", ["Rh4", "exd5", "O-O-O"]),
+        ("Then O\u2011O\u2011O is next.", ["O-O-O"]),
         ("The queen on h5 eyes f7.", []),
         ("Black threatens Nd4.", ["Nd4"]),
     ],

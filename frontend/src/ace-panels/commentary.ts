@@ -27,6 +27,11 @@ export interface Commentary {
   error: string | null;
 }
 
+/** Whether a position was never analyzed. A failed try counts: only the user repeats it. */
+export function untouched({ results, running, error }: Commentary): boolean {
+  return !running.length && !error && !Object.keys(results).length;
+}
+
 export const NOTHING: Commentary = { results: {}, running: [], error: null };
 
 /** Reads the backend's event stream, handing over each group's results as they arrive. */
@@ -101,6 +106,11 @@ export class Commentator {
     } finally {
       update((now) => ({ running: now.running.filter((group) => !wanted.includes(group)) }));
     }
+  }
+
+  /** Whether anything is being written, for any position. */
+  get busy(): boolean {
+    return [...this.entries.values()].some((entry) => entry.running.length > 0);
   }
 
   /** Forgets everything, such as after switching to another model. */

@@ -7,7 +7,7 @@ from pydantic import BaseModel, ValidationError
 
 from ace.agents.schema import GROUPS, Section
 from ace.facts.models import Fact
-from ace.facts.tools import MOVE
+from ace.facts.tools import moves_in
 from ace.policy import bundle
 from ace.policy.wasm import PolicyBundle, PolicyError
 from ace.providers.settings import Connection
@@ -93,10 +93,10 @@ class Guard:
         one and any the engine looked up. ``said`` is what the tutor has already
         told the user about this position, after its own checks.
         """
-        stated = set(MOVE.findall(said)).union(*(MOVE.findall(fact.text) for fact in facts))
+        stated = set(moves_in(said)).union(*(moves_in(fact.text) for fact in facts))
         moves = [
             {"text": m, "known": m in stated or any(_is_possible(board, m) for board in boards)}
-            for m in dict.fromkeys(MOVE.findall(text))
+            for m in moves_in(text)
         ]
         return self._ask(
             CHAT, "post", {"reply": {"text": text, "moves": moves, "lookups": lookups}}
@@ -119,14 +119,14 @@ class Guard:
 def describe(board: chess.Board, facts: dict[str, list[Fact]], section: Section) -> dict[str, Any]:
     """Commentary with what the rules of chess say about it, for a policy to judge."""
     prose = " ".join([section.summary, *(point.text for point in section.points)])
-    stated = {m for items in facts.values() for fact in items for m in MOVE.findall(fact.text)}
+    stated = {m for items in facts.values() for fact in items for m in moves_in(fact.text)}
     return {
         "summary": section.summary,
         "points": [point.model_dump() for point in section.points],
         "lines": [_describe_line(board, line) for line in section.lines],
         "moves": [
             {"text": move, "known": move in stated or _is_possible(board, move)}
-            for move in dict.fromkeys(MOVE.findall(prose))
+            for move in moves_in(prose)
         ],
         "squares": section.squares,
     }

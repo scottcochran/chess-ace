@@ -7,6 +7,7 @@ from operator import or_
 from typing import Annotated, Any, TypedDict
 
 import chess
+from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, TypeAdapter
 
@@ -18,7 +19,7 @@ from ace.facts.models import FactSheet
 from ace.facts.service import fact_sheet
 from ace.policy.guard import Guard
 from ace.providers.client import Model, ModelError
-from ace.providers.settings import Connection
+from ace.providers.settings import Connection, is_local
 
 log = logging.getLogger(__name__)
 
@@ -118,7 +119,10 @@ class Analysis:
             "connection": connection,
             "results": {},
         }
-        async for update in self._graph.astream(start, stream_mode="updates"):
+        # Several calls at once can use up the memory of the user's own computer.
+        local = is_local(connection.preset.base_url)
+        config: RunnableConfig = {"max_concurrency": 1} if local else {}
+        async for update in self._graph.astream(start, config, stream_mode="updates"):
             for change in update.values():
                 if change and change.get("results"):
                     yield change["results"]
@@ -198,5 +202,6 @@ def _groups_to_run(state: State) -> list[str]:
 
 def _cache_key(connection: Connection, policies: str | None, user: str) -> str:
     """Covers everything that shapes the result. Never holds the API key."""
-    parts = [connection.preset.id, connection.model, prompts.version(), policies, user]
+    preset = connection.preset
+    parts = [preset.id, preset.base_url, connection.model, prompts.version(), policies, user]
     return "text|" + hashlib.sha256(json.dumps(parts).encode()).hexdigest()

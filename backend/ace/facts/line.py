@@ -7,7 +7,7 @@ import chess
 from ace.engine import Engine, EngineUnavailable
 from ace.facts.evaluate import verdict
 from ace.facts.models import Fact, fact
-from ace.facts.tools import MOVE, if_passed, piece, san_line, side, split_moves
+from ace.facts.tools import MOVE, if_passed, moves_in, piece, san_line, side, split_moves
 from ace.games.position import outcome
 
 MAX_MOVES = 12
@@ -24,7 +24,7 @@ class Lookup:
 
 def question_facts(board: chess.Board, question: str) -> list[Fact]:
     """Whether the moves a question names can be played now."""
-    facts = [_playable(board, move) for move in dict.fromkeys(MOVE.findall(question))]
+    facts = [_playable(board, move) for move in moves_in(question)]
     return _numbered("question", facts)
 
 

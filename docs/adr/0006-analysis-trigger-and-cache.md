@@ -11,7 +11,8 @@ Every full analysis uses three model requests. Stepping through a game could tri
 
 - Facts update on every position change. They use no model requests.
 - AI analysis runs when the user presses **Analyze**.
-- An **Analyze every position** toggle is available and off by default. It warns about usage when turned on, waits for a pause in navigation, and drops results for positions the user has left.
+- An **Analyze every position** toggle is available and off by default. It warns about usage when turned on, waits for a pause in navigation, and runs one analysis at a time. It skips positions already analyzed, finished games and positions where an analysis failed. The setting is not remembered between visits.
+- Results for a position the user has left are kept, because they are already paid for.
 - SQLite stores two caches:
 
 | Cache | Key |
@@ -21,13 +22,14 @@ Every full analysis uses three model requests. Stepping through a game could tri
 
 Only the engine's results are stored for facts. The rules take a few milliseconds, so those facts are worked out fresh and never go out of date when a rule changes.
 
+The provider's address is part of the AI key too, so two custom services never share results.
+
 The AI key uses the facts rather than only the FEN, because the score trend depends on the game as well as the position.
 
 ## Consequences
 
 - Returning to an analyzed position is instant and free.
 - Changing a prompt, policy or model triggers a new analysis instead of showing old text.
-- Dropping a late result does not refund the request if the provider has already processed it.
 - The cache contains positions and commentary, never keys. Settings include a button to clear it.
 
 ## Alternatives

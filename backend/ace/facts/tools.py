@@ -171,9 +171,14 @@ def weak_squares(board: chess.Board, color: chess.Color) -> list[chess.Square]:
     return found
 
 
+def moves_in(text: str) -> list[str]:
+    """Each move a text names, once. Some models write "O-O" with special dashes."""
+    return list(dict.fromkeys(MOVE.findall(re.sub("[\u2010-\u2015\u2212]", "-", text))))
+
+
 def split_moves(line: list[str]) -> list[str]:
-    """Split "1. e4 e5" into moves, however the model grouped them."""
-    return re.sub(r"\d+\s*\.+", " ", " ".join(line)).split()
+    """Split "1. e4 e5" or "... e5" into moves, however the model grouped them."""
+    return re.sub(r"(\b\d+\s*)?(\.+|…)", " ", " ".join(line)).split()
 
 
 def san_line(board: chess.Board, moves: list[str], limit: int = 8) -> str:

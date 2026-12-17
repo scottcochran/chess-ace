@@ -19,12 +19,13 @@ export interface BoardProps {
   dests: Record<string, string[]> | null;
   promotions: string[];
   lastMove: string | null;
+  highlight: { squares: string[]; arrows: [string, string][] } | null;
   /** Resolves to false if the move could not be played. */
   onMove: (uci: string) => Promise<boolean>;
 }
 
 export function Board(props: BoardProps) {
-  const { fen, orientation, turn, check, dests, lastMove } = props;
+  const { fen, orientation, turn, check, dests, lastMove, highlight } = props;
   const element = useRef<HTMLDivElement>(null);
   const ground = useRef<Api | null>(null);
   const latest = useRef(props);
@@ -82,6 +83,17 @@ export function Board(props: BoardProps) {
     setPromoting(null);
     sync();
   }, [fen, orientation, turn, check, dests, lastMove, sync]);
+
+  useEffect(() => {
+    ground.current?.setAutoShapes([
+      ...(highlight?.squares ?? []).map((square) => ({ orig: square as Key, brush: "green" })),
+      ...(highlight?.arrows ?? []).map(([from, to]) => ({
+        orig: from as Key,
+        dest: to as Key,
+        brush: "blue",
+      })),
+    ]);
+  }, [highlight]);
 
   const cancel = () => {
     setPromoting(null);

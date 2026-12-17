@@ -2,7 +2,7 @@
 
 A local web app for studying chess positions with the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md): Assess, Calculate, Evaluate.
 
-**Status:** phases 1 to 5 of the [plan](PLAN.md) are built. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first.
+**Status:** phases 1 to 6 of the [plan](PLAN.md) are built. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. Pointing at a panel or a fact marks its squares on the board.
 
 ## Run it
 
@@ -23,9 +23,24 @@ AI commentary needs a key. Put it in a file called `.env` in this folder, which 
 MAMMOUTH_API_KEY=your-key
 ```
 
-You can use `GROQ_API_KEY` instead, which has a free plan, and choose Groq under **Settings** in the app. A key typed into Settings works too, but is forgotten when the backend restarts.
+Choose another provider under **Settings** in the app. No restart is needed.
 
-Analyzing a position makes three model requests, which cost about $0.002 in total with Mammouth's `gpt-6-luna`. Results are saved, so returning to a position is free. A chat question makes one request, or two if it looks up a line, and is not saved.
+| Provider | Key in `.env` | Cost |
+|---|---|---|
+| Mammouth (default) | `MAMMOUTH_API_KEY` | Paid |
+| Groq | `GROQ_API_KEY` | Free plan |
+| Ollama | None | Free, runs on this computer |
+| OpenRouter | `OPENROUTER_API_KEY` | Paid, with some free models |
+| Gemini | `GEMINI_API_KEY` | Paid, with a free tier for some models |
+| OpenAI | `OPENAI_API_KEY` | Paid |
+| Anthropic | `ANTHROPIC_API_KEY` | Paid |
+| Custom address | `ACE_CUSTOM_KEY` with `ACE_CUSTOM_URL`, if it needs one | Depends on the service |
+
+Only Mammouth and Ollama have been tested with real models so far. A key typed into Settings works too, but is forgotten when the backend restarts.
+
+Analyzing a position makes three model requests, which cost about $0.002 in total with Mammouth's `gpt-6-luna`. Results are saved, so returning to a position is free. **Analyze every position** does this for each new position you stay on, and is off whenever you open the page. A chat question makes one request, or two if it looks up a line, and is not saved.
+
+With Ollama, pick a model that fits in memory with room to spare. On a Mac with 24 GB, `gpt-oss:20b` (13 GB) took about 90 seconds per position, while an 18 GB model ran out of memory. Small models also get more of their commentary blocked by the policies.
 
 ## Develop
 
@@ -61,7 +76,7 @@ These environment variables are optional. The backend answers only this machine'
 |---|---|
 | `ACE_ALLOWED_HOSTS` | Addresses the backend may be reached at |
 | `ACE_ALLOWED_ORIGINS` | Pages that may call it |
-| `ACE_PROVIDER`, `ACE_MODEL` | The provider (`mammouth` or `groq`) and model to start with. These also work in `.env` |
+| `ACE_PROVIDER`, `ACE_MODEL` | The provider (such as `mammouth`, `groq` or `ollama`) and model to start with. These also work in `.env` |
 | `ACE_STOCKFISH` | Path to Stockfish, if it isn't found automatically |
 | `ACE_DATA_DIR` | Where the cache is kept. The default is `backend/data`, which is safe to delete |
 

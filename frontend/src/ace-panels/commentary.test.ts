@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { type Analyze, Commentator, readEvents, type Results } from "./commentary";
+import { type Analyze, Commentator, readEvents, type Results, untouched } from "./commentary";
 
 const result = (summary: string) => ({
   section: { summary, points: [], lines: [], squares: [] },
@@ -70,4 +70,19 @@ it("drops late results from before a clear, and shows errors", async () => {
   fail(new Error("No key"));
   await work;
   expect(commentator.get("a")).toMatchObject({ running: [], error: "No key" });
+});
+
+it("analyzes automatically only where nothing was tried", async () => {
+  let fail = (_: Error) => {};
+  const commentator = new Commentator(
+    () => new Promise((_, reject) => (fail = reject)),
+    () => {},
+  );
+  expect(untouched(commentator.get("a"))).toBe(true);
+  const work = commentator.run("a", []);
+  expect([commentator.busy, untouched(commentator.get("a"))]).toEqual([true, false]);
+  fail(new Error("Limit reached."));
+  await work;
+  expect([commentator.busy, untouched(commentator.get("a"))]).toEqual([false, false]);
+  expect(untouched(commentator.get("b"))).toBe(true);
 });

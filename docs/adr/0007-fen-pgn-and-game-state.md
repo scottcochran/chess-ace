@@ -14,7 +14,7 @@ Users need to load and export positions and games without losing comments or var
 - PGN keeps headers, comments and variations. A file with several games shows a list to choose from.
 - Playing a different move from an earlier position adds a variation.
 - Exporting a game that started from a custom position includes the `SetUp` and `FEN` tags.
-- Adding AI analysis as PGN comments is an export option, off by default.
+- Adding AI analysis as PGN comments is an export option, off by default. It covers positions analyzed since the page was opened, one comment for each, naming the model.
 - The first version supports standard chess, including custom starting positions. Other variants get a clear message.
 
 ## Consequences

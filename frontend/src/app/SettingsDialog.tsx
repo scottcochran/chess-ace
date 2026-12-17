@@ -4,17 +4,23 @@ import { api, type Settings } from "./api";
 interface Props {
   settings: Settings;
   onChange: (settings: Settings) => void;
+  /** Saved commentary and engine results were deleted. */
+  onCleared: () => void;
   onClose: () => void;
 }
 
-export function SettingsDialog({ settings, onChange, onClose }: Props) {
+export function SettingsDialog({ settings, onChange, onCleared, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [provider, setProvider] = useState(settings.provider);
   const [model, setModel] = useState(settings.model);
+  const [url, setUrl] = useState(settings.custom_url);
   const [key, setKey] = useState("");
+  const [cleared, setCleared] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const chosen = settings.providers.find((item) => item.id === provider)!;
+  const custom = provider === "custom";
+  const takesKey = chosen.key_name !== "";
 
   useEffect(() => {
     const element = dialog.current!;
@@ -40,8 +46,7 @@ export function SettingsDialog({ settings, onChange, onClose }: Props) {
         onSubmit={(event) => {
           event.preventDefault();
           void run(async () => {
-            if (key.trim()) await api.setKey(provider, key);
-            onChange(await api.choose(provider, model));
+            onChange(await api.choose(provider, model, custom ? url : "", key.trim()));
             onClose();
           });
         }}
@@ -60,40 +65,78 @@ export function SettingsDialog({ settings, onChange, onClose }: Props) {
         >
           {settings.providers.map((item) => (
             <option key={item.id} value={item.id}>
-              {item.name} ({item.free ? "free plan" : "paid"})
+              {item.name} ({item.cost})
             </option>
           ))}
         </select>
+
+        {custom && (
+          <>
+            <label htmlFor="url">Address</label>
+            <input
+              id="url"
+              value={url}
+              required
+              spellCheck={false}
+              placeholder="https://example.com/v1"
+              onChange={(event) => setUrl(event.target.value)}
+            />
+            <p className="hint">
+              Any service that works like OpenAI's chat completions API. Your key goes to this
+              address, so enter only one you trust.
+            </p>
+          </>
+        )}
 
         <label htmlFor="model">Model</label>
         <input
           id="model"
           value={model}
-          placeholder={chosen.default_model}
+          required={!chosen.default_model}
+          placeholder={chosen.default_model || "The model's exact name"}
           spellCheck={false}
           onChange={(event) => setModel(event.target.value)}
         />
 
-        <label htmlFor="key">{chosen.name} API key</label>
-        <input
+        {chosen.models_url && (
+          <p className="hint">
+            <a href={chosen.models_url} target="_blank" rel="noreferrer">
+              {chosen.name}'s models
+            </a>
+            {provider === "ollama" && (
+              <>
+                . Run <code>ollama list</code> to see the ones you have.
+              </>
+            )}
+          </p>
+        )}
+
+        {takesKey && <label htmlFor="key">{custom ? "API key, if it needs one" : `${chosen.name} API key`}</label>}
+        {takesKey && <input
           id="key"
           type="password"
           value={key}
           autoComplete="off"
           placeholder={chosen.key_from ? "Leave empty to keep the current key" : "Paste a key"}
           onChange={(event) => setKey(event.target.value)}
-        />
-        <p className="hint">
+        />}
+        {takesKey && <p className="hint">
           {chosen.key_from === "env" && `Using ${chosen.key_name} from your environment or .env. `}
           {chosen.key_from === "screen" && "Using a key you entered here. "}
-          {!chosen.key_from && (
+          {!chosen.key_from && chosen.key_url && (
             <>
               No key yet. <a href={chosen.key_url} target="_blank" rel="noreferrer">Get one</a>.{" "}
             </>
           )}
           Keys entered here are forgotten when the backend restarts. To keep one, put{" "}
-          <code>{chosen.key_name}</code> in <code>.env</code>.
-        </p>
+          <code>{chosen.key_name}</code>
+          {custom && (
+            <>
+              {" "}and <code>ACE_CUSTOM_URL</code>
+            </>
+          )}{" "}
+          in <code>.env</code>.
+        </p>}
         {error && (
           <p className="notice error" role="alert">
             {error}
@@ -110,11 +153,26 @@ export function SettingsDialog({ settings, onChange, onClose }: Props) {
             <button
               type="button"
               disabled={busy}
-              onClick={() => void run(async () => onChange(await api.setKey(provider, "")))}
+              onClick={() => void run(async () => onChange(await api.removeKey(provider)))}
             >
               Remove entered key
             </button>
           )}
+          <button
+            type="button"
+            className="apart"
+            disabled={busy || cleared}
+            title="Delete the saved commentary and engine results. Analyzing again uses new requests."
+            onClick={() =>
+              void run(async () => {
+                await api.clearSaved();
+                setCleared(true);
+                onCleared();
+              })
+            }
+          >
+            {cleared ? "Saved analysis cleared" : "Clear saved analysis"}
+          </button>
         </div>
       </form>
     </dialog>

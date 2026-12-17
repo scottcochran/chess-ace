@@ -86,11 +86,14 @@ class ChatRequest(BaseModel):
 class ChoiceRequest(BaseModel):
     provider: str
     model: str = ""
+    url: str = ""
+    """Only for the custom address."""
+    key: SecretStr | None = None
+    """Leave out to keep the current key."""
 
 
-class KeyRequest(BaseModel):
+class ProviderRequest(BaseModel):
     provider: str
-    key: SecretStr
 
 
 class PgnResponse(BaseModel):
@@ -170,14 +173,20 @@ def settings(request: Request) -> SettingsView:
 
 @router.post("/settings")
 def choose_model(body: ChoiceRequest, request: Request) -> SettingsView:
-    request.app.state.settings.choose(body.provider, body.model)
+    request.app.state.settings.choose(body.provider, body.model, body.url, body.key)
     return request.app.state.settings.view()
 
 
-@router.post("/settings/key")
-def set_key(body: KeyRequest, request: Request) -> SettingsView:
-    request.app.state.settings.set_key(body.provider, body.key)
+@router.post("/settings/remove-key")
+def remove_key(body: ProviderRequest, request: Request) -> SettingsView:
+    request.app.state.settings.remove_key(body.provider)
     return request.app.state.settings.view()
+
+
+@router.post("/settings/clear-saved", status_code=204)
+def clear_saved(request: Request) -> None:
+    """Forget saved commentary and engine results."""
+    request.app.state.cache.clear()
 
 
 @router.post("/games/fen")
@@ -227,6 +236,7 @@ def create_app(
     app = FastAPI(title="ACE chess tutor", lifespan=_lifespan)
     app.state.lichess = lichess or LichessClient()
     app.state.engine = engine or Engine(cache)
+    app.state.cache = cache
     app.state.settings = settings or Settings()
     app.state.guard = guard or Guard()
     app.state.analysis = Analysis(app.state.engine, cache, app.state.guard, model_for)

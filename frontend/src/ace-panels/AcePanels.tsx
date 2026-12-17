@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { type Commentary, type Group, type PanelResult } from "./commentary";
 import { type Fact, type FactSheet, GROUPS } from "./facts";
+import { type Highlight, highlightFor, type Pointed } from "./highlight";
 import "./panels.css";
 
 const title = (name: string) => name[0]!.toUpperCase() + name.slice(1);
@@ -11,13 +12,22 @@ interface Props {
   commentary: Commentary;
   /** Runs all groups, or asks again for one. */
   onAnalyze: (group?: Group) => void;
+  /** Told what the panel or fact under the pointer, or with the focus, is about. */
+  onHighlight: (highlight: Highlight | null) => void;
   /** Shown next to the Analyze button, such as the model's name. */
   children?: ReactNode;
 }
 
 /** The nine ACE panels. Shows whatever facts and commentary it is given. */
-export function AcePanels({ sheet, factsError, commentary, onAnalyze, children }: Props) {
+export function AcePanels({ sheet, factsError, commentary, onAnalyze, onHighlight, children }: Props) {
   const { results, running, error } = commentary;
+  const [hovered, setHovered] = useState<Pointed | null>(null);
+  const [focused, setFocused] = useState<Pointed | null>(null);
+  const highlight = useMemo(
+    () => highlightFor(hovered ?? focused, sheet?.panels ?? {}, results),
+    [hovered, focused, sheet, results],
+  );
+  useEffect(() => onHighlight(highlight), [highlight, onHighlight]);
   const analyzed = Object.values(results).some((result) => result.section);
   // A blocked panel is finished: only Refresh asks the model for something new.
   const missing = GROUPS.some((group) =>
@@ -81,7 +91,21 @@ export function AcePanels({ sheet, factsError, commentary, onAnalyze, children }
             </h2>
             <div className="ace-row">
               {group.panels.map((name) => (
-                <article key={name} className="ace-panel" aria-labelledby={`panel-${name}`}>
+                <article
+                  key={name}
+                  className="ace-panel"
+                  aria-labelledby={`panel-${name}`}
+                  onMouseOver={(event) => {
+                    const on = (event.target as HTMLElement).closest<HTMLElement>("[data-fact]");
+                    const fact = on?.dataset.fact;
+                    setHovered((now) =>
+                      now?.panel === name && now.fact === fact ? now : { panel: name, fact },
+                    );
+                  }}
+                  onMouseLeave={() => setHovered(null)}
+                  onFocus={() => setFocused({ panel: name })}
+                  onBlur={() => setFocused(null)}
+                >
                   <h3 id={`panel-${name}`}>{title(name)}</h3>
                   <div
                     className="ace-scroll"
@@ -105,7 +129,9 @@ function PanelBody({ facts, result }: { facts: Fact[]; result: PanelResult | und
   const list = (
     <ul className="ace-facts">
       {facts.map((fact) => (
-        <li key={fact.id}>{fact.text}</li>
+        <li key={fact.id} data-fact={fact.id}>
+          {fact.text}
+        </li>
       ))}
     </ul>
   );

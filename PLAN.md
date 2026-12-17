@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, and a chat window answers questions.
 
-**Status:** phases 1 to 5 are built. All nine ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 6 are built. All nine ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -100,10 +100,10 @@ Each phase ends with something that works and can be tried.
 
 ### 6. Settings and polish
 
-- [ ] Remaining provider presets and custom URLs
-- [ ] **Analyze every position** toggle
-- [ ] Board highlights when hovering over or focusing a panel, with an on/off toggle
-- [ ] Export AI analysis as PGN comments
+- [x] Remaining provider presets and custom URLs
+- [x] **Analyze every position** toggle
+- [x] Board highlights when hovering over or focusing a panel, with an on/off toggle
+- [x] Export AI analysis as PGN comments
 
 **Done when** switching from Mammouth to Ollama works without a restart.
 
@@ -131,5 +131,6 @@ Planned separately once the web app works. Start by checking Lichess's fair-play
 | Question | Settle by |
 |---|---|
 | Does Groq work as well? It has been tested only with a pretend reply, for lack of a key | When a key is available |
+| Do OpenRouter, Gemini, OpenAI and Anthropic work? They have been tested only with pretend replies | When keys are available |
 | What are Groq's real free limits? Check the account's limits page | When a key is available |
 | What do Lichess's rules say about extensions? | Before phase 7 |

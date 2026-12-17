@@ -24,10 +24,15 @@ The original requirement was a free model API by default, plus support for other
 - Keys come from `.env` or the settings screen. Keys entered on screen are held in backend memory and are lost on restart.
 - Keys are never logged, cached, sent to OPA or returned to the browser.
 - Each key is tied to its provider and is sent only to that provider's URL. Custom URLs must use HTTPS unless they are on this machine.
+- Changing the custom URL drops the key entered for the old one. `ACE_CUSTOM_KEY` is used only with `ACE_CUSTOM_URL`.
+- OpenAI's library also reads an organization and project ID from the shell. Only OpenAI gets those.
 
 **Replies and limits**
 
 - Every reply is validated against the schema, whatever the provider. Schema-constrained output is used where a provider supports it.
+- Every provider uses the chat completions API, except OpenAI, whose newer models need the Responses API for tools.
+- Ollama ignores `tool_choice`, so the tool is left out once chat has used it.
+- A model on this computer gets one call at a time and a longer time limit, because three at once can use up its memory.
 - There is no request queue or quota tracking. When a limit is reached, the panels say so and give the wait time if the provider supplies one.
 
 ## Consequences

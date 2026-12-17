@@ -124,12 +124,12 @@ def test_unusable_replies(reply):
 
 def test_reply_is_tidied():
     section = SECTION | {
-        "lines": [["1. e4 e5"], ["1...", "c5", "2.Nf3"], []],
+        "lines": [["1. e4 e5"], ["1...", "c5", "2.Nf3"], ["... Nge7", "…O-O"], []],
         "squares": ["e4", "e4", "z9"],
     }
     reply = f"```json\n{json.dumps({'checks': section})}\n```"
     found = read_sections(reply, ["checks"])["checks"]
-    assert found and found.lines == [["e4", "e5"], ["c5", "Nf3"]]
+    assert found and found.lines == [["e4", "e5"], ["c5", "Nf3"], ["Nge7", "O-O"]]
     assert found.squares == ["e4"]
 
 
@@ -167,9 +167,11 @@ def test_every_agent_has_a_prompt():
 
 def test_key_from_screen_wins_and_can_be_removed():
     chosen = settings()
-    chosen.set_key("mammouth", SecretStr(" typed-key-123 "))
+    chosen.choose("mammouth", "", key=SecretStr(" typed-key-123 "))
     assert chosen.connection().key.get_secret_value() == "typed-key-123"
-    chosen.set_key("mammouth", SecretStr(""))
+    chosen.choose("mammouth", "", key=SecretStr(""))
+    assert chosen.connection().key.get_secret_value() == "typed-key-123"
+    chosen.remove_key("mammouth")
     assert chosen.connection().key.get_secret_value() == KEY
 
 
@@ -184,7 +186,7 @@ def test_each_provider_gets_only_its_own_key():
 @pytest.mark.parametrize("bad", ["two words", "line\nbreak", "ключ", "x" * 501])
 def test_odd_keys_are_refused_without_repeating_them(bad):
     with pytest.raises(AceError) as caught:
-        settings().set_key("groq", SecretStr(bad))
+        settings().choose("groq", "", key=SecretStr(bad))
     assert bad not in str(caught.value)
 
 
@@ -203,9 +205,11 @@ def test_key_never_leaks(no_engine, guard, tmp_path, caplog):
     seen = []
     with TestClient(app, base_url="http://127.0.0.1:8000") as api:
         body = {"provider": "groq", "key": KEY + "-typed"}
-        seen.append(api.post("/api/v1/settings/key", json=body))
-        seen.append(api.post("/api/v1/settings/key", json={"provider": "groq", "key": [KEY]}))
-        seen.append(api.post("/api/v1/settings/key", json={"provider": KEY, "key": KEY}))
+        seen.append(api.post("/api/v1/settings", json=body))
+        seen.append(api.post("/api/v1/settings", json={"provider": "groq", "key": [KEY]}))
+        seen.append(api.post("/api/v1/settings", json={"provider": KEY, "key": KEY}))
+        seen.append(api.post("/api/v1/settings", json={"provider": "custom", "url": KEY}))
+        seen.append(api.post("/api/v1/settings", json={"provider": "mammouth"}))
         seen.append(api.get("/api/v1/settings"))
         seen.append(api.post("/api/v1/analysis", json={"fen": chess.STARTING_FEN}))
     assert "event: failed" in seen[-1].text
