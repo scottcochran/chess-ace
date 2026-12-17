@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, and a chat window answers questions.
 
-**Status:** phases 1 to 6 are built. All nine ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 7 are built. All eleven ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -16,7 +16,9 @@ A local web app that applies the [ACE checklist](Assess%20Calculate%20Evaluate%2
 | 6 | One chat window for questions | [ADR 3](docs/adr/0003-langgraph-agent-topology.md) | 5 |
 | 7 | ADRs and plan | [docs/adr](docs/adr/) and this file | Done |
 | 8 | Load and export FEN and PGN | [ADR 7](docs/adr/0007-fen-pgn-and-game-state.md) | 1 |
-| 9 | Ready for Lichess, with import by link | [ADR 9](docs/adr/0009-lichess-readiness.md) | 1, 7 |
+| 9 | Ready for Lichess, with import by link | [ADR 9](docs/adr/0009-lichess-readiness.md) | 1, 8 |
+| 10 | Chat sees and draws arrows and squares on the board | [ADR 10](docs/adr/0010-marks-shared-with-chat.md) | 7 |
+| 11 | Load and export on their own page; panels that resize and hide; facts in blue, AI analysis in green | [ADR 11](docs/adr/0011-page-layout-and-colours.md) | 7 |
 
 The app's form and licence are covered by [ADR 1](docs/adr/0001-local-web-app.md) and [ADR 8](docs/adr/0008-licensing.md).
 
@@ -107,7 +109,17 @@ Each phase ends with something that works and can be tried.
 
 **Done when** switching from Mammouth to Ollama works without a restart.
 
-### 7. Lichess extension (later)
+### 7. Board marks and page layout
+
+- [x] Marks from the player, facts and tutor, each in its own colour, kept with their position
+- [x] Chat that sees and draws marks, with a policy check on drawings
+- [x] Load / Export page
+- [x] Panels that resize, maximize and hide, with the layout remembered
+- [x] Blue facts and green AI analysis
+
+**Done when** "What does my arrow show?" gets a correct answer, and the tutor can answer with a drawing.
+
+### 8. Lichess extension (later)
 
 Planned separately once the web app works. Start by checking Lichess's fair-play rules and terms.
 
@@ -133,4 +145,4 @@ Planned separately once the web app works. Start by checking Lichess's fair-play
 | Does Groq work as well? It has been tested only with a pretend reply, for lack of a key | When a key is available |
 | Do OpenRouter, Gemini, OpenAI and Anthropic work? They have been tested only with pretend replies | When keys are available |
 | What are Groq's real free limits? Check the account's limits page | When a key is available |
-| What do Lichess's rules say about extensions? | Before phase 7 |
+| What do Lichess's rules say about extensions? | Before phase 8 |

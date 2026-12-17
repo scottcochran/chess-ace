@@ -51,10 +51,10 @@ def test_cases_in_wasm(policies, agent, case, request_):
         assert any(case["reason"] in reason for reason in found["reasons"])
 
 
-def test_every_agent_has_both_decisions():
-    wanted = {
-        f"ace/agents/{agent}/{check}" for agent in [*AGENTS, "chat"] for check in ("pre", "post")
-    }
+def test_every_agent_has_its_decisions():
+    agents = [*AGENTS, "chat"]
+    wanted = {f"ace/agents/{agent}/{check}" for agent in agents for check in ("pre", "post")}
+    wanted.add("ace/agents/chat/marks")
     assert set(bundle.entrypoints()) == wanted
 
 

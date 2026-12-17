@@ -6,6 +6,7 @@ import chess
 from pydantic import BaseModel, ValidationError
 
 from ace.agents.schema import GROUPS, Section
+from ace.facts.marks import Drawn
 from ace.facts.models import Fact
 from ace.facts.tools import moves_in
 from ace.policy import bundle
@@ -34,7 +35,7 @@ class Guard:
     def __init__(self, path: Path = bundle.BUNDLE) -> None:
         self._policies: PolicyBundle | None = None
         agents = [agent for group in GROUPS.values() for agent in group] + [CHAT]
-        required = [f"ace/agents/{a}/{c}" for a in agents for c in ("pre", "post")]
+        required = [f"ace/agents/{a}/{c}" for a in agents for c in bundle.checks(a)]
         if not path.exists():
             log.warning(NO_BUNDLE)
             return
@@ -101,6 +102,14 @@ class Guard:
         return self._ask(
             CHAT, "post", {"reply": {"text": text, "moves": moves, "lookups": lookups}}
         )
+
+    def drawing(self, marks: list[Drawn], known: list[bool]) -> Decision:
+        """Judge what a chat reply draws. ``known`` says which marks are possible here."""
+        listed = [
+            {"text": mark.text, "valid": mark.valid, "known": ok}
+            for mark, ok in zip(marks, known, strict=True)
+        ]
+        return self._ask(CHAT, "marks", {"marks": listed})
 
     def _ask(self, agent: str, check: str, request: dict[str, Any]) -> Decision:
         if self._policies is None:

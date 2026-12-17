@@ -1,5 +1,7 @@
 /** AI commentary as the backend sends it. Nothing here knows about the board. */
 
+import { GROUPS } from "./facts";
+
 export interface Section {
   summary: string;
   points: { text: string; facts: string[] }[];
@@ -27,9 +29,13 @@ export interface Commentary {
   error: string | null;
 }
 
-/** Whether a position was never analyzed. A failed try counts: only the user repeats it. */
-export function untouched({ results, running, error }: Commentary): boolean {
-  return !running.length && !error && !Object.keys(results).length;
+/** Which of these groups were never tried. After a failure none are due: only the user repeats it. */
+export function groupsDue({ results, running, error }: Commentary, wanted: Group[]): Group[] {
+  if (error) return [];
+  return GROUPS.filter(
+    ({ id, panels }) =>
+      wanted.includes(id) && !running.includes(id) && !panels.some((name) => results[name]),
+  ).map(({ id }) => id);
 }
 
 export const NOTHING: Commentary = { results: {}, running: [], error: null };

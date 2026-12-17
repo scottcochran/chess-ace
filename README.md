@@ -2,7 +2,7 @@
 
 A local web app for studying chess positions with the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md): Assess, Calculate, Evaluate.
 
-**Status:** phases 1 to 6 of the [plan](PLAN.md) are built. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. Pointing at a panel or a fact marks its squares on the board.
+**Status:** phases 1 to 7 of the [plan](PLAN.md) are built. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
 
 ## Run it
 
@@ -41,6 +41,14 @@ Only Mammouth and Ollama have been tested with real models so far. A key typed i
 Analyzing a position makes three model requests, which cost about $0.002 in total with Mammouth's `gpt-6-luna`. Results are saved, so returning to a position is free. **Analyze every position** does this for each new position you stay on, and is off whenever you open the page. A chat question makes one request, or two if it looks up a line, and is not saved.
 
 With Ollama, pick a model that fits in memory with room to spare. On a Mac with 24 GB, `gpt-oss:20b` (13 GB) took about 90 seconds per position, while an 18 GB model ran out of memory. Small models also get more of their commentary blocked by the policies.
+
+## Use the board and panels
+
+- **Draw** squares and arrows by dragging with the right mouse button, or press **Draw** to use a plain drag. Drawing the same mark again removes it.
+- Point at a fact to see it on the board. Click it to keep it there, so that you can ask the tutor about it.
+- Colours show the source: blue for facts, green for the AI tutor, orange for you.
+- Drag the lines between and under the panels to resize them. The square button makes one panel fill the whole area, and Escape restores it. Hide a panel with **✕** and bring it back under **Panels**. A category with every panel hidden isn't analyzed, which saves a request.
+- **Load / Export** opens a page for FEN, PGN and Lichess links.
 
 ## Develop
 

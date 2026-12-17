@@ -1,5 +1,5 @@
 # The chat agent sees every topic's facts, and facts about the question itself.
-# It may look up one line with Stockfish.
+# It may look up one line with Stockfish, and draw on the board.
 package ace.agents.chat
 
 import data.ace.lib.common
@@ -8,7 +8,7 @@ topics := {
 	"material", "position", "time",
 	"checks", "captures", "attacks",
 	"tactics", "plans", "strategies",
-	"question",
+	"question", "board",
 }
 
 default pre_allow := false
@@ -70,3 +70,34 @@ post_reasons contains reason if {
 post_reasons contains "It is empty or longer than allowed." if not within_limits
 
 post_reasons contains "It looked up more lines than allowed." if not within_lookups
+
+# The drawing in a reply. If it is denied, the reply's text still shows.
+
+default marks_allow := false
+
+marks_allow if {
+	every mark in input.marks {
+		mark.valid == true
+		mark.known == true
+	}
+	few_marks
+}
+
+marks := {"allow": marks_allow, "reasons": marks_reasons}
+
+few_marks if count(input.marks) <= data.config.limits.marks
+
+marks_reasons contains reason if {
+	some mark in input.marks
+	not common.is_true(mark, "valid")
+	reason := concat("", ["It marks something that is not a square: ", mark.text, "."])
+}
+
+marks_reasons contains reason if {
+	some mark in input.marks
+	common.is_true(mark, "valid")
+	not common.is_true(mark, "known")
+	reason := concat("", ["It draws an arrow that is not possible here: ", mark.text, "."])
+}
+
+marks_reasons contains "It draws more than allowed." if not few_marks

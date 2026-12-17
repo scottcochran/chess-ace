@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from ace.agents import prompts
 from ace.engine import Engine
 from ace.facts.line import MAX_MOVES, Lookup, look_up, question_facts
+from ace.facts.marks import Mark, board_facts, is_possible, read_drawing
 from ace.facts.models import Fact, FactSheet
 from ace.facts.service import fact_sheet
 from ace.graph.analysis import Analysis
@@ -55,6 +56,10 @@ class ChatReply(BaseModel):
     """The policy's reasons for blocking the question or the reply."""
     looked_up: list[Fact] = []
     """What Stockfish said, shown even if there is no reply."""
+    marks: list[Mark] = []
+    """What the tutor draws on the board."""
+    marks_denied: list[str] | None = None
+    """The policy's reasons for leaving out the drawing. The reply still shows."""
 
 
 @dataclass(frozen=True)
@@ -69,9 +74,11 @@ class State(TypedDict, total=False):
     history: list[chess.Board]
     question: str
     turns: list[Turn]
+    marks: list[Mark]
     connection: Connection
     sheet: FactSheet
     about_question: list[Fact]
+    about_marks: list[Fact]
     messages: list[BaseMessage]
     lookup: Lookup | None
     lookups: int
@@ -117,13 +124,16 @@ class Chat:
         question: str,
         turns: list[Turn],
         connection: Connection,
+        marks: list[Mark] | None = None,
     ) -> ChatReply:
+        """``marks`` are the squares and arrows on the board now."""
         state = await self._graph.ainvoke(
             {
                 "board": board,
                 "history": history,
                 "question": question,
                 "turns": turns,
+                "marks": marks or [],
                 "connection": connection,
                 "lookup": None,
                 "lookups": 0,
@@ -142,6 +152,7 @@ class Chat:
         return {
             "sheet": await fact_sheet(board, state["history"], self._engine, stay),
             "about_question": question_facts(board, state["question"]),
+            "about_marks": board_facts(board, state["marks"]),
         }
 
     async def _before(self, state: State) -> State:
@@ -154,7 +165,9 @@ class Chat:
     async def _ask(self, state: State) -> State:
         board, sheet = state["board"], state["sheet"]
         commentary = self._analysis.finished(board, sheet, state["connection"])
-        system = prompts.chat_prompt(board, sheet.panels, state["about_question"], commentary)
+        system = prompts.chat_prompt(
+            board, sheet.panels, state["about_question"], state["about_marks"], commentary
+        )
         messages: list[BaseMessage] = [SystemMessage(system)]
         for turn in state["turns"]:
             elsewhere = turn.fen != board.fen()
@@ -200,7 +213,7 @@ class Chat:
         return {"messages": [*messages, message]}
 
     async def _after(self, state: State) -> State:
-        text = state["messages"][-1].text.strip()
+        text, drawn = read_drawing(state["messages"][-1].text)
         if not text:
             return {"result": ChatReply(error=NO_ANSWER)}
         facts, boards = _given(state), [state["board"]]
@@ -210,16 +223,35 @@ class Chat:
         here = state["board"].fen()
         said = "\n".join(turn.reply for turn in state["turns"] if turn.fen == here)
         decision = self._guard.after_chat(text, facts, boards, said, state["lookups"])
-        if decision.allow:
+        if not decision.allow:
+            log.info("Policy blocked chat: %s", " ".join(decision.reasons))
+            return {"result": ChatReply(denied=decision.reasons)}
+        if not drawn:
             return {"result": ChatReply(reply=text)}
-        log.info("Policy blocked chat: %s", " ".join(decision.reasons))
-        return {"result": ChatReply(denied=decision.reasons)}
+
+        shown = {arrow for fact in facts for arrow in fact.arrows}
+        known = [
+            not mark.dest
+            or (mark.orig, mark.dest) in shown
+            or any(is_possible(board, mark.orig, mark.dest) for board in boards)
+            for mark in drawn
+        ]
+        drawing = self._guard.drawing(drawn, known)
+        if not drawing.allow:
+            log.info("Policy left out a drawing: %s", " ".join(drawing.reasons))
+            return {"result": ChatReply(reply=text, marks_denied=drawing.reasons)}
+        marks = [Mark(orig=mark.orig, dest=mark.dest, source="tutor") for mark in drawn]
+        return {"result": ChatReply(reply=text, marks=marks)}
 
 
 def _given(state: State) -> list[Fact]:
     """Every fact the agent is given before it looks anything up."""
     panels = state["sheet"].panels.values()
-    return [fact for facts in panels for fact in facts] + state["about_question"]
+    return (
+        [fact for facts in panels for fact in facts]
+        + state["about_question"]
+        + state["about_marks"]
+    )
 
 
 def _is_line(moves: Any) -> bool:

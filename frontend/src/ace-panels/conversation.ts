@@ -1,6 +1,7 @@
 /** The conversation with the tutor. Nothing here knows about the board. */
 
 import type { Fact } from "./facts";
+import type { Mark } from "./marks";
 
 export interface ChatReply {
   reply: string | null;
@@ -10,6 +11,10 @@ export interface ChatReply {
   denied: string[] | null;
   /** What Stockfish said about the line it was asked to check. */
   looked_up: Fact[];
+  /** What the tutor draws on the board. */
+  marks: Mark[];
+  /** The policy's reasons for leaving out the drawing. */
+  marks_denied: string[] | null;
 }
 
 /** An earlier question and its reply, as the backend wants them. */
@@ -34,6 +39,7 @@ export type Ask = (
   history: string[],
   question: string,
   turns: Turn[],
+  marks: Mark[],
 ) => Promise<ChatReply>;
 
 export const MAX_QUESTION = 1000;

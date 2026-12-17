@@ -1,7 +1,29 @@
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import {
+  type CSSProperties,
+  Fragment,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { type Commentary, type Group, type PanelResult } from "./commentary";
+import { Divider } from "./Divider";
 import { type Fact, type FactSheet, GROUPS } from "./facts";
-import { type Highlight, highlightFor, type Pointed } from "./highlight";
+import {
+  HEIGHT,
+  type Layout,
+  setHeight,
+  setShare,
+  SHARE,
+  share,
+  show,
+  shownGroups,
+  shownIn,
+  width,
+} from "./layout";
+import { type Mark, marksOf, type Pointed, pointedMarks } from "./marks";
+import { PanelsMenu } from "./PanelsMenu";
 import "./panels.css";
 
 const title = (name: string) => name[0]!.toUpperCase() + name.slice(1);
@@ -10,31 +32,59 @@ interface Props {
   sheet: FactSheet | null;
   factsError: string | null;
   commentary: Commentary;
-  /** Runs all groups, or asks again for one. */
+  layout: Layout;
+  onLayout: (layout: Layout) => void;
+  /** Runs the groups on show, or asks again for one. */
   onAnalyze: (group?: Group) => void;
   /** Told what the panel or fact under the pointer, or with the focus, is about. */
-  onHighlight: (highlight: Highlight | null) => void;
+  onPoint: (marks: Mark[]) => void;
+  /** The texts of the facts whose marks stay on the board. */
+  pinned: string[];
+  onPin: (text: string, marks: Mark[]) => void;
   /** Shown next to the Analyze button, such as the model's name. */
   children?: ReactNode;
 }
 
 /** The nine ACE panels. Shows whatever facts and commentary it is given. */
-export function AcePanels({ sheet, factsError, commentary, onAnalyze, onHighlight, children }: Props) {
+export function AcePanels(props: Props) {
+  const { sheet, factsError, commentary, layout, onLayout, onAnalyze, onPoint, children } = props;
   const { results, running, error } = commentary;
   const [hovered, setHovered] = useState<Pointed | null>(null);
   const [focused, setFocused] = useState<Pointed | null>(null);
-  const highlight = useMemo(
-    () => highlightFor(hovered ?? focused, sheet?.panels ?? {}, results),
+  const menu = useRef<{ focus: () => void }>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  /** The panel that fills the frame, and the height the frame had before. */
+  const [large, setLarge] = useState<{ panel: string; height: number } | null>(null);
+  const marks = useMemo(
+    () => pointedMarks(hovered ?? focused, sheet?.panels ?? {}, results),
     [hovered, focused, sheet, results],
   );
-  useEffect(() => onHighlight(highlight), [highlight, onHighlight]);
+  useEffect(() => onPoint(marks), [marks, onPoint]);
+  const groups = shownGroups(layout);
+  // Hiding the panel from the menu also ends this.
+  const maximized = large && !layout.hidden.includes(large.panel) ? large : null;
+  const inFrame = (group: Group) =>
+    shownIn(layout, group).filter((name) => !maximized || name === maximized.panel);
+  const pointAt = (name: string, target: EventTarget): Pointed => ({
+    panel: name,
+    fact: (target as HTMLElement).closest<HTMLElement>("[data-fact]")?.dataset.fact,
+  });
   const analyzed = Object.values(results).some((result) => result.section);
   // A blocked panel is finished: only Refresh asks the model for something new.
-  const missing = GROUPS.some((group) =>
-    group.panels.some((name) => !results[name]?.section && !results[name]?.denied),
+  const missing = GROUPS.some(
+    (group) =>
+      groups.includes(group.id) &&
+      group.panels.some((name) => !results[name]?.section && !results[name]?.denied),
   );
   return (
-    <section className="ace" aria-label="ACE panels" aria-busy={sheet?.engine === "pending"}>
+    <section
+      className="ace"
+      aria-label="ACE panels"
+      aria-busy={sheet?.engine === "pending"}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setLarge(null);
+      }}
+    >
       <div className="ace-bar">
         <button
           type="button"
@@ -42,8 +92,13 @@ export function AcePanels({ sheet, factsError, commentary, onAnalyze, onHighligh
           disabled={running.length > 0 || !missing}
           onClick={() => onAnalyze()}
         >
-          {running.length ? "Analyzing…" : missing ? "Analyze position" : "Analyzed"}
+          {running.length
+            ? "Analyzing…"
+            : missing || !groups.length
+              ? "Analyze position"
+              : "Analyzed"}
         </button>
+        <PanelsMenu layout={layout} onLayout={onLayout} ref={menu} />
         {children}
         {sheet?.engine === "pending" && !factsError && (
           <span className="ace-pending">Stockfish is thinking…</span>
@@ -69,70 +124,197 @@ export function AcePanels({ sheet, factsError, commentary, onAnalyze, onHighligh
           AI commentary can be wrong. Check it against the facts in each panel.
         </p>
       )}
-      {GROUPS.map((group) => {
-        const busy = running.includes(group.id);
-        const asked = group.panels.some((name) => results[name]);
-        return (
-          <div key={group.id} className="ace-group" aria-busy={busy}>
-            <h2>
-              {group.name}
-              {busy && <span className="ace-pending">Writing…</span>}
-              {asked && !busy && (
-                <button
-                  type="button"
-                  className="quiet"
-                  aria-label={`Refresh ${group.name}`}
-                  title="Ask the model again (uses one request)"
-                  onClick={() => onAnalyze(group.id)}
-                >
-                  ↻ Refresh
-                </button>
-              )}
-            </h2>
-            <div className="ace-row">
-              {group.panels.map((name) => (
-                <article
-                  key={name}
-                  className="ace-panel"
-                  aria-labelledby={`panel-${name}`}
-                  onMouseOver={(event) => {
-                    const on = (event.target as HTMLElement).closest<HTMLElement>("[data-fact]");
-                    const fact = on?.dataset.fact;
-                    setHovered((now) =>
-                      now?.panel === name && now.fact === fact ? now : { panel: name, fact },
-                    );
-                  }}
-                  onMouseLeave={() => setHovered(null)}
-                  onFocus={() => setFocused({ panel: name })}
-                  onBlur={() => setFocused(null)}
-                >
-                  <h3 id={`panel-${name}`}>{title(name)}</h3>
-                  <div
-                    className="ace-scroll"
-                    tabIndex={0}
-                    role="group"
-                    aria-labelledby={`panel-${name}`}
+      {!groups.length && (
+        <p className="ace-warning">Every panel is hidden. Choose some under Panels.</p>
+      )}
+      <div
+        ref={frame}
+        className={maximized ? "ace-frame maximized" : "ace-frame"}
+        style={maximized ? ({ "--frame": `${maximized.height}px` } as CSSProperties) : undefined}
+      >
+        {GROUPS.filter((group) => inFrame(group.id).length > 0).map((group) => {
+          const shown = inFrame(group.id);
+          const height = layout.heights[group.id];
+          const sizes = {
+            "--columns": shown.map((name) => `minmax(0, ${width(layout, name)}fr)`).join(" auto "),
+            ...(height && { "--height": `${height}px` }),
+          } as CSSProperties;
+          const busy = running.includes(group.id);
+          const asked = group.panels.some((name) => results[name]);
+          return (
+            <div key={group.id} className="ace-group" aria-busy={busy}>
+              <h2>
+                {group.name}
+                {busy && <span className="ace-pending">Writing…</span>}
+                {asked && !busy && (
+                  <button
+                    type="button"
+                    className="quiet"
+                    aria-label={`Refresh ${group.name}`}
+                    title="Ask the model again (uses one request)"
+                    onClick={() => onAnalyze(group.id)}
                   >
-                    <PanelBody facts={sheet?.panels[name] ?? []} result={results[name]} />
-                  </div>
-                </article>
-              ))}
+                    ↻ Refresh
+                  </button>
+                )}
+              </h2>
+              <div className="ace-row" style={sizes}>
+                {shown.map((name, index) => (
+                  <Fragment key={name}>
+                    {index > 0 && (
+                      <Divider
+                        between="columns"
+                        label={`Width of ${title(shown[index - 1]!)} and ${title(name)}`}
+                        value={share(layout, shown[index - 1]!, name)}
+                        {...SHARE}
+                        step={5}
+                        perPixel={(divider) => {
+                          const beside = [
+                            divider.previousElementSibling,
+                            divider.nextElementSibling,
+                          ];
+                          const both = beside.reduce((sum, panel) => sum + panel!.clientWidth, 0);
+                          return 100 / Math.max(1, both);
+                        }}
+                        onChange={(percent) =>
+                          onLayout(setShare(layout, shown[index - 1]!, name, percent))
+                        }
+                        onReset={() =>
+                          onLayout(setShare(layout, shown[index - 1]!, name, SHARE.usual))
+                        }
+                      />
+                    )}
+                    <article
+                      className="ace-panel"
+                      aria-labelledby={`panel-${name}`}
+                      onMouseOver={(event) => {
+                        const next = pointAt(name, event.target);
+                        setHovered((now) =>
+                          now?.panel === name && now.fact === next.fact ? now : next,
+                        );
+                      }}
+                      onMouseLeave={() => setHovered(null)}
+                      onFocus={(event) => setFocused(pointAt(name, event.target))}
+                      onBlur={() => setFocused(null)}
+                    >
+                      <div className="ace-head">
+                        <h3 id={`panel-${name}`}>{title(name)}</h3>
+                        <button
+                          type="button"
+                          className="quiet"
+                          aria-label={`${maximized ? "Restore" : "Maximize"} ${title(name)}`}
+                          title={maximized ? "Restore (Esc)" : "Maximize"}
+                          onClick={() =>
+                            setLarge(
+                              maximized
+                                ? null
+                                : { panel: name, height: frame.current!.offsetHeight },
+                            )
+                          }
+                        >
+                          {maximized ? <RestoreIcon /> : <MaximizeIcon />}
+                        </button>
+                        <button
+                          type="button"
+                          className="quiet"
+                          aria-label={`Hide ${title(name)}`}
+                          title="Hide. Bring it back under Panels."
+                          onClick={() => {
+                            onLayout(show(layout, [name], false));
+                            setLarge(null);
+                            setHovered(null);
+                            menu.current?.focus();
+                          }}
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      <div
+                        className="ace-scroll"
+                        tabIndex={0}
+                        role="group"
+                        aria-labelledby={`panel-${name}`}
+                      >
+                        <PanelBody
+                          facts={sheet?.panels[name] ?? []}
+                          result={results[name]}
+                          pinned={props.pinned}
+                          onPin={props.onPin}
+                        />
+                      </div>
+                    </article>
+                  </Fragment>
+                ))}
+              </div>
+              {!maximized && (
+                <Divider
+                  between="rows"
+                  label={`Height of ${group.name}`}
+                  value={height ?? HEIGHT.usual}
+                  min={HEIGHT.min}
+                  max={HEIGHT.max}
+                  step={16}
+                  perPixel={() => 1}
+                  onChange={(pixels) => onLayout(setHeight(layout, group.id, pixels))}
+                  onReset={() => {
+                    const { [group.id]: _, ...heights } = layout.heights;
+                    onLayout({ ...layout, heights });
+                  }}
+                />
+              )}
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </section>
   );
 }
 
-function PanelBody({ facts, result }: { facts: Fact[]; result: PanelResult | undefined }) {
+const icon = { width: 11, height: 11, viewBox: "0 0 12 12", fill: "none", stroke: "currentColor" };
+
+function MaximizeIcon() {
+  return (
+    <svg {...icon} strokeWidth="1.5" aria-hidden="true">
+      <rect x="1" y="1" width="10" height="10" />
+    </svg>
+  );
+}
+
+function RestoreIcon() {
+  return (
+    <svg {...icon} strokeWidth="1.5" aria-hidden="true">
+      <path d="M3.5 3.5V1H11v7.5H8.5M1 3.5h7.5V11H1z" />
+    </svg>
+  );
+}
+
+interface BodyProps extends Pick<Props, "pinned" | "onPin"> {
+  facts: Fact[];
+  result: PanelResult | undefined;
+}
+
+function PanelBody({ facts, result, pinned, onPin }: BodyProps) {
   const list = (
     <ul className="ace-facts">
-      {facts.map((fact) => (
-        <li key={fact.id} data-fact={fact.id}>
-          {fact.text}
-        </li>
-      ))}
+      {facts.map((fact) => {
+        const marks = marksOf([fact]);
+        return (
+          <li key={fact.id} data-fact={fact.id}>
+            {marks.length ? (
+              <button
+                type="button"
+                aria-pressed={pinned.includes(fact.text)}
+                title="Keep this fact's marks on the board"
+                onClick={() => onPin(fact.text, marks)}
+              >
+                {fact.text}
+              </button>
+            ) : (
+              fact.text
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
   const section = result?.section;
@@ -150,25 +332,29 @@ function PanelBody({ facts, result }: { facts: Fact[]; result: PanelResult | und
             </ul>
           </div>
         )}
+        {facts.length > 0 && <span className="ace-label">Facts</span>}
         {list}
       </>
     );
   }
   return (
     <>
-      <p className="ace-summary">{section.summary}</p>
-      {section.points.length > 0 && (
-        <ul className="ace-points">
-          {section.points.map((point, index) => (
-            <li key={index}>{point.text}</li>
-          ))}
-        </ul>
-      )}
-      {section.lines.map((line, index) => (
-        <p key={index} className="ace-line">
-          {line.join(" ")}
-        </p>
-      ))}
+      <div className="ace-ai">
+        <span className="ace-label">AI</span>
+        <p className="ace-summary">{section.summary}</p>
+        {section.points.length > 0 && (
+          <ul className="ace-points">
+            {section.points.map((point, index) => (
+              <li key={index}>{point.text}</li>
+            ))}
+          </ul>
+        )}
+        {section.lines.map((line, index) => (
+          <p key={index} className="ace-line">
+            {line.join(" ")}
+          </p>
+        ))}
+      </div>
       <details>
         <summary>Facts ({facts.length})</summary>
         {list}

@@ -65,12 +65,14 @@ def call(*lines: list[str], name: str = "analyze_line") -> AIMessage:
     return AIMessage("", tool_calls=calls)
 
 
-def chat(model, guard, question="What should I do?", board=START, turns=(), engine=None):
+def chat(model, guard, question="What should I do?", board=START, turns=(), engine=None, marks=()):
     async def work():
         cache, chosen = Cache(None), engine or FakeEngine()
         analysis = Analysis(chosen, cache, guard, lambda _: model)
         talk = Chat(chosen, guard, analysis, lambda _: model)
-        return await talk.ask(board, [], question, list(turns), settings().connection())
+        return await talk.ask(
+            board, [], question, list(turns), settings().connection(), list(marks)
+        )
 
     return asyncio.run(work())
 
@@ -340,6 +342,8 @@ def test_chat_over_http(guard):
             "error": None,
             "denied": None,
             "looked_up": [],
+            "marks": [],
+            "marks_denied": None,
         }
         turn = {"fen": START.fen(), "question": "?", "reply": "!"}
         for bad in ({"question": ""}, {"question": "x" * 1001}, {"turns": [turn] * 7}):

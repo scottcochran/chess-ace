@@ -44,6 +44,7 @@ def chat_prompt(
     board: chess.Board,
     facts: dict[str, list[Fact]],
     about_question: list[Fact],
+    about_marks: list[Fact],
     commentary: dict[str, Section],
 ) -> str:
     """Everything the chat agent knows about the position on the board."""
@@ -54,7 +55,11 @@ def chat_prompt(
             for name, section in commentary.items()
         )
         parts.append(f"Commentary the player has seen. It may be wrong; facts win:\n{listed}")
-    if about_question:
-        listed = "\n".join(f"{fact.id}: {fact.text}" for fact in about_question)
-        parts.append(f"Facts about the moves named in the question:\n{listed}")
+    for heading, facts_about in (
+        ("Facts about the moves named in the question", about_question),
+        ("Marks on the board now", about_marks),
+    ):
+        if facts_about:
+            listed = "\n".join(f"{fact.id}: {fact.text}" for fact in facts_about)
+            parts.append(f"{heading}:\n{listed}")
     return "\n\n".join(parts)

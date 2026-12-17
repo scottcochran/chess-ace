@@ -373,6 +373,206 @@
       "allow": false,
       "reason": "empty",
       "input": {}
+    },
+    {
+      "agent": "chat",
+      "name": "possible marks",
+      "check": "marks",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "marks": [
+          {
+            "text": "f3-e5",
+            "valid": true,
+            "known": true
+          },
+          {
+            "text": "e5",
+            "valid": true,
+            "known": true
+          }
+        ]
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "six marks",
+      "check": "marks",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "marks": [
+          {
+            "text": "f3-e5",
+            "valid": true,
+            "known": true
+          },
+          {
+            "text": "f3-e5",
+            "valid": true,
+            "known": true
+          },
+          {
+            "text": "f3-e5",
+            "valid": true,
+            "known": true
+          },
+          {
+            "text": "f3-e5",
+            "valid": true,
+            "known": true
+          },
+          {
+            "text": "f3-e5",
+            "valid": true,
+            "known": true
+          },
+          {
+            "text": "f3-e5",
+            "valid": true,
+            "known": true
+          }
+        ]
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "seven marks",
+      "check": "marks",
+      "allow": false,
+      "reason": "more than allowed",
+      "input": {
+        "marks": [
+          {
+            "text": "f3-e5",
+            "valid": true,
+            "known": true
+          },
+          {
+            "text": "f3-e5",
+            "valid": true,
+            "known": true
+          },
+          {
+            "text": "f3-e5",
+            "valid": true,
+            "known": true
+          },
+          {
+            "text": "f3-e5",
+            "valid": true,
+            "known": true
+          },
+          {
+            "text": "f3-e5",
+            "valid": true,
+            "known": true
+          },
+          {
+            "text": "f3-e5",
+            "valid": true,
+            "known": true
+          },
+          {
+            "text": "f3-e5",
+            "valid": true,
+            "known": true
+          }
+        ]
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "impossible arrow",
+      "check": "marks",
+      "allow": false,
+      "reason": "f5-f7",
+      "input": {
+        "marks": [
+          {
+            "text": "f3-e5",
+            "valid": true,
+            "known": true
+          },
+          {
+            "text": "f5-f7",
+            "valid": true,
+            "known": false
+          }
+        ]
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "not a square",
+      "check": "marks",
+      "allow": false,
+      "reason": "z9",
+      "input": {
+        "marks": [
+          {
+            "text": "z9",
+            "valid": false,
+            "known": true
+          }
+        ]
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "mark not checked",
+      "check": "marks",
+      "allow": false,
+      "reason": "f5-f7",
+      "input": {
+        "marks": [
+          {
+            "text": "f5-f7",
+            "valid": true
+          }
+        ]
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "mark not read",
+      "check": "marks",
+      "allow": false,
+      "reason": "z9",
+      "input": {
+        "marks": [
+          {
+            "text": "z9",
+            "known": true
+          }
+        ]
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "missing marks",
+      "check": "marks",
+      "allow": false,
+      "reason": "more than allowed",
+      "input": {}
+    },
+    {
+      "agent": "chat",
+      "name": "a fact about a mark",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "board.1"
+        ],
+        "tools": [
+          "analyze_line"
+        ]
+      }
     }
   ]
 }

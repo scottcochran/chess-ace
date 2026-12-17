@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { type Analyze, Commentator, readEvents, type Results, untouched } from "./commentary";
+import { type Analyze, Commentator, readEvents, type Results, groupsDue, ALL_GROUPS } from "./commentary";
 
 const result = (summary: string) => ({
   section: { summary, points: [], lines: [], squares: [] },
@@ -78,11 +78,12 @@ it("analyzes automatically only where nothing was tried", async () => {
     () => new Promise((_, reject) => (fail = reject)),
     () => {},
   );
-  expect(untouched(commentator.get("a"))).toBe(true);
+  expect(groupsDue(commentator.get("a"), ["mpt", "tps"])).toEqual(["mpt", "tps"]);
   const work = commentator.run("a", []);
-  expect([commentator.busy, untouched(commentator.get("a"))]).toEqual([true, false]);
+  expect([commentator.busy, groupsDue(commentator.get("a"), ALL_GROUPS)]).toEqual([true, []]);
   fail(new Error("Limit reached."));
   await work;
-  expect([commentator.busy, untouched(commentator.get("a"))]).toEqual([false, false]);
-  expect(untouched(commentator.get("b"))).toBe(true);
+  expect([commentator.busy, groupsDue(commentator.get("a"), ALL_GROUPS)]).toEqual([false, []]);
+  const some = { results: { time: result("Done") }, running: ["cca" as const], error: null };
+  expect(groupsDue(some, ALL_GROUPS)).toEqual(["tps"]);
 });

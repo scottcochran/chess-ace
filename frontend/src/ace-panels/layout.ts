@@ -1,0 +1,85 @@
+/** Which panels are shown, and how big. Nothing here knows about the page. */
+
+import type { Group } from "./commentary";
+import { GROUPS } from "./facts";
+
+export interface Layout {
+  hidden: string[];
+  /** Each panel's width, compared with the others in its row. The usual width is 1. */
+  widths: Record<string, number>;
+  /** Pixels. Missing rows have the usual height. */
+  heights: Partial<Record<Group, number>>;
+}
+
+export const USUAL: Layout = { hidden: [], widths: {}, heights: {} };
+export const HEIGHT = { min: 64, usual: 160, max: 800 };
+/** How much of two neighbours' shared width the left one can have, in percent. */
+export const SHARE = { min: 20, usual: 50, max: 80 };
+
+const PANELS: string[] = GROUPS.flatMap((group) => [...group.panels]);
+const clamp = (value: number, { min, max }: { min: number; max: number }) =>
+  Math.min(max, Math.max(min, value));
+
+export function shownIn(layout: Layout, group: Group): string[] {
+  const { panels } = GROUPS.find(({ id }) => id === group)!;
+  return panels.filter((name) => !layout.hidden.includes(name));
+}
+
+/** The categories with at least one panel on show. */
+export function shownGroups(layout: Layout): Group[] {
+  return GROUPS.map(({ id }) => id).filter((id) => shownIn(layout, id).length > 0);
+}
+
+export function show(layout: Layout, names: readonly string[], shown: boolean): Layout {
+  const others = layout.hidden.filter((name) => !names.includes(name));
+  return { ...layout, hidden: shown ? others : [...others, ...names] };
+}
+
+export const width = (layout: Layout, name: string) => layout.widths[name] ?? 1;
+
+export function share(layout: Layout, left: string, right: string): number {
+  return Math.round((100 * width(layout, left)) / (width(layout, left) + width(layout, right)));
+}
+
+/** Gives the left panel a share of the two panels' width. The rest of the row stays put. */
+export function setShare(layout: Layout, left: string, right: string, percent: number): Layout {
+  const both = width(layout, left) + width(layout, right);
+  const part = (both * clamp(percent, SHARE)) / 100;
+  return { ...layout, widths: { ...layout.widths, [left]: part, [right]: both - part } };
+}
+
+export function setHeight(layout: Layout, group: Group, pixels: number): Layout {
+  return { ...layout, heights: { ...layout.heights, [group]: Math.round(clamp(pixels, HEIGHT)) } };
+}
+
+/** Reads a saved layout, ignoring anything that does not make sense. */
+export function readLayout(saved: string | null): Layout {
+  let data: Partial<Record<keyof Layout, unknown>> | null;
+  try {
+    data = JSON.parse(saved ?? "null");
+  } catch {
+    return USUAL;
+  }
+  if (!data || typeof data !== "object") return USUAL;
+  const numbers = (from: unknown, names: string[], range: { min: number; max: number }) =>
+    Object.fromEntries(
+      Object.entries(from && typeof from === "object" ? from : {}).filter(
+        ([name, value]) =>
+          names.includes(name) &&
+          typeof value === "number" &&
+          value >= range.min &&
+          value <= range.max,
+      ),
+    );
+  return {
+    hidden: Array.isArray(data.hidden)
+      ? PANELS.filter((n) => (data.hidden as unknown[]).includes(n))
+      : [],
+    widths: numbers(data.widths, PANELS, { min: 0.05, max: 3 }),
+    heights: numbers(
+      data.heights,
+      GROUPS.map(({ id }) => id),
+      HEIGHT,
+    ),
+  };
+}

@@ -32,6 +32,8 @@ decision(agent, "pre") := data.ace.agents[agent].pre
 
 decision(agent, "post") := data.ace.agents[agent].post
 
+decision(agent, "marks") := data.ace.agents[agent].marks
+
 as_expected(found, case) if {
 	case.allow
 	found.allow == true

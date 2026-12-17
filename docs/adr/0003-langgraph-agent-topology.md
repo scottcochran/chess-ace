@@ -30,6 +30,7 @@ facts -> 9 pre-checks -> MPT call -> 9 post-checks -> panels
 facts -> pre-check -> ask -> (analyze_line -> answer) -> post-check -> reply
 ```
 
+- Chat also sees and draws marks on the board ([ADR 10](0010-marks-shared-with-chat.md)).
 - The graph has no path back to the tool, so a second lookup is impossible rather than only forbidden.
 - What Stockfish said about the line is shown under the reply, even if the reply is blocked.
 - Code also works out whether the moves named in a question can be played and, where one reason is clear, why not. Without that, the model guessed the reason and got it wrong.

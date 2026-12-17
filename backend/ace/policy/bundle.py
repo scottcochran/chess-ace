@@ -13,10 +13,15 @@ BUNDLE = ROOT / "build" / "bundle.tar.gz"
 LEFT_OUT = ("cases", "tests")
 
 
+def checks(agent: str) -> tuple[str, ...]:
+    """What an agent's policy decides. Only chat draws on the board."""
+    return ("pre", "post", "marks") if agent == "chat" else ("pre", "post")
+
+
 def entrypoints(sources: Path = SOURCES) -> list[str]:
-    """Two decisions for each agent: before and after its model call."""
+    """Each agent's decisions: before and after its model call, and on drawings."""
     agents = sorted(path.stem for path in (sources / "agents").glob("*.rego"))
-    return [f"ace/agents/{agent}/{check}" for agent in agents for check in ("pre", "post")]
+    return [f"ace/agents/{agent}/{check}" for agent in agents for check in checks(agent)]
 
 
 def revision(sources: Path = SOURCES) -> str:

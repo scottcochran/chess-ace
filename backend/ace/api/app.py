@@ -15,6 +15,7 @@ from ace.api.security import LocalOnly
 from ace.cache import Cache
 from ace.engine import Engine
 from ace.errors import AceError
+from ace.facts.marks import MAX_SHOWN, Mark
 from ace.facts.models import FactSheet
 from ace.facts.service import fact_sheet
 from ace.games.lichess import LichessClient
@@ -81,6 +82,8 @@ class ChatRequest(BaseModel):
     history: list[str] = Field(default_factory=list, max_length=6)
     question: str = Field(min_length=1, max_length=1000)
     turns: list[ChatTurn] = Field(default_factory=list, max_length=6)
+    marks: list[Mark] = Field(default_factory=list, max_length=MAX_SHOWN)
+    """Squares and arrows on the board now."""
 
 
 class ChoiceRequest(BaseModel):
@@ -163,7 +166,9 @@ async def chat(body: ChatRequest, request: Request) -> ChatReply:
     history = [parse_fen(fen) for fen in body.history]
     turns = [Turn(parse_fen(turn.fen).fen(), turn.question, turn.reply) for turn in body.turns]
     connection = request.app.state.settings.connection()
-    return await request.app.state.chat.ask(board, history, body.question, turns, connection)
+    return await request.app.state.chat.ask(
+        board, history, body.question, turns, connection, body.marks
+    )
 
 
 @router.get("/settings")

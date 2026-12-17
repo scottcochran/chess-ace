@@ -6,7 +6,7 @@ const entry = (id: number, reply: string | null): Entry => ({
   fen: `fen ${id}`,
   place: "",
   question: `q${id}`,
-  answer: { reply, error: reply ? null : "Failed.", denied: null, looked_up: [] },
+  answer: { reply, error: reply ? null : "Failed.", denied: null, looked_up: [], marks: [], marks_denied: null },
 });
 
 it("sends only answered questions, the latest six, oldest first", () => {

@@ -46,7 +46,7 @@ policies/
 
 - `opa build` compiles the folder into one `bundle.tar.gz` holding `policy.wasm`, `data.json`, the Rego source and a manifest. The `cases` and `tests` folders are left out.
 - `uv run ace-policies` checks and tests the policies, then builds the bundle. It stops if a test fails.
-- Each agent has two entrypoints, `pre` and `post`, so the bundle has 20.
+- Each agent has two entrypoints, `pre` and `post`. Chat has a third, `marks`, for its drawings ([ADR 10](0010-marks-shared-with-chat.md)), so the bundle has 21.
 - The build sets the bundle's revision to a hash of the policy and data files. That revision is the policy version in the [cache key](0006-analysis-trigger-and-cache.md).
 - The bundle is a build output and is not committed to git.
 
@@ -57,7 +57,7 @@ opa build -t wasm \
   -o build/bundle.tar.gz policies
 ```
 
-The real build script lists all 20 entrypoints.
+The real build script lists all 21 entrypoints.
 
 ### Evaluation
 

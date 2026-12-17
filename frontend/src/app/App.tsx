@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AcePanels } from "../ace-panels/AcePanels";
 import { Chat } from "../ace-panels/Chat";
-import { Commentator, untouched } from "../ace-panels/commentary";
+import { Commentator, type Group, groupsDue } from "../ace-panels/commentary";
 import { FactLoader, type FactSheet } from "../ace-panels/facts";
-import type { Highlight } from "../ace-panels/highlight";
+import { readLayout, shownGroups } from "../ace-panels/layout";
+import { allKept, type Kept, type Mark, NOTHING_KEPT, unique } from "../ace-panels/marks";
 import { Board } from "../board/Board";
 import { annotated } from "./annotate";
-import { api, type GameSummary, type Position, type Settings } from "./api";
+import { api, type Position, type Settings } from "./api";
 import { detect, download, readText } from "./files";
+import { type Choice, FilesPage } from "./FilesPage";
 import { MoveList } from "./MoveList";
 import { SettingsDialog } from "./SettingsDialog";
 import { addMove, childByMove, emptyGame, type Game, header, history, lineEnd, place } from "./tree";
@@ -21,18 +23,23 @@ interface Session {
   unsaved: boolean;
 }
 
-interface Choice {
-  pgn: string;
-  games: GameSummary[];
-  warnings: string[];
-}
-
 type Notice = { kind: "error" | "info"; lines: string[] } | null;
 
 /** How long to stay on a position before it is analyzed automatically. */
 const PAUSE_MS = 1500;
 
+const LAYOUT_KEY = "ace.layout";
+const FILES = "#files";
+
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+function stored(): string | null {
+  try {
+    return localStorage.getItem(LAYOUT_KEY);
+  } catch {
+    return null;
+  }
+}
 
 export function App() {
   const [session, setSession] = useState<Session>(() => ({
@@ -61,10 +68,14 @@ export function App() {
   const [choosing, setChoosing] = useState(false);
   // Never remembered between visits, because it spends requests.
   const [automatic, setAutomatic] = useState(false);
-  const [highlighting, setHighlighting] = useState(true);
-  const [highlight, setHighlight] = useState<Highlight | null>(null);
+  const [appMarks, setAppMarks] = useState(true);
+  const [pointed, setPointed] = useState<Mark[]>([]);
+  const [drawing, setDrawing] = useState(false);
+  /** Marks by position. Cleared when another game is loaded. */
+  const [kept, setKept] = useState<Record<string, Kept>>({});
+  const [layout, setLayout] = useState(() => readLayout(stored()));
+  const [onFiles, setOnFiles] = useState(() => location.hash === FILES);
   const [withAnalysis, setWithAnalysis] = useState(false);
-  const filePicker = useRef<HTMLInputElement>(null);
 
   const { game, current } = session;
   const node = game.nodes[current]!;
@@ -110,6 +121,8 @@ export function App() {
   const provider = settings?.providers.find((item) => item.id === settings.provider);
 
   const commentary = commentator.get(Commentator.key(node.fen, earlier));
+  const groups = shownGroups(layout);
+  const dueGroups = groupsDue(commentary, groups).join(" ");
   const due =
     automatic &&
     settings?.ready === true &&
@@ -117,15 +130,20 @@ export function App() {
     ready.outcome === null &&
     // One at a time, so stepping through a game never builds up a queue.
     !commentator.busy &&
-    untouched(commentary);
+    dueGroups !== "";
   useEffect(() => {
     if (!due) return;
     const timer = setTimeout(
-      () => void commentator.run(node.fen, before ? before.split("|") : []),
+      () =>
+        void commentator.run(
+          node.fen,
+          before ? before.split("|") : [],
+          dueGroups.split(" ") as Group[],
+        ),
       PAUSE_MS,
     );
     return () => clearTimeout(timer);
-  }, [due, commentator, node.fen, before]);
+  }, [due, dueGroups, commentator, node.fen, before]);
 
   const annotate = () =>
     annotated(
@@ -135,6 +153,40 @@ export function App() {
       settings?.model ?? "",
     );
   const analyzed = annotate().count;
+
+  const here = kept[node.fen] ?? NOTHING_KEPT;
+  const keep = (fen: string, change: (now: Kept) => Partial<Kept>) =>
+    setKept((all) => {
+      const now = all[fen] ?? NOTHING_KEPT;
+      return { ...all, [fen]: { ...now, ...change(now) } };
+    });
+  const onBoard = useMemo(() => allKept(here, appMarks), [here, appMarks]);
+  const fromApp = useMemo(
+    () =>
+      appMarks ? unique([...pointed, ...onBoard.filter((mark) => mark.source !== "player")]) : [],
+    [appMarks, pointed, onBoard],
+  );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+    } catch {
+      // Storage can be turned off. The layout then lasts until the page closes.
+    }
+  }, [layout]);
+
+  useEffect(() => {
+    const follow = () => setOnFiles(location.hash === FILES);
+    window.addEventListener("popstate", follow);
+    return () => window.removeEventListener("popstate", follow);
+  }, []);
+  const turnTo = (files: boolean) => {
+    if (files !== (location.hash === FILES)) {
+      window.history.pushState(null, "", files ? FILES : location.pathname);
+    }
+    setOnFiles(files);
+    window.scrollTo(0, 0);
+  };
 
   const goTo = useCallback(
     (id: number) => setSession((now) => (now.current === id ? now : { ...now, current: id })),
@@ -159,7 +211,8 @@ export function App() {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (target.closest("input, textarea, select, [role=dialog]")) return;
+      if (location.hash === FILES) return;
+      if (target.closest("input, textarea, select, details, [role=dialog], [role=separator]")) return;
       const where = keys[event.key as keyof typeof keys];
       if (!where) return;
       event.preventDefault();
@@ -199,8 +252,10 @@ export function App() {
 
   const open = (next: Game, warnings: string[]) => {
     setSession((now) => ({ key: now.key + 1, game: next, current: 0, unsaved: false }));
+    setKept({});
     setChoice(null);
     setInput("");
+    turnTo(false);
     setNotice(warnings.length ? { kind: "info", lines: warnings } : null);
   };
 
@@ -234,6 +289,7 @@ export function App() {
       if (loaded.game) {
         if (mayReplace()) open(loaded.game, loaded.warnings);
       } else {
+        turnTo(true);
         setChoice({ pgn: text, games: loaded.games, warnings: loaded.warnings });
       }
     });
@@ -261,6 +317,19 @@ export function App() {
   const named = header(game, "White") !== "?" || header(game, "Black") !== "?";
   const details = [header(game, "Event"), header(game, "Date")].filter((v) => !v.startsWith("?"));
 
+  const said = notice && (
+    <div className={`notice ${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}>
+      <div>
+        {notice.lines.map((line, index) => (
+          <p key={index}>{line}</p>
+        ))}
+      </div>
+      <button type="button" className="quiet" aria-label="Dismiss" onClick={() => setNotice(null)}>
+        ✕
+      </button>
+    </div>
+  );
+
   return (
     <div
       className="app"
@@ -273,8 +342,42 @@ export function App() {
     >
       <header>
         <h1>ACE Chess Tutor</h1>
+        {!onFiles && (
+          <button type="button" onClick={() => turnTo(true)}>
+            Load / Export
+          </button>
+        )}
       </header>
-      <main>
+      {onFiles && (
+        <FilesPage
+          fen={node.fen}
+          busy={busy}
+          input={input}
+          setInput={setInput}
+          choice={choice}
+          analyzed={analyzed}
+          withAnalysis={withAnalysis}
+          setWithAnalysis={setWithAnalysis}
+          load={load}
+          choose={choose}
+          copy={copy}
+          pgn={pgn}
+          onDownloadPgn={() =>
+            void run(async () => {
+              download("game.pgn", await pgn(), "application/x-chess-pgn");
+              setSession((now) => ({ ...now, unsaved: false }));
+            })
+          }
+          onNew={() => mayReplace() && open(emptyGame(), [])}
+          onCancelChoice={() => setChoice(null)}
+          onFileError={(error) => setNotice({ kind: "error", lines: [message(error)] })}
+          onBack={() => turnTo(false)}
+        >
+          {said}
+        </FilesPage>
+      )}
+      {/* Kept while hidden, so that the chat and its replies are not lost. */}
+      <main className="study" hidden={onFiles}>
         <section className="board-column" aria-label="Board">
           <Board
             fen={node.fen}
@@ -284,7 +387,10 @@ export function App() {
             dests={ready?.dests ?? null}
             promotions={ready?.promotions ?? []}
             lastMove={node.uci}
-            highlight={highlighting ? highlight : null}
+            drawn={here.player}
+            onDraw={(player) => keep(node.fen, () => ({ player }))}
+            marks={fromApp}
+            drawing={drawing}
             onMove={play}
           />
           <div className="controls">
@@ -300,6 +406,21 @@ export function App() {
             <button type="button" aria-label="End" title="End (End)" disabled={!node.children.length} onClick={() => step("end")}>
               ⏭
             </button>
+            <button
+              type="button"
+              aria-pressed={drawing}
+              title="Draw squares and arrows by dragging. With a mouse, you can also drag with the right button at any time."
+              onClick={() => setDrawing((on) => !on)}
+            >
+              Draw
+            </button>
+            <button
+              type="button"
+              disabled={!allKept(here, true).length}
+              onClick={() => keep(node.fen, () => NOTHING_KEPT)}
+            >
+              Clear marks
+            </button>
             <button type="button" onClick={() => setOrientation((o) => (o === "white" ? "black" : "white"))}>
               Flip board
             </button>
@@ -307,18 +428,7 @@ export function App() {
           <p className="status" role="status">
             {ready?.outcome ?? `${node.fen.split(" ")[1] === "b" ? "Black" : "White"} to move${ready?.check ? ", in check" : ""}`}
           </p>
-          {notice && (
-            <div className={`notice ${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}>
-              <div>
-                {notice.lines.map((line, index) => (
-                  <p key={index}>{line}</p>
-                ))}
-              </div>
-              <button type="button" className="quiet" aria-label="Dismiss" onClick={() => setNotice(null)}>
-                ✕
-              </button>
-            </div>
-          )}
+          {!onFiles && said}
 
           <Chat
             key={session.key}
@@ -326,114 +436,14 @@ export function App() {
             history={earlier}
             place={place(node)}
             ask={api.ask}
+            marks={onBoard}
+            drawnBy={appMarks ? (here.tutor?.entry ?? null) : null}
+            onDrawing={(fen, tutor) => {
+              if (tutor) setAppMarks(true);
+              keep(fen, () => ({ tutor }));
+            }}
             onKeyNeeded={settings && !settings.ready ? () => setChoosing(true) : null}
           />
-
-          {choice ? (
-            <div className="card">
-              <h3>Choose a game ({choice.games.length})</h3>
-              {choice.warnings.map((line) => (
-                <p key={line} className="hint">
-                  {line}
-                </p>
-              ))}
-              <ul className="choices">
-                {choice.games.map((item) => (
-                  <li key={item.index}>
-                    <button type="button" disabled={busy} onClick={() => void choose(item.index)}>
-                      <strong>
-                        {item.white} – {item.black}
-                      </strong>{" "}
-                      {item.result}
-                      <span className="hint">
-                        {[item.event, item.date].filter((v) => !v.startsWith("?")).join(", ")}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <button type="button" onClick={() => setChoice(null)}>
-                Cancel
-              </button>
-            </div>
-          ) : (
-            <form
-              className="card"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (input.trim()) void load(input);
-              }}
-            >
-              <label htmlFor="load">Load a FEN, PGN or Lichess game link</label>
-              <textarea
-                id="load"
-                rows={3}
-                value={input}
-                spellCheck={false}
-                placeholder="Paste here, or drop a file anywhere on the page"
-                onChange={(event) => setInput(event.target.value)}
-              />
-              <div className="row">
-                <button type="submit" className="primary" disabled={busy || !input.trim()}>
-                  {busy ? "Working…" : "Load"}
-                </button>
-                <button type="button" disabled={busy} onClick={() => filePicker.current?.click()}>
-                  Open file…
-                </button>
-                <button type="button" disabled={busy} onClick={() => mayReplace() && open(emptyGame(), [])}>
-                  New game
-                </button>
-                <input
-                  ref={filePicker}
-                  type="file"
-                  accept=".pgn,.fen,.txt"
-                  hidden
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    event.target.value = "";
-                    if (file) void readText(file).then(load, (e) => setNotice({ kind: "error", lines: [message(e)] }));
-                  }}
-                />
-              </div>
-            </form>
-          )}
-
-          <div className="card">
-            <h3>Export</h3>
-            <code className="fen">{node.fen}</code>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={withAnalysis}
-                onChange={(event) => setWithAnalysis(event.target.checked)}
-              />
-              Add AI analysis to the PGN as comments ({analyzed}{" "}
-              {analyzed === 1 ? "position" : "positions"} analyzed)
-            </label>
-            <div className="row">
-              <button type="button" disabled={busy} onClick={() => void copy("FEN", async () => node.fen, false)}>
-                Copy FEN
-              </button>
-              <button type="button" disabled={busy} onClick={() => download("position.fen", `${node.fen}\n`, "text/plain")}>
-                Download FEN
-              </button>
-              <button type="button" disabled={busy} onClick={() => void copy("PGN", pgn, true)}>
-                Copy PGN
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() =>
-                  void run(async () => {
-                    download("game.pgn", await pgn(), "application/x-chess-pgn");
-                    setSession((now) => ({ ...now, unsaved: false }));
-                  })
-                }
-              >
-                Download PGN
-              </button>
-            </div>
-          </div>
         </section>
 
         <section className="game-column" aria-label="Game">
@@ -452,11 +462,20 @@ export function App() {
             sheet={sheet}
             factsError={factsError}
             commentary={commentary}
-            onHighlight={setHighlight}
+            layout={layout}
+            onLayout={setLayout}
+            onPoint={setPointed}
+            pinned={Object.keys(here.pinned)}
+            onPin={(text, marks) =>
+              keep(node.fen, ({ pinned }) => {
+                const { [text]: had, ...others } = pinned;
+                return { pinned: had ? others : { ...pinned, [text]: marks } };
+              })
+            }
             onAnalyze={(group) =>
               settings && !settings.ready
                 ? setChoosing(true)
-                : void commentator.run(node.fen, earlier, group && [group], group !== undefined)
+                : void commentator.run(node.fen, earlier, group ? [group] : groups, group !== undefined)
             }
           >
             {settings && (
@@ -469,7 +488,7 @@ export function App() {
                     ? `${settings.model} on ${provider?.name}`
                     : `Finish setting up ${provider?.name} to use AI analysis`}
                 </span>
-                <label className="check">
+                <label className="option">
                   <input
                     type="checkbox"
                     checked={automatic}
@@ -480,17 +499,18 @@ export function App() {
                   />
                   Analyze every position
                 </label>
-                <label className="check">
+                <label className="option">
                   <input
                     type="checkbox"
-                    checked={highlighting}
-                    onChange={(event) => setHighlighting(event.target.checked)}
+                    checked={appMarks}
+                    onChange={(event) => setAppMarks(event.target.checked)}
                   />
                   Show on board
                 </label>
                 {automatic && (
                   <p className="hint wide" role="status">
-                    Each new position you stay on uses 3 model requests
+                    Each new position you stay on uses {groups.length} model{" "}
+                    {groups.length === 1 ? "request" : "requests"}
                     {provider?.cost === "paid" && ", which cost money"}. Saved positions use none.
                   </p>
                 )}

@@ -11,6 +11,7 @@ Every full analysis uses three model requests. Stepping through a game could tri
 
 - Facts update on every position change. They use no model requests.
 - AI analysis runs when the user presses **Analyze**.
+- Only categories with a panel on show are analyzed ([ADR 11](0011-page-layout-and-colours.md)).
 - An **Analyze every position** toggle is available and off by default. It warns about usage when turned on, waits for a pause in navigation, and runs one analysis at a time. It skips positions already analyzed, finished games and positions where an analysis failed. The setting is not remembered between visits.
 - Results for a position the user has left are kept, because they are already paid for.
 - SQLite stores two caches:

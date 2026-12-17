@@ -1,7 +1,30 @@
 import { Chessground } from "@lichess-org/chessground";
 import type { Api } from "@lichess-org/chessground/api";
+import type { DrawBrushes, DrawShape } from "@lichess-org/chessground/draw";
 import type { Key } from "@lichess-org/chessground/types";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+/** A square, or an arrow if it has a `dest`. The source sets the colour. */
+export interface BoardMark {
+  orig: string;
+  dest: string | null;
+  source: "player" | "facts" | "tutor";
+}
+
+// The player draws with the library's first brush, so that drawing the same
+// mark twice removes it. Its usual green would look like the tutor's.
+const PLAYER_BRUSH = "green";
+const BRUSHES = {
+  [PLAYER_BRUSH]: { key: "player", color: "#d96b00", opacity: 1, lineWidth: 10 },
+  facts: { key: "facts", color: "#1f5fb0", opacity: 1, lineWidth: 10 },
+  tutor: { key: "tutor", color: "#1c7f3f", opacity: 1, lineWidth: 10 },
+};
+
+const toShape = ({ orig, dest, source }: BoardMark): DrawShape => ({
+  orig: orig as Key,
+  dest: (dest ?? undefined) as Key | undefined,
+  brush: source === "player" ? PLAYER_BRUSH : source,
+});
 
 const PROMOTIONS = [
   ["q", "Queen"],
@@ -19,18 +42,25 @@ export interface BoardProps {
   dests: Record<string, string[]> | null;
   promotions: string[];
   lastMove: string | null;
-  highlight: { squares: string[]; arrows: [string, string][] } | null;
+  /** What the player has drawn. */
+  drawn: BoardMark[];
+  onDraw: (marks: BoardMark[]) => void;
+  /** Marks from the app, which the player cannot draw over or erase. */
+  marks: BoardMark[];
+  /** Whether a plain drag draws, for screens without a right button. */
+  drawing: boolean;
   /** Resolves to false if the move could not be played. */
   onMove: (uci: string) => Promise<boolean>;
 }
 
 export function Board(props: BoardProps) {
-  const { fen, orientation, turn, check, dests, lastMove, highlight } = props;
+  const { fen, orientation, turn, check, dests, lastMove, drawn, marks, drawing } = props;
   const element = useRef<HTMLDivElement>(null);
   const ground = useRef<Api | null>(null);
   const latest = useRef(props);
   latest.current = props;
   const [promoting, setPromoting] = useState<string | null>(null);
+  const [stroke, setStroke] = useState<BoardMark | null>(null);
 
   const sync = useCallback(() => {
     const now = latest.current;
@@ -45,6 +75,8 @@ export function Board(props: BoardProps) {
         color: now.dests ? now.turn : undefined,
         dests: new Map(Object.entries(now.dests ?? {})) as Map<Key, Key[]>,
       },
+      // Setting a position erases what is drawn, unless it is given again.
+      drawable: { shapes: now.drawn.map(toShape) },
     });
   }, []);
 
@@ -68,6 +100,14 @@ export function Board(props: BoardProps) {
           },
         },
       },
+      drawable: {
+        brushes: BRUSHES as unknown as DrawBrushes,
+        eraseOnMovablePieceClick: false,
+        onChange: (shapes) =>
+          latest.current.onDraw(
+            shapes.map(({ orig, dest }) => ({ orig, dest: dest ?? null, source: "player" })),
+          ),
+      },
       premovable: { enabled: false },
       animation: { duration: 150 },
     });
@@ -85,15 +125,22 @@ export function Board(props: BoardProps) {
   }, [fen, orientation, turn, check, dests, lastMove, sync]);
 
   useEffect(() => {
-    ground.current?.setAutoShapes([
-      ...(highlight?.squares ?? []).map((square) => ({ orig: square as Key, brush: "green" })),
-      ...(highlight?.arrows ?? []).map(([from, to]) => ({
-        orig: from as Key,
-        dest: to as Key,
-        brush: "blue",
-      })),
-    ]);
-  }, [highlight]);
+    ground.current?.setShapes(drawn.map(toShape));
+  }, [drawn]);
+
+  useEffect(() => {
+    ground.current?.setAutoShapes([...marks, ...(stroke ? [stroke] : [])].map(toShape));
+  }, [marks, stroke]);
+
+  const squareAt = (event: { clientX: number; clientY: number }) =>
+    ground.current?.getKeyAtDomPos([event.clientX, event.clientY]);
+
+  const finishStroke = () => {
+    if (!stroke) return;
+    const others = drawn.filter((m) => m.orig !== stroke.orig || m.dest !== stroke.dest);
+    props.onDraw(others.length < drawn.length ? others : [...drawn, stroke]);
+    setStroke(null);
+  };
 
   const cancel = () => {
     setPromoting(null);
@@ -103,6 +150,26 @@ export function Board(props: BoardProps) {
   return (
     <div className="board">
       <div ref={element} className="board-squares" />
+      {drawing && (
+        <div
+          className="board-draw"
+          onPointerDown={(event) => {
+            const orig = event.isPrimary ? squareAt(event) : undefined;
+            if (!orig) return;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            setStroke({ orig, dest: null, source: "player" });
+          }}
+          onPointerMove={(event) => {
+            if (!stroke) return;
+            const over = squareAt(event);
+            const dest = over && over !== stroke.orig ? over : null;
+            if (dest !== stroke.dest) setStroke({ ...stroke, dest });
+          }}
+          onPointerUp={finishStroke}
+          onPointerCancel={() => setStroke(null)}
+          onContextMenu={(event) => event.preventDefault()}
+        />
+      )}
       {promoting && (
         <div
           className="promotion"

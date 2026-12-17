@@ -20,6 +20,7 @@
     "line_moves": 12,
     "squares": 6,
     "reply_characters": 1500,
-    "lookups": 1
+    "lookups": 1,
+    "marks": 6
   }
 }
