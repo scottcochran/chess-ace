@@ -1,0 +1,137 @@
+# ACE Chess Tutor plan
+
+A local web app that applies the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, and a chat window answers questions.
+
+**Status:** planning. All nine ADRs are accepted, and no app code exists yet.
+
+## Requirements
+
+| # | Requirement | Decision | Phase |
+|---|---|---|---|
+| 1 | LangGraph agents | [ADR 3](docs/adr/0003-langgraph-agent-topology.md) | 3, 5 |
+| 2 | API key and model provider support | [ADR 4](docs/adr/0004-model-providers-and-keys.md) | 3, 6 |
+| 3 | Free model API by default. **Changed:** Mammouth is the default, and Groq is the free option | [ADR 4](docs/adr/0004-model-providers-and-keys.md) | 3 |
+| 4 | AI analysis windows for all nine ACE subcategories | [ADR 2](docs/adr/0002-engine-grounded-facts.md), [ADR 3](docs/adr/0003-langgraph-agent-topology.md), [ADR 6](docs/adr/0006-analysis-trigger-and-cache.md) | 2, 3 |
+| 5 | OPA policies for each agent | [ADR 5](docs/adr/0005-opa-policy-per-agent.md) | 4, 5 |
+| 6 | One chat window for questions | [ADR 3](docs/adr/0003-langgraph-agent-topology.md) | 5 |
+| 7 | ADRs and plan | [docs/adr](docs/adr/) and this file | Done |
+| 8 | Load and export FEN and PGN | [ADR 7](docs/adr/0007-fen-pgn-and-game-state.md) | 1 |
+| 9 | Ready for Lichess, with import by link | [ADR 9](docs/adr/0009-lichess-readiness.md) | 1, 7 |
+
+The app's form and licence are covered by [ADR 1](docs/adr/0001-local-web-app.md) and [ADR 8](docs/adr/0008-licensing.md).
+
+## Architecture
+
+```text
+React page (board, move list, 9 panels, chat, files, settings)
+   | REST + server-sent events, 127.0.0.1 only
+FastAPI
+   |- LangGraph: facts -> pre-checks -> 3 group calls -> post-checks -> panels
+   |- python-chess + Stockfish
+   |- OPA policy bundle (Wasm, evaluated in the backend)
+   '- SQLite cache
+```
+
+| Group | Panels | Model requests |
+|---|---|---|
+| MPT | Material, Position, Time | 1 |
+| CCA | Checks, Captures, Attacks | 1 |
+| TPS | Tactics, Plans, Strategies | 1 |
+| Chat | Chat window | 1 per question, or 2 with an engine lookup |
+
+## Project layout
+
+```text
+backend/
+  ace/{api,graph,agents,facts,providers,policy,games}/
+  tests/
+policies/{lib,agents}/
+frontend/src/{board,ace-panels,app}/
+docs/adr/
+```
+
+## Phases
+
+Each phase ends with something that works and can be tried.
+
+### 1. Board and files
+
+- [ ] Set up the backend, frontend and `LICENSE`
+- [ ] Board with legal moves, move list and variations
+- [ ] Load and export FEN and PGN
+- [ ] Import finished Lichess games by link
+
+**Done when** a PGN with comments and variations survives loading and exporting, and a finished Lichess game loads from its link.
+
+### 2. Facts
+
+- [ ] Install Stockfish (`brew install stockfish`) and manage it from the backend
+- [ ] Nine facts builders with fact IDs
+- [ ] Nine panels showing facts on every position change
+- [ ] Facts cache
+
+**Done when** a set of known test positions gives the expected facts in every panel.
+
+### 3. Agents
+
+- [ ] Test Mammouth with a real key: is the JSON reliable, and what does a position cost?
+- [ ] Provider settings for Mammouth and Groq, with safe key handling
+- [ ] Analysis graph with three grouped calls, and validation of every section
+- [ ] Analyze button, per-group refresh, AI text cache and limit messages
+
+**Done when** one click fills nine panels using exactly three model requests.
+
+AI text is for development use only until phase 4 adds the policies.
+
+### 4. Policies
+
+- [ ] Policy build script: one Wasm bundle, versioned by a hash of its sources
+- [ ] Wasm adapter in the backend, with load checks and an execution limit
+- [ ] Shared library and nine agent policies, each with tests
+- [ ] Checks before and after each call, with reasons shown in the panel
+
+**Done when** an illegal cited line is blocked with a reason, and removing the bundle blocks AI text while facts still show.
+
+### 5. Chat
+
+- [ ] Chat graph with position, facts and finished panels as context
+- [ ] `analyze_line` tool, limited to one use per question
+- [ ] Chat policy and tests
+
+**Done when** "What if I play Nf3?" gets an answer backed by an engine line.
+
+### 6. Settings and polish
+
+- [ ] Remaining provider presets and custom URLs
+- [ ] **Analyze every position** toggle
+- [ ] Board highlights when hovering over or focusing a panel, with an on/off toggle
+- [ ] Export AI analysis as PGN comments
+
+**Done when** switching from Mammouth to Ollama works without a restart.
+
+### 7. Lichess extension (later)
+
+Planned separately once the web app works. Start by checking Lichess's fair-play rules and terms.
+
+## Testing
+
+- **Backend:** `uv run pytest` with a fake model, so tests cost nothing. Covers facts, graph, cache, invalid JSON, limit errors, PGN round trips and Lichess import.
+- **Policies:** `opa test policies/`, with allow and deny cases for all ten policies. The same cases also run through the built Wasm bundle.
+- **Keys:** a test that a key never appears in logs, the cache, API responses or OPA input.
+- **Live check:** one full run each on Mammouth and Groq: load a PGN, analyze, ask a question, export.
+- **Browser:** panels, highlights, chat and the automatic toggle.
+
+## Not in the first version
+
+- Required-checklist toggles from the [tutor notes](Lichess%20ACE%20Tutor.md). These are a good next feature.
+- Help during live games
+- Accounts, hosting or a saved library of games
+- Chess variants
+
+## Open questions
+
+| Question | Settle by |
+|---|---|
+| Is Mammouth's JSON reliable enough with `gpt-6-luna`? | Start of phase 3 |
+| What are Groq's real free limits? Check the account's limits page | Phase 3 |
+| What do Lichess's rules say about extensions? | Before phase 7 |

@@ -1,0 +1,39 @@
+# 3. Run nine agents in three grouped model calls
+
+- **Status:** Accepted (2026-12-17)
+- **Date:** 2026-12-17
+
+## Context
+
+Each of the nine ACE subcategories needs its own analysis and policy. Nine model calls per position would be slower, cost more and use up free plans quickly.
+
+## Decision
+
+Build one LangGraph graph for analysis and one for chat.
+
+```text
+facts -> 9 pre-checks -> MPT call -> 9 post-checks -> panels
+                      -> CCA call ->
+                      -> TPS call ->
+```
+
+- An agent is a facts builder, a prompt section, an output schema and a policy.
+- Agents that pass their pre-check are combined into one call per group. The three calls run in parallel.
+- The reply is one JSON object with a section per agent. Each section has a summary, key points with fact IDs, cited lines of moves, and squares or arrows to highlight.
+- The backend validates each section separately, so one bad section does not discard the other two.
+- Prompts draw on the matching parts of the [ACE notes](../../Assess%20Calculate%20Evaluate%28ACE%29.md).
+- Refresh works per group.
+
+**Chat** is a tenth agent. It sees the current position, its facts and any finished panels. It has one read-only tool, `analyze_line`, which plays out a line and returns the engine's view. It may use the tool once per question. Its replies are checked before display, so they arrive whole.
+
+## Consequences
+
+- A full analysis makes 3 model requests. A chat question makes 1, or 2 if it uses the tool.
+- If a group call fails, its three panels show the error and keep their facts.
+- Agents in the same group share a prompt, so the model can see all three sets of facts. Separation between them is enforced on the output, through fact IDs, rather than by isolation.
+- With a model that doesn't support tool calls, chat still works but cannot look up new lines.
+
+## Alternatives
+
+- **Nine separate calls:** full isolation, at three times the requests.
+- **One call for everything:** fewest requests, but a single failure empties all nine panels.

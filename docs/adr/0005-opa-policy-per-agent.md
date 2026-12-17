@@ -1,0 +1,84 @@
+# 5. Give every agent its own OPA policy, bundled and evaluated as Wasm
+
+- **Status:** Accepted (2026-12-17)
+- **Date:** 2026-12-17
+
+## Context
+
+Each agent needs explicit rules about what it may use and what it may say. Keeping them outside the prompts and Python code makes them testable and easy to review.
+
+## Decision
+
+Write one Rego package per agent (nine plus chat) and a shared library. Compile them into a single OPA bundle containing a Wasm module, and evaluate it inside the backend. No OPA server runs.
+
+### Checks
+
+Each policy makes a decision at two points.
+
+| Check | Question |
+|---|---|
+| Before the call | Is this provider and model allowed? |
+| Before the call | Are the agent's facts and tools limited to its own? |
+| After the call | Does every cited line of moves play legally from this position? |
+| After the call | Does each key point cite one of this agent's fact IDs? |
+| After the call | Is the text within its length limits? |
+
+- Python works out the inputs, such as whether a line is legal. Rego makes the decision.
+- Each decision returns `allow` and a list of reasons.
+- **Deny by default.** Only an explicit `allow: true` lets a call or its output through. A missing decision, an error or exceeding the execution limit counts as a denial.
+- Rules state what must be true to allow something. A rule such as "allow if nothing is denied" could pass when an input field is missing.
+- Chat has no fact-ID rule, but its tool use is limited to one `analyze_line` call per question.
+
+### Packaging
+
+```text
+policies/
+  lib/common.rego             shared checks
+  agents/captures.rego        package ace.agents.captures
+  agents/captures_test.rego   allow and deny cases
+  agents/...                  eight more agents, plus chat
+  config/data.json            allowed providers and models, length limits
+```
+
+- `opa build` compiles the folder into one `bundle.tar.gz` holding `policy.wasm`, `data.json`, the Rego source and a manifest. Test files are left out.
+- Each agent has two entrypoints, `pre` and `post`, so the bundle has 20.
+- The build sets the bundle's revision to a hash of the policy and data files. That revision is the policy version in the [cache key](0006-analysis-trigger-and-cache.md).
+- The bundle is a build output and is not committed to git.
+
+```bash
+opa build -t wasm \
+  -e ace/agents/captures/pre -e ace/agents/captures/post \
+  --ignore '*_test.rego' --revision "$POLICY_HASH" \
+  -o build/bundle.tar.gz policies
+```
+
+The real build script lists all 20 entrypoints.
+
+### Evaluation
+
+- The backend loads the bundle at startup with the `wasmtime` Python package and a small adapter for OPA's Wasm interface.
+- Loading fails if an entrypoint is missing, or if the module needs a built-in function the adapter doesn't supply.
+- In development, startup also compares the revision with the source files and reports an out-of-date bundle.
+- Each evaluation has an execution limit, and access to a Wasm instance is serialized because instances are not safe to share between threads.
+
+## Consequences
+
+- An agent denied before the call is left out of its group's prompt.
+- A panel denied after the call shows its facts and the reason. There is no automatic retry.
+- If the bundle is missing or fails to load, AI text is blocked while the board and facts keep working.
+- There is no policy server to start, monitor or secure. OPA is needed only to build and test policies.
+- Changing a policy, an allowed model or a length limit means rebuilding the bundle and restarting the backend.
+- Some Rego built-ins are not compiled into Wasm. `sprintf` is one, so policies use `concat` for messages. The load check catches others.
+- The project maintains the adapter. The existing `opa-wasm` Python package was last released in 2022 and depends on the older `wasmer` runtime.
+- `opa test` uses OPA's own evaluator rather than Wasm, so the same cases must also run through the built bundle.
+- These checks catch illegal moves and uncited claims. They cannot prove that the advice is good.
+
+## Alternatives
+
+- **Local OPA server:** no adapter to maintain, but a separate process to start, monitor and secure.
+- **One shared policy:** less code, but agents could not have different rules.
+- **Checks in Python only:** nothing extra to run, but rules would be mixed with application code.
+
+## Trial result
+
+A small bundle with one agent policy was built with OPA 1.10.1 and evaluated from Python 3.13 with `wasmtime` 51.0.0. It allowed the valid case and denied an illegal line, another agent's fact ID, text over the limit and an empty input. It loaded in about 20 ms, and each evaluation took about 0.1 ms.
