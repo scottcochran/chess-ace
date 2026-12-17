@@ -24,7 +24,7 @@
 - **Height:** drag the bottom edge of a row. Its cards stay the same height, so the rows stay tidy.
 - Dividers also work with the arrow keys. A double-click resets one.
 - **Hide:** each card has a hide button. The rest of the row fills the space.
-- **Maximize:** each card has a button that makes it fill the space all the cards had, with larger text. The same button, or Escape, restores the layout. This isn't remembered between visits, and doesn't change what is analyzed.
+- **Maximize:** each card has a button that makes it fill the space all the cards had, with larger text. The same button, or Escape, restores the layout. Its title reads `<< Title >>`, with buttons for the previous and next card on show. This isn't remembered between visits, and doesn't change what is analyzed.
 - **A category with no visible cards is hidden completely**, including its heading.
 - **Show again:** a **Panels** button next to **Analyze position** lists all nine cards by category, with a checkbox for each card and for each whole category, and **Reset layout**. It stays visible even if every card is hidden.
 - On a narrow screen the cards stack, so only their height can be changed.

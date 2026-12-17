@@ -19,6 +19,8 @@ export const GROUPS = [
   { id: "tps", name: "Evaluate", panels: ["tactics", "plans", "strategies"] },
 ] as const;
 
+export const title = (name: string) => name[0]!.toUpperCase() + name.slice(1);
+
 const REMEMBERED = 200;
 const ENGINE_DELAY_MS = 250;
 

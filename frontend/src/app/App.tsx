@@ -1,9 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AcePanels } from "../ace-panels/AcePanels";
 import { Chat } from "../ace-panels/Chat";
+import {
+  inUse,
+  NOT_STARTED,
+  type Progress,
+  readChecklist,
+  requiredFor,
+} from "../ace-panels/checklist";
+import { ChecklistMenu } from "../ace-panels/ChecklistMenu";
+import { ChecklistProgress } from "../ace-panels/ChecklistProgress";
 import { Commentator, type Group, groupsDue } from "../ace-panels/commentary";
 import { FactLoader, type FactSheet } from "../ace-panels/facts";
-import { readLayout, shownGroups } from "../ace-panels/layout";
+import { readLayout, show, shownGroups } from "../ace-panels/layout";
 import { allKept, type Kept, type Mark, NOTHING_KEPT, unique } from "../ace-panels/marks";
 import { Board } from "../board/Board";
 import { annotated } from "./annotate";
@@ -29,16 +38,28 @@ type Notice = { kind: "error" | "info"; lines: string[] } | null;
 const PAUSE_MS = 1500;
 
 const LAYOUT_KEY = "ace.layout";
+const CHECKLIST_KEY = "ace.checklist";
 const FILES = "#files";
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-function stored(): string | null {
-  try {
-    return localStorage.getItem(LAYOUT_KEY);
-  } catch {
-    return null;
-  }
+/** State that the browser remembers between visits. */
+function useRemembered<T>(key: string, read: (saved: string | null) => T) {
+  const [value, setValue] = useState(() => {
+    try {
+      return read(localStorage.getItem(key));
+    } catch {
+      return read(null);
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Storage can be turned off. The value then lasts until the page closes.
+    }
+  }, [key, value]);
+  return [value, setValue] as const;
 }
 
 export function App() {
@@ -73,13 +94,45 @@ export function App() {
   const [drawing, setDrawing] = useState(false);
   /** Marks by position. Cleared when another game is loaded. */
   const [kept, setKept] = useState<Record<string, Kept>>({});
-  const [layout, setLayout] = useState(() => readLayout(stored()));
+  const [chosenLayout, setLayout] = useRemembered(LAYOUT_KEY, readLayout);
+  const [checklist, setChecklist] = useRemembered(CHECKLIST_KEY, readChecklist);
+  /** The checklist by position. Cleared when another game is loaded. */
+  const [progress, setProgress] = useState<Record<string, Progress>>({});
+  /** The position the player tried to leave before finishing its checklist. */
+  const [refused, setRefused] = useState<string | null>(null);
   const [onFiles, setOnFiles] = useState(() => location.hash === FILES);
   const [withAnalysis, setWithAnalysis] = useState(false);
 
   const { game, current } = session;
   const node = game.nodes[current]!;
   const ready = position?.fen === node.fen ? position : null;
+  const turn = node.fen.split(" ")[1] === "b" ? "black" : "white";
+
+  const locked = inUse(checklist);
+  const layout = useMemo(() => show(chosenLayout, inUse(checklist), true), [chosenLayout, checklist]);
+  const studied = progress[node.fen] ?? NOT_STARTED;
+  const required = useMemo(
+    // A finished game has no move to prepare.
+    () => (ready?.outcome ? [] : requiredFor(checklist, turn)),
+    [ready?.outcome, checklist, turn],
+  );
+  const covered = useMemo(
+    () => required.filter((name) => !studied.done.includes(name)),
+    [required, studied],
+  );
+  const study = (change: (now: Progress) => Partial<Progress>) =>
+    setProgress((all) => {
+      const now = all[node.fen] ?? NOT_STARTED;
+      return { ...all, [node.fen]: { ...now, ...change(now) } };
+    });
+  const waiting = useRef(false);
+  waiting.current = covered.length > 0 && !studied.skipped;
+  /** Whether the checklist still holds the player here. Says so if it does. */
+  const held = useCallback(() => {
+    const { game, current } = latest.current;
+    if (waiting.current) setRefused(game.nodes[current]!.fen);
+    return waiting.current;
+  }, []);
 
   useEffect(() => {
     const known = positions.current.get(node.fen);
@@ -130,6 +183,7 @@ export function App() {
     ready.outcome === null &&
     // One at a time, so stepping through a game never builds up a queue.
     !commentator.busy &&
+    covered.length === 0 &&
     dueGroups !== "";
   useEffect(() => {
     if (!due) return;
@@ -168,14 +222,6 @@ export function App() {
   );
 
   useEffect(() => {
-    try {
-      localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
-    } catch {
-      // Storage can be turned off. The layout then lasts until the page closes.
-    }
-  }, [layout]);
-
-  useEffect(() => {
     const follow = () => setOnFiles(location.hash === FILES);
     window.addEventListener("popstate", follow);
     return () => window.removeEventListener("popstate", follow);
@@ -194,6 +240,9 @@ export function App() {
   );
 
   const step = useCallback((where: "start" | "back" | "forward" | "end") => {
+    const { game, current } = latest.current;
+    const onward = where === "forward" || where === "end";
+    if (onward && game.nodes[current]!.children.length && held()) return;
     setSession((now) => {
       const here = now.game.nodes[now.current]!;
       const target = {
@@ -204,7 +253,7 @@ export function App() {
       }[where];
       return target === now.current ? now : { ...now, current: target };
     });
-  }, []);
+  }, [held]);
 
   useEffect(() => {
     const keys = { ArrowLeft: "back", ArrowRight: "forward", Home: "start", End: "end" } as const;
@@ -223,6 +272,7 @@ export function App() {
   }, [step]);
 
   const play = useCallback(async (uci: string) => {
+    if (held()) return false;
     const from = latest.current;
     const known = childByMove(from.game, from.current, uci);
     if (known !== undefined) {
@@ -248,11 +298,13 @@ export function App() {
       setNotice({ kind: "error", lines: [message(error)] });
       return false;
     }
-  }, []);
+  }, [held]);
 
   const open = (next: Game, warnings: string[]) => {
     setSession((now) => ({ key: now.key + 1, game: next, current: 0, unsaved: false }));
     setKept({});
+    setProgress({});
+    setRefused(null);
     setChoice(null);
     setInput("");
     turnTo(false);
@@ -382,7 +434,7 @@ export function App() {
           <Board
             fen={node.fen}
             orientation={orientation}
-            turn={node.fen.split(" ")[1] === "b" ? "black" : "white"}
+            turn={turn}
             check={ready?.check ?? false}
             dests={ready?.dests ?? null}
             promotions={ready?.promotions ?? []}
@@ -426,8 +478,16 @@ export function App() {
             </button>
           </div>
           <p className="status" role="status">
-            {ready?.outcome ?? `${node.fen.split(" ")[1] === "b" ? "Black" : "White"} to move${ready?.check ? ", in check" : ""}`}
+            {ready?.outcome ?? `${turn === "black" ? "Black" : "White"} to move${ready?.check ? ", in check" : ""}`}
           </p>
+          {locked.length > 0 && (
+            <ChecklistProgress
+              required={required}
+              progress={studied}
+              refused={refused === node.fen}
+              onSkip={() => study(() => ({ skipped: true }))}
+            />
+          )}
           {!onFiles && said}
 
           <Chat
@@ -465,6 +525,9 @@ export function App() {
             layout={layout}
             onLayout={setLayout}
             onPoint={setPointed}
+            locked={locked}
+            covered={covered}
+            onDone={(name) => study(({ done }) => ({ done: [...done, name] }))}
             pinned={Object.keys(here.pinned)}
             onPin={(text, marks) =>
               keep(node.fen, ({ pinned }) => {
@@ -478,6 +541,7 @@ export function App() {
                 : void commentator.run(node.fen, earlier, group ? [group] : groups, group !== undefined)
             }
           >
+            <ChecklistMenu checklist={checklist} onChange={setChecklist} />
             {settings && (
               <>
                 <button type="button" onClick={() => setChoosing(true)}>
