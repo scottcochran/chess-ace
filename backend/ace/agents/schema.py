@@ -5,6 +5,8 @@ from typing import Any
 import chess
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
+from ace.facts.tools import split_moves
+
 GROUPS: dict[str, tuple[str, ...]] = {
     "mpt": ("material", "position", "time"),
     "cca": ("checks", "captures", "attacks"),
@@ -34,9 +36,7 @@ class Section(_Strict):
     @field_validator("lines")
     @classmethod
     def _without_numbers(cls, lines: list[list[str]]) -> list[list[str]]:
-        """Split "1. e4 e5" into moves, whichever way the model grouped them."""
-        cleaned = [re.sub(r"\d+\s*\.+", " ", " ".join(line)).split() for line in lines]
-        return [line for line in cleaned if line]
+        return [moves for line in lines if (moves := split_moves(line))]
 
     @field_validator("squares")
     @classmethod

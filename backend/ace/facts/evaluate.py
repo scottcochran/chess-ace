@@ -216,7 +216,7 @@ def strategies(context: Context) -> list[Fact]:
         if score.mate is not None:
             facts.append(fact(f"Stockfish sees a forced {score}."))
         else:
-            facts.append(fact(f"Stockfish's score is {score}: {_verdict(score)}."))
+            facts.append(fact(f"Stockfish's score is {score}: {verdict(score)}."))
         if context.engine.earlier:
             plies, before = context.engine.earlier
             facts.append(fact(_trend(plies, before, score)))
@@ -272,7 +272,7 @@ def _phase(board: chess.Board) -> str:
     return "a middlegame"
 
 
-def _verdict(score: Score) -> str:
+def verdict(score: Score) -> str:
     size = abs(score.value)
     if size < 30:
         return "about equal"

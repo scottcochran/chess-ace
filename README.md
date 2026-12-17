@@ -2,7 +2,7 @@
 
 A local web app for studying chess positions with the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md): Assess, Calculate, Evaluate.
 
-**Status:** phases 1 to 4 of the [plan](PLAN.md) are built. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Chat comes next.
+**Status:** phases 1 to 5 of the [plan](PLAN.md) are built. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first.
 
 ## Run it
 
@@ -25,7 +25,7 @@ MAMMOUTH_API_KEY=your-key
 
 You can use `GROQ_API_KEY` instead, which has a free plan, and choose Groq under **Settings** in the app. A key typed into Settings works too, but is forgotten when the backend restarts.
 
-Analyzing a position makes three model requests, which cost about $0.002 in total with Mammouth's `gpt-6-luna`. Results are saved, so returning to a position is free.
+Analyzing a position makes three model requests, which cost about $0.002 in total with Mammouth's `gpt-6-luna`. Results are saved, so returning to a position is free. A chat question makes one request, or two if it looks up a line, and is not saved.
 
 ## Develop
 

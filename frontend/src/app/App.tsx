@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AcePanels } from "../ace-panels/AcePanels";
+import { Chat } from "../ace-panels/Chat";
 import { Commentator } from "../ace-panels/commentary";
 import { FactLoader, type FactSheet } from "../ace-panels/facts";
 import { Board } from "../board/Board";
@@ -7,7 +8,7 @@ import { api, type GameSummary, type Position, type Settings } from "./api";
 import { detect, download, readText } from "./files";
 import { MoveList } from "./MoveList";
 import { SettingsDialog } from "./SettingsDialog";
-import { addMove, childByMove, emptyGame, type Game, header, history, lineEnd } from "./tree";
+import { addMove, childByMove, emptyGame, type Game, header, history, lineEnd, place } from "./tree";
 
 interface Session {
   /** Changes whenever a different game is loaded. */
@@ -279,6 +280,15 @@ export function App() {
               </button>
             </div>
           )}
+
+          <Chat
+            key={session.key}
+            fen={node.fen}
+            history={earlier}
+            place={place(node)}
+            ask={api.ask}
+            onKeyNeeded={settings && !settings.ready ? () => setChoosing(true) : null}
+          />
 
           {choice ? (
             <div className="card">

@@ -51,11 +51,11 @@ def describe(board: chess.Board) -> Position:
         check=board.is_check(),
         dests=dests,
         promotions=promotions,
-        outcome=_outcome(board),
+        outcome=outcome(board),
     )
 
 
-def _outcome(board: chess.Board) -> str | None:
+def outcome(board: chess.Board) -> str | None:
     if board.is_checkmate():
         return f"Checkmate. {'Black' if board.turn else 'White'} wins."
     if board.is_stalemate():

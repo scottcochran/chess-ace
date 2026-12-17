@@ -29,7 +29,7 @@ Each policy makes a decision at two points.
 - Each decision returns `allow` and a list of reasons.
 - **Deny by default.** Only an explicit `allow: true` lets a call or its output through. A missing decision, an error or exceeding the execution limit counts as a denial.
 - Rules state what must be true to allow something. A rule such as "allow if nothing is denied" could pass when an input field is missing.
-- Chat has no fact-ID rule, but its tool use is limited to one `analyze_line` call per question.
+- Chat may see every topic's facts and does not cite fact IDs. It may use one tool, `analyze_line`, once per question. A move it names must be legal now or in the line it looked up, or be stated by a fact or by an earlier checked reply about the same position.
 
 ### Packaging
 
@@ -40,6 +40,7 @@ policies/
   agents/...                  eight more agents, plus chat
   config/data.json            allowed providers and models, length limits
   cases/agents.json           allow and deny cases, shared by both test runs
+  cases/chat.json             the same for chat
   tests/agents_test.rego      runs the cases with OPA
 ```
 

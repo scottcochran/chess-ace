@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, and a chat window answers questions.
 
-**Status:** phases 1 to 4 are built. All nine ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 5 are built. All nine ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -92,9 +92,9 @@ Each phase ends with something that works and can be tried.
 
 ### 5. Chat
 
-- [ ] Chat graph with position, facts and finished panels as context
-- [ ] `analyze_line` tool, limited to one use per question
-- [ ] Chat policy and tests
+- [x] Chat graph with position, facts and finished panels as context
+- [x] `analyze_line` tool, limited to one use per question
+- [x] Chat policy and tests
 
 **Done when** "What if I play Nf3?" gets an answer backed by an engine line.
 

@@ -22,6 +22,7 @@ from ace.games.models import Game, LoadedGames, PlayedMove, Position
 from ace.games.pgn import dump_pgn, load_pgn, new_game
 from ace.games.position import describe, parse_fen, play
 from ace.graph.analysis import RESULTS, Analysis
+from ace.graph.chat import Chat, ChatReply, Turn
 from ace.policy.guard import Guard
 from ace.providers.client import ChatModel, Model
 from ace.providers.settings import Connection, Settings, SettingsView
@@ -65,6 +66,21 @@ class AnalysisRequest(BaseModel):
     """Which groups to run. Empty means all three."""
     refresh: bool = False
     """Ask the model again instead of using saved commentary."""
+
+
+class ChatTurn(BaseModel):
+    """An earlier question and its reply, about the position in ``fen``."""
+
+    fen: str
+    question: str = Field(max_length=1000)
+    reply: str = Field(max_length=4000)
+
+
+class ChatRequest(BaseModel):
+    fen: str
+    history: list[str] = Field(default_factory=list, max_length=6)
+    question: str = Field(min_length=1, max_length=1000)
+    turns: list[ChatTurn] = Field(default_factory=list, max_length=6)
 
 
 class ChoiceRequest(BaseModel):
@@ -137,6 +153,16 @@ async def analysis(body: AnalysisRequest, request: Request) -> StreamingResponse
     )
 
 
+@router.post("/chat")
+async def chat(body: ChatRequest, request: Request) -> ChatReply:
+    """Answers whole, because a reply is checked before it is shown."""
+    board = parse_fen(body.fen)
+    history = [parse_fen(fen) for fen in body.history]
+    turns = [Turn(parse_fen(turn.fen).fen(), turn.question, turn.reply) for turn in body.turns]
+    connection = request.app.state.settings.connection()
+    return await request.app.state.chat.ask(board, history, body.question, turns, connection)
+
+
 @router.get("/settings")
 def settings(request: Request) -> SettingsView:
     return request.app.state.settings.view()
@@ -204,6 +230,7 @@ def create_app(
     app.state.settings = settings or Settings()
     app.state.guard = guard or Guard()
     app.state.analysis = Analysis(app.state.engine, cache, app.state.guard, model_for)
+    app.state.chat = Chat(app.state.engine, app.state.guard, app.state.analysis, model_for)
     app.add_exception_handler(AceError, _show_error)
     app.add_exception_handler(RequestValidationError, _refuse_request)
     app.add_middleware(LocalOnly)

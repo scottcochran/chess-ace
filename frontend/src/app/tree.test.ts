@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMove, emptyGame, type Game, history, layout, lineEnd, readable } from "./tree";
+import { addMove, emptyGame, type Game, history, layout, lineEnd, place, readable } from "./tree";
 
 function play(game: Game, parent: number, san: string) {
   return addMove(game, parent, {
@@ -32,6 +32,15 @@ function sample(): Game {
 }
 
 describe("game tree", () => {
+  it("names a position", () => {
+    const { nodes } = sample();
+    expect([0, 3, 4].map((id) => place(nodes[id]!))).toEqual([
+      "at the start",
+      "after 2. Nf3",
+      "after 1…c5",
+    ]);
+  });
+
   it("reuses a move that is already there", () => {
     const game = sample();
     const again = play(game, 0, "e4");

@@ -1,5 +1,6 @@
 """Shared chess logic and wording for the facts builders."""
 
+import re
 from collections.abc import Iterable, Iterator
 
 import chess
@@ -13,6 +14,12 @@ VALUES = {
     chess.KING: 0,
 }
 SLIDERS = (chess.BISHOP, chess.ROOK, chess.QUEEN)
+# Moves that cannot be mistaken for squares: "Nf3", "exd5", "e8=Q", "O-O".
+# A bare "e4" could be either, so it is left out.
+MOVE = re.compile(
+    r"(?<![\w-])(O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|"
+    r"[a-h][18]=[QRBN])(?![\w-])"
+)
 CENTRE = chess.SquareSet([chess.D4, chess.E4, chess.D5, chess.E5])
 
 
@@ -162,6 +169,11 @@ def weak_squares(board: chess.Board, color: chess.Color) -> list[chess.Square]:
         if not guards and used:
             found.append(square)
     return found
+
+
+def split_moves(line: list[str]) -> list[str]:
+    """Split "1. e4 e5" into moves, however the model grouped them."""
+    return re.sub(r"\d+\s*\.+", " ", " ".join(line)).split()
 
 
 def san_line(board: chess.Board, moves: list[str], limit: int = 8) -> str:

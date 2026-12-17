@@ -26,9 +26,20 @@ facts -> 9 pre-checks -> MPT call -> 9 post-checks -> panels
 
 **Chat** is a tenth agent. It sees the current position, its facts and any finished panels. It has one read-only tool, `analyze_line`, which plays out a line and returns the engine's view. It may use the tool once per question. Its replies are checked before display, so they arrive whole.
 
+```text
+facts -> pre-check -> ask -> (analyze_line -> answer) -> post-check -> reply
+```
+
+- The graph has no path back to the tool, so a second lookup is impossible rather than only forbidden.
+- What Stockfish said about the line is shown under the reply, even if the reply is blocked.
+- Code also works out whether the moves named in a question can be played and, where one reason is clear, why not. Without that, the model guessed the reason and got it wrong.
+- A question is sent with up to six earlier ones. Those about another position are marked.
+- All calls use the chat completions API, because not every provider offers OpenAI's Responses API.
+
 ## Consequences
 
-- A full analysis makes 3 model requests. A chat question makes 1, or 2 if it uses the tool.
+- A full analysis makes 3 model requests. A chat question makes 1, or 2 if it uses the tool. A model that refuses a schema or tools gets one more request without them.
+- Chat replies are not saved, and the conversation ends when another game is loaded.
 - If a group call fails, its three panels show the error and keep their facts.
 - Agents in the same group share a prompt, so the model can see all three sets of facts. Separation between them is enforced on the output, through fact IDs, rather than by isolation.
 - With a model that doesn't support tool calls, chat still works but cannot look up new lines.

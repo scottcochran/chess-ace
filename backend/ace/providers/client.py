@@ -4,7 +4,8 @@ from typing import Any, Protocol
 
 import httpx
 import openai
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+from langchain_core.runnables import Runnable
 from langchain_openai import ChatOpenAI
 
 from ace.providers.settings import Connection
@@ -23,6 +24,10 @@ class ModelError(Exception):
 class Model(Protocol):
     async def reply(self, system: str, user: str, name: str, schema: dict[str, Any]) -> str: ...
 
+    async def converse(
+        self, messages: list[BaseMessage], tools: list[dict[str, Any]], may_call: bool
+    ) -> AIMessage: ...
+
 
 class ChatModel:
     """Calls the chosen provider once per question, without retrying."""
@@ -38,22 +43,45 @@ class ChatModel:
             timeout=TIMEOUT_SECONDS,
             max_tokens=MAX_REPLY_TOKENS,
             http_async_client=http,
+            # The one API that every provider offers. LangChain would otherwise
+            # switch some models to OpenAI's Responses API when given a tool.
+            use_responses_api=False,
         )
 
     async def reply(self, system: str, user: str, name: str, schema: dict[str, Any]) -> str:
         """Ask for JSON. Uses the schema as a constraint where the model allows it."""
-        messages = [SystemMessage(system), HumanMessage(user)]
+        messages: list[BaseMessage] = [SystemMessage(system), HumanMessage(user)]
         constrained = self._chat.bind(
             response_format={
                 "type": "json_schema",
                 "json_schema": {"name": name, "strict": True, "schema": schema},
             }
         )
+        # The prompt describes the format too, for models that refuse a schema.
+        return (await self._ask(constrained, messages, name)).text
+
+    async def converse(
+        self, messages: list[BaseMessage], tools: list[dict[str, Any]], may_call: bool
+    ) -> AIMessage:
+        """Continue a conversation, where the model may ask to use a tool.
+
+        ``may_call`` is False once the tool has been used. The tools are still
+        sent, because some providers need them to read the earlier call.
+        """
+        choice = "auto" if may_call else "none"
+        chat = self._chat.bind_tools(tools, tool_choice=choice) if tools else self._chat
+        return await self._ask(chat, messages, "chat")
+
+    async def _ask(
+        self, chat: Runnable[Any, AIMessage], messages: list[BaseMessage], name: str
+    ) -> AIMessage:
+        """One call. If the model refuses the extra options, one more without them."""
         try:
             try:
-                message = await constrained.ainvoke(messages)
+                message = await chat.ainvoke(messages)
             except openai.BadRequestError:
-                # Some models refuse a schema. The prompt describes the format too.
+                if chat is self._chat:
+                    raise
                 message = await self._chat.ainvoke(messages)
         except openai.OpenAIError as error:
             raise ModelError(self._explain(error)) from None
@@ -68,7 +96,7 @@ class ChatModel:
             usage.get("input_tokens"),
             usage.get("output_tokens"),
         )
-        return message.text
+        return message
 
     def _explain(self, error: openai.OpenAIError) -> str:
         name = self._name

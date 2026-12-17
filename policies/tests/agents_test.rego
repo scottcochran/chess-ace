@@ -1,4 +1,4 @@
-# Runs the cases in cases/agents.json. The backend's tests run the same cases
+# Runs the cases in cases/. The backend's tests run the same cases
 # through the Wasm bundle.
 package ace.tests
 
@@ -17,6 +17,10 @@ runs contains {"agent": agent, "case": case, "request": request} if {
 
 runs contains {"agent": case.agent, "case": case, "request": case.input} if {
 	some case in data.cases.one_agent
+}
+
+runs contains {"agent": case.agent, "case": case, "request": case.input} if {
+	some case in data.cases.chat
 }
 
 passes(run) if {
@@ -54,7 +58,7 @@ test_every_case_passes if {
 }
 
 test_every_agent_is_covered if {
-	{agent | some agent, _ in data.ace.agents} == agents
+	{agent | some agent, _ in data.ace.agents} == agents | {"chat"}
 	shared := count(agents) * count(data.cases.every_agent)
-	count(runs) == shared + count(data.cases.one_agent)
+	count(runs) == (shared + count(data.cases.one_agent)) + count(data.cases.chat)
 }

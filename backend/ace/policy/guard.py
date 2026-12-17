@@ -1,5 +1,4 @@
 import logging
-import re
 from pathlib import Path
 from typing import Any
 
@@ -8,6 +7,7 @@ from pydantic import BaseModel, ValidationError
 
 from ace.agents.schema import GROUPS, Section
 from ace.facts.models import Fact
+from ace.facts.tools import MOVE
 from ace.policy import bundle
 from ace.policy.wasm import PolicyBundle, PolicyError
 from ace.providers.settings import Connection
@@ -16,12 +16,7 @@ log = logging.getLogger(__name__)
 
 NO_BUNDLE = "AI text is blocked because the policies are not built. Run: uv run ace-policies"
 NO_DECISION = "The policy could not reach a decision."
-# Moves that cannot be mistaken for squares: "Nf3", "exd5", "e8=Q", "O-O".
-# A bare "e4" could be either, so it is left out.
-MOVE = re.compile(
-    r"(?<![\w-])(O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|"
-    r"[a-h][18]=[QRBN])(?![\w-])"
-)
+CHAT = "chat"
 
 
 class Decision(BaseModel):
@@ -38,9 +33,8 @@ class Guard:
 
     def __init__(self, path: Path = bundle.BUNDLE) -> None:
         self._policies: PolicyBundle | None = None
-        required = [
-            f"ace/agents/{a}/{c}" for g in GROUPS.values() for a in g for c in ("pre", "post")
-        ]
+        agents = [agent for group in GROUPS.values() for agent in group] + [CHAT]
+        required = [f"ace/agents/{a}/{c}" for a in agents for c in ("pre", "post")]
         if not path.exists():
             log.warning(NO_BUNDLE)
             return
@@ -56,7 +50,13 @@ class Guard:
     def revision(self) -> str | None:
         return self._policies.revision if self._policies else None
 
-    def before(self, agent: str, connection: Connection, facts: list[Fact]) -> Decision:
+    def before(
+        self,
+        agent: str,
+        connection: Connection,
+        facts: list[Fact],
+        tools: list[str] | None = None,
+    ) -> Decision:
         return self._ask(
             agent,
             "pre",
@@ -64,7 +64,7 @@ class Guard:
                 "provider": connection.preset.id,
                 "model": connection.model,
                 "fact_ids": [fact.id for fact in facts],
-                "tools": [],
+                "tools": tools or [],
             },
         )
 
@@ -82,6 +82,24 @@ class Guard:
                 "fact_ids": [fact.id for fact in facts[agent]],
                 "section": describe(board, facts, section),
             },
+        )
+
+    def after_chat(
+        self, text: str, facts: list[Fact], boards: list[chess.Board], said: str, lookups: int
+    ) -> Decision:
+        """Judge a chat reply.
+
+        ``boards`` are the positions whose legal moves it may name: the current
+        one and any the engine looked up. ``said`` is what the tutor has already
+        told the user about this position, after its own checks.
+        """
+        stated = set(MOVE.findall(said)).union(*(MOVE.findall(fact.text) for fact in facts))
+        moves = [
+            {"text": m, "known": m in stated or any(_is_possible(board, m) for board in boards)}
+            for m in dict.fromkeys(MOVE.findall(text))
+        ]
+        return self._ask(
+            CHAT, "post", {"reply": {"text": text, "moves": moves, "lookups": lookups}}
         )
 
     def _ask(self, agent: str, check: str, request: dict[str, Any]) -> Decision:

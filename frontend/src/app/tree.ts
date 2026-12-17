@@ -105,6 +105,12 @@ export function lineEnd(game: Game, from: number): number {
   return id;
 }
 
+/** Where a position is in the game, such as "after 3. Bb5" or "after 3…a6". */
+export function place({ san, ply }: GameNode): string {
+  if (!san) return "at the start";
+  return `after ${Math.ceil(ply / 2)}${ply % 2 === 1 ? ". " : "…"}${san}`;
+}
+
 /** Comments without embedded commands such as `[%clk 0:10:00]`. */
 export function readable(comments: string[]): string {
   return comments

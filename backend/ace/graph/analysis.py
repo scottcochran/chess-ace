@@ -123,6 +123,21 @@ class Analysis:
                 if change and change.get("results"):
                     yield change["results"]
 
+    def finished(
+        self, board: chess.Board, sheet: FactSheet, connection: Connection
+    ) -> dict[str, Section]:
+        """Commentary already written and allowed for this position. Asks no model."""
+        found = {}
+        for names in GROUPS.values():
+            panels = sheet.panels
+            agents = [a for a in names if self._guard.before(a, connection, panels[a]).allow]
+            user = prompts.user_prompt(board, panels, agents)
+            cached = self._cache.get(_cache_key(connection, self._guard.revision, user))
+            for name, result in RESULTS.validate_json(cached or "{}").items():
+                if result.section:
+                    found[name] = result.section
+        return found
+
     async def _facts(self, state: State) -> dict[str, Any]:
         async def stay() -> bool:
             return False

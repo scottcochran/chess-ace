@@ -3,13 +3,17 @@
     "mammouth": { "models": ["*"] },
     "groq": { "models": ["*"] }
   },
-  "tools": {},
+  "tools": {
+    "chat": ["analyze_line"]
+  },
   "limits": {
     "summary_characters": 400,
     "point_characters": 400,
     "points": 3,
     "lines": 2,
     "line_moves": 12,
-    "squares": 6
+    "squares": 6,
+    "reply_characters": 1500,
+    "lookups": 1
   }
 }

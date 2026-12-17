@@ -1,0 +1,378 @@
+{
+  "chat": [
+    {
+      "agent": "chat",
+      "name": "facts from several topics and the lookup tool",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "material.1",
+          "strategies.2",
+          "question.1"
+        ],
+        "tools": [
+          "analyze_line"
+        ]
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "no tools",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "material.1",
+          "strategies.2",
+          "question.1"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "unknown provider",
+      "check": "pre",
+      "allow": false,
+      "reason": "provider or model",
+      "input": {
+        "provider": "elsewhere",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "material.1",
+          "strategies.2",
+          "question.1"
+        ],
+        "tools": [
+          "analyze_line"
+        ]
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "missing model",
+      "check": "pre",
+      "allow": false,
+      "reason": "provider or model",
+      "input": {
+        "provider": "mammouth",
+        "fact_ids": [
+          "material.1",
+          "strategies.2",
+          "question.1"
+        ],
+        "tools": [
+          "analyze_line"
+        ]
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "unknown topic",
+      "check": "pre",
+      "allow": false,
+      "reason": "unknown topic",
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "material.1",
+          "other.1"
+        ],
+        "tools": [
+          "analyze_line"
+        ]
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "a topic whose name only starts the same",
+      "check": "pre",
+      "allow": false,
+      "reason": "unknown topic",
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "materials.1"
+        ],
+        "tools": [
+          "analyze_line"
+        ]
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "no facts",
+      "check": "pre",
+      "allow": false,
+      "reason": "unknown topic",
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [],
+        "tools": [
+          "analyze_line"
+        ]
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "another tool",
+      "check": "pre",
+      "allow": false,
+      "reason": "tool",
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "material.1",
+          "strategies.2",
+          "question.1"
+        ],
+        "tools": [
+          "analyze_line",
+          "delete_files"
+        ]
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "missing tools",
+      "check": "pre",
+      "allow": false,
+      "reason": "tool",
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "material.1",
+          "strategies.2",
+          "question.1"
+        ]
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "empty input before",
+      "check": "pre",
+      "allow": false,
+      "reason": null,
+      "input": {}
+    },
+    {
+      "agent": "chat",
+      "name": "sound reply",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "no moves and no lookup",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [],
+          "lookups": 0
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "impossible move",
+      "check": "post",
+      "allow": false,
+      "reason": "Qh8",
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            },
+            {
+              "text": "Qh8",
+              "known": false
+            }
+          ],
+          "lookups": 1
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "move not checked",
+      "check": "post",
+      "allow": false,
+      "reason": "Nf3",
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3"
+            }
+          ],
+          "lookups": 1
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "missing moves",
+      "check": "post",
+      "allow": false,
+      "reason": null,
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "lookups": 1
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "longest reply",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "reply": {
+          "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "too long",
+      "check": "post",
+      "allow": false,
+      "reason": "longer than allowed",
+      "input": {
+        "reply": {
+          "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "empty text",
+      "check": "post",
+      "allow": false,
+      "reason": "empty",
+      "input": {
+        "reply": {
+          "text": "",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "missing text",
+      "check": "post",
+      "allow": false,
+      "reason": "empty",
+      "input": {
+        "reply": {
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "two lookups",
+      "check": "post",
+      "allow": false,
+      "reason": "more lines",
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 2
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "missing lookup count",
+      "check": "post",
+      "allow": false,
+      "reason": "more lines",
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "empty input after",
+      "check": "post",
+      "allow": false,
+      "reason": "empty",
+      "input": {}
+    }
+  ]
+}

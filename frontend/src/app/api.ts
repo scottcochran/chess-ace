@@ -1,3 +1,4 @@
+import type { ChatReply, Turn } from "../ace-panels/conversation";
 import { type Group, readEvents, type Results } from "../ace-panels/commentary";
 import type { FactSheet } from "../ace-panels/facts";
 import type { Game, PlayedMove } from "./tree";
@@ -87,6 +88,8 @@ export const api = {
     const response = await request("/analysis", { fen, history, groups, refresh });
     await readEvents(response.body!, receive);
   },
+  ask: (fen: string, history: string[], question: string, turns: Turn[]) =>
+    post<ChatReply>("/chat", { fen, history, question, turns }),
   settings: async (): Promise<Settings> => (await request("/settings")).json(),
   choose: (provider: string, model: string) => post<Settings>("/settings", { provider, model }),
   setKey: (provider: string, key: string) => post<Settings>("/settings/key", { provider, key }),

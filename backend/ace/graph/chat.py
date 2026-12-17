@@ -1,0 +1,238 @@
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any, TypedDict
+
+import chess
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
+from langgraph.graph import END, START, StateGraph
+from pydantic import BaseModel
+
+from ace.agents import prompts
+from ace.engine import Engine
+from ace.facts.line import MAX_MOVES, Lookup, look_up, question_facts
+from ace.facts.models import Fact, FactSheet
+from ace.facts.service import fact_sheet
+from ace.graph.analysis import Analysis
+from ace.policy.guard import CHAT, Guard
+from ace.providers.client import Model, ModelError
+from ace.providers.settings import Connection
+
+log = logging.getLogger(__name__)
+
+NO_ANSWER = "The model gave no answer. Try asking again."
+ONLY_ONE = "Only one line can be looked up for each question. Answer with what you have."
+UNREADABLE = "The moves could not be read. Answer with what you have."
+ANALYZE_LINE = {
+    "type": "function",
+    "function": {
+        "name": "analyze_line",
+        "description": "Play moves from the position on the board and get Stockfish's view.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "moves": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": f'Up to {MAX_MOVES} moves, such as ["Nf3", "Nc6"], '
+                    "starting with the side to move",
+                }
+            },
+            "required": ["moves"],
+            "additionalProperties": False,
+        },
+    },
+}
+
+
+class ChatReply(BaseModel):
+    """A checked reply, or why there is none."""
+
+    reply: str | None = None
+    error: str | None = None
+    """The model call failed. Asking again may help."""
+    denied: list[str] | None = None
+    """The policy's reasons for blocking the question or the reply."""
+    looked_up: list[Fact] = []
+    """What Stockfish said, shown even if there is no reply."""
+
+
+@dataclass(frozen=True)
+class Turn:
+    fen: str
+    question: str
+    reply: str
+
+
+class State(TypedDict, total=False):
+    board: chess.Board
+    history: list[chess.Board]
+    question: str
+    turns: list[Turn]
+    connection: Connection
+    sheet: FactSheet
+    about_question: list[Fact]
+    messages: list[BaseMessage]
+    lookup: Lookup | None
+    lookups: int
+    result: ChatReply
+
+
+class Chat:
+    """The graph that answers a question.
+
+    facts -> before -> ask -> (look_up -> answer) -> after
+
+    There is no way back from ``answer``, so a question can use the tool once
+    at most. Both ends are checked by the chat agent's policy.
+    """
+
+    def __init__(
+        self,
+        engine: Engine,
+        guard: Guard,
+        analysis: Analysis,
+        model_for: Callable[[Connection], Model],
+    ) -> None:
+        self._engine = engine
+        self._guard = guard
+        self._analysis = analysis
+        self._model_for = model_for
+        graph = StateGraph(State)
+        for name in ("facts", "before", "ask", "look_up", "answer", "after"):
+            graph.add_node(name, getattr(self, f"_{name}"))
+        graph.add_edge(START, "facts")
+        graph.add_edge("facts", "before")
+        graph.add_conditional_edges("before", _unless_over("ask"), ["ask", END])
+        graph.add_conditional_edges("ask", _after_asking, ["look_up", "after", END])
+        graph.add_edge("look_up", "answer")
+        graph.add_conditional_edges("answer", _unless_over("after"), ["after", END])
+        graph.add_edge("after", END)
+        self._graph = graph.compile()
+
+    async def ask(
+        self,
+        board: chess.Board,
+        history: list[chess.Board],
+        question: str,
+        turns: list[Turn],
+        connection: Connection,
+    ) -> ChatReply:
+        state = await self._graph.ainvoke(
+            {
+                "board": board,
+                "history": history,
+                "question": question,
+                "turns": turns,
+                "connection": connection,
+                "lookup": None,
+                "lookups": 0,
+            }
+        )
+        result: ChatReply = state["result"]
+        if state["lookup"]:
+            result.looked_up = state["lookup"].facts
+        return result
+
+    async def _facts(self, state: State) -> State:
+        async def stay() -> bool:
+            return False
+
+        board = state["board"]
+        return {
+            "sheet": await fact_sheet(board, state["history"], self._engine, stay),
+            "about_question": question_facts(board, state["question"]),
+        }
+
+    async def _before(self, state: State) -> State:
+        tools = [ANALYZE_LINE["function"]["name"]]
+        decision = self._guard.before(CHAT, state["connection"], _given(state), tools)
+        if not decision.allow:
+            return {"result": ChatReply(denied=decision.reasons)}
+        return {}
+
+    async def _ask(self, state: State) -> State:
+        board, sheet = state["board"], state["sheet"]
+        commentary = self._analysis.finished(board, sheet, state["connection"])
+        system = prompts.chat_prompt(board, sheet.panels, state["about_question"], commentary)
+        messages: list[BaseMessage] = [SystemMessage(system)]
+        for turn in state["turns"]:
+            elsewhere = turn.fen != board.fen()
+            note = f"(About another position, {turn.fen}) " if elsewhere else ""
+            messages += [HumanMessage(note + turn.question), AIMessage(turn.reply)]
+        messages.append(HumanMessage(state["question"]))
+        return await self._converse(state, messages, may_call=True)
+
+    async def _look_up(self, state: State) -> State:
+        message = state["messages"][-1]
+        assert isinstance(message, AIMessage)
+        lookup: Lookup | None = None
+        answers = []
+        for number, call in enumerate(message.tool_calls):
+            moves = call["args"].get("moves")
+            if number:
+                text = ONLY_ONE
+            elif call["name"] != ANALYZE_LINE["function"]["name"] or not _is_line(moves):
+                text = UNREADABLE
+            else:
+                lookup = await look_up(state["board"], moves, self._engine)
+                text = "\n".join(fact.text for fact in lookup.facts)
+            answers.append(ToolMessage(text, tool_call_id=call["id"] or ""))
+        answers += [
+            ToolMessage(UNREADABLE, tool_call_id=call["id"] or "")
+            for call in message.invalid_tool_calls
+        ]
+        return {
+            "messages": [*state["messages"], *answers],
+            "lookup": lookup,
+            "lookups": 1 if lookup else 0,
+        }
+
+    async def _answer(self, state: State) -> State:
+        return await self._converse(state, state["messages"], may_call=False)
+
+    async def _converse(self, state: State, messages: list[BaseMessage], may_call: bool) -> State:
+        try:
+            model = self._model_for(state["connection"])
+            message = await model.converse(messages, [ANALYZE_LINE], may_call)
+        except ModelError as error:
+            return {"result": ChatReply(error=str(error))}
+        return {"messages": [*messages, message]}
+
+    async def _after(self, state: State) -> State:
+        text = state["messages"][-1].text.strip()
+        if not text:
+            return {"result": ChatReply(error=NO_ANSWER)}
+        facts, boards = _given(state), [state["board"]]
+        if state["lookup"]:
+            facts = facts + state["lookup"].facts
+            boards += state["lookup"].boards
+        here = state["board"].fen()
+        said = "\n".join(turn.reply for turn in state["turns"] if turn.fen == here)
+        decision = self._guard.after_chat(text, facts, boards, said, state["lookups"])
+        if decision.allow:
+            return {"result": ChatReply(reply=text)}
+        log.info("Policy blocked chat: %s", " ".join(decision.reasons))
+        return {"result": ChatReply(denied=decision.reasons)}
+
+
+def _given(state: State) -> list[Fact]:
+    """Every fact the agent is given before it looks anything up."""
+    panels = state["sheet"].panels.values()
+    return [fact for facts in panels for fact in facts] + state["about_question"]
+
+
+def _is_line(moves: Any) -> bool:
+    return isinstance(moves, list) and moves != [] and all(isinstance(move, str) for move in moves)
+
+
+def _unless_over(following: str) -> Callable[[State], str]:
+    return lambda state: END if "result" in state else following
+
+
+def _after_asking(state: State) -> str:
+    if "result" in state:
+        return END
+    message = state["messages"][-1]
+    assert isinstance(message, AIMessage)
+    return "look_up" if message.tool_calls or message.invalid_tool_calls else "after"
