@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, and a chat window answers questions.
 
-**Status:** phases 1 to 8 are built. All twelve ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 are built. Phase 9 is built but not yet tried on Lichess. All thirteen ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -16,7 +16,7 @@ A local web app that applies the [ACE checklist](Assess%20Calculate%20Evaluate%2
 | 6 | One chat window for questions | [ADR 3](docs/adr/0003-langgraph-agent-topology.md) | 5 |
 | 7 | ADRs and plan | [docs/adr](docs/adr/) and this file | Done |
 | 8 | Load and export FEN and PGN | [ADR 7](docs/adr/0007-fen-pgn-and-game-state.md) | 1 |
-| 9 | Ready for Lichess, with import by link | [ADR 9](docs/adr/0009-lichess-readiness.md) | 1, 9 |
+| 9 | Ready for Lichess, with import by link | [ADR 9](docs/adr/0009-lichess-readiness.md), [ADR 13](docs/adr/0013-open-in-ace.md) | 1, 9 |
 | 10 | Chat sees and draws arrows and squares on the board | [ADR 10](docs/adr/0010-marks-shared-with-chat.md) | 7 |
 | 11 | Load and export on their own page; panels that resize and hide; facts in blue, AI analysis in green | [ADR 11](docs/adr/0011-page-layout-and-colours.md) | 7 |
 | 12 | Require the checklist before moving, with a choice of entries | [ADR 12](docs/adr/0012-required-checklist.md) | 8 |
@@ -128,9 +128,15 @@ Each phase ends with something that works and can be tried.
 
 **Done when** a required position can't be left by a move until its entries are done or skipped, and nothing changes while the settings are off.
 
-### 9. Lichess extension (later)
+### 9. Open in ACE
 
-Planned separately once the web app works. Start by checking Lichess's fair-play rules and terms.
+This replaces the Lichess extension planned earlier.
+
+- [x] A bookmark that sends a game's link, or the position on an analysis board or study
+- [x] ACE opens what it sends, without ever starting AI analysis
+- [ ] Try it on a real Lichess game, analysis board and study
+
+**Done when** one click on each of those three pages opens the right position in ACE.
 
 ## Testing
 
@@ -153,4 +159,4 @@ Planned separately once the web app works. Start by checking Lichess's fair-play
 | Does Groq work as well? It has been tested only with a pretend reply, for lack of a key | When a key is available |
 | Do OpenRouter, Gemini, OpenAI and Anthropic work? They have been tested only with pretend replies | When keys are available |
 | What are Groq's real free limits? Check the account's limits page | When a key is available |
-| What do Lichess's rules say about extensions? | Before phase 9 |
+| What does Lichess's fair play page say about tools like the bookmark? Someone has to read it in a browser | Before using the bookmark |

@@ -272,6 +272,14 @@ a {
   border-inline-start-color: var(--error);
   color: var(--error);
 }
+.bookmark {
+  border: 1px dashed var(--accent);
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: grab;
+}
 .choices {
   list-style: none;
   margin: 0;

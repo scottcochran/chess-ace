@@ -1,6 +1,6 @@
 # 9. Import Lichess games now and leave room for an extension
 
-- **Status:** Accepted (2026-12-17)
+- **Status:** Accepted (2026-12-17). [ADR 13](0013-open-in-ace.md) replaces the extension and its pairing with a bookmark
 - **Date:** 2026-12-17
 
 ## Context

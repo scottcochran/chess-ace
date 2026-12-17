@@ -1,5 +1,6 @@
 import { type ReactNode, useRef } from "react";
 import type { GameSummary } from "./api";
+import { bookmark } from "./bookmark";
 import { download, readText } from "./files";
 
 export interface Choice {
@@ -113,6 +114,38 @@ export function FilesPage(props: Props) {
           </div>
         </form>
       )}
+
+      <div className="card">
+        <h3>Open from Lichess</h3>
+        <p>
+          Drag this button to your bookmarks bar. Click it there while you are on a Lichess game,
+          study or analysis board.
+        </p>
+        <div className="row">
+          <a
+            className="bookmark"
+            draggable
+            // React refuses to set an address that is a script.
+            ref={(link) => link?.setAttribute("href", bookmark(location.origin))}
+            onClick={(event) => event.preventDefault()}
+          >
+            Open in ACE
+          </a>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              void copy("Bookmark address", async () => bookmark(location.origin), false)
+            }
+          >
+            Copy its address
+          </button>
+        </div>
+        <p className="hint">
+          If you can&apos;t drag it, copy its address and paste it into a new bookmark. Never use it
+          for a game that is still being played, including correspondence games.
+        </p>
+      </div>
 
       <div className="card">
         <h3>Export</h3>

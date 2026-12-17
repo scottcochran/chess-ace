@@ -16,6 +16,7 @@ import { readLayout, show, shownGroups } from "../ace-panels/layout";
 import { allKept, type Kept, type Mark, NOTHING_KEPT, unique } from "../ace-panels/marks";
 import { Board } from "../board/Board";
 import { annotated } from "./annotate";
+import { findPosition, OPEN, readShared, type Shared } from "./bookmark";
 import { api, type Position, type Settings } from "./api";
 import { detect, download, readText } from "./files";
 import { type Choice, FilesPage } from "./FilesPage";
@@ -300,8 +301,8 @@ export function App() {
     }
   }, [held]);
 
-  const open = (next: Game, warnings: string[]) => {
-    setSession((now) => ({ key: now.key + 1, game: next, current: 0, unsaved: false }));
+  const open = (next: Game, warnings: string[], current = 0) => {
+    setSession((now) => ({ key: now.key + 1, game: next, current, unsaved: false }));
     setKept({});
     setProgress({});
     setRefused(null);
@@ -345,6 +346,44 @@ export function App() {
         setChoice({ pgn: text, games: loaded.games, warnings: loaded.warnings });
       }
     });
+
+  /** Opens what the bookmark found on a Lichess page. */
+  const openShared = (shared: Shared | null) => {
+    // Opening a link must never spend requests.
+    setAutomatic(false);
+    if (shared && "link" in shared && detect(shared.link) === "lichess") {
+      void load(shared.link);
+      return;
+    }
+    void run(async () => {
+      if (!shared || "link" in shared) {
+        throw new Error("The Open in ACE link could not be read. Try the bookmark again.");
+      }
+      const { fen, pgn } = shared;
+      // The moves are a bonus, so any problem with them is ignored.
+      const loaded = pgn ? await api.fromPgn(pgn).catch(() => null) : null;
+      const at = loaded?.game ? findPosition(loaded.game, fen) : undefined;
+      if (loaded?.game && at !== undefined) {
+        if (mayReplace()) open(loaded.game, loaded.warnings, at);
+        return;
+      }
+      const position = await api.fromFen(fen);
+      if (mayReplace()) open(position, []);
+    });
+  };
+  const receive = useRef(openShared);
+  receive.current = openShared;
+  useEffect(() => {
+    const look = () => {
+      if (!location.hash.startsWith(OPEN)) return;
+      const shared = readShared(location.hash);
+      window.history.replaceState(null, "", location.pathname);
+      receive.current(shared);
+    };
+    look();
+    window.addEventListener("hashchange", look);
+    return () => window.removeEventListener("hashchange", look);
+  }, []);
 
   const choose = (index: number) =>
     run(async () => {
