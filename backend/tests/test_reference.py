@@ -15,7 +15,7 @@ from ace.facts.service import BUILDERS, build, fact_sheet
 from ace.graph.analysis import Analysis
 from ace.policy.guard import describe
 from ace.providers.settings import Settings
-from ace.reference import openings
+from ace.reference import openings, structures
 from ace.reference.tablebase import Tablebase, TableMove, TableResult, TableView
 from tests.test_analysis import SECTION, FakeModel, settings
 from tests.test_policy import section
@@ -151,6 +151,116 @@ def test_policy_input_says_which_openings_the_facts_name():
     assert told["openings"] == [
         {"text": "Najdorf Variation", "known": True},
         {"text": "Dragon Variation", "known": False},
+    ]
+
+
+# Tabiyas and pawn structures
+
+STRUCTURES = {
+    "isolated queen's pawn": "r1bq1rk1/pp2bppp/2n1pn2/8/3P4/2NB1N2/PP3PPP/R1BQ1RK1 w - - 0 10",
+    "hanging pawns": "r2q1rk1/pb2bppp/1p2pn2/8/2PP4/2N2N2/P3BPPP/R1BQ1RK1 w - - 0 12",
+    "Carlsbad structure": "r1bq1rk1/pp2bppp/2p2n2/3p4/3P4/2NBPN2/PP3PPP/R2Q1RK1 w - - 0 10",
+    "Maroczy bind": "r1bq1rk1/pp2ppbp/2np1np1/8/2PNP3/2N1B3/PP2BPPP/R2Q1RK1 b - - 4 9",
+    "hedgehog": "r1bq1rk1/4bppp/pp1ppn2/8/2PNP3/2N5/PP2BPPP/R1BQ1RK1 w - - 0 10",
+    "Scheveningen structure": "rnbqkb1r/pp3ppp/3ppn2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+    "Najdorf structure": "r1bqkb1r/1p3ppp/p2p1n2/4p3/4P3/1NN5/PPP2PPP/R1BQKB1R w KQkq - 0 7",
+    "King's Indian chain": "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 0 9",
+    "Benoni structure": "rnbqkb1r/pp3p1p/3p1np1/2pP4/4P3/2N5/PP3PPP/R1BQKBNR w KQkq - 0 7",
+    "French chain": "rnbqkbnr/pp3ppp/4p3/2ppP3/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+    "Stonewall": "rnbq1rk1/pp4pp/2pbpn2/3p1p2/2PP4/5NP1/PP2PPBP/RNBQ1RK1 w - - 0 7",
+    "Slav and Caro-Kann structure": (
+        "rn1qkbnr/pp3ppp/2p1p3/5b2/3P4/5N2/PPP2PPP/R1BQKB1R w KQkq - 0 6"
+    ),
+}
+
+
+@pytest.mark.parametrize("name", STRUCTURES)
+def test_each_structure_is_recognised_for_either_colour(name):
+    board = chess.Board(STRUCTURES[name])
+    found = {item.structure.name: item for item in structures.find(board)}
+    assert name in found
+    turned = {item.structure.name: item for item in structures.find(board.mirror())}
+    assert turned[name].holder != found[name].holder
+    assert turned[name].squares == tuple(chess.square_mirror(s) for s in found[name].squares)
+    assert all(board.piece_type_at(square) == chess.PAWN for square in found[name].squares)
+
+
+def test_every_structure_has_a_position_and_readable_words():
+    assert {structure.name for structure in structures.STRUCTURES} == set(STRUCTURES)
+    assert structures.find(chess.Board()) == []
+    for structure in structures.STRUCTURES:
+        white = structures.Found(structure, chess.WHITE, ())
+        for text in (structure.headline, structure.holder, structure.other):
+            assert "{" not in white.words(text)
+        for change in structure.changes:
+            assert "{" not in white.words(change.text)
+            assert all(len(name) == 2 for name in change.squares)
+
+
+def test_squares_and_sides_are_turned_round_for_black():
+    stonewall = texts("tabiya", chess.Board(STRUCTURES["Stonewall"]))
+    assert stonewall[0] == "Black has a Stonewall: pawns on c6, d5, e6 and f5."
+    assert stonewall[1].startswith("Black's usual plans: a firm grip on e4.")
+    assert "exchange Black's good king's bishop" in stonewall[2]
+    assert stonewall[2].startswith("White's usual plans: use the e5 square")
+
+
+def test_only_changes_that_can_be_played_are_listed():
+    french = build(chess.Board(STRUCTURES["French chain"]), None, ["tabiya"])["tabiya"]
+    shown = {item.text.split(".")[0]: item.arrows for item in french if item.arrows}
+    assert shown == {
+        "c5xd4 could follow": [("c5", "d4")],
+        "f7–f6 could follow": [("f7", "f6")],
+        "d4xc5 is possible now": [("d4", "c5")],
+    }
+    blocked = chess.Board("rnbqkbnr/pp3ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4")
+    left = [item.text for item in build(blocked, None, ["tabiya"])["tabiya"] if item.arrows]
+    assert left == [
+        "f7–f6 could follow. If White takes, Black has a backward pawn on e6 but an open f-file."
+    ]
+
+
+def test_an_exchange_is_not_a_piece_given_away():
+    hanging = texts("tabiya", chess.Board(STRUCTURES["hanging pawns"]))
+    assert not any("exchange" in text for text in hanging)
+    iqp = "r1bq1rk1/pp2bppp/4pn2/3n4/3P4/2NB1N2/PP3PPP/R1BQ1RK1 b - - 0 10"
+    assert any(text.startswith("A capture on c3") for text in texts("tabiya", chess.Board(iqp)))
+
+
+def test_a_hedgehog_is_shown_with_the_bind_but_without_the_smaller_structure():
+    found = [item.structure.name for item in structures.find(chess.Board(STRUCTURES["hedgehog"]))]
+    assert found == ["Maroczy bind", "hedgehog"]
+
+
+def test_tabiya_is_a_known_position_with_many_branches():
+    board, history = played(NAJDORF)
+    assert texts("tabiya", board, history) == [
+        "This is a tabiya, the Sicilian Defense: Najdorf Variation (B90): "
+        "31 named lines continue from here, by 10 different moves."
+    ]
+    board, history = played(f"{NAJDORF} Be3 e5 Nb3")
+    found = texts("tabiya", board, history)
+    assert found[0].startswith("The game passed a tabiya, the Sicilian Defense: Najdorf")
+    assert found[0].endswith("3 half-moves ago.")
+    assert found[1].startswith("This is the Najdorf structure with the e-pawn advanced")
+    assert found[-1] == "d6–d5 is possible now. If it works, Black equalises."
+    early, _ = played("e4 c5")
+    for quiet in (chess.Board(), early, chess.Board(KPK)):
+        facts = build(quiet, None, ["tabiya"])["tabiya"]
+        assert facts[0].text.startswith("No tabiya or well-known pawn structure") and idle(facts)
+
+
+def test_tabiya_agent_may_name_only_what_its_facts_name(no_engine, guard):
+    fen = STRUCTURES["King's Indian chain"]
+    good = SECTION | {"summary": "A King's Indian chain: play where your pawns point."}
+    model = FakeModel({"ref": json.dumps({"tabiya": good})})
+    results = analyze(model, guard, fen, groups=["ref"], wanted=Wanted(("tabiya",)))
+    assert results["tabiya"].section
+    wrong = SECTION | {"summary": "This comes from the Benoni Defense."}
+    model = FakeModel({"ref": json.dumps({"tabiya": wrong})})
+    results = analyze(model, guard, fen, groups=["ref"], wanted=Wanted(("tabiya",)))
+    assert results["tabiya"].denied == [
+        "It names an opening that the facts do not: Benoni Defense."
     ]
 
 

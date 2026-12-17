@@ -21,7 +21,7 @@ facts -> 9 pre-checks -> MPT call -> 9 post-checks -> panels
 - Agents that pass their pre-check are combined into one call per group. The three calls run in parallel.
 - The reply is one JSON object with a section per agent. Each section has a summary, key points with fact IDs, cited lines of moves, and squares or arrows to highlight.
 - The backend validates each section separately, so one bad section does not discard the other two.
-- Prompts draw on the matching parts of the [ACE notes](../../Assess%20Calculate%20Evaluate%28ACE%29.md).
+- Prompts draw on the matching parts of the [ACE notes](../Assess%20Calculate%20Evaluate%28ACE%29.md).
 - Refresh works per group.
 
 **Chat** is a tenth agent. It sees the current position, its facts and any finished panels. It has one read-only tool, `analyze_line`, which plays out a line and returns the engine's view. It may use the tool once per question. Its replies are checked before display, so they arrive whole.

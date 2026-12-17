@@ -5,7 +5,7 @@
 
 ## Context
 
-The [tutor notes](../../Lichess%20ACE%20Tutor.md) ask for three settings: require the checklist before a turn, require it on each ply, and choose which entries are required.
+The [tutor notes](../Lichess%20ACE%20Tutor.md) ask for three settings: require the checklist before a turn, require it on each ply, and choose which entries are required.
 
 The point of a checklist is to build the habit of looking before moving. Today the app works against that: the facts for all nine entries appear as soon as a position opens, so there is nothing left to look for.
 

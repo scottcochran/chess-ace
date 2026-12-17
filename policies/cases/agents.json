@@ -1598,6 +1598,96 @@
           ]
         }
       }
+    },
+    {
+      "agent": "tabiya",
+      "name": "an opening the facts do not name",
+      "check": "post",
+      "allow": false,
+      "reason": "names an opening",
+      "input": {
+        "fact_ids": [
+          "tabiya.1",
+          "tabiya.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "tabiya.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ],
+          "openings": [
+            {
+              "text": "Sicilian",
+              "known": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "agent": "tabiya",
+      "name": "missing openings",
+      "check": "post",
+      "allow": false,
+      "reason": null,
+      "input": {
+        "fact_ids": [
+          "tabiya.1",
+          "tabiya.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "tabiya.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
     }
   ]
 }

@@ -20,7 +20,7 @@ export const GROUPS = [
   { id: "mpt", name: "Assess", panels: ["material", "position", "time"] },
   { id: "cca", name: "Calculate", panels: ["checks", "captures", "attacks"] },
   { id: "tps", name: "Evaluate", panels: ["tactics", "plans", "strategies"] },
-  { id: "ref", name: "Reference", panels: ["opening", "endgame"] },
+  { id: "ref", name: "Reference", panels: ["opening", "tabiya", "endgame"] },
 ] as const;
 
 /** The ACE checklist. The Reference panels are optional, and hidden until chosen. */

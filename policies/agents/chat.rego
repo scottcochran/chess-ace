@@ -8,7 +8,7 @@ topics := {
 	"material", "position", "time",
 	"checks", "captures", "attacks",
 	"tactics", "plans", "strategies",
-	"opening", "endgame",
+	"opening", "tabiya", "endgame",
 	"question", "board",
 }
 

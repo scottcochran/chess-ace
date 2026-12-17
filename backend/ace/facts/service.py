@@ -22,6 +22,7 @@ BUILDERS: dict[str, Callable[[Context], list[Fact]]] = {
 # Optional panels, built only when they are on show.
 REFERENCE: dict[str, Callable[[Context], list[Fact]]] = {
     "opening": reference.opening,
+    "tabiya": reference.tabiya,
     "endgame": reference.endgame,
 }
 LINES = 3

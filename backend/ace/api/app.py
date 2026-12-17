@@ -54,7 +54,7 @@ class LichessRequest(BaseModel):
 
 
 MAX_HISTORY = 400
-Card = Literal["opening", "endgame"]
+Card = Literal["opening", "tabiya", "endgame"]
 
 
 class PositionRequest(BaseModel):

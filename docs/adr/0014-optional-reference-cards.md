@@ -7,7 +7,7 @@
 
 The nine cards work everything out from the position. They don't know what is already known about it: the opening's name, the typical plans of a familiar structure, or the exact result of a solved endgame. Chat is even told never to name an opening, because it would be guessing.
 
-The [ACE notes](../../Assess%20Calculate%20Evaluate%28ACE%29.md) mention all three. They define a tabiya as a "known position with well-studied branches", list "Transformations" under Plans, and list "Tables of solved endgames" under Endgame.
+The [ACE notes](../Assess%20Calculate%20Evaluate%28ACE%29.md) mention all three. They define a tabiya as a "known position with well-studied branches", list "Transformations" under Plans, and list "Tables of solved endgames" under Endgame.
 
 As in [ADR 2](0002-engine-grounded-facts.md), the knowledge has to come from data, with the model only explaining it.
 
@@ -32,13 +32,13 @@ Add a fourth category, **Reference**, with three cards. All three are off until 
 
 ### Tabiya
 
-**Known positions** come from the openings list. A position counts as a tabiya if at least 10 named lines continue from it, by at least 3 different moves. In a quick test this picked out positions such as the Najdorf, with 31 lines and 10 moves.
+**Known positions** come from the openings list. A position counts as a tabiya if at least 10 named lines continue from it, by at least 3 different moves, and it is at least 6 half-moves into the game. In a quick test this picked out positions such as the Najdorf, with 31 lines and 10 moves.
 
 **Pawn structures** cover the middlegame, where the list has little. The Carlsbad structure, for example, has only 4 named lines beyond it. The app recognises about 12 structures by where the pawns stand, for either colour:
 
 > Isolated queen's pawn, hanging pawns, Carlsbad, Maroczy bind, Hedgehog, Scheveningen, Najdorf with …e5, King's Indian chain, Benoni, French chain, Stonewall, Slav/Caro-Kann
 
-Each has a short entry with typical plans for both sides. I would draft these, and **you would review them**, because they are the one source here that isn't checked by data or an engine.
+Each has a short entry with typical plans for both sides, in [pawn-structures.md](../pawn-structures.md). The user reviewed them, because they are the one source here that isn't checked by data or an engine.
 
 **Transformations** are read here as changes of pawn structure. The card lists legal pawn moves and captures that turn this structure into another known one, such as "d4–d5 gives up the isolated pawn".
 

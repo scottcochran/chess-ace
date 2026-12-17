@@ -1,6 +1,6 @@
 # ACE Chess Tutor
 
-A local web app for studying chess positions with the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md): Assess, Calculate, Evaluate.
+A local web app for studying chess positions with the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md): Assess, Calculate, Evaluate.
 
 **Status:** phases 1 to 8 of the [plan](PLAN.md) are built, and phase 9 is waiting for a try on Lichess. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
 
@@ -49,7 +49,7 @@ With Ollama, pick a model that fits in memory with room to spare. On a Mac with 
 - Colours show the source: blue for facts, green for the AI tutor, orange for you.
 - Drag the lines between and under the panels to resize them. The square button makes one panel fill the whole area, **<<** and **>>** beside its title show the previous and next one, and Escape restores the rest. Hide a panel with **✕** and bring it back under **Panels**. A category with every panel hidden isn't analyzed, which saves a request.
 - **Checklist** makes you look before you move. Each required card asks a question and covers its answer until you press **Done**. On a maximized card, **>>** does the same, then moves on. Require it before your own turn or on every ply, and choose which of the nine entries count. **Skip** under the board lets you move on anyway. It is off until you turn it on.
-- **Reference** panels are optional: turn on **Opening** or **Endgame** under **Panels**. Opening names the opening and shows where the game left the named lines. Endgame gives the exact result once 7 or fewer pieces are left, and says which moves keep it. That lookup sends the position to Lichess, so the app asks first. While one of them is shown, analyzing a position can take a fourth request.
+- **Reference** panels are optional: turn on **Opening**, **Tabiya** or **Endgame** under **Panels**. Opening names the opening and shows where the game left the named lines. Tabiya recognises well-known positions and twelve [pawn structures](docs/pawn-structures.md), with each side's usual plans and the pawn moves that would change the structure. Endgame gives the exact result once 7 or fewer pieces are left, and says which moves keep it. That lookup sends the position to Lichess, so the app asks first. While one of them is shown, analyzing a position can take a fourth request.
 - **Load / Export** opens a page for FEN, PGN and Lichess links.
 - **Open in ACE**, on that page, is a button to drag to your bookmarks bar. Click it on a Lichess game, study or analysis board to open the same thing here. Never use it for a game that is still being played, including correspondence games.
 

@@ -11,7 +11,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
     "mpt": ("material", "position", "time"),
     "cca": ("checks", "captures", "attacks"),
     "tps": ("tactics", "plans", "strategies"),
-    "ref": ("opening", "endgame"),
+    "ref": ("opening", "tabiya", "endgame"),
 }
 # The ACE checklist. The rest are optional and run only for the panels on show.
 CORE = ("mpt", "cca", "tps")

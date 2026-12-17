@@ -6,12 +6,16 @@ from ace.facts.assess import pawn_weaknesses
 from ace.facts.evaluate import is_endgame
 from ace.facts.models import Context, Fact, fact
 from ace.facts.tools import count, join, side
-from ace.reference import openings
+from ace.reference import openings, structures
 from ace.reference.tablebase import ONLINE_PIECES, TableMove, TableResult, pieces
 
 SHOWN_MOVES = 6
 # Past this many half-moves, the opening's name is history and not worth a comment.
 STILL_RECENT = 20
+# A tabiya: a known position that many named lines branch from, in several directions.
+TABIYA_LINES = 10
+TABIYA_MOVES = 3
+TABIYA_PLY = 6
 NO_NAME = "This position has no name of its own, but named lines pass through it."
 PIECE_WORDS = {
     chess.QUEEN: "queen",
@@ -99,6 +103,56 @@ def _continuations(board: chess.Board, here: openings.Known) -> list[Fact]:
         verb = "stays" if more == 1 else "stay"
         facts.append(fact(f"{count(more, 'more move')} {verb} in the named lines."))
     return facts
+
+
+def tabiya(context: Context) -> list[Fact]:
+    board = context.board
+    facts = []
+    here = openings.find(board)
+    branches = _branches(board, here)
+    if here and branches:
+        name = f"the {here.title}" if here.name else "a known position"
+        text = (
+            f"This is a tabiya, {name}: {count(here.lines, 'named line')} continue from here, "
+            f"by {branches} different moves."
+        )
+        facts.append(fact(text))
+    else:
+        for ago, past in enumerate(reversed(context.history[-STILL_RECENT:]), start=1):
+            known = openings.find(past)
+            if known and _branches(past, known):
+                name = f"the {known.title}" if known.name else "a known position"
+                facts.append(fact(f"The game passed a tabiya, {name}, {_ago(ago)}."))
+                break
+    for found in structures.find(board):
+        structure = found.structure
+        holder, other = side(found.holder), side(not found.holder)
+        facts.append(fact(found.words(structure.headline), list(found.squares)))
+        facts.append(fact(f"{holder}'s usual plans: {found.words(structure.holder)}"))
+        facts.append(fact(f"{other}'s usual plans: {found.words(structure.other)}"))
+        for change in structure.changes:
+            move = found.possible(board, change)
+            if move:
+                arrow = [(move.from_square, move.to_square)]
+                text = found.words(change.text)
+                if board.piece_at(move.from_square).color != board.turn:  # type: ignore[union-attr]
+                    text = text.replace(" is possible now.", " could follow.")
+                facts.append(fact(text, arrows=arrow))
+    if not facts:
+        return [fact("No tabiya or well-known pawn structure was recognised here.", aside=True)]
+    return facts
+
+
+def _branches(board: chess.Board, known: openings.Known | None) -> int:
+    """How many moves stay in the named lines, or 0 if this is no tabiya."""
+    if known is None or known.ply < TABIYA_PLY or known.lines < TABIYA_LINES:
+        return 0
+    moves = 0
+    for move in board.legal_moves:
+        board.push(move)
+        moves += openings.find(board) is not None
+        board.pop()
+    return moves if moves >= TABIYA_MOVES else 0
 
 
 def endgame(context: Context) -> list[Fact]:
