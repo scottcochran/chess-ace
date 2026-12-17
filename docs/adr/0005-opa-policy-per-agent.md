@@ -57,7 +57,7 @@ opa build -t wasm \
   -o build/bundle.tar.gz policies
 ```
 
-The real build script lists all 21 entrypoints.
+The real build script lists every entrypoint: 25 since [ADR 14](0014-optional-reference-cards.md) added two agents.
 
 ### Evaluation
 

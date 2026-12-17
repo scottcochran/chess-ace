@@ -48,6 +48,8 @@ interface Props {
   onDone: (name: string) => void;
   /** Shown next to the Analyze button, such as the model's name. */
   children?: ReactNode;
+  /** A message above the panels, such as a question for the user. */
+  notice?: ReactNode;
 }
 
 /** The nine ACE panels. Shows whatever facts and commentary it is given. */
@@ -119,7 +121,10 @@ export function AcePanels(props: Props) {
   const missing = GROUPS.some(
     (group) =>
       groups.includes(group.id) &&
-      group.panels.some((name) => !results[name]?.section && !results[name]?.denied),
+      // Every panel of an ACE group is written, shown or not. Reference panels only if shown.
+      (group.id === "ref" ? shownIn(layout, group.id) : group.panels).some(
+        (name) => !results[name]?.section && !results[name]?.denied && !results[name]?.idle,
+      ),
   );
   return (
     <section
@@ -164,6 +169,7 @@ export function AcePanels(props: Props) {
           Engine facts are missing. {sheet.engine_message}
         </p>
       )}
+      {props.notice}
       {analyzed && (
         <p className="ace-warning">
           AI commentary can be wrong. Check it against the facts in each panel.
@@ -185,7 +191,7 @@ export function AcePanels(props: Props) {
             ...(height && { "--height": `${height}px` }),
           } as CSSProperties;
           const busy = running.includes(group.id);
-          const asked = group.panels.some((name) => results[name]);
+          const asked = group.panels.some((name) => results[name] && !results[name].idle);
           return (
             <div key={group.id} className="ace-group" aria-busy={busy}>
               <h2>

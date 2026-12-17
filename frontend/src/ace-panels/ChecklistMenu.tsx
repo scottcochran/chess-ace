@@ -1,5 +1,5 @@
 import { type Checklist, ENTRIES } from "./checklist";
-import { GROUPS, title } from "./facts";
+import { CORE, title } from "./facts";
 import { Menu } from "./Menu";
 
 interface Props {
@@ -53,7 +53,7 @@ export function ChecklistMenu({ checklist, onChange }: Props) {
         </label>
       </fieldset>
       <strong>Required entries</strong>
-      {GROUPS.map((group) => {
+      {CORE.map((group) => {
         const chosen = group.panels.filter((name) => required.includes(name)).length;
         const all = chosen === group.panels.length;
         return (

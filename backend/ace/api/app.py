@@ -16,7 +16,7 @@ from ace.cache import Cache
 from ace.engine import Engine
 from ace.errors import AceError
 from ace.facts.marks import MAX_SHOWN, Mark
-from ace.facts.models import FactSheet
+from ace.facts.models import FactSheet, Wanted
 from ace.facts.service import fact_sheet
 from ace.games.lichess import LichessClient
 from ace.games.models import Game, LoadedGames, PlayedMove, Position
@@ -27,6 +27,7 @@ from ace.graph.chat import Chat, ChatReply, Turn
 from ace.policy.guard import Guard
 from ace.providers.client import ChatModel, Model
 from ace.providers.settings import Connection, Settings, SettingsView
+from ace.reference.tablebase import Tablebase
 
 log = logging.getLogger(__name__)
 
@@ -52,19 +53,31 @@ class LichessRequest(BaseModel):
     url: str
 
 
-class FactsRequest(BaseModel):
+MAX_HISTORY = 400
+Card = Literal["opening", "endgame"]
+
+
+class PositionRequest(BaseModel):
     fen: str
-    history: list[str] = Field(default_factory=list, max_length=6)
+    history: list[str] = Field(default_factory=list, max_length=MAX_HISTORY)
     """Earlier positions of the game, oldest first."""
+    cards: list[Card] = Field(default_factory=list, max_length=4)
+    """The optional reference panels on show."""
+    online: bool = False
+    """Whether the user allows sending endgame positions to Lichess's tablebase."""
+
+    def wanted(self) -> Wanted:
+        return Wanted(tuple(dict.fromkeys(self.cards)), self.online)
+
+
+class FactsRequest(PositionRequest):
     engine: bool = True
     """False returns at once with only the facts found by rule."""
 
 
-class AnalysisRequest(BaseModel):
-    fen: str
-    history: list[str] = Field(default_factory=list, max_length=6)
-    groups: list[Literal["mpt", "cca", "tps"]] = Field(default_factory=list, max_length=3)
-    """Which groups to run. Empty means all three."""
+class AnalysisRequest(PositionRequest):
+    groups: list[Literal["mpt", "cca", "tps", "ref"]] = Field(default_factory=list, max_length=4)
+    """Which groups to run. Empty means the three ACE groups."""
     refresh: bool = False
     """Ask the model again instead of using saved commentary."""
 
@@ -77,9 +90,7 @@ class ChatTurn(BaseModel):
     reply: str = Field(max_length=4000)
 
 
-class ChatRequest(BaseModel):
-    fen: str
-    history: list[str] = Field(default_factory=list, max_length=6)
+class ChatRequest(PositionRequest):
     question: str = Field(min_length=1, max_length=1000)
     turns: list[ChatTurn] = Field(default_factory=list, max_length=6)
     marks: list[Mark] = Field(default_factory=list, max_length=MAX_SHOWN)
@@ -131,7 +142,9 @@ async def facts(body: FactsRequest, request: Request) -> FactSheet:
     board = parse_fen(body.fen)
     history = [parse_fen(fen) for fen in body.history]
     engine = request.app.state.engine if body.engine else None
-    return await fact_sheet(board, history, engine, request.is_disconnected)
+    return await fact_sheet(
+        board, history, engine, request.is_disconnected, body.wanted(), request.app.state.tablebase
+    )
 
 
 @router.post("/analysis")
@@ -141,7 +154,7 @@ async def analysis(body: AnalysisRequest, request: Request) -> StreamingResponse
     history = [parse_fen(fen) for fen in body.history]
     connection = request.app.state.settings.connection()
     events = request.app.state.analysis.run(
-        board, history, connection, list(dict.fromkeys(body.groups)), body.refresh
+        board, history, connection, list(dict.fromkeys(body.groups)), body.refresh, body.wanted()
     )
 
     async def stream() -> AsyncIterator[str]:
@@ -167,7 +180,7 @@ async def chat(body: ChatRequest, request: Request) -> ChatReply:
     turns = [Turn(parse_fen(turn.fen).fen(), turn.question, turn.reply) for turn in body.turns]
     connection = request.app.state.settings.connection()
     return await request.app.state.chat.ask(
-        board, history, body.question, turns, connection, body.marks
+        board, history, body.question, turns, connection, body.marks, body.wanted()
     )
 
 
@@ -227,6 +240,7 @@ async def _refuse_request(_: Request, __: RequestValidationError) -> JSONRespons
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
     await app.state.engine.close()
+    app.state.tablebase.close()
 
 
 def create_app(
@@ -236,6 +250,7 @@ def create_app(
     cache: Cache | None = None,
     guard: Guard | None = None,
     model_for: Callable[[Connection], Model] = ChatModel,
+    tablebase: Tablebase | None = None,
 ) -> FastAPI:
     cache = cache or Cache(Path(os.environ.get("ACE_DATA_DIR", DATA)) / "cache.sqlite")
     app = FastAPI(title="ACE chess tutor", lifespan=_lifespan)
@@ -244,8 +259,9 @@ def create_app(
     app.state.cache = cache
     app.state.settings = settings or Settings()
     app.state.guard = guard or Guard()
-    app.state.analysis = Analysis(app.state.engine, cache, app.state.guard, model_for)
-    app.state.chat = Chat(app.state.engine, app.state.guard, app.state.analysis, model_for)
+    tables = app.state.tablebase = tablebase or Tablebase(cache)
+    app.state.analysis = Analysis(app.state.engine, cache, app.state.guard, model_for, tables)
+    app.state.chat = Chat(app.state.engine, app.state.guard, app.state.analysis, model_for, tables)
     app.add_exception_handler(AceError, _show_error)
     app.add_exception_handler(RequestValidationError, _refuse_request)
     app.add_middleware(LocalOnly)

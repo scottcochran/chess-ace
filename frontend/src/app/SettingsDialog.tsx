@@ -3,13 +3,17 @@ import { api, type Settings } from "./api";
 
 interface Props {
   settings: Settings;
+  /** Whether endgames may be looked up on Lichess. */
+  lookups: boolean;
+  onLookups: (allowed: boolean) => void;
   onChange: (settings: Settings) => void;
   /** Saved commentary and engine results were deleted. */
   onCleared: () => void;
   onClose: () => void;
 }
 
-export function SettingsDialog({ settings, onChange, onCleared, onClose }: Props) {
+export function SettingsDialog(props: Props) {
+  const { settings, onChange, onCleared, onClose } = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const [provider, setProvider] = useState(settings.provider);
   const [model, setModel] = useState(settings.model);
@@ -142,6 +146,18 @@ export function SettingsDialog({ settings, onChange, onCleared, onClose }: Props
             {error}
           </p>
         )}
+        <label className="option">
+          <input
+            type="checkbox"
+            checked={props.lookups}
+            onChange={(event) => props.onLookups(event.target.checked)}
+          />
+          Look up endgames on Lichess
+        </label>
+        <p className="hint">
+          Used by the Endgame panel. Sends positions with 7 or fewer pieces to Lichess&apos;s
+          tablebase.
+        </p>
         <div className="row">
           <button type="submit" className="primary" disabled={busy}>
             Save

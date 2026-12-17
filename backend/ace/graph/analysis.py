@@ -12,14 +12,15 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, TypeAdapter
 
 from ace.agents import prompts
-from ace.agents.schema import GROUPS, Section, read_sections, reply_schema
+from ace.agents.schema import CORE, GROUPS, Section, read_sections, reply_schema
 from ace.cache import Cache
 from ace.engine import Engine
-from ace.facts.models import FactSheet
+from ace.facts.models import NO_EXTRAS, FactSheet, Wanted, idle
 from ace.facts.service import fact_sheet
 from ace.policy.guard import Guard
 from ace.providers.client import Model, ModelError
 from ace.providers.settings import Connection, is_local
+from ace.reference.tablebase import Tablebase
 
 log = logging.getLogger(__name__)
 
@@ -34,6 +35,8 @@ class PanelResult(BaseModel):
     """The model call failed. Asking again may help."""
     denied: list[str] | None = None
     """The policy's reasons for blocking this agent or its commentary."""
+    idle: bool = False
+    """The panel has nothing to explain in this position, so no model was asked."""
 
 
 RESULTS = TypeAdapter(dict[str, PanelResult])
@@ -47,6 +50,7 @@ class State(Output):
     board: chess.Board
     history: list[chess.Board]
     groups: list[str]
+    wanted: Wanted
     refresh: bool
     connection: Connection
     sheet: FactSheet
@@ -75,8 +79,10 @@ class Analysis:
         cache: Cache,
         guard: Guard,
         model_for: Callable[[Connection], Model],
+        tablebase: Tablebase | None = None,
     ) -> None:
         self._engine = engine
+        self._tablebase = tablebase
         self._cache = cache
         self._guard = guard
         self._model_for = model_for
@@ -109,12 +115,14 @@ class Analysis:
         connection: Connection,
         groups: list[str] | None = None,
         refresh: bool = False,
+        wanted: Wanted = NO_EXTRAS,
     ) -> AsyncIterator[dict[str, PanelResult]]:
         """Yields results as soon as they are ready and checked."""
         start = {
             "board": board,
             "history": history,
-            "groups": groups or list(GROUPS),
+            "groups": groups or list(CORE),
+            "wanted": wanted,
             "refresh": refresh,
             "connection": connection,
             "results": {},
@@ -134,7 +142,15 @@ class Analysis:
         found = {}
         for names in GROUPS.values():
             panels = sheet.panels
-            agents = [a for a in names if self._guard.before(a, connection, panels[a]).allow]
+            agents = [
+                a
+                for a in names
+                if a in panels
+                and not idle(panels[a])
+                and self._guard.before(a, connection, panels[a]).allow
+            ]
+            if not agents:
+                continue
             user = prompts.user_prompt(board, panels, agents)
             cached = self._cache.get(_cache_key(connection, self._guard.revision, user))
             for name, result in RESULTS.validate_json(cached or "{}").items():
@@ -146,13 +162,21 @@ class Analysis:
         async def stay() -> bool:
             return False
 
-        return {"sheet": await fact_sheet(state["board"], state["history"], self._engine, stay)}
+        sheet = await fact_sheet(
+            state["board"], state["history"], self._engine, stay, state["wanted"], self._tablebase
+        )
+        return {"sheet": sheet}
 
     async def _before(self, state: State) -> dict[str, Any]:
         allowed, results = [], {}
         for group in state["groups"]:
             for agent in GROUPS[group]:
-                facts = state["sheet"].panels[agent]
+                facts = state["sheet"].panels.get(agent)
+                if facts is None:
+                    continue  # An optional panel that is not on show.
+                if idle(facts):
+                    results[agent] = PanelResult(idle=True)
+                    continue
                 decision = self._guard.before(agent, state["connection"], facts)
                 if decision.allow:
                     allowed.append(agent)

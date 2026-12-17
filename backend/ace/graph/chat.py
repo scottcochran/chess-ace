@@ -12,12 +12,13 @@ from ace.agents import prompts
 from ace.engine import Engine
 from ace.facts.line import MAX_MOVES, Lookup, look_up, question_facts
 from ace.facts.marks import Mark, board_facts, is_possible, read_drawing
-from ace.facts.models import Fact, FactSheet
+from ace.facts.models import NO_EXTRAS, Fact, FactSheet, Wanted
 from ace.facts.service import fact_sheet
 from ace.graph.analysis import Analysis
 from ace.policy.guard import CHAT, Guard
 from ace.providers.client import Model, ModelError
 from ace.providers.settings import Connection
+from ace.reference.tablebase import Tablebase
 
 log = logging.getLogger(__name__)
 
@@ -75,6 +76,7 @@ class State(TypedDict, total=False):
     question: str
     turns: list[Turn]
     marks: list[Mark]
+    wanted: Wanted
     connection: Connection
     sheet: FactSheet
     about_question: list[Fact]
@@ -100,8 +102,10 @@ class Chat:
         guard: Guard,
         analysis: Analysis,
         model_for: Callable[[Connection], Model],
+        tablebase: Tablebase | None = None,
     ) -> None:
         self._engine = engine
+        self._tablebase = tablebase
         self._guard = guard
         self._analysis = analysis
         self._model_for = model_for
@@ -125,6 +129,7 @@ class Chat:
         turns: list[Turn],
         connection: Connection,
         marks: list[Mark] | None = None,
+        wanted: Wanted = NO_EXTRAS,
     ) -> ChatReply:
         """``marks`` are the squares and arrows on the board now."""
         state = await self._graph.ainvoke(
@@ -134,6 +139,7 @@ class Chat:
                 "question": question,
                 "turns": turns,
                 "marks": marks or [],
+                "wanted": wanted,
                 "connection": connection,
                 "lookup": None,
                 "lookups": 0,
@@ -150,7 +156,9 @@ class Chat:
 
         board = state["board"]
         return {
-            "sheet": await fact_sheet(board, state["history"], self._engine, stay),
+            "sheet": await fact_sheet(
+                board, state["history"], self._engine, stay, state["wanted"], self._tablebase
+            ),
             "about_question": question_facts(board, state["question"]),
             "about_marks": board_facts(board, state["marks"]),
         }

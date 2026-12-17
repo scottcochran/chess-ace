@@ -8,7 +8,7 @@ import chess
 import pytest
 from test_analysis import SECTION, FakeModel, analyze, settings
 
-from ace.agents.schema import GROUPS, Section
+from ace.agents.schema import CORE, GROUPS, Section
 from ace.cache import Cache
 from ace.facts.service import build
 from ace.policy import bundle
@@ -121,7 +121,9 @@ def test_no_bundle_blocks_every_agent_without_a_call(no_engine, tmp_path):
     model = FakeModel()
     results = analyze(model, Cache(None), Guard(tmp_path / "none.tar.gz"))
     assert model.asked == []
-    assert {name: r.denied for name, r in results.items()} == {a: [NO_BUNDLE] for a in AGENTS}
+    assert {name: r.denied for name, r in results.items()} == {
+        a: [NO_BUNDLE] for group in CORE for a in GROUPS[group]
+    }
 
 
 def test_damaged_bundle_blocks(tmp_path):

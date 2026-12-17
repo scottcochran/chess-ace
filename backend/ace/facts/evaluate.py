@@ -29,6 +29,9 @@ CLEAR_GAP = 150
 # A piece reaching this few squares is worth pointing out.
 MOSTLY_IDLE = 4
 
+# Knights, bishops, rooks and queens of both sides, in pawns.
+ENDGAME_POINTS = 26
+
 
 def tactics(context: Context) -> list[Fact]:
     board = context.board
@@ -211,6 +214,12 @@ def plans(context: Context) -> list[Fact]:
 def strategies(context: Context) -> list[Fact]:
     board = context.board
     facts = [fact(f"This is {_phase(board)}.")]
+    if context.table and context.table.result:
+        # Imported here, because that module also needs this one.
+        from ace.facts.reference import verdict as exact
+
+        known = exact(board, context.table.result)
+        facts.append(fact(f"{known.text} This is certain, and outranks Stockfish's score."))
     if context.engine and context.engine.lines:
         score = context.engine.lines[0].score
         if score.mate is not None:
@@ -252,19 +261,27 @@ def strategies(context: Context) -> list[Fact]:
     return facts
 
 
-def _phase(board: chess.Board) -> str:
-    pieces = sum(
+def _piece_points(board: chess.Board) -> int:
+    return sum(
         VALUES[kind] * len(board.pieces(kind, color))
         for kind in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN)
         for color in chess.COLORS
     )
+
+
+def is_endgame(board: chess.Board) -> bool:
+    return _piece_points(board) <= ENDGAME_POINTS
+
+
+def _phase(board: chess.Board) -> str:
+    pieces = _piece_points(board)
     at_home = sum(
         board.piece_at(square) == chess.Piece(kind, color)
         for color, kinds in HOME_MINORS.items()
         for kind, homes in kinds.items()
         for square in homes
     )
-    if pieces <= 26:
+    if pieces <= ENDGAME_POINTS:
         return "an endgame"
     move = board.fullmove_number
     if (move <= 10 and at_home) or (move <= 15 and at_home >= 3):

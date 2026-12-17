@@ -1,0 +1,1 @@
+Explain the endgame: its type, and what usually matters in that type, such as passed pawns, king activity or bishops of opposite colours. If the tablebase gives an exact result, it is certain: state it, and teach from the moves that keep it and the moves that throw it away. Never contradict it or soften it with a score. If no exact result is given, do not guess one.

@@ -68,6 +68,19 @@ within_limits if {
 	count(input.section.squares) <= limits.squares
 }
 
+# For the reference agents: an opening may be named only if the facts name it.
+openings_known if {
+	every opening in input.section.openings {
+		opening.known == true
+	}
+}
+
+opening_reasons := {reason |
+	some opening in input.section.openings
+	not is_true(opening, "known")
+	reason := concat("", ["It names an opening that the facts do not: ", opening.text, "."])
+}
+
 # What every agent's commentary must satisfy.
 sound(agent) if {
 	lines_legal

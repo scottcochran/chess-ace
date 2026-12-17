@@ -1,1 +1,1 @@
-Give the long-term picture: the phase of the game, who stands better, which way the game has been moving, and what each side should steer towards. If a forced mate or a decisive score settles the game, say that it outweighs everything else.
+Give the long-term picture: the phase of the game, who stands better, which way the game has been moving, and what each side should steer towards. If a forced mate or a decisive score settles the game, say that it outweighs everything else. An exact tablebase result is certain and outranks any score.

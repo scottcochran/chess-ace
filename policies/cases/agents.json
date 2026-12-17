@@ -175,7 +175,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -194,7 +195,8 @@
           "points": [],
           "lines": [],
           "moves": [],
-          "squares": []
+          "squares": [],
+          "openings": []
         }
       }
     },
@@ -235,7 +237,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -275,7 +278,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -316,7 +320,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -355,7 +360,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -397,7 +403,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -438,7 +445,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -479,7 +487,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -520,7 +529,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -561,7 +571,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -620,7 +631,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -675,7 +687,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -716,7 +729,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -763,7 +777,8 @@
             "a1",
             "a1",
             "a1"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -803,7 +818,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -836,7 +852,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -868,7 +885,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -903,7 +921,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -941,7 +960,8 @@
               "text": "Nxe5+",
               "known": true
             }
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -982,7 +1002,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -1033,7 +1054,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -1074,7 +1096,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -1116,7 +1139,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -1158,7 +1182,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -1199,7 +1224,8 @@
           ],
           "squares": [
             "e5"
-          ]
+          ],
+          "openings": []
         }
       }
     },
@@ -1241,6 +1267,334 @@
           ],
           "squares": [
             "e5"
+          ],
+          "openings": []
+        }
+      }
+    },
+    {
+      "agent": "opening",
+      "name": "an opening the facts name",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "fact_ids": [
+          "opening.1",
+          "opening.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "opening.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ],
+          "openings": [
+            {
+              "text": "Najdorf Variation",
+              "known": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "agent": "opening",
+      "name": "an opening the facts do not name",
+      "check": "post",
+      "allow": false,
+      "reason": "names an opening that the facts do not: Dragon Variation",
+      "input": {
+        "fact_ids": [
+          "opening.1",
+          "opening.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "opening.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ],
+          "openings": [
+            {
+              "text": "Najdorf Variation",
+              "known": true
+            },
+            {
+              "text": "Dragon Variation",
+              "known": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "agent": "opening",
+      "name": "an opening with no verdict",
+      "check": "post",
+      "allow": false,
+      "reason": "names an opening",
+      "input": {
+        "fact_ids": [
+          "opening.1",
+          "opening.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "opening.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ],
+          "openings": [
+            {
+              "text": "Sicilian"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "agent": "opening",
+      "name": "missing openings",
+      "check": "post",
+      "allow": false,
+      "reason": null,
+      "input": {
+        "fact_ids": [
+          "opening.1",
+          "opening.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "opening.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "agent": "endgame",
+      "name": "an opening the facts do not name",
+      "check": "post",
+      "allow": false,
+      "reason": "names an opening",
+      "input": {
+        "fact_ids": [
+          "endgame.1",
+          "endgame.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "endgame.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ],
+          "openings": [
+            {
+              "text": "Sicilian",
+              "known": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "agent": "endgame",
+      "name": "missing openings",
+      "check": "post",
+      "allow": false,
+      "reason": null,
+      "input": {
+        "fact_ids": [
+          "endgame.1",
+          "endgame.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "endgame.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "agent": "strategies",
+      "name": "the nine agents are not checked for openings",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "fact_ids": [
+          "strategies.1",
+          "strategies.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "strategies.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ],
+          "openings": [
+            {
+              "text": "Sicilian",
+              "known": false
+            }
           ]
         }
       }

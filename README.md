@@ -38,7 +38,7 @@ Choose another provider under **Settings** in the app. No restart is needed.
 
 Only Mammouth and Ollama have been tested with real models so far. A key typed into Settings works too, but is forgotten when the backend restarts.
 
-Analyzing a position makes three model requests, which cost about $0.002 in total with Mammouth's `gpt-6-luna`. Results are saved, so returning to a position is free. **Analyze every position** does this for each new position you stay on, and is off whenever you open the page. A chat question makes one request, or two if it looks up a line, and is not saved.
+Analyzing a position makes three model requests, which cost about $0.002 in total with Mammouth's `gpt-6-luna`. A Reference panel on show can add a fourth. Results are saved, so returning to a position is free. **Analyze every position** does this for each new position you stay on, and is off whenever you open the page. A chat question makes one request, or two if it looks up a line, and is not saved.
 
 With Ollama, pick a model that fits in memory with room to spare. On a Mac with 24 GB, `gpt-oss:20b` (13 GB) took about 90 seconds per position, while an 18 GB model ran out of memory. Small models also get more of their commentary blocked by the policies.
 
@@ -49,6 +49,7 @@ With Ollama, pick a model that fits in memory with room to spare. On a Mac with 
 - Colours show the source: blue for facts, green for the AI tutor, orange for you.
 - Drag the lines between and under the panels to resize them. The square button makes one panel fill the whole area, **<<** and **>>** beside its title show the previous and next one, and Escape restores the rest. Hide a panel with **✕** and bring it back under **Panels**. A category with every panel hidden isn't analyzed, which saves a request.
 - **Checklist** makes you look before you move. Each required card asks a question and covers its answer until you press **Done**. On a maximized card, **>>** does the same, then moves on. Require it before your own turn or on every ply, and choose which of the nine entries count. **Skip** under the board lets you move on anyway. It is off until you turn it on.
+- **Reference** panels are optional: turn on **Opening** or **Endgame** under **Panels**. Opening names the opening and shows where the game left the named lines. Endgame gives the exact result once 7 or fewer pieces are left, and says which moves keep it. That lookup sends the position to Lichess, so the app asks first. While one of them is shown, analyzing a position can take a fourth request.
 - **Load / Export** opens a page for FEN, PGN and Lichess links.
 - **Open in ACE**, on that page, is a button to drag to your bookmarks bar. Click it on a Lichess game, study or analysis board to open the same thing here. Never use it for a game that is still being played, including correspondence games.
 
@@ -87,6 +88,7 @@ These environment variables are optional. The backend answers only this machine'
 | `ACE_ALLOWED_HOSTS` | Addresses the backend may be reached at |
 | `ACE_ALLOWED_ORIGINS` | Pages that may call it |
 | `ACE_PROVIDER`, `ACE_MODEL` | The provider (such as `mammouth`, `groq` or `ollama`) and model to start with. These also work in `.env` |
+| `ACE_SYZYGY` | A folder of Syzygy tablebase files (`.rtbw`), to look endgames up without Lichess |
 | `ACE_STOCKFISH` | Path to Stockfish, if it isn't found automatically |
 | `ACE_DATA_DIR` | Where the cache is kept. The default is `backend/data`, which is safe to delete |
 

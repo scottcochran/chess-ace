@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, and a chat window answers questions.
 
-**Status:** phases 1 to 8 are built. Phase 9 is built but not yet tried on Lichess. All thirteen ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 are built. Phase 9 is built but not yet tried on Lichess. Phase 10 has two of its three cards. All fourteen ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -20,6 +20,7 @@ A local web app that applies the [ACE checklist](Assess%20Calculate%20Evaluate%2
 | 10 | Chat sees and draws arrows and squares on the board | [ADR 10](docs/adr/0010-marks-shared-with-chat.md) | 7 |
 | 11 | Load and export on their own page; panels that resize and hide; facts in blue, AI analysis in green | [ADR 11](docs/adr/0011-page-layout-and-colours.md) | 7 |
 | 12 | Require the checklist before moving, with a choice of entries | [ADR 12](docs/adr/0012-required-checklist.md) | 8 |
+| 13 | Optional cards for opening theory, tabiyas and transformations, and endgame tablebases | [ADR 14](docs/adr/0014-optional-reference-cards.md) | 10 |
 
 The app's form and licence are covered by [ADR 1](docs/adr/0001-local-web-app.md) and [ADR 8](docs/adr/0008-licensing.md).
 
@@ -40,6 +41,7 @@ FastAPI
 | MPT | Material, Position, Time | 1 |
 | CCA | Checks, Captures, Attacks | 1 |
 | TPS | Tactics, Plans, Strategies | 1 |
+| Reference (optional) | Opening, Endgame | 1, and only while one of them is shown and has something to explain |
 | Chat | Chat window | 1 per question, or 2 with an engine lookup |
 
 ## Project layout
@@ -138,10 +140,20 @@ This replaces the Lichess extension planned earlier.
 
 **Done when** one click on each of those three pages opens the right position in ACE.
 
+### 10. Reference cards
+
+- [x] An optional Reference category, off until chosen under **Panels**
+- [x] Opening card, from Lichess's list of named lines
+- [x] Endgame card, with exact results from Lichess's tablebase or files on disk
+- [ ] Review the pawn structures for the Tabiya card
+- [ ] Tabiya card
+
+**Done when** a Najdorf game names its opening and where it left the named lines, and king and pawn against king shows which moves hold the result.
+
 ## Testing
 
 - **Backend:** `uv run pytest` with a fake model, so tests cost nothing. Covers facts, graph, cache, invalid JSON, limit errors, PGN round trips and Lichess import.
-- **Policies:** `opa test policies/`, with allow and deny cases for all ten policies. The same cases also run through the built Wasm bundle.
+- **Policies:** `opa test policies/`, with allow and deny cases for all twelve policies. The same cases also run through the built Wasm bundle.
 - **Keys:** a test that a key never appears in logs, the cache, API responses or OPA input.
 - **Live check:** one full run each on Mammouth and Groq: load a PGN, analyze, ask a question, export.
 - **Browser:** panels, highlights, chat and the automatic toggle.
@@ -159,4 +171,5 @@ This replaces the Lichess extension planned earlier.
 | Does Groq work as well? It has been tested only with a pretend reply, for lack of a key | When a key is available |
 | Do OpenRouter, Gemini, OpenAI and Anthropic work? They have been tested only with pretend replies | When keys are available |
 | What are Groq's real free limits? Check the account's limits page | When a key is available |
+| Are the Tabiya card's pawn structures and plans right? They need a review before the card is built | Before the Tabiya card |
 | What does Lichess's fair play page say about tools like the bookmark? Someone has to read it in a browser | Before using the bookmark |

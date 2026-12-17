@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 import { GROUPS, title } from "./facts";
-import { type Layout, show, shownIn, USUAL } from "./layout";
+import { isShown, type Layout, show, shownIn, USUAL } from "./layout";
 import { Menu } from "./Menu";
 
 interface Props {
@@ -38,7 +38,7 @@ export function PanelsMenu({ layout, onLayout, locked, ref }: Props) {
               <label key={name} className="ace-menu-panel">
                 <input
                   type="checkbox"
-                  checked={!hidden.includes(name)}
+                  checked={isShown(layout, name)}
                   disabled={locked.includes(name)}
                   onChange={(event) => onLayout(show(layout, [name], event.target.checked))}
                 />

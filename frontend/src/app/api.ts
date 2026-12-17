@@ -1,7 +1,7 @@
 import type { ChatReply, Turn } from "../ace-panels/conversation";
 import { type Group, readEvents, type Results } from "../ace-panels/commentary";
 import type { Mark } from "../ace-panels/marks";
-import type { FactSheet } from "../ace-panels/facts";
+import type { Extras, FactSheet } from "../ace-panels/facts";
 import type { Game, PlayedMove } from "./tree";
 
 export interface Position {
@@ -80,20 +80,27 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promi
 export const api = {
   position: (fen: string, signal?: AbortSignal) => post<Position>("/positions", { fen }, signal),
   play: (fen: string, uci: string) => post<PlayedMove>("/positions/play", { fen, uci }),
-  facts: (fen: string, history: string[], engine: boolean, signal: AbortSignal) =>
-    post<FactSheet>("/facts", { fen, history, engine }, signal),
+  facts: (fen: string, history: string[], engine: boolean, signal: AbortSignal, extras: Extras) =>
+    post<FactSheet>("/facts", { fen, history, engine, ...extras }, signal),
   analyze: async (
     fen: string,
     history: string[],
     groups: Group[],
     refresh: boolean,
     receive: (results: Results) => void,
+    extras: Extras,
   ) => {
-    const response = await request("/analysis", { fen, history, groups, refresh });
+    const response = await request("/analysis", { fen, history, groups, refresh, ...extras });
     await readEvents(response.body!, receive);
   },
-  ask: (fen: string, history: string[], question: string, turns: Turn[], marks: Mark[]) =>
-    post<ChatReply>("/chat", { fen, history, question, turns, marks }),
+  ask: (
+    fen: string,
+    history: string[],
+    question: string,
+    turns: Turn[],
+    marks: Mark[],
+    extras: Extras,
+  ) => post<ChatReply>("/chat", { fen, history, question, turns, marks, ...extras }),
   settings: async (): Promise<Settings> => (await request("/settings")).json(),
   /** An empty key keeps the current one. */
   choose: (provider: string, model: string, url: string, key: string) =>

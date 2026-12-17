@@ -1,6 +1,6 @@
 /** AI commentary as the backend sends it. Nothing here knows about the board. */
 
-import { GROUPS } from "./facts";
+import { type Extras, GROUPS, NO_EXTRAS } from "./facts";
 
 export interface Section {
   summary: string;
@@ -15,11 +15,14 @@ export interface PanelResult {
   error: string | null;
   /** The policy's reasons for blocking the commentary. */
   denied: string[] | null;
+  /** The panel has nothing to explain here, so no model was asked. */
+  idle?: boolean;
 }
 
 export type Results = Record<string, PanelResult>;
-export type Group = "mpt" | "cca" | "tps";
+export type Group = "mpt" | "cca" | "tps" | "ref";
 
+/** The ACE checklist's groups. The Reference group runs only when it is asked for. */
 export const ALL_GROUPS: Group[] = ["mpt", "cca", "tps"];
 
 /** What is known about one position so far. */
@@ -70,6 +73,7 @@ export type Analyze = (
   groups: Group[],
   refresh: boolean,
   receive: (results: Results) => void,
+  extras: Extras,
 ) => Promise<void>;
 
 /**
@@ -92,7 +96,13 @@ export class Commentator {
     return this.entries.get(key) ?? NOTHING;
   }
 
-  async run(fen: string, history: string[], groups = ALL_GROUPS, refresh = false): Promise<void> {
+  async run(
+    fen: string,
+    history: string[],
+    groups = ALL_GROUPS,
+    refresh = false,
+    extras: Extras = NO_EXTRAS,
+  ): Promise<void> {
     const key = Commentator.key(fen, history);
     const entries = this.entries;
     const wanted = groups.filter((group) => !this.get(key).running.includes(group));
@@ -104,8 +114,13 @@ export class Commentator {
     };
     update((now) => ({ running: [...now.running, ...wanted], error: null }));
     try {
-      await this.analyze(fen, history, wanted, refresh, (results) =>
-        update((now) => ({ results: { ...now.results, ...results } })),
+      await this.analyze(
+        fen,
+        history,
+        wanted,
+        refresh,
+        (results) => update((now) => ({ results: { ...now.results, ...results } })),
+        extras,
       );
     } catch (error) {
       update(() => ({ error: error instanceof Error ? error.message : String(error) }));

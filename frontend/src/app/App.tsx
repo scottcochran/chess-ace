@@ -11,8 +11,8 @@ import {
 import { ChecklistMenu } from "../ace-panels/ChecklistMenu";
 import { ChecklistProgress } from "../ace-panels/ChecklistProgress";
 import { Commentator, type Group, groupsDue } from "../ace-panels/commentary";
-import { FactLoader, type FactSheet } from "../ace-panels/facts";
-import { readLayout, show, shownGroups } from "../ace-panels/layout";
+import { type Extras, FactLoader, type FactSheet, OPTIONAL } from "../ace-panels/facts";
+import { isShown, readLayout, show, shownGroups } from "../ace-panels/layout";
 import { allKept, type Kept, type Mark, NOTHING_KEPT, unique } from "../ace-panels/marks";
 import { Board } from "../board/Board";
 import { annotated } from "./annotate";
@@ -40,6 +40,12 @@ const PAUSE_MS = 1500;
 
 const LAYOUT_KEY = "ace.layout";
 const CHECKLIST_KEY = "ace.checklist";
+const TABLEBASE_KEY = "ace.tablebase";
+
+/** Whether endgames may be looked up on Lichess. Null until the user has answered. */
+type Lookups = "allow" | "refuse" | null;
+const readLookups = (saved: string | null): Lookups =>
+  saved === '"allow"' ? "allow" : saved === '"refuse"' ? "refuse" : null;
 const FILES = "#files";
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -97,6 +103,7 @@ export function App() {
   const [kept, setKept] = useState<Record<string, Kept>>({});
   const [chosenLayout, setLayout] = useRemembered(LAYOUT_KEY, readLayout);
   const [checklist, setChecklist] = useRemembered(CHECKLIST_KEY, readChecklist);
+  const [lookups, setLookups] = useRemembered(TABLEBASE_KEY, readLookups);
   /** The checklist by position. Cleared when another game is loaded. */
   const [progress, setProgress] = useState<Record<string, Progress>>({});
   /** The position the player tried to leave before finishing its checklist. */
@@ -155,15 +162,26 @@ export function App() {
   }, [node.fen]);
 
   const before = history(game, current).join("|");
+  const cards = OPTIONAL.filter((name) => isShown(layout, name)).join(" ");
+  const extras: Extras = useMemo(
+    () => ({ cards: cards ? cards.split(" ") : [], online: lookups === "allow" }),
+    [cards, lookups],
+  );
   useEffect(() => {
     setFactsError(null);
-    void facts.open(node.fen, before ? before.split("|") : [], setSheet, (error) => {
-      // Never leave another position's facts on show.
-      setSheet(null);
-      setFactsError(message(error));
-    });
+    void facts.open(
+      node.fen,
+      before ? before.split("|") : [],
+      setSheet,
+      (error) => {
+        // Never leave another position's facts on show.
+        setSheet(null);
+        setFactsError(message(error));
+      },
+      extras,
+    );
     return () => facts.cancel();
-  }, [facts, node.fen, before]);
+  }, [facts, node.fen, before, extras]);
 
   useEffect(() => {
     api.settings().then(setSettings, () => {
@@ -194,11 +212,13 @@ export function App() {
           node.fen,
           before ? before.split("|") : [],
           dueGroups.split(" ") as Group[],
+          false,
+          extras,
         ),
       PAUSE_MS,
     );
     return () => clearTimeout(timer);
-  }, [due, dueGroups, commentator, node.fen, before]);
+  }, [due, dueGroups, commentator, node.fen, before, extras]);
 
   const annotate = () =>
     annotated(
@@ -534,7 +554,7 @@ export function App() {
             fen={node.fen}
             history={earlier}
             place={place(node)}
-            ask={api.ask}
+            ask={(...question) => api.ask(...question, extras)}
             marks={onBoard}
             drawnBy={appMarks ? (here.tutor?.entry ?? null) : null}
             onDrawing={(fen, tutor) => {
@@ -567,6 +587,25 @@ export function App() {
             locked={locked}
             covered={covered}
             onDone={(name) => study(({ done }) => ({ done: [...done, name] }))}
+            notice={
+              sheet?.ask_tablebase &&
+              lookups === null && (
+                <div className="notice" role="group" aria-label="Endgame lookups">
+                  <p>
+                    The exact result of this endgame is known. Looking it up sends the position to
+                    Lichess. Allow that for endgames with 7 or fewer pieces?
+                  </p>
+                  <div className="row">
+                    <button type="button" className="primary" onClick={() => setLookups("allow")}>
+                      Allow
+                    </button>
+                    <button type="button" onClick={() => setLookups("refuse")}>
+                      Don&apos;t allow
+                    </button>
+                  </div>
+                </div>
+              )
+            }
             pinned={Object.keys(here.pinned)}
             onPin={(text, marks) =>
               keep(node.fen, ({ pinned }) => {
@@ -577,7 +616,13 @@ export function App() {
             onAnalyze={(group) =>
               settings && !settings.ready
                 ? setChoosing(true)
-                : void commentator.run(node.fen, earlier, group ? [group] : groups, group !== undefined)
+                : void commentator.run(
+                    node.fen,
+                    earlier,
+                    group ? [group] : groups,
+                    group !== undefined,
+                    extras,
+                  )
             }
           >
             <ChecklistMenu checklist={checklist} onChange={setChecklist} />
@@ -625,6 +670,8 @@ export function App() {
       {choosing && settings && (
         <SettingsDialog
           settings={settings}
+          lookups={lookups === "allow"}
+          onLookups={(allowed) => setLookups(allowed ? "allow" : "refuse")}
           onCleared={() => {
             setAutomatic(false);
             commentator.clear();

@@ -87,7 +87,7 @@ export function addMove(game: Game, parent: number, move: PlayedMove): { game: G
 }
 
 /** Up to `limit` positions before `id`, oldest first. */
-export function history(game: Game, id: number, limit = 6): string[] {
+export function history(game: Game, id: number, limit = 400): string[] {
   const fens: string[] = [];
   for (let at = game.nodes[id]!.parent; at !== null && fens.length < limit; ) {
     fens.unshift(game.nodes[at]!.fen);

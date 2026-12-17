@@ -1,6 +1,6 @@
 /** Which entries the player must look at before moving on. Nothing here knows about the page. */
 
-import { GROUPS } from "./facts";
+import { CORE } from "./facts";
 
 export interface Checklist {
   /** Required when the player's own side is to move. */
@@ -17,7 +17,7 @@ export interface Progress {
   skipped: boolean;
 }
 
-export const ENTRIES: string[] = GROUPS.flatMap((group) => [...group.panels]);
+export const ENTRIES: string[] = CORE.flatMap((group) => [...group.panels]);
 export const OFF: Checklist = { myTurn: false, everyPly: false, side: "white", required: ENTRIES };
 export const NOT_STARTED: Progress = { done: [], skipped: false };
 

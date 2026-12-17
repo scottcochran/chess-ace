@@ -87,3 +87,10 @@ it("analyzes automatically only where nothing was tried", async () => {
   const some = { results: { time: result("Done") }, running: ["cca" as const], error: null };
   expect(groupsDue(some, ALL_GROUPS)).toEqual(["tps"]);
 });
+
+it("does not ask again for a group whose panels had nothing to explain", () => {
+  const idle = { section: null, error: null, denied: null, idle: true };
+  const commentary = { results: { endgame: idle }, running: [], error: null };
+  expect(groupsDue(commentary, ["mpt", "ref"])).toEqual(["mpt"]);
+  expect(ALL_GROUPS).not.toContain("ref");
+});

@@ -10,7 +10,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, Tool
 from test_analysis import KEY, FakeModel, completion, settings
 
 from ace.agents import prompts
-from ace.agents.schema import GROUPS
+from ace.agents.schema import CORE, GROUPS
 from ace.api.app import create_app
 from ace.cache import Cache
 from ace.engine import Engine, Line, Score
@@ -194,7 +194,7 @@ def test_a_plain_question_makes_one_call(guard):
     result = chat(model, guard)
     assert (result.reply, result.looked_up, len(model.heard)) == ("Start with the centre.", [], 1)
     system = model.heard[0][0][0].text
-    assert all(f"{agent}.1:" in system for agents in GROUPS.values() for agent in agents)
+    assert all(f"{agent}.1:" in system for group in CORE for agent in GROUPS[group])
 
 
 def test_only_one_line_is_looked_up(guard):

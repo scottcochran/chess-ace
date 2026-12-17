@@ -67,4 +67,5 @@ def test_facts_by_rule_come_without_the_engine(api):
 def test_facts_refuse_bad_history(api):
     start = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
     assert api.post("/api/v1/facts", json={"fen": start, "history": ["x"]}).status_code == 422
-    assert api.post("/api/v1/facts", json={"fen": start, "history": [start] * 7}).status_code == 422
+    long = {"fen": start, "history": [start] * 401}
+    assert api.post("/api/v1/facts", json=long).status_code == 422

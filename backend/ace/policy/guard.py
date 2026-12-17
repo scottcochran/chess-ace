@@ -12,6 +12,7 @@ from ace.facts.tools import moves_in
 from ace.policy import bundle
 from ace.policy.wasm import PolicyBundle, PolicyError
 from ace.providers.settings import Connection
+from ace.reference import openings
 
 log = logging.getLogger(__name__)
 
@@ -138,7 +139,14 @@ def describe(board: chess.Board, facts: dict[str, list[Fact]], section: Section)
             for move in moves_in(prose)
         ],
         "squares": section.squares,
+        "openings": _describe_openings(prose, facts),
     }
+
+
+def _describe_openings(prose: str, facts: dict[str, list[Fact]]) -> list[dict[str, Any]]:
+    """The openings a text names, and whether the facts name them too."""
+    told = " ".join(fact.text for items in facts.values() for fact in items).lower()
+    return [{"text": name, "known": name.lower() in told} for name in openings.named_in(prose)]
 
 
 def _describe_line(board: chess.Board, line: list[str]) -> dict[str, Any]:
