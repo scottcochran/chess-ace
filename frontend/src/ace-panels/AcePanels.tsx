@@ -19,7 +19,10 @@ interface Props {
 export function AcePanels({ sheet, factsError, commentary, onAnalyze, children }: Props) {
   const { results, running, error } = commentary;
   const analyzed = Object.values(results).some((result) => result.section);
-  const missing = GROUPS.some((group) => group.panels.some((name) => !results[name]?.section));
+  // A blocked panel is finished: only Refresh asks the model for something new.
+  const missing = GROUPS.some((group) =>
+    group.panels.some((name) => !results[name]?.section && !results[name]?.denied),
+  );
   return (
     <section className="ace" aria-label="ACE panels" aria-busy={sheet?.engine === "pending"}>
       <div className="ace-bar">
@@ -111,6 +114,16 @@ function PanelBody({ facts, result }: { facts: Fact[]; result: PanelResult | und
     return (
       <>
         {result?.error && <p className="ace-failed">{result.error}</p>}
+        {result?.denied && (
+          <div className="ace-failed">
+            <p>AI commentary blocked by policy:</p>
+            <ul>
+              {result.denied.map((reason) => (
+                <li key={reason}>{reason}</li>
+              ))}
+            </ul>
+          </div>
+        )}
         {list}
       </>
     );

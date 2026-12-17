@@ -1,0 +1,96 @@
+# Checks shared by the agents' policies.
+#
+# Each check states what must be true. A missing input field makes a check
+# undefined, so the policy that needs it denies.
+package ace.lib.common
+
+# Before the call
+
+model_allowed if {
+	some model in data.config.providers[input.provider].models
+	model in {"*", input.model}
+}
+
+only_own_facts(agent) if {
+	count(input.fact_ids) > 0
+	every id in input.fact_ids {
+		owns(agent, id)
+	}
+}
+
+only_own_tools(agent) if {
+	every tool in input.tools {
+		tool in data.config.tools[agent]
+	}
+}
+
+pre_reasons(agent) := union({
+	{"This provider or model is not allowed." | not model_allowed},
+	{"The agent was given facts from another topic." | not only_own_facts(agent)},
+	{"The agent was given a tool it may not use." | not only_own_tools(agent)},
+})
+
+# After the call
+
+lines_legal if {
+	every line in input.section.lines {
+		line.legal == true
+	}
+}
+
+moves_known if {
+	every move in input.section.moves {
+		move.known == true
+	}
+}
+
+points_cited(agent) if {
+	every point in input.section.points {
+		count(point.facts) > 0
+		every id in point.facts {
+			owns(agent, id)
+			id in input.fact_ids
+		}
+	}
+}
+
+within_limits if {
+	limits := data.config.limits
+	count(input.section.summary) <= limits.summary_characters
+	count(input.section.points) <= limits.points
+	every point in input.section.points {
+		count(point.text) <= limits.point_characters
+	}
+	count(input.section.lines) <= limits.lines
+	every line in input.section.lines {
+		line.length <= limits.line_moves
+	}
+	count(input.section.squares) <= limits.squares
+}
+
+# What every agent's commentary must satisfy.
+sound(agent) if {
+	lines_legal
+	moves_known
+	points_cited(agent)
+	within_limits
+}
+
+post_reasons(agent) := union({
+	{reason |
+		some line in input.section.lines
+		not is_true(line, "legal")
+		reason := concat("", ["It cites a line that cannot be played here: ", line.text, "."])
+	},
+	{reason |
+		some move in input.section.moves
+		not is_true(move, "known")
+		reason := concat("", ["It mentions a move that is not possible here: ", move.text, "."])
+	},
+	{"It makes a point without citing this panel's own facts." | not points_cited(agent)},
+	{"It is longer than allowed." | not within_limits},
+})
+
+owns(agent, id) if startswith(id, concat("", [agent, "."]))
+
+is_true(item, field) if item[field] == true

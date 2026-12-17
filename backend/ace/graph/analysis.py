@@ -1,5 +1,6 @@
 import hashlib
 import json
+import logging
 from collections.abc import AsyncIterator, Callable
 from functools import partial
 from operator import or_
@@ -15,11 +16,13 @@ from ace.cache import Cache
 from ace.engine import Engine
 from ace.facts.models import FactSheet
 from ace.facts.service import fact_sheet
+from ace.policy.guard import Guard
 from ace.providers.client import Model, ModelError
 from ace.providers.settings import Connection
 
+log = logging.getLogger(__name__)
+
 UNUSABLE = "The model's reply for this panel could not be used. Try refreshing."
-SECTIONS = TypeAdapter(dict[str, Section])
 
 
 class PanelResult(BaseModel):
@@ -27,35 +30,76 @@ class PanelResult(BaseModel):
 
     section: Section | None = None
     error: str | None = None
+    """The model call failed. Asking again may help."""
+    denied: list[str] | None = None
+    """The policy's reasons for blocking this agent or its commentary."""
 
 
-class State(TypedDict):
+RESULTS = TypeAdapter(dict[str, PanelResult])
+
+
+class Output(TypedDict):
+    results: Annotated[dict[str, PanelResult], or_]
+
+
+class State(Output):
     board: chess.Board
     history: list[chess.Board]
     groups: list[str]
     refresh: bool
     connection: Connection
     sheet: FactSheet
-    results: Annotated[dict[str, PanelResult], or_]
+    allowed: list[str]
+    """Agents whose policy lets them run."""
+
+
+class GroupState(State):
+    key: str
+    sections: dict[str, Section | None]
 
 
 class Analysis:
-    """The graph: compute the facts, then ask the model once per group, in parallel."""
+    """The graph that writes commentary.
+
+    facts -> before -> one subgraph per group, in parallel -> results
+
+    Each group's subgraph asks the model and then the policies, so a fast
+    group is checked and shown without waiting for a slow one. Unchecked
+    commentary never leaves the subgraph.
+    """
 
     def __init__(
-        self, engine: Engine, cache: Cache, model_for: Callable[[Connection], Model]
+        self,
+        engine: Engine,
+        cache: Cache,
+        guard: Guard,
+        model_for: Callable[[Connection], Model],
     ) -> None:
         self._engine = engine
         self._cache = cache
+        self._guard = guard
         self._model_for = model_for
         graph = StateGraph(State)
         graph.add_node("facts", self._facts)
+        graph.add_node("before", self._before)
         graph.add_edge(START, "facts")
+        graph.add_edge("facts", "before")
         for group in GROUPS:
-            graph.add_node(group, partial(self._comment, group))
+            graph.add_node(group, self._group_graph(group))
             graph.add_edge(group, END)
-        graph.add_conditional_edges("facts", lambda state: state["groups"], list(GROUPS))
+        graph.add_conditional_edges("before", _groups_to_run, [*GROUPS, END])
         self._graph = graph.compile()
+
+    def _group_graph(self, group: str) -> Any:
+        graph = StateGraph(GroupState, input_schema=State, output_schema=Output)
+        graph.add_node("ask", partial(self._ask, group))
+        graph.add_node("after", partial(self._after, group))
+        graph.add_edge(START, "ask")
+        graph.add_conditional_edges(
+            "ask", lambda state: "after" if state.get("sections") else END, ["after", END]
+        )
+        graph.add_edge("after", END)
+        return graph.compile()
 
     async def run(
         self,
@@ -65,7 +109,7 @@ class Analysis:
         groups: list[str] | None = None,
         refresh: bool = False,
     ) -> AsyncIterator[dict[str, PanelResult]]:
-        """Yields each group's results as soon as that group finishes."""
+        """Yields results as soon as they are ready and checked."""
         start = {
             "board": board,
             "history": history,
@@ -76,7 +120,7 @@ class Analysis:
         }
         async for update in self._graph.astream(start, stream_mode="updates"):
             for change in update.values():
-                if "results" in change:
+                if change and change.get("results"):
                     yield change["results"]
 
     async def _facts(self, state: State) -> dict[str, Any]:
@@ -85,34 +129,59 @@ class Analysis:
 
         return {"sheet": await fact_sheet(state["board"], state["history"], self._engine, stay)}
 
-    async def _comment(self, group: str, state: State) -> dict[str, Any]:
-        agents = list(GROUPS[group])
+    async def _before(self, state: State) -> dict[str, Any]:
+        allowed, results = [], {}
+        for group in state["groups"]:
+            for agent in GROUPS[group]:
+                facts = state["sheet"].panels[agent]
+                decision = self._guard.before(agent, state["connection"], facts)
+                if decision.allow:
+                    allowed.append(agent)
+                else:
+                    results[agent] = PanelResult(denied=decision.reasons)
+        return {"allowed": allowed, "results": results}
+
+    async def _ask(self, group: str, state: State) -> dict[str, Any]:
+        agents = [agent for agent in GROUPS[group] if agent in state["allowed"]]
         connection = state["connection"]
-        system = prompts.system_prompt(agents)
-        user = prompts.user_prompt(state["board"], state["sheet"].panels, agents)
-        key = _cache_key(connection, user)
+        panels = state["sheet"].panels
+        user = prompts.user_prompt(state["board"], panels, agents)
+        key = _cache_key(connection, self._guard.revision, user)
         cached = None if state["refresh"] else self._cache.get(key)
         if cached:
-            found = SECTIONS.validate_json(cached)
-            return {"results": {name: PanelResult(section=found[name]) for name in agents}}
+            return {"results": RESULTS.validate_json(cached)}
+        schema = reply_schema({agent: [fact.id for fact in panels[agent]] for agent in agents})
         try:
             model = self._model_for(connection)
-            reply = await model.reply(system, user, group, reply_schema(agents))
+            reply = await model.reply(prompts.system_prompt(agents), user, group, schema)
         except ModelError as error:
-            return {"results": {name: PanelResult(error=str(error)) for name in agents}}
-        sections = read_sections(reply, agents)
-        complete = {name: section for name, section in sections.items() if section}
-        if len(complete) == len(agents):
-            self._cache.put(key, SECTIONS.dump_json(complete).decode())
-        return {
-            "results": {
-                name: PanelResult(section=section, error=None if section else UNUSABLE)
-                for name, section in sections.items()
-            }
-        }
+            return {"results": {agent: PanelResult(error=str(error)) for agent in agents}}
+        return {"key": key, "sections": read_sections(reply, agents)}
+
+    async def _after(self, group: str, state: GroupState) -> dict[str, Any]:
+        results = {}
+        for agent, section in state["sections"].items():
+            if section is None:
+                results[agent] = PanelResult(error=UNUSABLE)
+                continue
+            decision = self._guard.after(agent, state["board"], state["sheet"].panels, section)
+            if decision.allow:
+                results[agent] = PanelResult(section=section)
+            else:
+                log.info("Policy blocked %s: %s", agent, " ".join(decision.reasons))
+                results[agent] = PanelResult(denied=decision.reasons)
+        # A denial is kept too: the same reply would only be denied again.
+        if not any(result.error for result in results.values()):
+            self._cache.put(state["key"], RESULTS.dump_json(results).decode())
+        return {"results": results}
 
 
-def _cache_key(connection: Connection, user: str) -> str:
-    """Holds the facts, provider, model and prompt version. Never the API key."""
-    parts = [connection.preset.id, connection.model, prompts.version(), user]
+def _groups_to_run(state: State) -> list[str]:
+    groups = [g for g in state["groups"] if any(a in state["allowed"] for a in GROUPS[g])]
+    return groups or [END]
+
+
+def _cache_key(connection: Connection, policies: str | None, user: str) -> str:
+    """Covers everything that shapes the result. Never holds the API key."""
+    parts = [connection.preset.id, connection.model, prompts.version(), policies, user]
     return "text|" + hashlib.sha256(json.dumps(parts).encode()).hexdigest()

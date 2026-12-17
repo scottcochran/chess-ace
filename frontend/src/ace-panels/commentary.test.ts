@@ -4,6 +4,7 @@ import { type Analyze, Commentator, readEvents, type Results } from "./commentar
 const result = (summary: string) => ({
   section: { summary, points: [], lines: [], squares: [] },
   error: null,
+  denied: null,
 });
 
 function stream(...chunks: string[]): ReadableStream<Uint8Array<ArrayBuffer>> {

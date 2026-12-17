@@ -16,6 +16,7 @@ from ace.engine import Engine
 from ace.errors import AceError
 from ace.facts.service import BUILDERS, build
 from ace.graph.analysis import Analysis
+from ace.policy.guard import Guard
 from ace.providers.client import ChatModel, ModelError
 from ace.providers.settings import Settings
 
@@ -49,9 +50,11 @@ def settings(**env: str) -> Settings:
     return Settings({"MAMMOUTH_API_KEY": KEY, **env})
 
 
-def analyze(model: FakeModel, cache: Cache, chosen: Settings | None = None, **options) -> dict:
+def analyze(
+    model: FakeModel, cache: Cache, guard: Guard, chosen: Settings | None = None, **options
+) -> dict:
     async def work():
-        analysis = Analysis(Engine(cache), cache, lambda _: model)
+        analysis = Analysis(Engine(cache), cache, guard, lambda _: model)
         connection = (chosen or settings()).connection()
         found = {}
         async for results in analysis.run(chess.Board(), [], connection, **options):
@@ -61,56 +64,56 @@ def analyze(model: FakeModel, cache: Cache, chosen: Settings | None = None, **op
     return asyncio.run(work())
 
 
-def test_three_calls_fill_nine_panels(no_engine):
+def test_three_calls_fill_nine_panels(no_engine, guard):
     model = FakeModel()
-    results = analyze(model, Cache(None))
+    results = analyze(model, Cache(None), guard)
     assert sorted(name for name, _, _ in model.asked) == ["cca", "mpt", "tps"]
     assert set(results) == set(BUILDERS)
     assert all(r.section and not r.error for r in results.values())
 
 
-def test_each_call_holds_only_its_own_facts(no_engine):
+def test_each_call_holds_only_its_own_facts(no_engine, guard):
     model = FakeModel()
-    analyze(model, Cache(None))
+    analyze(model, Cache(None), guard)
     for group, _, user in model.asked:
         for agent in BUILDERS:
             assert (f"{agent}.1:" in user) == (agent in GROUPS[group])
 
 
-def test_saved_commentary_is_reused_until_refreshed(no_engine):
+def test_saved_commentary_is_reused_until_refreshed(no_engine, guard):
     cache, model = Cache(None), FakeModel()
-    analyze(model, cache)
-    analyze(model, cache)
+    analyze(model, cache, guard)
+    analyze(model, cache, guard)
     assert len(model.asked) == 3
-    analyze(model, cache, groups=["cca"], refresh=True)
+    analyze(model, cache, guard, groups=["cca"], refresh=True)
     assert [name for name, _, _ in model.asked[3:]] == ["cca"]
 
 
-def test_another_model_does_not_reuse_commentary(no_engine):
+def test_another_model_does_not_reuse_commentary(no_engine, guard):
     cache, model = Cache(None), FakeModel()
-    analyze(model, cache)
-    analyze(model, cache, settings(ACE_MODEL="other"))
+    analyze(model, cache, guard)
+    analyze(model, cache, guard, settings(ACE_MODEL="other"))
     assert len(model.asked) == 6
 
 
-def test_one_failed_group_leaves_the_others(no_engine):
+def test_one_failed_group_leaves_the_others(no_engine, guard):
     cache = Cache(None)
-    results = analyze(FakeModel({"mpt": ModelError("Limit reached.")}), cache)
+    results = analyze(FakeModel({"mpt": ModelError("Limit reached.")}), cache, guard)
     assert results["time"].error == "Limit reached."
     assert results["checks"].section
     again = FakeModel()
-    analyze(again, cache)
+    analyze(again, cache, guard)
     assert [name for name, _, _ in again.asked] == ["mpt"]
 
 
-def test_one_bad_section_leaves_the_others_and_is_not_saved(no_engine):
+def test_one_bad_section_leaves_the_others_and_is_not_saved(no_engine, guard):
     cache = Cache(None)
     bad = json.dumps({"checks": SECTION, "captures": {"summary": 3}, "attacks": SECTION})
-    results = analyze(FakeModel({"cca": bad}), cache)
+    results = analyze(FakeModel({"cca": bad}), cache, guard)
     assert results["checks"].section and results["attacks"].section
     assert results["captures"].section is None and results["captures"].error
     again = FakeModel()
-    analyze(again, cache)
+    analyze(again, cache, guard)
     assert [name for name, _, _ in again.asked] == ["cca"]
 
 
@@ -138,11 +141,17 @@ def test_schema_is_strict():
             for child in node.values():
                 yield from objects(child)
 
-    found = list(objects(reply_schema(["checks", "captures"])))
-    assert len(found) == 3
+    found = list(objects(reply_schema({"checks": ["checks.1"], "captures": ["captures.1"]})))
+    assert len(found) == 5
     for item in found:
         assert item["additionalProperties"] is False
         assert set(item["required"]) == set(item["properties"])
+
+
+def test_a_section_can_cite_only_its_own_facts():
+    schema = reply_schema({"checks": ["checks.1"], "captures": ["captures.1"]})
+    point = schema["properties"]["checks"]["properties"]["points"]["items"]
+    assert point["properties"]["facts"]["items"]["enum"] == ["checks.1"]
 
 
 def test_every_agent_has_a_prompt():
@@ -179,13 +188,17 @@ def test_odd_keys_are_refused_without_repeating_them(bad):
     assert bad not in str(caught.value)
 
 
-def test_key_never_leaks(no_engine, tmp_path, caplog):
+def test_key_never_leaks(no_engine, guard, tmp_path, caplog):
     caplog.set_level(logging.DEBUG)
     path = tmp_path / "cache.sqlite"
     cache = Cache(path)
     model = FakeModel({"tps": RuntimeError("unexpected")})
     app = create_app(
-        engine=Engine(cache), settings=settings(), cache=cache, model_for=lambda _: model
+        engine=Engine(cache),
+        settings=settings(),
+        cache=cache,
+        guard=guard,
+        model_for=lambda _: model,
     )
     seen = []
     with TestClient(app, base_url="http://127.0.0.1:8000") as api:
@@ -206,11 +219,12 @@ def test_key_never_leaks(no_engine, tmp_path, caplog):
 # The API
 
 
-def test_analysis_streams_groups(no_engine):
+def test_analysis_streams_groups(no_engine, guard):
     app = create_app(
         engine=Engine(Cache(None)),
         settings=settings(),
         cache=Cache(None),
+        guard=guard,
         model_for=lambda _: FakeModel(),
     )
     with TestClient(app, base_url="http://127.0.0.1:8000") as api:
@@ -236,7 +250,7 @@ def test_analysis_without_a_key_says_what_to_do():
 def ask(handler) -> str:
     http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     model = ChatModel(settings().connection(), http)
-    return asyncio.run(model.reply("system", "user", "mpt", reply_schema(["time"])))
+    return asyncio.run(model.reply("system", "user", "mpt", reply_schema({"time": ["time.1"]})))
 
 
 def completion(text: str, finish: str = "stop") -> httpx.Response:

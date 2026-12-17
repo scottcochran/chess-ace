@@ -12,10 +12,12 @@ dependencies = [
     "langgraph>=1.3,<2",
     "python-dotenv>=1",
     "uvicorn>=0.35",
+    "wasmtime>=51,<52",
 ]
 
 [project.scripts]
 ace = "ace.__main__:main"
+ace-policies = "ace.policy.bundle:main"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.12"]

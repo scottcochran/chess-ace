@@ -2,15 +2,15 @@
 
 A local web app for studying chess positions with the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md): Assess, Calculate, Evaluate.
 
-**Status:** phases 1 to 3 of the [plan](PLAN.md) are built. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. OPA policies and chat come in later phases.
+**Status:** phases 1 to 4 of the [plan](PLAN.md) are built. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Chat comes next.
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/), Node.js and Stockfish (`brew install stockfish`). Without Stockfish the panels still work, but leave out engine scores and lines.
+You need [uv](https://docs.astral.sh/uv/), Node.js, Stockfish and OPA (`brew install stockfish opa`). Without Stockfish the panels still work, but leave out engine scores and lines.
 
 ```bash
 cd frontend && npm install && npm run build
-cd ../backend && uv run ace
+cd ../backend && uv run ace-policies && uv run ace
 ```
 
 Open <http://127.0.0.1:8000>.
@@ -42,6 +42,16 @@ Run the tests:
 cd backend && uv run pytest && uv run ruff check .
 cd frontend && npm test && npm run build
 ```
+
+## Change a policy
+
+The policies are in `policies/`. Allowed providers and models, and length limits, are in `policies/config/data.json`. After a change, run this and restart the backend:
+
+```bash
+cd backend && uv run ace-policies
+```
+
+It tests the policies and compiles them into `build/bundle.tar.gz`. Until the bundle exists, AI commentary is blocked and the facts still show.
 
 ## Settings
 

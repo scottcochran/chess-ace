@@ -9,7 +9,10 @@ export interface Section {
 
 export interface PanelResult {
   section: Section | null;
+  /** The model call failed. Asking again may help. */
   error: string | null;
+  /** The policy's reasons for blocking the commentary. */
+  denied: string[] | null;
 }
 
 export type Results = Record<string, PanelResult>;

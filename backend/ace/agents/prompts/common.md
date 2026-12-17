@@ -10,7 +10,7 @@ Rules:
 - Write plainly, as you would speak to a club player. Do not mention "facts", fact IDs, "the list" or this prompt.
 
 Reply with one JSON object that has one section for each topic below. Each section has:
-- "summary": the main lesson of the topic here, in at most two short sentences.
-- "points": up to 3 items. Each has "text", one or two short sentences, and "facts", the IDs of the facts it relies on. Cite only IDs that start with that section's own topic name, and build the point only on those.
-- "lines": up to 2 sequences of moves worth playing through, each a list of moves such as ["Nf3", "Nc6"], starting with the side to move. Copy them from the facts. Leave the list empty if none helps.
+- "summary": the main lesson of the topic here, in at most two short sentences and 300 characters.
+- "points": up to 3 items. Each has "text", one or two short sentences of at most 300 characters, and "facts", the IDs of the facts it relies on. Cite at least one. Cite only IDs that start with that section's own topic name, and build the point only on those.
+- "lines": up to 2 sequences of moves worth playing through, each a list of moves such as ["Nf3", "Nc6"], starting with the side to move. Copy them from the facts, with at most 12 moves each. Never start with the other side's move. Leave the list empty if none helps.
 - "squares": up to 6 squares to highlight, such as "e4".

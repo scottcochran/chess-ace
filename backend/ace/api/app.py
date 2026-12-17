@@ -9,7 +9,7 @@ from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, SecretStr, TypeAdapter
+from pydantic import BaseModel, Field, SecretStr
 
 from ace.api.security import LocalOnly
 from ace.cache import Cache
@@ -21,12 +21,12 @@ from ace.games.lichess import LichessClient
 from ace.games.models import Game, LoadedGames, PlayedMove, Position
 from ace.games.pgn import dump_pgn, load_pgn, new_game
 from ace.games.position import describe, parse_fen, play
-from ace.graph.analysis import Analysis, PanelResult
+from ace.graph.analysis import RESULTS, Analysis
+from ace.policy.guard import Guard
 from ace.providers.client import ChatModel, Model
 from ace.providers.settings import Connection, Settings, SettingsView
 
 log = logging.getLogger(__name__)
-RESULTS = TypeAdapter(dict[str, PanelResult])
 
 FRONTEND = Path(__file__).resolve().parents[3] / "frontend" / "dist"
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -85,8 +85,13 @@ router = APIRouter(prefix="/api/v1")
 
 
 @router.get("/health")
-def health(request: Request) -> dict[str, str | bool]:
-    return {"status": "ok", "stockfish": request.app.state.engine.available}
+def health(request: Request) -> dict[str, str | bool | None]:
+    state = request.app.state
+    return {
+        "status": "ok",
+        "stockfish": state.engine.available,
+        "policies": state.guard.revision,
+    }
 
 
 @router.post("/positions")
@@ -189,6 +194,7 @@ def create_app(
     engine: Engine | None = None,
     settings: Settings | None = None,
     cache: Cache | None = None,
+    guard: Guard | None = None,
     model_for: Callable[[Connection], Model] = ChatModel,
 ) -> FastAPI:
     cache = cache or Cache(Path(os.environ.get("ACE_DATA_DIR", DATA)) / "cache.sqlite")
@@ -196,7 +202,8 @@ def create_app(
     app.state.lichess = lichess or LichessClient()
     app.state.engine = engine or Engine(cache)
     app.state.settings = settings or Settings()
-    app.state.analysis = Analysis(app.state.engine, cache, model_for)
+    app.state.guard = guard or Guard()
+    app.state.analysis = Analysis(app.state.engine, cache, app.state.guard, model_for)
     app.add_exception_handler(AceError, _show_error)
     app.add_exception_handler(RequestValidationError, _refuse_request)
     app.add_middleware(LocalOnly)

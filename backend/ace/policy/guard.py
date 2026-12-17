@@ -1,0 +1,151 @@
+import logging
+import re
+from pathlib import Path
+from typing import Any
+
+import chess
+from pydantic import BaseModel, ValidationError
+
+from ace.agents.schema import GROUPS, Section
+from ace.facts.models import Fact
+from ace.policy import bundle
+from ace.policy.wasm import PolicyBundle, PolicyError
+from ace.providers.settings import Connection
+
+log = logging.getLogger(__name__)
+
+NO_BUNDLE = "AI text is blocked because the policies are not built. Run: uv run ace-policies"
+NO_DECISION = "The policy could not reach a decision."
+# Moves that cannot be mistaken for squares: "Nf3", "exd5", "e8=Q", "O-O".
+# A bare "e4" could be either, so it is left out.
+MOVE = re.compile(
+    r"(?<![\w-])(O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|"
+    r"[a-h][18]=[QRBN])(?![\w-])"
+)
+
+
+class Decision(BaseModel):
+    allow: bool
+    reasons: list[str] = []
+
+
+class Guard:
+    """Asks an agent's policy before and after its model call.
+
+    Only an explicit yes allows anything. A missing bundle, an error or an
+    odd answer all count as a no.
+    """
+
+    def __init__(self, path: Path = bundle.BUNDLE) -> None:
+        self._policies: PolicyBundle | None = None
+        required = [
+            f"ace/agents/{a}/{c}" for g in GROUPS.values() for a in g for c in ("pre", "post")
+        ]
+        if not path.exists():
+            log.warning(NO_BUNDLE)
+            return
+        try:
+            self._policies = PolicyBundle(path, required)
+        except PolicyError as error:
+            log.warning("%s Run: uv run ace-policies", error)
+            return
+        if bundle.SOURCES.is_dir() and self._policies.revision != bundle.revision():
+            log.warning("The policy bundle is out of date. Run: uv run ace-policies")
+
+    @property
+    def revision(self) -> str | None:
+        return self._policies.revision if self._policies else None
+
+    def before(self, agent: str, connection: Connection, facts: list[Fact]) -> Decision:
+        return self._ask(
+            agent,
+            "pre",
+            {
+                "provider": connection.preset.id,
+                "model": connection.model,
+                "fact_ids": [fact.id for fact in facts],
+                "tools": [],
+            },
+        )
+
+    def after(
+        self,
+        agent: str,
+        board: chess.Board,
+        facts: dict[str, list[Fact]],
+        section: Section,
+    ) -> Decision:
+        return self._ask(
+            agent,
+            "post",
+            {
+                "fact_ids": [fact.id for fact in facts[agent]],
+                "section": describe(board, facts, section),
+            },
+        )
+
+    def _ask(self, agent: str, check: str, request: dict[str, Any]) -> Decision:
+        if self._policies is None:
+            return Decision(allow=False, reasons=[NO_BUNDLE])
+        try:
+            answer = self._policies.decide(f"ace/agents/{agent}/{check}", request)
+            decision = Decision.model_validate(answer, strict=True)
+        except (PolicyError, ValidationError):
+            log.exception("No decision from %s/%s", agent, check)
+            return Decision(allow=False, reasons=[NO_DECISION])
+        if not decision.allow and not decision.reasons:
+            decision.reasons = [NO_DECISION]
+        return decision
+
+
+def describe(board: chess.Board, facts: dict[str, list[Fact]], section: Section) -> dict[str, Any]:
+    """Commentary with what the rules of chess say about it, for a policy to judge."""
+    prose = " ".join([section.summary, *(point.text for point in section.points)])
+    stated = {m for items in facts.values() for fact in items for m in MOVE.findall(fact.text)}
+    return {
+        "summary": section.summary,
+        "points": [point.model_dump() for point in section.points],
+        "lines": [_describe_line(board, line) for line in section.lines],
+        "moves": [
+            {"text": move, "known": move in stated or _is_possible(board, move)}
+            for move in dict.fromkeys(MOVE.findall(prose))
+        ],
+        "squares": section.squares,
+    }
+
+
+def _describe_line(board: chess.Board, line: list[str]) -> dict[str, Any]:
+    replay = board.copy(stack=False)
+    legal, check, capture = True, False, False
+    for number, san in enumerate(line):
+        try:
+            move = replay.parse_san(san)
+        except ValueError:
+            legal = False
+            break
+        if not move:
+            legal = False
+            break
+        if number == 0:
+            check, capture = replay.gives_check(move), replay.is_capture(move)
+        replay.push(move)
+    return {
+        "text": " ".join(line),
+        "length": len(line),
+        "legal": legal,
+        "starts_with_check": check,
+        "starts_with_capture": capture,
+    }
+
+
+def _is_possible(board: chess.Board, text: str) -> bool:
+    """Whether this is a legal move now, or names a piece where it stands ("Nf6")."""
+    try:
+        board.parse_san(text)
+        return True
+    except ValueError:
+        pass
+    if text[0] in "KQRBN" and len(text) == 3:
+        piece = board.piece_at(chess.parse_square(text[1:]))
+        return piece is not None and piece.symbol().upper() == text[0]
+    return False

@@ -1,0 +1,60 @@
+# Runs the cases in cases/agents.json. The backend's tests run the same cases
+# through the Wasm bundle.
+package ace.tests
+
+agents := {
+	"material", "position", "time",
+	"checks", "captures", "attacks",
+	"tactics", "plans", "strategies",
+}
+
+# Each run is one agent with one case. AGENT stands for the agent's name.
+runs contains {"agent": agent, "case": case, "request": request} if {
+	some agent in agents
+	some case in data.cases.every_agent
+	request := json.unmarshal(replace(json.marshal(case.input), "AGENT", agent))
+}
+
+runs contains {"agent": case.agent, "case": case, "request": case.input} if {
+	some case in data.cases.one_agent
+}
+
+passes(run) if {
+	found := decision(run.agent, run.case.check) with input as run.request
+	as_expected(found, run.case)
+}
+
+decision(agent, "pre") := data.ace.agents[agent].pre
+
+decision(agent, "post") := data.ace.agents[agent].post
+
+as_expected(found, case) if {
+	case.allow
+	found.allow == true
+	count(found.reasons) == 0
+}
+
+as_expected(found, case) if {
+	not case.allow
+	found.allow == false
+	reason_given(found, case)
+}
+
+reason_given(_, case) if case.reason == null
+
+reason_given(found, case) if {
+	some reason in found.reasons
+	contains(reason, case.reason)
+}
+
+test_every_case_passes if {
+	failed := {sprintf("%s: %s", [run.agent, run.case.name]) | some run in runs; not passes(run)}
+	print("failed:", failed)
+	count(failed) == 0
+}
+
+test_every_agent_is_covered if {
+	{agent | some agent, _ in data.ace.agents} == agents
+	shared := count(agents) * count(data.cases.every_agent)
+	count(runs) == shared + count(data.cases.one_agent)
+}

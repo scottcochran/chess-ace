@@ -3,7 +3,7 @@ import re
 from typing import Any
 
 import chess
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 GROUPS: dict[str, tuple[str, ...]] = {
     "mpt": ("material", "position", "time"),
@@ -44,22 +44,35 @@ class Section(_Strict):
         return list(dict.fromkeys(s for s in squares if s in chess.SQUARE_NAMES))
 
 
-def reply_schema(agents: list[str]) -> dict[str, Any]:
-    """A JSON schema for one section per agent, in the strict form providers accept."""
+def reply_schema(fact_ids: dict[str, list[str]]) -> dict[str, Any]:
+    """A JSON schema with one section per agent, in the strict form providers accept.
 
-    class Wire(_Strict):
-        summary: str
-        points: list["WirePoint"]
-        lines: list[list[str]]
-        squares: list[str]
+    Each section may cite only its own agent's fact IDs.
+    """
 
-    class WirePoint(_Strict):
-        text: str
-        facts: list[str]
+    def strict(**properties: Any) -> dict[str, Any]:
+        return {
+            "type": "object",
+            "properties": properties,
+            "required": list(properties),
+            "additionalProperties": False,
+        }
 
-    Wire.model_rebuild(_types_namespace={"WirePoint": WirePoint})
-    fields: dict[str, Any] = {name: (Wire, ...) for name in agents}
-    return create_model("Reply", __base__=_Strict, **fields).model_json_schema()
+    def listed(items: dict[str, Any]) -> dict[str, Any]:
+        return {"type": "array", "items": items}
+
+    text = {"type": "string"}
+    return strict(
+        **{
+            agent: strict(
+                summary=text,
+                points=listed(strict(text=text, facts=listed({"type": "string", "enum": ids}))),
+                lines=listed(listed(text)),
+                squares=listed(text),
+            )
+            for agent, ids in fact_ids.items()
+        }
+    )
 
 
 def read_sections(reply: str, agents: list[str]) -> dict[str, Section | None]:

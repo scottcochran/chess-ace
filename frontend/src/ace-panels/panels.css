@@ -70,6 +70,10 @@
   color: var(--error);
   margin-bottom: 0.5rem;
 }
+.ace-failed ul {
+  margin: 0.2rem 0 0;
+  padding-left: 1rem;
+}
 .ace-bar {
   display: flex;
   flex-wrap: wrap;

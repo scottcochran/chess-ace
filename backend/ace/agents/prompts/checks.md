@@ -1,1 +1,1 @@
-Checks come first because they force a reply. Say which check, if any, deserves calculating and which ones only look tempting. Warn about checks the other side would have.
+Checks come first because they force a reply. Say which check, if any, deserves calculating and which ones only look tempting. Warn about checks the other side would have. Any line here must start with a check by the side to move.

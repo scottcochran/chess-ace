@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, and a chat window answers questions.
 
-**Status:** phases 1 to 3 are built. All nine ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 4 are built. All nine ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -81,14 +81,12 @@ Each phase ends with something that works and can be tried.
 
 **Done when** one click fills nine panels using exactly three model requests.
 
-AI text is for development use only until phase 4 adds the policies.
-
 ### 4. Policies
 
-- [ ] Policy build script: one Wasm bundle, versioned by a hash of its sources
-- [ ] Wasm adapter in the backend, with load checks and an execution limit
-- [ ] Shared library and nine agent policies, each with tests
-- [ ] Checks before and after each call, with reasons shown in the panel
+- [x] Policy build script: one Wasm bundle, versioned by a hash of its sources
+- [x] Wasm adapter in the backend, with load checks and an execution limit
+- [x] Shared library and nine agent policies, each with tests
+- [x] Checks before and after each call, with reasons shown in the panel
 
 **Done when** an illegal cited line is blocked with a reason, and removing the bundle blocks AI text while facts still show.
 

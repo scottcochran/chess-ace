@@ -1,0 +1,1249 @@
+{
+  "every_agent": [
+    {
+      "name": "allowed provider and own facts",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "name": "any model of an allowed provider",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "provider": "mammouth",
+        "model": "other",
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "name": "unknown provider",
+      "check": "pre",
+      "allow": false,
+      "reason": "provider or model",
+      "input": {
+        "provider": "elsewhere",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "name": "another topic's fact",
+      "check": "pre",
+      "allow": false,
+      "reason": "another topic",
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "AGENT.1",
+          "other.1"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "name": "a topic whose name only starts the same",
+      "check": "pre",
+      "allow": false,
+      "reason": "another topic",
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "AGENTs.1"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "name": "no facts",
+      "check": "pre",
+      "allow": false,
+      "reason": "another topic",
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [],
+        "tools": []
+      }
+    },
+    {
+      "name": "a tool",
+      "check": "pre",
+      "allow": false,
+      "reason": "tool",
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "tools": [
+          "analyze_line"
+        ]
+      }
+    },
+    {
+      "name": "missing tools",
+      "check": "pre",
+      "allow": false,
+      "reason": "tool",
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ]
+      }
+    },
+    {
+      "name": "missing provider",
+      "check": "pre",
+      "allow": false,
+      "reason": "provider or model",
+      "input": {
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "name": "empty input before",
+      "check": "pre",
+      "allow": false,
+      "reason": "provider or model",
+      "input": {}
+    },
+    {
+      "name": "sound commentary",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "only a summary",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [],
+          "lines": [],
+          "moves": [],
+          "squares": []
+        }
+      }
+    },
+    {
+      "name": "illegal line",
+      "check": "post",
+      "allow": false,
+      "reason": "Nxe5+ Kd8",
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": false,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "line not checked",
+      "check": "post",
+      "allow": false,
+      "reason": "cannot be played",
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "impossible move in the text",
+      "check": "post",
+      "allow": false,
+      "reason": "Nxe5+",
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": false
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "uncited point",
+      "check": "post",
+      "allow": false,
+      "reason": "own facts",
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": []
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "another topic cited",
+      "check": "post",
+      "allow": false,
+      "reason": "own facts",
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1",
+                "other.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "made-up fact cited",
+      "check": "post",
+      "allow": false,
+      "reason": "own facts",
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.99"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "long summary",
+      "check": "post",
+      "allow": false,
+      "reason": "longer",
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "summary at the limit",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "long point",
+      "check": "post",
+      "allow": false,
+      "reason": "longer",
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "too many points",
+      "check": "post",
+      "allow": false,
+      "reason": "longer",
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            },
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            },
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            },
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "too many lines",
+      "check": "post",
+      "allow": false,
+      "reason": "longer",
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            },
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            },
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "line too long",
+      "check": "post",
+      "allow": false,
+      "reason": "longer",
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 13,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "too many squares",
+      "check": "post",
+      "allow": false,
+      "reason": "longer",
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "a1",
+            "a1",
+            "a1",
+            "a1",
+            "a1",
+            "a1",
+            "a1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "missing summary",
+      "check": "post",
+      "allow": false,
+      "reason": null,
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "missing points",
+      "check": "post",
+      "allow": false,
+      "reason": null,
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "missing lines",
+      "check": "post",
+      "allow": false,
+      "reason": null,
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "missing moves",
+      "check": "post",
+      "allow": false,
+      "reason": null,
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "missing squares",
+      "check": "post",
+      "allow": false,
+      "reason": null,
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "summary is not text",
+      "check": "post",
+      "allow": false,
+      "reason": "longer",
+      "input": {
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "section": {
+          "summary": 5,
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "AGENT.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "empty input after",
+      "check": "post",
+      "allow": false,
+      "reason": "own facts",
+      "input": {}
+    }
+  ],
+  "one_agent": [
+    {
+      "agent": "checks",
+      "name": "starts_with_check is false",
+      "check": "post",
+      "allow": false,
+      "reason": "start with a check",
+      "input": {
+        "fact_ids": [
+          "checks.1",
+          "checks.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "checks.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": false,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "agent": "checks",
+      "name": "starts_with_check is missing",
+      "check": "post",
+      "allow": false,
+      "reason": "start with a check",
+      "input": {
+        "fact_ids": [
+          "checks.1",
+          "checks.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "checks.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "agent": "checks",
+      "name": "starts_with_capture does not matter",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "fact_ids": [
+          "checks.1",
+          "checks.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "checks.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": false
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "agent": "captures",
+      "name": "starts_with_capture is false",
+      "check": "post",
+      "allow": false,
+      "reason": "start with a capture",
+      "input": {
+        "fact_ids": [
+          "captures.1",
+          "captures.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "captures.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true,
+              "starts_with_capture": false
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "agent": "captures",
+      "name": "starts_with_capture is missing",
+      "check": "post",
+      "allow": false,
+      "reason": "start with a capture",
+      "input": {
+        "fact_ids": [
+          "captures.1",
+          "captures.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "captures.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "agent": "captures",
+      "name": "starts_with_check does not matter",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "fact_ids": [
+          "captures.1",
+          "captures.2"
+        ],
+        "section": {
+          "summary": "Take the pawn.",
+          "points": [
+            {
+              "text": "It is free.",
+              "facts": [
+                "captures.1"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "text": "Nxe5+ Kd8",
+              "length": 2,
+              "legal": true,
+              "starts_with_check": false,
+              "starts_with_capture": true
+            }
+          ],
+          "moves": [
+            {
+              "text": "Nxe5+",
+              "known": true
+            }
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      }
+    }
+  ]
+}

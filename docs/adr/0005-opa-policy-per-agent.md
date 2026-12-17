@@ -20,8 +20,10 @@ Each policy makes a decision at two points.
 | Before the call | Is this provider and model allowed? |
 | Before the call | Are the agent's facts and tools limited to its own? |
 | After the call | Does every cited line of moves play legally from this position? |
+| After the call | Is every move named in the text legal here, or stated by a fact? |
 | After the call | Does each key point cite one of this agent's fact IDs? |
 | After the call | Is the text within its length limits? |
+| After the call, Checks and Captures only | Does every cited line start with a check, or with a capture? |
 
 - Python works out the inputs, such as whether a line is legal. Rego makes the decision.
 - Each decision returns `allow` and a list of reasons.
@@ -35,12 +37,14 @@ Each policy makes a decision at two points.
 policies/
   lib/common.rego             shared checks
   agents/captures.rego        package ace.agents.captures
-  agents/captures_test.rego   allow and deny cases
   agents/...                  eight more agents, plus chat
   config/data.json            allowed providers and models, length limits
+  cases/agents.json           allow and deny cases, shared by both test runs
+  tests/agents_test.rego      runs the cases with OPA
 ```
 
-- `opa build` compiles the folder into one `bundle.tar.gz` holding `policy.wasm`, `data.json`, the Rego source and a manifest. Test files are left out.
+- `opa build` compiles the folder into one `bundle.tar.gz` holding `policy.wasm`, `data.json`, the Rego source and a manifest. The `cases` and `tests` folders are left out.
+- `uv run ace-policies` checks and tests the policies, then builds the bundle. It stops if a test fails.
 - Each agent has two entrypoints, `pre` and `post`, so the bundle has 20.
 - The build sets the bundle's revision to a hash of the policy and data files. That revision is the policy version in the [cache key](0006-analysis-trigger-and-cache.md).
 - The bundle is a build output and is not committed to git.
@@ -48,7 +52,7 @@ policies/
 ```bash
 opa build -t wasm \
   -e ace/agents/captures/pre -e ace/agents/captures/post \
-  --ignore '*_test.rego' --revision "$POLICY_HASH" \
+  --ignore cases --ignore tests --revision "$POLICY_HASH" \
   -o build/bundle.tar.gz policies
 ```
 
@@ -70,7 +74,10 @@ The real build script lists all 20 entrypoints.
 - Changing a policy, an allowed model or a length limit means rebuilding the bundle and restarting the backend.
 - Some Rego built-ins are not compiled into Wasm. `sprintf` is one, so policies use `concat` for messages. The load check catches others.
 - The project maintains the adapter. The existing `opa-wasm` Python package was last released in 2022 and depends on the older `wasmer` runtime.
-- `opa test` uses OPA's own evaluator rather than Wasm, so the same cases must also run through the built bundle.
+- `opa test` uses OPA's own evaluator rather than Wasm, so the backend's tests run the same cases through the built bundle.
+- A denial is cached with its reasons, so returning to the position does not pay for the same reply again. **Refresh** asks for a new one.
+- A square such as "e4" in the text could be a move or a place, so the check on moves in the text skips it.
+- Where a provider supports schemas, each section's schema allows only its own agent's fact IDs. The policies still check, because not every model enforces schemas.
 - These checks catch illegal moves and uncited claims. They cannot prove that the advice is good.
 
 ## Alternatives

@@ -1,0 +1,70 @@
+"""Builds the policy bundle with OPA. Run with ``uv run ace-policies``."""
+
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+SOURCES = ROOT / "policies"
+BUNDLE = ROOT / "build" / "bundle.tar.gz"
+LEFT_OUT = ("cases", "tests")
+
+
+def entrypoints(sources: Path = SOURCES) -> list[str]:
+    """Two decisions for each agent: before and after its model call."""
+    agents = sorted(path.stem for path in (sources / "agents").glob("*.rego"))
+    return [f"ace/agents/{agent}/{check}" for agent in agents for check in ("pre", "post")]
+
+
+def revision(sources: Path = SOURCES) -> str:
+    """A hash of everything that goes into the bundle."""
+    digest = hashlib.sha256()
+    for path in sorted(sources.rglob("*")):
+        name = path.relative_to(sources)
+        if path.suffix in (".rego", ".json") and name.parts[0] not in LEFT_OUT:
+            digest.update(name.as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+    return digest.hexdigest()[:16]
+
+
+def build(sources: Path = SOURCES, target: Path = BUNDLE) -> None:
+    """Test the policies, then compile them."""
+    opa = shutil.which("opa")
+    if opa is None:
+        raise SystemExit("OPA was not found. Install it with: brew install opa")
+    # Run beside the folder, so that the bundle holds no paths from this machine.
+    folder, name = sources.parent, sources.name
+    _run(folder, opa, "check", "--strict", name)
+    _run(folder, opa, "test", name)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    options = [
+        "--target",
+        "wasm",
+        "--revision",
+        revision(sources),
+        "--output",
+        str(target.resolve()),
+    ]
+    for ignored in LEFT_OUT:
+        options += ["--ignore", ignored]
+    for entrypoint in entrypoints(sources):
+        options += ["--entrypoint", entrypoint]
+    _run(folder, opa, "build", *options, name)
+
+
+def _run(folder: Path, *command: str) -> None:
+    result = subprocess.run(command, cwd=folder, capture_output=True, text=True)
+    if result.returncode:
+        sys.stderr.write(result.stdout + result.stderr)
+        raise SystemExit(f"opa {command[1]} failed.")
+
+
+def main() -> None:
+    build()
+    print(json.dumps({"bundle": str(BUNDLE), "revision": revision()}))
+
+
+if __name__ == "__main__":
+    main()
