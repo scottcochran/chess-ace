@@ -1,0 +1,244 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f4f2ee, #1d1b19);
+  --card: light-dark(#ffffff, #282522);
+  --text: light-dark(#23201d, #ece8e2);
+  --muted: light-dark(#655e56, #aaa299);
+  --line: light-dark(#d9d3ca, #423d38);
+  --accent: light-dark(#8a4f1d, #e0a66e);
+  --on-accent: light-dark(#ffffff, #231a12);
+  --error: light-dark(#a32a20, #f39a8f);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 1.15rem;
+}
+h2 {
+  font-size: 1.1rem;
+}
+h3,
+label {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.app {
+  min-height: 100vh;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+header {
+  margin-bottom: 1rem;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.board-column {
+  width: 100%;
+  max-width: calc(100vh - 11rem);
+  min-width: min(100%, 18rem);
+  justify-self: center;
+}
+.game-column {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.board {
+  position: relative;
+  aspect-ratio: 1;
+}
+.board-squares {
+  width: 100%;
+  height: 100%;
+}
+/* Keep each file letter inside its own square at any board size. */
+.board .cg-wrap coords.files {
+  left: 0;
+  text-align: right;
+}
+.board .cg-wrap coords.files coord {
+  flex-basis: 0;
+  padding-inline-end: 3px;
+}
+.promotion {
+  position: absolute;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-content: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 55%);
+}
+button {
+  font: inherit;
+  font-size: 0.9rem;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+button.quiet {
+  border-color: transparent;
+}
+.controls,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.controls {
+  margin-top: 0.75rem;
+}
+.controls button:last-child {
+  margin-inline-start: auto;
+}
+.status {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+.players p,
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.result {
+  color: var(--muted);
+  font-weight: 400;
+}
+.card,
+.moves {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+.card {
+  display: grid;
+  gap: 0.6rem;
+}
+.moves {
+  height: 18rem;
+  overflow-y: auto;
+}
+.moves .variation {
+  font-size: 0.92rem;
+  border-inline-start: 2px solid var(--line);
+  padding-inline-start: 0.5rem;
+}
+.move {
+  white-space: nowrap;
+}
+.move button {
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  padding: 0.05rem 0.25rem;
+  font-size: inherit;
+}
+.move button:hover {
+  background: var(--line);
+}
+.move button[aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.number {
+  color: var(--muted);
+}
+.comment {
+  color: var(--muted);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+  font: 0.85rem/1.4 ui-monospace, monospace;
+  color: inherit;
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.5rem;
+}
+.fen {
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.notice {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  background: var(--card);
+}
+.notice.error {
+  border-inline-start-color: var(--error);
+  color: var(--error);
+}
+.choices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.35rem;
+}
+.choices button {
+  width: 100%;
+  text-align: start;
+}
+.choices .hint {
+  display: block;
+}
+@media (max-width: 800px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .board-column {
+    max-width: none;
+  }
+}

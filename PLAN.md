@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, and a chat window answers questions.
 
-**Status:** planning. All nine ADRs are accepted, and no app code exists yet.
+**Status:** phase 1 is built. All nine ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -56,10 +56,10 @@ Each phase ends with something that works and can be tried.
 
 ### 1. Board and files
 
-- [ ] Set up the backend, frontend and `LICENSE`
-- [ ] Board with legal moves, move list and variations
-- [ ] Load and export FEN and PGN
-- [ ] Import finished Lichess games by link
+- [x] Set up the backend, frontend and `LICENSE`
+- [x] Board with legal moves, move list and variations
+- [x] Load and export FEN and PGN
+- [x] Import finished Lichess games by link
 
 **Done when** a PGN with comments and variations survives loading and exporting, and a finished Lichess game loads from its link.
 
