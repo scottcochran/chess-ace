@@ -1,0 +1,1 @@
+Compare what each side has. If material is level and alike, one sentence is enough. If it is unequal, say who should trade and who should keep pieces: the side ahead usually gains from equal trades. For an imbalance, such as the bishop pair or a piece against pawns, say what each side should aim for.

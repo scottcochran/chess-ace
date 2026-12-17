@@ -1,3 +1,4 @@
+import { type Group, readEvents, type Results } from "../ace-panels/commentary";
 import type { FactSheet } from "../ace-panels/facts";
 import type { Game, PlayedMove } from "./tree";
 
@@ -26,28 +27,49 @@ export interface LoadedGames {
   warnings: string[];
 }
 
-async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+export interface Provider {
+  id: string;
+  name: string;
+  default_model: string;
+  key_url: string;
+  key_name: string;
+  free: boolean;
+  key_from: "env" | "screen" | null;
+}
+
+export interface Settings {
+  provider: string;
+  model: string;
+  ready: boolean;
+  providers: Provider[];
+}
+
+async function request(path: string, body?: unknown, signal?: AbortSignal): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(`/api/v1${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      method: body === undefined ? "GET" : "POST",
+      headers: body === undefined ? {} : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
       signal,
     });
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new Error("The backend isn't responding. Check that it is running.");
   }
-  const data = await response.json().catch(() => null);
-  if (!response.ok || data === null) {
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
     throw new Error(
       typeof data?.detail === "string"
         ? data.detail
         : `The backend could not handle that (error ${response.status}). Check that it is running.`,
     );
   }
-  return data as T;
+  return response;
+}
+
+async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  return (await request(path, body, signal)).json();
 }
 
 export const api = {
@@ -55,6 +77,19 @@ export const api = {
   play: (fen: string, uci: string) => post<PlayedMove>("/positions/play", { fen, uci }),
   facts: (fen: string, history: string[], engine: boolean, signal: AbortSignal) =>
     post<FactSheet>("/facts", { fen, history, engine }, signal),
+  analyze: async (
+    fen: string,
+    history: string[],
+    groups: Group[],
+    refresh: boolean,
+    receive: (results: Results) => void,
+  ) => {
+    const response = await request("/analysis", { fen, history, groups, refresh });
+    await readEvents(response.body!, receive);
+  },
+  settings: async (): Promise<Settings> => (await request("/settings")).json(),
+  choose: (provider: string, model: string) => post<Settings>("/settings", { provider, model }),
+  setKey: (provider: string, key: string) => post<Settings>("/settings/key", { provider, key }),
   fromFen: (fen: string) => post<Game>("/games/fen", { fen }),
   fromPgn: (pgn: string, index?: number) => post<LoadedGames>("/games/pgn", { pgn, index }),
   fromLichess: (url: string) => post<LoadedGames>("/games/lichess", { url }),

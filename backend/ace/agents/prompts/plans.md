@@ -1,0 +1,1 @@
+Turn the engine's lines into an idea in words: what is the side to move trying to achieve in the next few moves? Compare the top choices if they follow different ideas. Suggest improving the least active piece only when nothing more urgent is going on.

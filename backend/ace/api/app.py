@@ -1,12 +1,15 @@
+import logging
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr, TypeAdapter
 
 from ace.api.security import LocalOnly
 from ace.cache import Cache
@@ -18,6 +21,12 @@ from ace.games.lichess import LichessClient
 from ace.games.models import Game, LoadedGames, PlayedMove, Position
 from ace.games.pgn import dump_pgn, load_pgn, new_game
 from ace.games.position import describe, parse_fen, play
+from ace.graph.analysis import Analysis, PanelResult
+from ace.providers.client import ChatModel, Model
+from ace.providers.settings import Connection, Settings, SettingsView
+
+log = logging.getLogger(__name__)
+RESULTS = TypeAdapter(dict[str, PanelResult])
 
 FRONTEND = Path(__file__).resolve().parents[3] / "frontend" / "dist"
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -47,6 +56,25 @@ class FactsRequest(BaseModel):
     """Earlier positions of the game, oldest first."""
     engine: bool = True
     """False returns at once with only the facts found by rule."""
+
+
+class AnalysisRequest(BaseModel):
+    fen: str
+    history: list[str] = Field(default_factory=list, max_length=6)
+    groups: list[Literal["mpt", "cca", "tps"]] = Field(default_factory=list, max_length=3)
+    """Which groups to run. Empty means all three."""
+    refresh: bool = False
+    """Ask the model again instead of using saved commentary."""
+
+
+class ChoiceRequest(BaseModel):
+    provider: str
+    model: str = ""
+
+
+class KeyRequest(BaseModel):
+    provider: str
+    key: SecretStr
 
 
 class PgnResponse(BaseModel):
@@ -79,6 +107,48 @@ async def facts(body: FactsRequest, request: Request) -> FactSheet:
     return await fact_sheet(board, history, engine, request.is_disconnected)
 
 
+@router.post("/analysis")
+async def analysis(body: AnalysisRequest, request: Request) -> StreamingResponse:
+    """Streams each group's commentary as it arrives."""
+    board = parse_fen(body.fen)
+    history = [parse_fen(fen) for fen in body.history]
+    connection = request.app.state.settings.connection()
+    events = request.app.state.analysis.run(
+        board, history, connection, list(dict.fromkeys(body.groups)), body.refresh
+    )
+
+    async def stream() -> AsyncIterator[str]:
+        try:
+            async for results in events:
+                yield f"data: {RESULTS.dump_json(results).decode()}\n\n"
+        except Exception:
+            log.exception("Analysis failed")
+            yield 'event: failed\ndata: "The analysis stopped because of a problem."\n\n'
+        else:
+            yield "event: done\ndata: {}\n\n"
+
+    return StreamingResponse(
+        stream(), media_type="text/event-stream", headers={"Cache-Control": "no-store"}
+    )
+
+
+@router.get("/settings")
+def settings(request: Request) -> SettingsView:
+    return request.app.state.settings.view()
+
+
+@router.post("/settings")
+def choose_model(body: ChoiceRequest, request: Request) -> SettingsView:
+    request.app.state.settings.choose(body.provider, body.model)
+    return request.app.state.settings.view()
+
+
+@router.post("/settings/key")
+def set_key(body: KeyRequest, request: Request) -> SettingsView:
+    request.app.state.settings.set_key(body.provider, body.key)
+    return request.app.state.settings.view()
+
+
 @router.post("/games/fen")
 def game_from_fen(body: FenRequest) -> Game:
     return new_game(body.fen)
@@ -103,19 +173,32 @@ async def _show_error(_: Request, error: AceError) -> JSONResponse:
     return JSONResponse({"detail": error.message}, error.status)
 
 
+async def _refuse_request(_: Request, __: RequestValidationError) -> JSONResponse:
+    # The default reply repeats the input, which could hold an API key.
+    return JSONResponse({"detail": "The request was not in the expected form."}, 422)
+
+
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
     await app.state.engine.close()
 
 
-def create_app(lichess: LichessClient | None = None, engine: Engine | None = None) -> FastAPI:
+def create_app(
+    lichess: LichessClient | None = None,
+    engine: Engine | None = None,
+    settings: Settings | None = None,
+    cache: Cache | None = None,
+    model_for: Callable[[Connection], Model] = ChatModel,
+) -> FastAPI:
+    cache = cache or Cache(Path(os.environ.get("ACE_DATA_DIR", DATA)) / "cache.sqlite")
     app = FastAPI(title="ACE chess tutor", lifespan=_lifespan)
     app.state.lichess = lichess or LichessClient()
-    app.state.engine = engine or Engine(
-        Cache(Path(os.environ.get("ACE_DATA_DIR", DATA)) / "cache.sqlite")
-    )
+    app.state.engine = engine or Engine(cache)
+    app.state.settings = settings or Settings()
+    app.state.analysis = Analysis(app.state.engine, cache, model_for)
     app.add_exception_handler(AceError, _show_error)
+    app.add_exception_handler(RequestValidationError, _refuse_request)
     app.add_middleware(LocalOnly)
     app.include_router(router)
     if FRONTEND.is_dir():

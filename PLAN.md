@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, and a chat window answers questions.
 
-**Status:** phases 1 and 2 are built. All nine ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 3 are built. All nine ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -74,10 +74,10 @@ Each phase ends with something that works and can be tried.
 
 ### 3. Agents
 
-- [ ] Test Mammouth with a real key: is the JSON reliable, and what does a position cost?
-- [ ] Provider settings for Mammouth and Groq, with safe key handling
-- [ ] Analysis graph with three grouped calls, and validation of every section
-- [ ] Analyze button, per-group refresh, AI text cache and limit messages
+- [x] Test Mammouth with a real key: is the JSON reliable, and what does a position cost?
+- [x] Provider settings for Mammouth and Groq, with safe key handling
+- [x] Analysis graph with three grouped calls, and validation of every section
+- [x] Analyze button, per-group refresh, AI text cache and limit messages
 
 **Done when** one click fills nine panels using exactly three model requests.
 
@@ -132,6 +132,6 @@ Planned separately once the web app works. Start by checking Lichess's fair-play
 
 | Question | Settle by |
 |---|---|
-| Is Mammouth's JSON reliable enough with `gpt-6-luna`? | Start of phase 3 |
-| What are Groq's real free limits? Check the account's limits page | Phase 3 |
+| Does Groq work as well? It has been tested only with a pretend reply, for lack of a key | When a key is available |
+| What are Groq's real free limits? Check the account's limits page | When a key is available |
 | What do Lichess's rules say about extensions? | Before phase 7 |

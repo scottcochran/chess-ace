@@ -1,0 +1,1 @@
+Pick the one or two features that shape the game: space, the centre, open files, weak or passed pawns, king safety. Say which side each feature helps and how to use it, such as putting a rook on an open file or attacking an isolated pawn.

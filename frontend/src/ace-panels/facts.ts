@@ -14,9 +14,9 @@ export interface FactSheet {
 }
 
 export const GROUPS = [
-  { name: "Assess", panels: ["material", "position", "time"] },
-  { name: "Calculate", panels: ["checks", "captures", "attacks"] },
-  { name: "Evaluate", panels: ["tactics", "plans", "strategies"] },
+  { id: "mpt", name: "Assess", panels: ["material", "position", "time"] },
+  { id: "cca", name: "Calculate", panels: ["checks", "captures", "attacks"] },
+  { id: "tps", name: "Evaluate", panels: ["tactics", "plans", "strategies"] },
 ] as const;
 
 const REMEMBERED = 200;

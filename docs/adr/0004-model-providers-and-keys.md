@@ -33,8 +33,9 @@ The original requirement was a free model API by default, plus support for other
 ## Consequences
 
 - A new user needs a key before AI text works. Setup offers Groq to anyone who doesn't want to pay.
-- A position should cost about $0.002 on `gpt-6-luna`. This assumes 4.5K tokens in and 3K out, at $0.10 and $0.50 per million. Measure it in phase 3.
-- Mammouth doesn't document guaranteed JSON output. Phase 3 begins by testing this with a real key.
+- A position costs about $0.002 on `gpt-6-luna`. Phase 3 measured about 3.2K tokens in and 3K out, at $0.10 and $0.50 per million.
+- Mammouth doesn't document guaranteed JSON output, but it works with `gpt-6-luna`: all 18 test replies matched the schema. If a model refuses a schema, the backend asks once more without one.
+- Valid JSON can still hold wrong statements. In trials the model sometimes mixed up the two sides or misjudged a plan, so the page warns users to check the commentary against the facts.
 - Mammouth's terms restrict making the service available to third parties, so each user brings their own key.
 
 ## Alternatives

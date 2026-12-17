@@ -169,7 +169,8 @@ def plans(context: Context) -> list[Fact]:
             move = chess.Move.from_uci(line.moves[0])
             facts.append(
                 fact(
-                    f"Stockfish line {index + 1} ({line.score}): {san_line(board, line.moves)}",
+                    f"Stockfish line {index + 1} ({line.score}), moving the "
+                    f"{piece(board, move.from_square)}: {san_line(board, line.moves)}",
                     arrows=[(move.from_square, move.to_square)],
                 )
             )

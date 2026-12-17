@@ -183,7 +183,9 @@ button.quiet {
   font-style: italic;
   overflow-wrap: anywhere;
 }
-textarea {
+textarea,
+dialog input,
+dialog select {
   width: 100%;
   resize: vertical;
   font: 0.85rem/1.4 ui-monospace, monospace;
@@ -192,6 +194,24 @@ textarea {
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 0.5rem;
+}
+dialog {
+  width: min(30rem, calc(100vw - 2rem));
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1.25rem;
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+dialog form {
+  display: grid;
+  gap: 0.6rem;
+}
+a {
+  color: var(--accent);
 }
 .fen {
   font-size: 0.82rem;

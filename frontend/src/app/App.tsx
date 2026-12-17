@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AcePanels } from "../ace-panels/AcePanels";
+import { Commentator } from "../ace-panels/commentary";
 import { FactLoader, type FactSheet } from "../ace-panels/facts";
 import { Board } from "../board/Board";
-import { api, type GameSummary, type Position } from "./api";
+import { api, type GameSummary, type Position, type Settings } from "./api";
 import { detect, download, readText } from "./files";
 import { MoveList } from "./MoveList";
+import { SettingsDialog } from "./SettingsDialog";
 import { addMove, childByMove, emptyGame, type Game, header, history, lineEnd } from "./tree";
 
 interface Session {
@@ -45,6 +47,12 @@ export function App() {
   const [sheet, setSheet] = useState<FactSheet | null>(null);
   const [factsError, setFactsError] = useState<string | null>(null);
   const [facts] = useState(() => new FactLoader(api.facts));
+  const [, redraw] = useState(0);
+  const [commentator] = useState(
+    () => new Commentator(api.analyze, () => redraw((count) => count + 1)),
+  );
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [choosing, setChoosing] = useState(false);
   const filePicker = useRef<HTMLInputElement>(null);
 
   const { game, current } = session;
@@ -80,6 +88,15 @@ export function App() {
     });
     return () => facts.cancel();
   }, [facts, node.fen, before]);
+
+  useEffect(() => {
+    api.settings().then(setSettings, () => {
+      // The facts request reports a backend that isn't running.
+    });
+  }, []);
+
+  const earlier = before ? before.split("|") : [];
+  const provider = settings?.providers.find((item) => item.id === settings.provider);
 
   const goTo = useCallback(
     (id: number) => setSession((now) => (now.current === id ? now : { ...now, current: id })),
@@ -373,9 +390,43 @@ export function App() {
           )}
           <MoveList game={game} current={current} onSelect={goTo} />
 
-          <AcePanels sheet={sheet} error={factsError} />
+          <AcePanels
+            sheet={sheet}
+            factsError={factsError}
+            commentary={commentator.get(Commentator.key(node.fen, earlier))}
+            onAnalyze={(group) =>
+              settings && !settings.ready
+                ? setChoosing(true)
+                : void commentator.run(node.fen, earlier, group && [group], group !== undefined)
+            }
+          >
+            {settings && (
+              <>
+                <button type="button" onClick={() => setChoosing(true)}>
+                  Settings
+                </button>
+                <span className="hint">
+                  {settings.ready
+                    ? `${settings.model} on ${provider?.name}`
+                    : `Add a ${provider?.name} API key to use AI analysis`}
+                </span>
+              </>
+            )}
+          </AcePanels>
         </section>
       </main>
+      {choosing && settings && (
+        <SettingsDialog
+          settings={settings}
+          onClose={() => setChoosing(false)}
+          onChange={(next) => {
+            if (next.provider !== settings.provider || next.model !== settings.model) {
+              commentator.clear();
+            }
+            setSettings(next);
+          }}
+        />
+      )}
     </div>
   );
 }

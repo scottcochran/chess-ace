@@ -1,0 +1,1 @@
+Find what needs attention now: a threat to meet, a piece that can be won, an undefended or overloaded piece. Name the most urgent one first. Responses to an attack are to move, capture, block, defend, counterattack or check.

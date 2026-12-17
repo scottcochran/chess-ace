@@ -30,22 +30,59 @@
   color: var(--accent);
   margin-bottom: 0.3rem;
 }
-.ace-panel ul {
-  list-style: none;
-  margin: 0;
-  padding: 0 0.6rem 0 0;
+.ace-scroll {
   height: 10rem;
   overflow-y: auto;
+  padding-right: 0.6rem;
   font-size: 0.85rem;
   line-height: 1.4;
-}
-.ace-panel li {
   overflow-wrap: anywhere;
 }
-.ace-panel li + li {
+.ace-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ace-facts li + li {
   margin-top: 0.35rem;
   padding-top: 0.35rem;
   border-top: 1px solid var(--line);
+}
+.ace-summary {
+  font-weight: 600;
+}
+.ace-points {
+  margin: 0.4rem 0;
+  padding-left: 1rem;
+}
+.ace-line {
+  margin: 0.3rem 0;
+  color: var(--accent);
+}
+.ace-scroll details {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+.ace-scroll summary {
+  cursor: pointer;
+}
+.ace-failed {
+  color: var(--error);
+  margin-bottom: 0.5rem;
+}
+.ace-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ace-warning {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.ace-group h2 button {
+  font-size: 0.8rem;
+  padding: 0 0.4rem;
 }
 .ace-note {
   border: 1px solid var(--line);
@@ -58,7 +95,7 @@
   .ace-row {
     grid-template-columns: minmax(0, 1fr);
   }
-  .ace-panel ul {
+  .ace-scroll {
     height: auto;
     max-height: 14rem;
   }

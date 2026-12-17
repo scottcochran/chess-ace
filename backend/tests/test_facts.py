@@ -178,7 +178,7 @@ def test_engine_facts():
     )
     panels = build(board, view)
     text = {name: "\n".join(item.text for item in items) for name, items in panels.items()}
-    assert "Stockfish line 1 (+2.5): 1. e4 e5" in text["plans"]
+    assert "Stockfish line 1 (+2.5), moving the pawn on e2: 1. e4 e5" in text["plans"]
     assert "One move stands out: e4 (+2.5). The next best scores +0.2." in text["tactics"]
     assert "Stockfish would play 1... e5 (-0.1)" in text["attacks"]
     assert "White is winning" in text["strategies"]

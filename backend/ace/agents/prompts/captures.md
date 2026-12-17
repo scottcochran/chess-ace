@@ -1,0 +1,1 @@
+Say which captures gain something, which are even trades and which lose material. An exchange result counts only the captures on that one square, so point out when a good-looking capture still needs a check for what happens elsewhere.

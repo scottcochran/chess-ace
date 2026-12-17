@@ -1,15 +1,49 @@
-import { type FactSheet, GROUPS } from "./facts";
+import type { ReactNode } from "react";
+import { type Commentary, type Group, type PanelResult } from "./commentary";
+import { type Fact, type FactSheet, GROUPS } from "./facts";
 import "./panels.css";
 
 const title = (name: string) => name[0]!.toUpperCase() + name.slice(1);
 
-/** The nine ACE panels. Shows whatever facts it is given. */
-export function AcePanels({ sheet, error }: { sheet: FactSheet | null; error: string | null }) {
+interface Props {
+  sheet: FactSheet | null;
+  factsError: string | null;
+  commentary: Commentary;
+  /** Runs all groups, or asks again for one. */
+  onAnalyze: (group?: Group) => void;
+  /** Shown next to the Analyze button, such as the model's name. */
+  children?: ReactNode;
+}
+
+/** The nine ACE panels. Shows whatever facts and commentary it is given. */
+export function AcePanels({ sheet, factsError, commentary, onAnalyze, children }: Props) {
+  const { results, running, error } = commentary;
+  const analyzed = Object.values(results).some((result) => result.section);
+  const missing = GROUPS.some((group) => group.panels.some((name) => !results[name]?.section));
   return (
     <section className="ace" aria-label="ACE panels" aria-busy={sheet?.engine === "pending"}>
+      <div className="ace-bar">
+        <button
+          type="button"
+          className="primary"
+          disabled={running.length > 0 || !missing}
+          onClick={() => onAnalyze()}
+        >
+          {running.length ? "Analyzing…" : missing ? "Analyze position" : "Analyzed"}
+        </button>
+        {children}
+        {sheet?.engine === "pending" && !factsError && (
+          <span className="ace-pending">Stockfish is thinking…</span>
+        )}
+      </div>
+      {factsError && (
+        <p className="ace-note" role="alert">
+          The panels could not be updated. {factsError}
+        </p>
+      )}
       {error && (
         <p className="ace-note" role="alert">
-          The panels could not be updated. {error}
+          {error}
         </p>
       )}
       {sheet?.engine === "unavailable" && (
@@ -17,28 +51,89 @@ export function AcePanels({ sheet, error }: { sheet: FactSheet | null; error: st
           Engine facts are missing. {sheet.engine_message}
         </p>
       )}
-      {GROUPS.map((group) => (
-        <div key={group.name} className="ace-group">
-          <h2>
-            {group.name}
-            {group.name === "Assess" && sheet?.engine === "pending" && !error && (
-              <span className="ace-pending">Stockfish is thinking…</span>
-            )}
-          </h2>
-          <div className="ace-row">
-            {group.panels.map((name) => (
-              <article key={name} className="ace-panel" aria-labelledby={`panel-${name}`}>
-                <h3 id={`panel-${name}`}>{title(name)}</h3>
-                <ul tabIndex={0} aria-labelledby={`panel-${name}`}>
-                  {sheet?.panels[name]?.map((fact) => (
-                    <li key={fact.id}>{fact.text}</li>
-                  ))}
-                </ul>
-              </article>
-            ))}
+      {analyzed && (
+        <p className="ace-warning">
+          AI commentary can be wrong. Check it against the facts in each panel.
+        </p>
+      )}
+      {GROUPS.map((group) => {
+        const busy = running.includes(group.id);
+        const asked = group.panels.some((name) => results[name]);
+        return (
+          <div key={group.id} className="ace-group" aria-busy={busy}>
+            <h2>
+              {group.name}
+              {busy && <span className="ace-pending">Writing…</span>}
+              {asked && !busy && (
+                <button
+                  type="button"
+                  className="quiet"
+                  aria-label={`Refresh ${group.name}`}
+                  title="Ask the model again (uses one request)"
+                  onClick={() => onAnalyze(group.id)}
+                >
+                  ↻ Refresh
+                </button>
+              )}
+            </h2>
+            <div className="ace-row">
+              {group.panels.map((name) => (
+                <article key={name} className="ace-panel" aria-labelledby={`panel-${name}`}>
+                  <h3 id={`panel-${name}`}>{title(name)}</h3>
+                  <div
+                    className="ace-scroll"
+                    tabIndex={0}
+                    role="group"
+                    aria-labelledby={`panel-${name}`}
+                  >
+                    <PanelBody facts={sheet?.panels[name] ?? []} result={results[name]} />
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </section>
+  );
+}
+
+function PanelBody({ facts, result }: { facts: Fact[]; result: PanelResult | undefined }) {
+  const list = (
+    <ul className="ace-facts">
+      {facts.map((fact) => (
+        <li key={fact.id}>{fact.text}</li>
+      ))}
+    </ul>
+  );
+  const section = result?.section;
+  if (!section) {
+    return (
+      <>
+        {result?.error && <p className="ace-failed">{result.error}</p>}
+        {list}
+      </>
+    );
+  }
+  return (
+    <>
+      <p className="ace-summary">{section.summary}</p>
+      {section.points.length > 0 && (
+        <ul className="ace-points">
+          {section.points.map((point, index) => (
+            <li key={index}>{point.text}</li>
+          ))}
+        </ul>
+      )}
+      {section.lines.map((line, index) => (
+        <p key={index} className="ace-line">
+          {line.join(" ")}
+        </p>
+      ))}
+      <details>
+        <summary>Facts ({facts.length})</summary>
+        {list}
+      </details>
+    </>
   );
 }

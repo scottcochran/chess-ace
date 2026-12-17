@@ -4,11 +4,12 @@ from fastapi.testclient import TestClient
 from ace.api.app import create_app
 from ace.cache import Cache
 from ace.engine import Engine
+from ace.providers.settings import Settings
 
 
 @pytest.fixture
 def api():
-    app = create_app(engine=Engine(Cache(None)))
+    app = create_app(engine=Engine(Cache(None)), settings=Settings({}), cache=Cache(None))
     with TestClient(app, base_url="http://127.0.0.1:8000") as client:
         yield client
 

@@ -2,7 +2,7 @@
 
 A local web app for studying chess positions with the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md): Assess, Calculate, Evaluate.
 
-**Status:** phases 1 and 2 of the [plan](PLAN.md) are built. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position. AI commentary and chat come in later phases.
+**Status:** phases 1 to 3 of the [plan](PLAN.md) are built. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. OPA policies and chat come in later phases.
 
 ## Run it
 
@@ -14,6 +14,18 @@ cd ../backend && uv run ace
 ```
 
 Open <http://127.0.0.1:8000>.
+
+## Add an API key
+
+AI commentary needs a key. Put it in a file called `.env` in this folder, which git ignores:
+
+```bash
+MAMMOUTH_API_KEY=your-key
+```
+
+You can use `GROQ_API_KEY` instead, which has a free plan, and choose Groq under **Settings** in the app. A key typed into Settings works too, but is forgotten when the backend restarts.
+
+Analyzing a position makes three model requests, which cost about $0.002 in total with Mammouth's `gpt-6-luna`. Results are saved, so returning to a position is free.
 
 ## Develop
 
@@ -39,6 +51,7 @@ These environment variables are optional. The backend answers only this machine'
 |---|---|
 | `ACE_ALLOWED_HOSTS` | Addresses the backend may be reached at |
 | `ACE_ALLOWED_ORIGINS` | Pages that may call it |
+| `ACE_PROVIDER`, `ACE_MODEL` | The provider (`mammouth` or `groq`) and model to start with. These also work in `.env` |
 | `ACE_STOCKFISH` | Path to Stockfish, if it isn't found automatically |
 | `ACE_DATA_DIR` | Where the cache is kept. The default is `backend/data`, which is safe to delete |
 
