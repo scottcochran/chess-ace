@@ -1,0 +1,65 @@
+.ace {
+  display: grid;
+  gap: 1rem;
+  container-type: inline-size;
+}
+.ace-group h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 1rem;
+  margin-bottom: 0.4rem;
+}
+.ace-pending {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.ace-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.ace-panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.6rem 0 0.6rem 0.75rem;
+}
+.ace-panel h3 {
+  color: var(--accent);
+  margin-bottom: 0.3rem;
+}
+.ace-panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.6rem 0 0;
+  height: 10rem;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.ace-panel li {
+  overflow-wrap: anywhere;
+}
+.ace-panel li + li {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--line);
+}
+.ace-note {
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--error);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  background: var(--card);
+}
+@container (max-width: 560px) {
+  .ace-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ace-panel ul {
+    height: auto;
+    max-height: 14rem;
+  }
+}

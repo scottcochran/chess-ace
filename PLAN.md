@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, and a chat window answers questions.
 
-**Status:** phase 1 is built. All nine ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 and 2 are built. All nine ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -65,10 +65,10 @@ Each phase ends with something that works and can be tried.
 
 ### 2. Facts
 
-- [ ] Install Stockfish (`brew install stockfish`) and manage it from the backend
-- [ ] Nine facts builders with fact IDs
-- [ ] Nine panels showing facts on every position change
-- [ ] Facts cache
+- [x] Install Stockfish (`brew install stockfish`) and manage it from the backend
+- [x] Nine facts builders with fact IDs
+- [x] Nine panels showing facts on every position change
+- [x] Cache of engine results
 
 **Done when** a set of known test positions gives the expected facts in every panel.
 

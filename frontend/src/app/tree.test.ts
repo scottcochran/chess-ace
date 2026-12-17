@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMove, emptyGame, type Game, layout, lineEnd, readable } from "./tree";
+import { addMove, emptyGame, type Game, history, layout, lineEnd, readable } from "./tree";
 
 function play(game: Game, parent: number, san: string) {
   return addMove(game, parent, {
@@ -49,6 +49,14 @@ describe("game tree", () => {
   it("finds the end of a line", () => {
     expect(lineEnd(sample(), 0)).toBe(3);
     expect(lineEnd(sample(), 4)).toBe(5);
+  });
+
+  it("collects earlier positions along the line, oldest first", () => {
+    const game = sample();
+    const fens = [0, 1, 4].map((id) => game.nodes[id]!.fen);
+    expect(history(game, 5)).toEqual(fens);
+    expect(history(game, 5, 2)).toEqual(fens.slice(1));
+    expect(history(game, 0)).toEqual([]);
   });
 
   it("lays out nested variations with move numbers", () => {

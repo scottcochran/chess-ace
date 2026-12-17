@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AcePanels } from "../ace-panels/AcePanels";
+import { FactLoader, type FactSheet } from "../ace-panels/facts";
 import { Board } from "../board/Board";
 import { api, type GameSummary, type Position } from "./api";
 import { detect, download, readText } from "./files";
 import { MoveList } from "./MoveList";
-import { addMove, childByMove, emptyGame, type Game, header, lineEnd } from "./tree";
+import { addMove, childByMove, emptyGame, type Game, header, history, lineEnd } from "./tree";
 
 interface Session {
   /** Changes whenever a different game is loaded. */
@@ -40,6 +42,9 @@ export function App() {
   const [choice, setChoice] = useState<Choice | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [busy, setBusy] = useState(false);
+  const [sheet, setSheet] = useState<FactSheet | null>(null);
+  const [factsError, setFactsError] = useState<string | null>(null);
+  const [facts] = useState(() => new FactLoader(api.facts));
   const filePicker = useRef<HTMLInputElement>(null);
 
   const { game, current } = session;
@@ -64,6 +69,17 @@ export function App() {
       });
     return () => controller.abort();
   }, [node.fen]);
+
+  const before = history(game, current).join("|");
+  useEffect(() => {
+    setFactsError(null);
+    void facts.open(node.fen, before ? before.split("|") : [], setSheet, (error) => {
+      // Never leave another position's facts on show.
+      setSheet(null);
+      setFactsError(message(error));
+    });
+    return () => facts.cancel();
+  }, [facts, node.fen, before]);
 
   const goTo = useCallback(
     (id: number) => setSession((now) => (now.current === id ? now : { ...now, current: id })),
@@ -234,20 +250,6 @@ export function App() {
           <p className="status" role="status">
             {ready?.outcome ?? `${node.fen.split(" ")[1] === "b" ? "Black" : "White"} to move${ready?.check ? ", in check" : ""}`}
           </p>
-        </section>
-
-        <section className="game-column" aria-label="Game">
-          {named && (
-            <div className="players">
-              <h2>
-                {header(game, "White")} – {header(game, "Black")}{" "}
-                <span className="result">{header(game, "Result")}</span>
-              </h2>
-              {details.length > 0 && <p>{details.join(", ")}</p>}
-            </div>
-          )}
-          <MoveList game={game} current={current} onSelect={goTo} />
-
           {notice && (
             <div className={`notice ${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}>
               <div>
@@ -357,6 +359,21 @@ export function App() {
               </button>
             </div>
           </div>
+        </section>
+
+        <section className="game-column" aria-label="Game">
+          {named && (
+            <div className="players">
+              <h2>
+                {header(game, "White")} – {header(game, "Black")}{" "}
+                <span className="result">{header(game, "Result")}</span>
+              </h2>
+              {details.length > 0 && <p>{details.join(", ")}</p>}
+            </div>
+          )}
+          <MoveList game={game} current={current} onSelect={goTo} />
+
+          <AcePanels sheet={sheet} error={factsError} />
         </section>
       </main>
     </div>

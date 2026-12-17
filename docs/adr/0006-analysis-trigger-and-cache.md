@@ -16,8 +16,10 @@ Every full analysis uses three model requests. Stepping through a game could tri
 
 | Cache | Key |
 |---|---|
-| Facts | FEN, Stockfish version, node limit, facts version |
+| Engine results | FEN, Stockfish version, node limit, number of lines, moves searched |
 | AI text | The group's facts, provider, model, prompt version, policy version |
+
+Only the engine's results are stored for facts. The rules take a few milliseconds, so those facts are worked out fresh and never go out of date when a rule changes.
 
 The AI key uses the facts rather than only the FEN, because the score trend depends on the game as well as the position.
 

@@ -1,3 +1,4 @@
+import type { FactSheet } from "../ace-panels/facts";
 import type { Game, PlayedMove } from "./tree";
 
 export interface Position {
@@ -52,6 +53,8 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promi
 export const api = {
   position: (fen: string, signal?: AbortSignal) => post<Position>("/positions", { fen }, signal),
   play: (fen: string, uci: string) => post<PlayedMove>("/positions/play", { fen, uci }),
+  facts: (fen: string, history: string[], engine: boolean, signal: AbortSignal) =>
+    post<FactSheet>("/facts", { fen, history, engine }, signal),
   fromFen: (fen: string) => post<Game>("/games/fen", { fen }),
   fromPgn: (pgn: string, index?: number) => post<LoadedGames>("/games/pgn", { pgn, index }),
   fromLichess: (url: string) => post<LoadedGames>("/games/lichess", { url }),

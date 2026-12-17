@@ -86,6 +86,16 @@ export function addMove(game: Game, parent: number, move: PlayedMove): { game: G
   return { game: { ...game, nodes }, id };
 }
 
+/** Up to `limit` positions before `id`, oldest first. */
+export function history(game: Game, id: number, limit = 6): string[] {
+  const fens: string[] = [];
+  for (let at = game.nodes[id]!.parent; at !== null && fens.length < limit; ) {
+    fens.unshift(game.nodes[at]!.fen);
+    at = game.nodes[at]!.parent;
+  }
+  return fens;
+}
+
 export function lineEnd(game: Game, from: number): number {
   let id = from;
   for (let next = game.nodes[id]!.children[0]; next !== undefined; ) {
