@@ -153,3 +153,6 @@ a key never reaches the log, B1 on its FastAPI card, and B2 draws the longer Log
 drawn built, tested and tried: tried only for what phase 14's last box says, that Chrome printed the start-up lines
 and each new request. Every footer now says ADRs 1 to 18. The changed parts of B1, B2, B4, B5, C1, H1, H2 and H3
 were looked at in both themes.
+
+**Released 2026.12.17:** `diagrams-v0.3.0`, at commit `2b76b23`, release run 50216117998: a minor release, in which C1 draws
+ADR 18 and B1, B2, B4, B5, H1, H2 and H3 follow it. The same checks pass, and the site now serves this tag.
