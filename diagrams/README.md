@@ -234,3 +234,8 @@ package is public, and the README names the published image. B8 draws the `image
 tried, for what those two boxes say and no more; AI analysis from inside a container stays untested. H2 has phase 16
 with 10 of 11 boxes, and H3's strip follows. The runs are the plan's record: the diagrams read no tag, run or
 registry. The changed parts of B8 and H2 were looked at in the dark theme.
+
+**Released 2026.12.18:** `diagrams-v0.6.0`, at commit `8894b7d`, release run 50394795165: a minor release, with one new
+diagram, B8, The Docker image, and seventeen in all. H1 has twenty-one records, with ADR 21 proposed; H2 has sixteen
+phases; H3, B1 and B5 have what phase 16 added. The release's 19 files were downloaded, the checksums matched, each
+SVG equals the tree's, and the site serves the tag and the same B8.
