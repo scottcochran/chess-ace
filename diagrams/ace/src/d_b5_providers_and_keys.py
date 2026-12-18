@@ -64,7 +64,7 @@ README_PROVIDERS = (
 
 # README.md, "Settings": the table, whole
 SETTINGS_HEAD = ["Variable", "Meaning"]
-SETTINGS_ROWS = 6
+SETTINGS_ROWS = 7
 SETTINGS_OF_PROVIDERS = "`ACE_PROVIDER`, `ACE_MODEL`"      # the one row that is about providers
 
 # backend/ace/providers/settings.py: the fields of `Preset`, and every `Preset(...)` of `PRESETS`, in the file's order
@@ -143,7 +143,7 @@ SOURCES = 3
 # PLAN.md
 PHASE3 = ("### 3. Agents", 4)                    # heading, number of items; every one ticked
 PHASE6 = ("### 6. Settings and polish", 4)
-TESTING = ("Backend", "Policies", "Diagrams", "On GitHub", "Keys", "Live check", "Browser")
+TESTING = ("Backend", "Policies", "Diagrams", "On GitHub", "Keys", "Logging", "Live check", "Browser")
 OPEN_HEAD = ["Question", "Settle by"]
 OPEN_QUESTIONS = (
     ("Does Groq work as well? It has been tested only with a pretend reply, for lack of a key",
@@ -183,6 +183,8 @@ A6_CACHE = "- The cache contains positions and commentary, never keys. Settings 
 P_REQ2 = "| 2 | API key and model provider support |"
 P_REQ3 = "| 3 | Free model API by default. **Changed:** Mammouth is the default, and Groq is the free option |"
 P_FAKE = "with a fake model, so tests cost nothing"
+A17_KEYS = "No key is logged at any level."                 # ADR 17, Keys
+LOG_LEVEL_READ = '    level, complaint = level_from(name if name is not None else os.environ.get("ACE_LOG_LEVEL"))'
 URL_IGNORED = '                log.warning("ACE_CUSTOM_URL was ignored. %s", error.message)'
 
 # Run with a real model? id -> (status, the records' words). README.md and PLAN.md, nothing else.
@@ -442,6 +444,12 @@ def q(s):
 # ---------------------------------------------------------------------------------------------- the diagram
 def build():
     adr = next(a for a in records.adrs() if a["n"] == 4)
+    a17 = next(a for a in records.adrs() if a["n"] == 17)
+    for rel, sentence in ((a17["file"], A17_KEYS), ("backend/ace/logs.py", LOG_LEVEL_READ)):
+        if sentence not in records.read(rel):
+            raise records.RecordError(f"{rel}: no longer says {sentence!r}")
+    if "ACE_LOG_LEVEL" in records.read(SETTINGS_PY):
+        raise records.RecordError(f"{SETTINGS_PY} now reads ACE_LOG_LEVEL; the diagram says it does not")
     note = re.sub(r"^\d{4}-\d{2}-\d{2}\W*", "", records.plain(adr["status_note"]))
     records.expect(f"{adr['file']}: title, status, date", (adr["n"], adr["title"], adr["status"], adr["date"]),
                    EXPECTED_ADR)
@@ -491,7 +499,8 @@ def build():
                "Checks (the row on provider and model); ADR 6, Consequences (the sentence on "
                "keys); README.md, Add an API key (its table and every paragraph) and Settings (its "
                "table); PLAN.md, the status line, phases 3 and 6, phase 10's last item, Testing (Keys, Live check), "
-               "Open questions (the whole table). Read as a check: backend/ace/providers/settings.py and client.py, "
+               "Open questions (the whole table); ADR 17, Keys (its first sentence). Read as a check: backend/ace/logs.py (the "
+               "line that reads `ACE_LOG_LEVEL`), backend/ace/providers/settings.py and client.py, "
                "backend/tests/test_analysis.py and test_settings.py (test names), policies/config/data.json, "
                ".gitignore")
     X0, X1 = c.x0, c.x1
@@ -653,7 +662,8 @@ def build():
                    "ADR 4, Keys: \"Keys are never logged, cached, sent to OPA or returned to the browser.\" "
                    "PLAN.md, Testing: a key never appears in \"API responses\""], "accent": "red"},
         {"cells": ["⑥", "The backend → its log", "Never the key.",
-                   "ADR 4, Keys: the same sentence. PLAN.md, Testing: never \"in logs\""], "accent": "red"},
+                   "ADR 4, Keys: the same sentence. PLAN.md, Testing: never \"in logs\". ADR 17 (" + a17["status"].lower()
+                   + "), Keys: " + q(A17_KEYS) + " B4 draws its four rules."], "accent": "red"},
         {"cells": ["⑦", "The backend → the cache", "Never the key.",
                    "ADR 4, Keys: the same sentence. PLAN.md, Testing: never in \"the cache\". ADR 6, Consequences: "
                    "\"The cache contains positions and commentary, never keys.\""], "accent": "red"},
@@ -809,7 +819,8 @@ def build():
                   "names `.env` and the settings screen; README.md says `ACE_PROVIDER` and `ACE_MODEL` \"also work "
                   "in `.env`\".",
                   "A provider `ACE_PROVIDER` names that is not a preset is replaced by `mammouth`, the default.",
-                  "A bad `ACE_CUSTOM_URL` is ignored, with a warning in the log."],
+                  "A bad `ACE_CUSTOM_URL` is ignored, with a warning in the log.",
+                  "`ACE_LOG_LEVEL` is not read here: `backend/ace/logs.py` reads it (ADR 17; drawn on B4)."],
                  accent="teal", status="built", size=S)
     y = y0 + max(ht2, hc2) + 44
 

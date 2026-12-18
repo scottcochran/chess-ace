@@ -1,10 +1,12 @@
 import logging
+import time
 from pathlib import Path
 from typing import Any
 
 import chess
 from pydantic import BaseModel, ValidationError
 
+from ace import logs
 from ace.agents.schema import GROUPS, Section
 from ace.facts.marks import Drawn
 from ace.facts.models import Fact
@@ -47,6 +49,12 @@ class Guard:
             return
         if bundle.SOURCES.is_dir() and self._policies.revision != bundle.revision():
             log.warning("The policy bundle is out of date. Run: uv run ace-policies")
+        log.debug(
+            "Policy bundle %s loaded, revision %s, %d entrypoints",
+            path,
+            self._policies.revision,
+            len(required),
+        )
 
     @property
     def revision(self) -> str | None:
@@ -113,16 +121,28 @@ class Guard:
         return self._ask(CHAT, "marks", {"marks": listed})
 
     def _ask(self, agent: str, check: str, request: dict[str, Any]) -> Decision:
+        """One policy invocation. Every one is logged, with its result (ADR 17)."""
+        name = f"{agent}/{check}"
+        log.debug("policy %s asked: %s", name, logs.outline(request))
+        logs.trace(log, "policy %s input: %s", name, request)
         if self._policies is None:
+            log.info("policy %s: deny, not asked: the bundle is not built", name)
             return Decision(allow=False, reasons=[NO_BUNDLE])
+        start = time.perf_counter()
         try:
             answer = self._policies.decide(f"ace/agents/{agent}/{check}", request)
+            logs.trace(log, "policy %s output: %s", name, answer)
             decision = Decision.model_validate(answer, strict=True)
         except (PolicyError, ValidationError):
-            log.exception("No decision from %s/%s", agent, check)
+            log.exception("policy %s: deny, no decision", name)
             return Decision(allow=False, reasons=[NO_DECISION])
         if not decision.allow and not decision.reasons:
             decision.reasons = [NO_DECISION]
+        took = (time.perf_counter() - start) * 1000
+        if decision.allow:
+            log.info("policy %s: allow (%.1f ms)", name, took)
+        else:
+            log.info("policy %s: deny (%.1f ms): %s", name, took, " ".join(decision.reasons))
         return decision
 
 

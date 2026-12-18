@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, SecretStr
 
+from ace.api.logged import Logged
 from ace.api.security import LocalOnly
 from ace.cache import Cache
 from ace.engine import Engine
@@ -153,6 +154,13 @@ async def analysis(body: AnalysisRequest, request: Request) -> StreamingResponse
     board = parse_fen(body.fen)
     history = [parse_fen(fen) for fen in body.history]
     connection = request.app.state.settings.connection()
+    log.debug(
+        "analysis asked: %s, %d earlier positions, groups %s, refresh %s",
+        board.fen(),
+        len(history),
+        ", ".join(body.groups) or "the default",
+        body.refresh,
+    )
     events = request.app.state.analysis.run(
         board, history, connection, list(dict.fromkeys(body.groups)), body.refresh, body.wanted()
     )
@@ -179,6 +187,13 @@ async def chat(body: ChatRequest, request: Request) -> ChatReply:
     history = [parse_fen(fen) for fen in body.history]
     turns = [Turn(parse_fen(turn.fen).fen(), turn.question, turn.reply) for turn in body.turns]
     connection = request.app.state.settings.connection()
+    log.debug(
+        "chat asked: %s, question of %d characters, %d earlier turns, %d marks",
+        board.fen(),
+        len(body.question),
+        len(turns),
+        len(body.marks or []),
+    )
     return await request.app.state.chat.ask(
         board, history, body.question, turns, connection, body.marks, body.wanted()
     )
@@ -205,6 +220,7 @@ def remove_key(body: ProviderRequest, request: Request) -> SettingsView:
 def clear_saved(request: Request) -> None:
     """Forget saved commentary and engine results."""
     request.app.state.cache.clear()
+    log.info("Saved commentary and engine results were cleared")
 
 
 @router.post("/games/fen")
@@ -228,11 +244,15 @@ def export_game(game: Game) -> PgnResponse:
 
 
 async def _show_error(_: Request, error: AceError) -> JSONResponse:
+    log.debug("Refused with %d: %s", error.status, error.message)
     return JSONResponse({"detail": error.message}, error.status)
 
 
-async def _refuse_request(_: Request, __: RequestValidationError) -> JSONResponse:
-    # The default reply repeats the input, which could hold an API key.
+async def _refuse_request(_: Request, error: RequestValidationError) -> JSONResponse:
+    # The default reply repeats the input, which could hold an API key. So would the log:
+    # only the places of the problems are shown, never the values.
+    places = sorted({".".join(str(part) for part in problem["loc"]) for problem in error.errors()})
+    log.debug("Refused with 422: not in the expected form at %s", ", ".join(places))
     return JSONResponse({"detail": "The request was not in the expected form."}, 422)
 
 
@@ -265,7 +285,20 @@ def create_app(
     app.add_exception_handler(AceError, _show_error)
     app.add_exception_handler(RequestValidationError, _refuse_request)
     app.add_middleware(LocalOnly)
+    # Added last, so it is outermost and also logs what LocalOnly refuses.
+    app.add_middleware(Logged)
     app.include_router(router)
     if FRONTEND.is_dir():
         app.mount("/", StaticFiles(directory=FRONTEND, html=True))
+    else:
+        log.warning("The page is not built, so only the API is served. Run: npm run build")
+    view = app.state.settings.view()
+    log.info(
+        "Backend ready: provider %s, model %s, %s; Stockfish %s; policies %s",
+        view.provider,
+        view.model or "not chosen",
+        "ready for AI analysis" if view.ready else "not ready for AI analysis (see Settings)",
+        "found" if app.state.engine.available else "not found",
+        f"revision {app.state.guard.revision}" if app.state.guard.revision else "not built",
+    )
     return app

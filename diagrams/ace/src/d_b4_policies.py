@@ -1,5 +1,5 @@
 """B4 — The policies: two check points, one bundle. ADR 5 drawn whole, with ADR 14's opening-name rule and ADR 10's
-check on drawings.
+check on drawings; and ADR 17 drawn whole, the console log in which every policy invocation appears.
 
 Reads at build time, strictly (a mismatch raises and the build fails):
   docs/adr/0005-opa-policy-per-agent.md   every section: its paragraphs, bullets, the Checks table, the folder listing,
@@ -12,10 +12,14 @@ Reads at build time, strictly (a mismatch raises and the build fails):
   policies/config/data.json               providers, tools, limits
   policies/cases/*.json, policies/tests/agents_test.rego   the counts of cases and tests
   backend/ace/policy/bundle.py            the three lines that make the entrypoint list
+  docs/adr/0017-console-logging.md        every section: its paragraphs, bullets, both tables and the format line
+  backend/ace/logs.py, api/logged.py, policy/guard.py, graph/analysis.py, graph/chat.py, __main__.py
+                                          the constants and lines ADR 17 describes (LOG_CONSTANTS and the lists after it)
 
 The point of the diagram: the entrypoint list the bundle is built with is derived twice (from the Rego files' own
 decisions, and by bundle.py's rule over the file names), the two are compared, and their count is compared with
 ENTRYPOINTS and with the number ADR 5 states."""
+import ast
 import json
 import re
 
@@ -23,7 +27,7 @@ import records
 from lib import Canvas, STATUS, text_width
 
 ID, SLUG = "B4", "policies"
-RECORDS = ("ADR-5",)
+RECORDS = ("ADR-5", "ADR-17")
 
 W = 2800
 S = 14
@@ -33,6 +37,10 @@ ADR10 = "docs/adr/0010-marks-shared-with-chat.md"
 ADR14 = "docs/adr/0014-optional-reference-cards.md"
 BUNDLE_PY = "backend/ace/policy/bundle.py"
 COMMON = "policies/lib/common.rego"
+ADR17 = "docs/adr/0017-console-logging.md"
+LOGS_PY = "backend/ace/logs.py"
+LOGGED_PY = "backend/ace/api/logged.py"
+GUARD_PY = "backend/ace/policy/guard.py"
 
 # ---------------------------------------------------------------------------------------------- what is expected
 # (number, title, status, what follows the status) of the three records drawn, as docs/adr says on 2026.12.17
@@ -170,6 +178,66 @@ GROUPS = (
     ("Chat", ("chat",)),
 )
 WORDS = {9: "nine", 12: "twelve", 13: "thirteen"}
+
+# ---- ADR 17 and the logging code
+ADR17_EXPECTED = (17, "Log to the console at five levels", "Accepted", "2026-12-17")
+ADR17_SECTIONS = ("Context", "Decision", "Consequences", "Alternatives")
+# each part of ADR 17: (heading, its paragraphs, its bullets); tables and code fences are counted apart
+ADR17_PARTS = (("## Context", 3, 0), ("## Decision", 1, 0), ("### Levels", 2, 0), ("### What is logged", 0, 4),
+               ("### Format", 1, 0), ("### Keys", 2, 4), ("### Not included", 0, 3), ("## Consequences", 0, 7),
+               ("## Alternatives", 0, 5))
+ADR17_LEVELS_HEAD = ["Level", "Meaning", "Shown by default"]
+ADR17_LOGGED_HEAD = ["Event", "`INFO`", "`DEBUG` adds", "`TRACE` adds"]
+ADR17_EVENTS = ("A policy invocation", "A model call", "A request to the backend", "A call to Lichess", "The engine",
+                "Saved results", "Chat", "Settings", "Start")
+ADR17_FORMAT = "21:35:10 INFO    72311c ace.policy.guard: policy material/pre: allow (0.4 ms)"
+# backend/ace/logs.py: its module-level constants, as written (LEVELS: name -> the expression it is given)
+LOG_CONSTANTS = (
+    ("TRACE", "5"),
+    ("DEFAULT_LEVEL", "'INFO'"),
+    ("LEVELS", "{'ERROR': logging.ERROR, 'WARNING': logging.WARNING, 'INFO': logging.INFO, 'DEBUG': logging.DEBUG, "
+               "'TRACE': TRACE}"),
+    ("FORMAT", "'%(asctime)s %(levelname)-7s %(request)s %(name)s: %(message)s'"),
+    ("TIME_FORMAT", "'%H:%M:%S'"),
+    ("MAX_SHOWN", "20000"),
+    ("HIDDEN", "'[key hidden]'"),
+    ("NO_REQUEST", "'-'"),
+)
+LOG_LEVEL_NAMES = ("ERROR", "WARNING", "INFO", "DEBUG", "TRACE")     # ADR 17's Levels table and LEVELS, same order
+LOG_SHOWN_BY_DEFAULT = ("Yes", "Yes", "Yes", "No", "No")             # ADR 17's column; INFO is DEFAULT_LEVEL
+# lines of the code that ADR 17 describes: (file, the line, how many times the file has it)
+LOG_LINES = (
+    (LOGS_PY, 'logging.addLevelName(TRACE, "TRACE")', 1),
+    (LOGS_PY, "    identifier = uuid.uuid4().hex[:6]", 1),
+    (LOGS_PY, "    handler = logging.StreamHandler(sys.stderr)", 1),
+    (LOGS_PY, "    root.setLevel(logging.WARNING)", 1),
+    (LOGS_PY, '    logging.getLogger("ace").setLevel(level)', 1),
+    (LOGS_PY, '    level, complaint = level_from(name if name is not None else os.environ.get("ACE_LOG_LEVEL"))', 1),
+    (LOGGED_PY, 'PRIVATE = "/api/v1/settings"', 1),
+    (LOGGED_PY, "        level = logging.INFO if path.startswith(API) else logging.DEBUG", 1),
+    (LOGGED_PY, "            if status >= 500:", 1),
+    (LOGGED_PY, "            elif status in (403, 411, 413):", 1),
+    (LOGGED_PY, "        show_body = logs.tracing(log) and path.startswith(API) and not path.startswith(PRIVATE)", 1),
+    ("backend/ace/__main__.py", "    logs.setup()", 1),
+    ("backend/ace/__main__.py", "        access_log=False,", 1),
+)
+# guard.py: the methods that ask a policy, each through `_ask`; and every log call inside `_ask`, in order
+GUARD_ASKS = ("before", "after", "after_chat", "drawing")
+GUARD_ASK_LOGS = (
+    'log.debug("policy %s asked: %s", name, logs.outline(request))',
+    'logs.trace(log, "policy %s input: %s", name, request)',
+    'log.info("policy %s: deny, not asked: the bundle is not built", name)',
+    'logs.trace(log, "policy %s output: %s", name, answer)',
+    'log.exception("policy %s: deny, no decision", name)',
+    'log.info("policy %s: allow (%.1f ms)", name, took)',
+    'log.info("policy %s: deny (%.1f ms): %s", name, took, " ".join(decision.reasons))',
+)
+PLAN_REQ16 = ("| 16 | Console logging at levels from ERROR to TRACE, with every policy invocation and API call | "
+              "[ADR 17](docs/adr/0017-console-logging.md) | 13 |")
+PLAN_PHASE13 = 6                 # boxes of PLAN.md, phase 13, every one ticked
+PLAN_LOGGING = "- **Logging:** tests of what each level shows, and that a key is hidden at every level."
+LOG_TESTS = ("test_every_policy_invocation_is_logged_with_its_result", "test_a_denial_is_logged_with_its_reasons",
+             "test_no_bundle_is_logged_as_a_denial", "test_policy_input_and_output_are_shown_at_trace_only")
 
 
 # ---------------------------------------------------------------------------------------------- strict reads
@@ -368,7 +436,86 @@ def read_all():
                          for g, p, _ in rows), GROUPS)
     records.expect("PLAN.md, Architecture: its panels against the policy files",
                    sorted(a for _, ps in GROUPS for a in ps), [a for a, _ in PACKAGES])
+    r["a17"] = read_adr17(adrs)
     return r
+
+
+def read_adr17(adrs):
+    """ADR 17, every part, and the logging code it describes."""
+    a = adrs[17]
+    records.expect("docs/adr: ADR 17", (a["n"], a["title"], a["status"], a["status_note"]), ADR17_EXPECTED)
+    t = records.read(ADR17)
+    records.expect(f"{ADR17}: its headings", tuple(ln for ln in t.split("\n") if ln.startswith("#"))[1:],
+                   tuple(h for h, _, _ in ADR17_PARTS))
+    out = {"adr": a, "paras": {}, "bullets": {}}
+    for heading, n_paras, n_bullets in ADR17_PARTS:
+        paras, bl, fenced = [], [], False
+        for ln in section(t, ADR17, heading):
+            if ln.startswith("```"):
+                fenced = not fenced
+            elif fenced or not ln.strip() or ln.startswith("|"):
+                continue
+            elif ln.startswith("- "):
+                bl.append(records.plain(ln[2:]))
+            else:
+                paras.append(records.plain(ln))
+        records.expect(f"{ADR17}, {heading}: its paragraphs and bullets", (len(paras), len(bl)), (n_paras, n_bullets))
+        out["paras"][heading], out["bullets"][heading] = paras, bl
+    head, levels = records.md_table(ADR17, "### Levels")
+    records.expect(f"{ADR17}, Levels: the table's columns", head, ADR17_LEVELS_HEAD)
+    records.expect(f"{ADR17}, Levels: the levels, in order", tuple(r[0] for r in levels),
+                   tuple(f"`{n}`" for n in LOG_LEVEL_NAMES))
+    records.expect(f"{ADR17}, Levels: shown by default", tuple(r[2] for r in levels), LOG_SHOWN_BY_DEFAULT)
+    head, logged = records.md_table(ADR17, "### What is logged")
+    records.expect(f"{ADR17}, What is logged: the table's columns", head, ADR17_LOGGED_HEAD)
+    records.expect(f"{ADR17}, What is logged: the events", tuple(r[0] for r in logged), ADR17_EVENTS)
+    out["levels"] = [[records.plain(x) for x in r] for r in levels]
+    out["logged"] = [[records.plain(x) for x in r] for r in logged]
+    records.expect(f"{ADR17}, Format: the line", tuple(fence(t, ADR17, "### Format", "text")), (ADR17_FORMAT,))
+    if ADR17_FORMAT not in records.read("README.md").split("\n"):
+        raise records.RecordError("README.md, Read the log: no longer shows ADR 17's line")
+
+    # ---- the code
+    tree = ast.parse(records.read(LOGS_PY))
+    consts = tuple((n.targets[0].id, ast.unparse(n.value)) for n in tree.body
+                   if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and n.targets[0].id.isupper())
+    records.expect(f"{LOGS_PY}: its constants", consts, LOG_CONSTANTS)
+    records.expect(f"{LOGS_PY}: the names in LEVELS",
+                   tuple(ast.literal_eval(k) for k in ast.parse(dict(consts)["LEVELS"], mode="eval").body.keys),
+                   LOG_LEVEL_NAMES)
+    for rel, line, n in LOG_LINES:
+        records.expect(f"{rel}: the line {line.strip()!r}", records.read(rel).split("\n").count(line), n)
+    guard = records.read(GUARD_PY).split("\n")
+    start = guard.index("    def _ask(self, agent: str, check: str, request: dict[str, Any]) -> Decision:")
+    end = next(i for i in range(start + 1, len(guard)) if guard[i] and not guard[i].startswith("    "))
+    records.expect(f"{GUARD_PY}: the log calls of _ask, in order",
+                   tuple(ln.strip() for ln in guard[start:end] if ln.strip().startswith(("log.", "logs.trace("))),
+                   GUARD_ASK_LOGS)
+    records.expect(f"{GUARD_PY}: lines that log a policy decision outside _ask",
+                   [ln.strip() for ln in guard[:start] + guard[end:] if re.search(r"log\w*\.\w+\(.*policy %s", ln)], [])
+    records.expect(f"{GUARD_PY}: the methods that return self._ask(...)",
+                   tuple(m for m in GUARD_ASKS
+                         if re.search(rf"    def {m}\((?:.|\n)*?\n        return self\._ask\(", "\n".join(guard[:start]))),
+                   GUARD_ASKS)
+    records.expect(f"{GUARD_PY}: its calls of self._ask", "\n".join(guard).count("self._ask("), len(GUARD_ASKS))
+    for rel in ("backend/ace/graph/analysis.py", "backend/ace/graph/chat.py"):
+        records.expect(f"{rel}: log lines that say a policy blocked something",
+                       [ln.strip() for ln in records.read(rel).split("\n")
+                        if re.search(r"\blog\.\w+\(", ln) and re.search(r"[Bb]locked|policy", ln)], [])
+    tests = records.read("backend/tests/test_logs.py")
+    for name in LOG_TESTS:
+        if not re.search(rf"^def {name}\(", tests, re.M):
+            raise records.RecordError(f"backend/tests/test_logs.py: no {name}")
+
+    # ---- the plan
+    plan = records.read("PLAN.md")
+    for line in (PLAN_REQ16, PLAN_LOGGING):
+        if line not in plan.split("\n"):
+            raise records.RecordError(f"PLAN.md: no longer has the line {line!r}")
+    out["phase13"] = plan_items(plan, "### 13. Console logging")
+    records.expect("PLAN.md, phase 13: its boxes, every one ticked",
+                   (len(out["phase13"]), all(t for t, _ in out["phase13"])), (PLAN_PHASE13, True))
+    return out
 
 
 # ---------------------------------------------------------------------------------------------- layout helpers
@@ -440,19 +587,24 @@ def build():
                "(ADR 10). The packages are compiled into one bundle holding a Wasm module, which the backend "
                "evaluates itself: no OPA server runs. **Only an explicit `allow: true` lets anything through**; a "
                "missing bundle blocks AI text and leaves the board and the facts working. The checks catch illegal "
-               "moves and uncited claims; **they cannot prove that the advice is good.**",
+               "moves and uncited claims; **they cannot prove that the advice is good.** Every invocation, allowed or "
+               "not, is a line on the backend's console (ADR 17, drawn whole at the end).",
                W, "ADR 5, every section (Context, Decision, Checks and its table, Packaging with its folder listing "
                "and build command, Evaluation, Consequences, Alternatives, Trial result); ADR 14, AI analysis, "
                "policies and chat; ADR 10, Policy, How chat draws and Consequences; PLAN.md, Architecture, phases 4, "
                "5, 7 and 10, Testing. Read as a check: policies/agents/*.rego, policies/lib/common.rego, "
                "policies/config/data.json, policies/cases/agents.json and chat.json, policies/tests/agents_test.rego, "
-               "backend/ace/policy/bundle.py")
+               "backend/ace/policy/bundle.py. ADR 17, every section; PLAN.md, Requirements row 16, phase 13, Testing "
+               "(Logging); README.md, Read the log (its sample line). Read as a check: backend/ace/logs.py, "
+               "api/logged.py, policy/guard.py, graph/analysis.py, graph/chat.py, __main__.py, "
+               "backend/tests/test_logs.py (four test names)")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
 
     # ================================================================================== status strip
-    items = [(f"ADR {a['n']}", a["status"].lower(), "") for a in r["adrs"]]
+    a17 = r["a17"]
+    items = [(f"ADR {a['n']}", a["status"].lower(), "") for a in r["adrs"] + [a17["adr"]]]
     items += [
         ("Build script, Wasm adapter, shared library, checks before and after (PLAN.md, phase 4)", "built", ""),
         ("Chat policy (PLAN.md, phase 5)", "built", ""),
@@ -461,6 +613,8 @@ def build():
         ("Allow and deny cases, with OPA and through the Wasm bundle (PLAN.md, Testing)", "tested", ""),
         ("The three Reference cards with a real key, four analyses through Mammouth (PLAN.md, phase 10)", "tried", ""),
         ("`build/bundle.tar.gz`", ("A build output, not committed · ADR 5", "grey", "2 3"), ""),
+        ("Every policy invocation logged with its result (PLAN.md, phase 13)", "built", ""),
+        ("What each level shows; a key hidden at every level (PLAN.md, Testing)", "tested", ""),
     ]
     y = status_strip(c, X0, X1, y, items)
     y += c.para(X0, y, WW,
@@ -468,7 +622,8 @@ def build():
                 "tests, which use a fake model; **tried** means run for real: PLAN.md, phase 10 says of the "
                 "three Reference cards that \"four analyses through Mammouth passed the policies and read correctly\". "
                 "ADR 5's own trial was of a small bundle with one agent policy, not "
-                f"of these {WORDS[n_files]}.", 14.5, "muted") + 30
+                f"of these {WORDS[n_files]}. No record says the console log of ADR 17 was read on a real run, so the "
+                "logging is drawn built and tested, not tried.", 14.5, "muted") + 30
 
     # ================================================================================== the record's opening
     y = band(c, X0, y, "The record: context and decision (ADR 5)", status="accepted")
@@ -820,5 +975,88 @@ def build():
     yr = top + c.table(X0 + LW + 40, top, [("#", 60, {"bold": True}), ("Consequence (ADR 5, Consequences)",
                                                                        WW - LW - 100)],
                        [[str(i), t] for i, t in enumerate(r["## Consequences"], 1)], size=S, anchor="consequences")
-    y = max(yl, yr) + 30
+    y = max(yl, yr) + 44
+
+    # ================================================================================== ADR 17
+    P, B = a17["paras"], a17["bullets"]
+    y = band(c, X0, y, "ADR 17, drawn whole: log to the console at five levels", status=a17["adr"]["status"].lower())
+    y += c.para(X0, y, WW,
+                "Every section of the record, read from the file, with its two tables whole. **The last column of the "
+                "Levels table, and the two cards on the code, are the diagram's own**: what `backend/ace/logs.py`, "
+                "`api/logged.py` and `policy/guard.py` say, read when this is built. The diagram runs nothing and "
+                "reads no log.", 14.5, "muted") + 18
+    y += row_cards(c, X0, y, WW, 40, [
+        ("Context (ADR 17)", P["## Context"], "grey", {"bullets": False}),
+        ("Decision (ADR 17)", P["## Decision"] + [
+            "PLAN.md, Requirements, row 16: \"Console logging at levels from ERROR to TRACE, with every policy "
+            "invocation and API call\", ADR 17, phase 13."], "teal", {"status": "built"}),
+        (f"Where the plan builds and tests it (PLAN.md, phase 13: {PLAN_PHASE13} of {PLAN_PHASE13} boxes ticked)",
+         ["✓ " + records.plain(text) for _, text in a17["phase13"]]
+         + ["PLAN.md, Testing: \"" + PLAN_LOGGING[2:].replace("**", "") + "\""], "teal",
+         {"status": "tested", "status_extra": "with a fake model", "bullets": False}),
+    ]) + 30
+
+    # the levels, the format and one invocation
+    top = y
+    TL = 1560
+    levels_of = dict(ast.literal_eval(re.sub(r"(logging\.\w+|TRACE)(?=[,}])", r"'\1'", dict(LOG_CONSTANTS)["LEVELS"])))
+    c.text(X0, top + 15, "Levels (ADR 17's table, whole; the last column is the diagram's own)", 15, "faint", bold=True)
+    lrows = []
+    for row in a17["levels"]:
+        name = row[0].strip("`")
+        own = f"`{levels_of[name]}`" + (", which is `5`" if name == "TRACE" else "") + (
+            "; `DEFAULT_LEVEL`" if f"'{name}'" == dict(LOG_CONSTANTS)["DEFAULT_LEVEL"] else "")
+        cells = row + [own]
+        lrows.append(cells if row[2] == "Yes" else {"cells": cells, "accent": "amber"})
+    hl = 28 + c.table(X0, top + 28, [("Level", 110, {"bold": True}), ("Meaning", TL - 110 - 170 - 330),
+                                     ("Shown by default", 170), ("In `logs.py`, `LEVELS`", 330)], lrows, size=S,
+                      anchor="adr17-levels")
+    hl += 12 + c.para(X0, top + hl + 12, TL, "ADR 17, Levels, before the table: \"" + P["### Levels"][0]
+                      + "\" After it: \"" + P["### Levels"][1] + "\" The tinted rows are the two not shown by "
+                      "default.", 14, "muted")
+    msg = [re.search(r'"([^"]*)"', ln).group(1) for ln in GUARD_ASK_LOGS]
+    yr = stack(c, X0 + TL + 40, top, WW - TL - 40, [
+        # the line's run of spaces is kept with no-break spaces: SVG text would draw it as one
+        ("Format (ADR 17)", ["`" + re.sub(r" {2,}", lambda m: "\u00a0" * len(m.group()), ADR17_FORMAT) + "`",
+                             P["### Format"][0],
+                             "README.md, Read the log, shows the same line.",
+                             "The code, read at build time: `FORMAT` is `" + dict(LOG_CONSTANTS)["FORMAT"].strip("'")
+                             + "`; outside a request the ID is `" + dict(LOG_CONSTANTS)["NO_REQUEST"].strip("'")
+                             + "`; an ID is `uuid.uuid4().hex[:6]`; the handler is `StreamHandler(sys.stderr)`."],
+         "teal", {"bullets": False}),
+        ("One policy invocation in the log: `_ask` in `guard.py` (the diagram's own, read at build time)", [
+            f"`DEBUG`: `{msg[0]}`, with the outline of the input.",
+            f"`TRACE`: `{msg[1]}`, and `{msg[3]}`.",
+            f"`INFO`: `{msg[5]}`, or `{msg[6]}` with the reasons. With no bundle: `{msg[2]}`.",
+            f"`ERROR`, with the traceback: `{msg[4]}`.",
+            "The four methods that ask a policy (" + code_list(GUARD_ASKS) + ") each return `self._ask(…)`, and no "
+            "other line of `guard.py` logs a decision. `graph/analysis.py` and `graph/chat.py` have no log line "
+            "about a policy (ADR 17, Consequences: two were removed).",
+        ], "violet", {"status": "built"}),
+    ])
+    y = max(top + hl, yr) + 30
+
+    c.text(X0, y + 15, "What is logged (ADR 17's table, whole)", 15, "faint", bold=True)
+    y += 28
+    y += c.table(X0, y, [("Event", 230, {"bold": True}), ("INFO", 780), ("DEBUG adds", 780),
+                         ("TRACE adds", WW - 1790)], a17["logged"], size=S, anchor="adr17-logged") + 30
+
+    y += row_cards(c, X0, y, WW, 40, [
+        ("What is logged: the four points after the table (ADR 17)", B["### What is logged"] + [
+            f"The diagram's own count: {WORDS[9]} panels, each with a check before and a check after, are "
+            f"{9 * 2} decisions, as the first point says. `api/logged.py` has the statuses 403, 411 and 413, and 500 "
+            "or more, as the third point says (read at build time)."], "teal", {}),
+        ("Keys (ADR 17): four things enforce it", [P["### Keys"][0]] + B["### Keys"] + [
+            P["### Keys"][1],
+            "The code, read at build time: `PRIVATE` is `/api/v1/settings`; `HIDDEN` is `"
+            + dict(LOG_CONSTANTS)["HIDDEN"].strip("'") + "`; the root logger is set to `WARNING` and only `ace` to the "
+            "level chosen. B5 draws where a key goes and never goes."], "red", {}),
+        ("Not included (ADR 17)", B["### Not included"], "grey", {"dash": "6 4"}),
+    ]) + 30
+    y += row_cards(c, X0, y, WW, 40, [
+        ("Consequences (ADR 17)", B["## Consequences"] + [
+            "The code, read at build time: `MAX_SHOWN` is `" + dict(LOG_CONSTANTS)["MAX_SHOWN"] + "`; `__main__.py` "
+            "starts uvicorn with `access_log=False`."], "teal", {}),
+        ("Alternatives (ADR 17)", B["## Alternatives"], "grey", {}),
+    ]) + 30
     return c

@@ -95,7 +95,7 @@ PLAN_GROUPS = (
 )
 # PLAN.md: the phases drawn, how many items each has (every one ticked), and Testing's bullets
 PLAN_PHASES = (("### 3. Agents", 4), ("### 4. Policies", 4), ("### 5. Chat", 3), ("### 6. Settings and polish", 4))
-PLAN_TESTING = 7
+PLAN_TESTING = 8
 
 # backend/ace/agents/schema.py
 GROUPS = {

@@ -1,5 +1,6 @@
 import logging
 import re
+import time
 from typing import Any, Protocol
 
 import httpx
@@ -8,6 +9,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from langchain_core.runnables import Runnable
 from langchain_openai import ChatOpenAI
 
+from ace import logs
 from ace.providers.settings import Connection, is_local
 
 log = logging.getLogger(__name__)
@@ -89,26 +91,51 @@ class ChatModel:
         self, chat: Runnable[Any, AIMessage], messages: list[BaseMessage], name: str
     ) -> AIMessage:
         """One call. If the model refuses the extra options, one more without them."""
+        call = f"{self._name} {self._model} {name}"
+        log.debug(
+            "model call %s: %d messages, %d characters",
+            call,
+            len(messages),
+            sum(len(message.text) for message in messages),
+        )
+        for message in messages:
+            logs.trace(log, "model call %s, %s message: %s", call, message.type, message.text)
+        start = time.perf_counter()
         try:
             try:
                 message = await chat.ainvoke(messages)
             except openai.BadRequestError:
                 if chat is self._chat:
                     raise
+                log.info("model call %s: the options were refused; asking again without them", call)
                 message = await self._chat.ainvoke(messages)
         except openai.OpenAIError as error:
+            # The provider's own text is not logged: it can repeat part of a key.
+            log.warning(
+                "model call %s failed after %d ms: %s%s",
+                call,
+                logs.milliseconds(start),
+                type(error).__name__,
+                f" (status {error.status_code})"
+                if isinstance(error, openai.APIStatusError)
+                else "",
+            )
             raise ModelError(self._explain(error)) from None
+        took = logs.milliseconds(start)
+        logs.trace(log, "model call %s reply: %s", call, message.text)
+        if message.tool_calls:
+            logs.trace(log, "model call %s asks for tools: %s", call, message.tool_calls)
         about = message.response_metadata
         if about.get("finish_reason") == "length" or about.get("status") == "incomplete":
+            log.warning("model call %s: the reply was cut off after %d ms", call, took)
             raise ModelError(CUT_OFF)
         usage = message.usage_metadata or {}
         log.info(
-            "%s %s %s: %s tokens in, %s out",
-            self._name,
-            self._model,
-            name,
+            "model call %s: %s tokens in, %s out, %d ms",
+            call,
             usage.get("input_tokens"),
             usage.get("output_tokens"),
+            took,
         )
         return message
 

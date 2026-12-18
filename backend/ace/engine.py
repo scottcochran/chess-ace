@@ -1,13 +1,18 @@
 import asyncio
+import logging
 import os
 import shutil
+import time
 from pathlib import Path
 
 import chess
 import chess.engine
 from pydantic import BaseModel, TypeAdapter
 
+from ace import logs
 from ace.cache import Cache
+
+log = logging.getLogger(__name__)
 
 NODES = 200_000
 TIMEOUT_SECONDS = 20
@@ -65,6 +70,8 @@ class Engine:
     def __init__(self, cache: Cache, path: str | None = None) -> None:
         self._cache = cache
         self._path = path or find_stockfish()
+        if self._path is None:
+            log.warning(MISSING)
         self._lock = asyncio.Lock()
         self._protocol: chess.engine.Protocol | None = None
         self._transport: asyncio.SubprocessTransport | None = None
@@ -86,8 +93,18 @@ class Engine:
             key = f"lines|{self._name}|{NODES}|{count}|{wanted}|{board.fen()}"
             cached = self._cache.get(key)
             if cached:
+                log.debug("engine: %d lines for %s came from the cache", count, board.fen())
                 return LINES.validate_json(cached)
+            start = time.perf_counter()
             lines = await self._search(protocol, board, count, moves)
+            log.debug(
+                "engine: %d lines for %s in %d ms%s",
+                count,
+                board.fen(),
+                logs.milliseconds(start),
+                f", first moves limited to {wanted}" if wanted else "",
+            )
+            logs.trace(log, "engine: lines %s", [line.model_dump() for line in lines])
             self._cache.put(key, LINES.dump_json(lines).decode())
             return lines
 
@@ -103,9 +120,11 @@ class Engine:
                     await protocol.configure({"Threads": 1, "Hash": 32})
             except (OSError, TimeoutError, chess.engine.EngineError) as error:
                 self._stop()
+                log.warning("Stockfish could not be started: %s", type(error).__name__)
                 raise EngineUnavailable("Stockfish could not be started.") from error
             self._protocol = protocol
             self._name = protocol.id.get("name", "unknown")
+            log.info("Stockfish started: %s, from %s", self._name, self._path)
         return self._protocol
 
     async def _search(
@@ -126,6 +145,7 @@ class Engine:
                 )
         except (TimeoutError, chess.engine.EngineError) as error:
             self._stop()
+            log.warning("Stockfish stopped during a search: %s", type(error).__name__)
             raise EngineUnavailable("Stockfish stopped. It restarts with the next move.") from error
         assert isinstance(infos, list)
         lines = []

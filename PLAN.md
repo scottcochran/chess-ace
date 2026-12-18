@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. All sixteen ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging. All seventeen ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -23,6 +23,7 @@ A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evalu
 | 13 | Optional cards for opening theory, tabiyas and transformations, and endgame tablebases | [ADR 14](docs/adr/0014-optional-reference-cards.md) | 10 |
 | 14 | Diagrams, following the pattern in TOPAK | [ADR 15](docs/adr/0015-generated-diagrams.md) | 11 |
 | 15 | A public repository with settings like TOPAK's, and CI/CD including the diagram checks | [ADR 16](docs/adr/0016-public-repository-and-ci.md) | 12 |
+| 16 | Console logging at levels from ERROR to TRACE, with every policy invocation and API call | [ADR 17](docs/adr/0017-console-logging.md) | 13 |
 
 The app's form and licence are covered by [ADR 1](docs/adr/0001-local-web-app.md) and [ADR 8](docs/adr/0008-licensing.md).
 
@@ -179,6 +180,17 @@ This replaces the Lichess extension planned earlier.
 
 **Done when** a push to `main` runs the tests and the diagram checks on GitHub, and a release tag publishes the diagrams.
 
+### 13. Console logging
+
+- [x] Five levels chosen with `ACE_LOG_LEVEL`, one format, and a short ID on every line of a request
+- [x] Every policy invocation logged with its result, its input's shape at `DEBUG`, and its input and output at `TRACE`
+- [x] Requests to the backend, model calls and calls to Lichess logged with status and time
+- [x] The engine, saved results, chat and settings logged
+- [x] Tests that no key reaches a log line at any level
+- [x] Review [ADR 17](docs/adr/0017-console-logging.md)
+
+**Done when** an analysis at `INFO` shows each policy decision and model call, and at `TRACE` shows what each was given and answered, with no key on any line.
+
 ## Testing
 
 - **Backend:** `uv run pytest` with a fake model, so tests cost nothing. Covers facts, graph, cache, invalid JSON, limit errors, PGN round trips and Lichess import.
@@ -186,6 +198,7 @@ This replaces the Lichess extension planned earlier.
 - **Diagrams:** `uv run pytest` regenerates the diagrams and fails if a committed one is out of date.
 - **On GitHub:** every push to `main` and every pull request runs the backend, policy, page and diagram checks, and fails if a test is skipped.
 - **Keys:** a test that a key never appears in logs, the cache, API responses or OPA input.
+- **Logging:** tests of what each level shows, and that a key is hidden at every level.
 - **Live check:** one full run each on Mammouth and Groq: load a PGN, analyze, ask a question, export.
 - **Browser:** panels, highlights, chat and the automatic toggle.
 

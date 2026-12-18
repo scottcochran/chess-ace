@@ -209,7 +209,7 @@ def read_backend():
             name, v = node.targets[0].id, node.value
             if isinstance(v, ast.Call) and ast.unparse(v.func) == "re.compile":
                 consts[name] = ast.literal_eval(v.args[0])
-            else:
+            elif not isinstance(v, ast.Call):      # a constant; `log = logging.getLogger(__name__)` is not one
                 consts[name] = ast.literal_eval(v)
     records.expect(f"{LICHESS_PY}: its module-level names", tuple(consts),
                    ("EXPORT_URL", "HOSTS", "GAME_PATH", "NOT_GAMES", "UNFINISHED", "COOLDOWN_SECONDS"))
