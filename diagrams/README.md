@@ -168,3 +168,6 @@ fourteenth agent is drawn on B4. B2, C2 and D2 changed in what they quote or exp
 and Stockfish are drawn tried, for what phase 15's box says and no more; the AI model as an opponent is drawn
 untested, tested with a fake model only. Every footer now says ADRs 1 to 19. The changed parts of B1, B3, B4, B5,
 C1, H1, H2 and H3 were looked at, in one theme or both.
+
+**Released 2026.12.17:** `diagrams-v0.4.0`, at commit `788e7de`, release run 50225822150: a minor release, in which B4 draws
+ADR 19 and B1, B2, B3, B5, C1, C2, D2, H1, H2 and H3 follow it. The same checks pass, and the site now serves this tag.
