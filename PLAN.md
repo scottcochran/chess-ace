@@ -1,8 +1,8 @@
 # ACE Chess Tutor plan
 
-A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, and a chat window answers questions.
+A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. All fourteen ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has its first five diagrams. All fifteen ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -21,16 +21,17 @@ A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evalu
 | 11 | Load and export on their own page; panels that resize and hide; facts in blue, AI analysis in green | [ADR 11](docs/adr/0011-page-layout-and-colours.md) | 7 |
 | 12 | Require the checklist before moving, with a choice of entries | [ADR 12](docs/adr/0012-required-checklist.md) | 8 |
 | 13 | Optional cards for opening theory, tabiyas and transformations, and endgame tablebases | [ADR 14](docs/adr/0014-optional-reference-cards.md) | 10 |
+| 14 | Diagrams, following the pattern in TOPAK | [ADR 15](docs/adr/0015-generated-diagrams.md) | 11 |
 
 The app's form and licence are covered by [ADR 1](docs/adr/0001-local-web-app.md) and [ADR 8](docs/adr/0008-licensing.md).
 
 ## Architecture
 
 ```text
-React page (board, move list, 9 panels, chat, files, settings)
+React page (board, move list, 9 panels and 3 optional ones, chat, files, settings)
    | REST + server-sent events, 127.0.0.1 only
 FastAPI
-   |- LangGraph: facts -> pre-checks -> 3 group calls -> post-checks -> panels
+   |- LangGraph: facts -> pre-checks -> 3 group calls, or 4 with a Reference panel -> post-checks -> panels
    |- python-chess + Stockfish
    |- OPA policy bundle (Wasm, evaluated in the backend)
    '- SQLite cache
@@ -48,11 +49,12 @@ FastAPI
 
 ```text
 backend/
-  ace/{api,graph,agents,facts,providers,policy,games}/
+  ace/{api,graph,agents,facts,providers,policy,games,reference}/
   tests/
-policies/{lib,agents}/
+policies/{lib,agents,cases,config,tests}/
 frontend/src/{board,ace-panels,app}/
 docs/adr/
+diagrams/ace/{src}/
 ```
 
 ## Phases
@@ -147,13 +149,27 @@ This replaces the Lichess extension planned earlier.
 - [x] Endgame card, with exact results from Lichess's tablebase or files on disk
 - [x] Review the [pawn structures](docs/pawn-structures.md) for the Tabiya card
 - [x] Tabiya card, with known positions and twelve pawn structures
+- [x] Try all three cards with a real key: four analyses through Mammouth passed the policies and read correctly
 
 **Done when** a Najdorf game names its opening and where it left the named lines, and king and pawn against king shows which moves hold the result.
+
+### 11. Diagrams
+
+- [x] The library and generator, copied from TOPAK and cut down, with the rules for drawing a diagram
+- [x] A test that fails when a committed diagram is out of date
+- [x] The first five [diagrams](diagrams/README.md): the system, the agents, the policies, the pawn structures and the ADR map
+- [x] Correct the stale wording the drawing found in this plan, the README and ADR 3
+- [ ] Review the look of the first five
+- [ ] Settle the [findings](diagrams/findings-2026.12.17.md) left in ADRs 2, 4, 5, 6 and 14 and the pawn structures document
+- [ ] The other nine diagrams listed in [ADR 15](docs/adr/0015-generated-diagrams.md)
+
+**Done when** every diagram listed in ADR 15 regenerates byte for byte, and changing something a diagram draws fails the tests.
 
 ## Testing
 
 - **Backend:** `uv run pytest` with a fake model, so tests cost nothing. Covers facts, graph, cache, invalid JSON, limit errors, PGN round trips and Lichess import.
 - **Policies:** `opa test policies/`, with allow and deny cases for all thirteen policies. The same cases also run through the built Wasm bundle.
+- **Diagrams:** `uv run pytest` regenerates the diagrams and fails if a committed one is out of date.
 - **Keys:** a test that a key never appears in logs, the cache, API responses or OPA input.
 - **Live check:** one full run each on Mammouth and Groq: load a PGN, analyze, ask a question, export.
 - **Browser:** panels, highlights, chat and the automatic toggle.

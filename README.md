@@ -2,7 +2,7 @@
 
 A local web app for studying chess positions with the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md): Assess, Calculate, Evaluate.
 
-**Status:** phases 1 to 8 of the [plan](PLAN.md) are built, and phase 9 is waiting for a try on Lichess. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
+**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a try on Lichess. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. Three optional Reference panels cover openings, tabiyas and endgames. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
 
 ## Run it
 
@@ -68,6 +68,16 @@ Run the tests:
 cd backend && uv run pytest && uv run ruff check .
 cd frontend && npm test && npm run build
 ```
+
+## Diagrams
+
+[Five diagrams](diagrams/README.md) show the system, the agents, the policies, the pawn structures and the ADRs. They are generated from code and read the records and the app's code when built, so `uv run pytest` fails when one is out of date:
+
+```bash
+uv run --no-project --python 3.13 python diagrams/gen-ace-family.py
+```
+
+Open them in a browser for their links and dark theme.
 
 ## Change a policy
 

@@ -1,0 +1,116 @@
+"""H1 — The ADR map: every decision record, its status, what it links to, and the requirement it answers.
+
+Reads docs/adr/*.md and PLAN.md's Requirements table at build time. EXPECTED holds what the diagram expects each
+record's title and status to be, compared both ways: a record added, renamed or moved to another status fails the
+build until this diagram is amended."""
+import re
+
+import records
+from lib import Canvas, text_width
+
+ID, SLUG = "H1", "adr-map"
+
+W = 2400
+S = 14
+
+# (number, title, status) of every record, as docs/adr says on 2026.12.17
+EXPECTED = (
+    (1, "Build a local web app", "Accepted"),
+    (2, "Compute facts with python-chess and Stockfish", "Accepted"),
+    (3, "Run nine agents in three grouped model calls", "Accepted"),
+    (4, "Default to Mammouth, with Groq as the free option", "Accepted"),
+    (5, "Give every agent its own OPA policy, bundled and evaluated as Wasm", "Accepted"),
+    (6, "Analyze on request and cache the results", "Accepted"),
+    (7, "Use python-chess for FEN, PGN and game state", "Accepted"),
+    (8, "License the project under GPL-3.0-or-later", "Accepted"),
+    (9, "Import Lichess games now and leave room for an extension", "Accepted"),
+    (10, "Let the player and the tutor both draw on the board", "Accepted"),
+    (11, "Give the page to the board and panels, and colour text by source", "Accepted"),
+    (12, "Let the player require the checklist before moving", "Accepted"),
+    (13, "Open Lichess positions in ACE with a bookmark button", "Accepted"),
+    (14, "Add three optional cards for openings, tabiyas and endgames", "Accepted"),
+    (15, "Generate the diagrams from code, following TOPAK's diagram family", "Accepted"),
+)
+REQUIREMENTS = 14          # rows of PLAN.md's Requirements table
+# What a record's status line says after its status: a later record that adds to it or replaces part of it.
+STATUS_NOTES = {3: "ADR 14 adds three optional agents and a fourth grouped call",
+                9: "ADR 13 replaces the extension and its pairing with a bookmark"}
+STATUS_ACCENT = {"Accepted": "blue", "Proposed": "amber", "Superseded": "grey", "Rejected": "red"}
+NUMBERS = ("No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve",
+           "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty")
+
+
+def band(c, x, y, title, accent="ink"):
+    c.text(x, y + 22, title, 22, accent, bold=True)
+    return y + 54
+
+
+def adr_list(ns):
+    return ", ".join(f"ADR {n}" for n in ns) if ns else "—"
+
+
+def build():
+    adrs = records.adrs()
+    records.expect("docs/adr", tuple((a["n"], a["title"], a["status"]) for a in adrs), EXPECTED)
+    for a in adrs:
+        note = records.plain(a["status_note"])
+        note = re.sub(r"^\d{4}-\d{2}-\d{2}\W*", "", note)
+        records.expect(f"{a['file']}: what follows its status", note, STATUS_NOTES.get(a["n"], ""))
+    head, reqs = records.md_table("PLAN.md", "## Requirements")
+    records.expect("PLAN.md: the Requirements table's columns", head, ["#", "Requirement", "Decision", "Phase"])
+    records.expect("PLAN.md: the Requirements table's rows", len(reqs), REQUIREMENTS)
+
+    # the requirements each record answers, and the phases the plan builds them in (PLAN.md's table, read back)
+    answers = {a["n"]: [] for a in adrs}
+    for num, _, decision, phase in reqs:
+        for n in sorted({int(x) for x in re.findall(r"\[ADR (\d+)\]", decision)}):
+            answers[n].append((num, phase))
+    cited_by = {a["n"]: sorted(b["n"] for b in adrs if a["n"] in b["cites"]) for a in adrs}
+    count = {s: sum(1 for a in adrs if a["status"] == s) for s in STATUS_ACCENT}
+
+    c = Canvas(ID, f"{NUMBERS[len(adrs)]} decisions: the ADR map",
+               "Every architecture decision record in `docs/adr`, with its status as its own file states it, the "
+               "records its text links to, and the requirement of the plan it answers. A record's title is its "
+               "decision. **Accepted means decided, not built**: what is built, tested and tried is in the plan "
+               "(PLAN.md, Phases), not here.",
+               W, "docs/adr/0001 to 0015 (each file's title, Status and Date lines, and its links to other records); "
+               "PLAN.md, Requirements (the whole table) and the sentence under it")
+    X0, X1 = c.x0, c.x1
+    WW = X1 - X0
+    y = c.y
+
+    # ---- status strip
+    c.text(X0, y + 15, "Status", 15, "faint", bold=True)
+    px = X0 + 80
+    px += c.pill(px, y, f"{len(adrs)} records", "grey", 11.5) + 14
+    for s, acc in STATUS_ACCENT.items():
+        if count[s] or s in ("Accepted", "Proposed"):
+            px += c.pill(px, y, f"{count[s]} {s}", acc, 11.5, dash=None if s == "Accepted" else "6 4") + 14
+    y += 44
+
+    # ---- band 1: the records
+    y = band(c, X0, y, "The records (docs/adr)")
+    cols = [("Record", 110, {"bold": True}), ("Decision: the record's title", 620), ("Status", 330), ("Dated", 130),
+            ("Links to", 300), ("Linked from", 300), ("Answers (PLAN.md, Requirements)", WW - 1790)]
+    rows = []
+    for a in adrs:
+        acc = STATUS_ACCENT[a["status"]]
+        status = f"[[{acc}|{a['status']}]]"
+        if a["n"] in STATUS_NOTES:
+            status += f"\n{STATUS_NOTES[a['n']]}"
+        ans = "; ".join(f"requirement {num}, phase{'s' if ',' in ph else ''} {ph}" for num, ph in answers[a["n"]])
+        rows.append([f"ADR {a['n']}", a["title"], status, a["date"].replace("-", "."), adr_list(a["cites"]),
+                     adr_list(cited_by[a["n"]]), ans or "—"])
+    y += c.table(X0, y, cols, rows, size=S, anchor="records") + 18
+    unanswered = [a["n"] for a in adrs if not answers[a["n"]]]
+    y += c.para(X0, y, WW,
+                "**Links to** and **Linked from** count only the links a record's text makes to another record's "
+                f"file. {adr_list(unanswered)} are named in no row of the plan's Requirements table; the sentence "
+                "under that table says ADR 1 and ADR 8 cover the app's form and licence.", 14, "muted") + 40
+
+    # ---- band 2: the plan's requirements, whole
+    y = band(c, X0, y, "The requirements the records answer (PLAN.md, Requirements)")
+    rcols = [("#", 70, {"bold": True}), ("Requirement", 1100), ("Decision", 700), ("Phase", WW - 1870)]
+    y += c.table(X0, y, rcols, [[r[0], records.plain(r[1]), records.plain(r[2]), r[3]] for r in reqs], size=S,
+                 anchor="requirements") + 30
+    return c

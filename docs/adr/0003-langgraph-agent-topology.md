@@ -1,6 +1,6 @@
 # 3. Run nine agents in three grouped model calls
 
-- **Status:** Accepted (2026-12-17)
+- **Status:** Accepted (2026-12-17). [ADR 14](0014-optional-reference-cards.md) adds three optional agents and a fourth grouped call
 - **Date:** 2026-12-17
 
 ## Context
@@ -18,13 +18,14 @@ facts -> 9 pre-checks -> MPT call -> 9 post-checks -> panels
 ```
 
 - An agent is a facts builder, a prompt section, an output schema and a policy.
-- Agents that pass their pre-check are combined into one call per group. The three calls run in parallel.
+- Agents that pass their pre-check are combined into one call per group. The calls run in parallel, except with a model on this computer, where they run one at a time so that it doesn't run out of memory.
 - The reply is one JSON object with a section per agent. Each section has a summary, key points with fact IDs, cited lines of moves, and squares or arrows to highlight.
 - The backend validates each section separately, so one bad section does not discard the other two.
 - Prompts draw on the matching parts of the [ACE notes](../Assess%20Calculate%20Evaluate%28ACE%29.md).
 - Refresh works per group.
+- The optional Reference group of [ADR 14](0014-optional-reference-cards.md) is a fourth call of the same kind, with three more agents. It is made only while one of its cards is shown and has something to explain.
 
-**Chat** is a tenth agent. It sees the current position, its facts and any finished panels. It has one read-only tool, `analyze_line`, which plays out a line and returns the engine's view. It may use the tool once per question. Its replies are checked before display, so they arrive whole.
+**Chat** is a separate agent, with its own graph and policy. It sees the current position, its facts and any finished panels. It has one read-only tool, `analyze_line`, which plays out a line and returns the engine's view. It may use the tool once per question. Its replies are checked before display, so they arrive whole.
 
 ```text
 facts -> pre-check -> ask -> (analyze_line -> answer) -> post-check -> reply
@@ -39,7 +40,7 @@ facts -> pre-check -> ask -> (analyze_line -> answer) -> post-check -> reply
 
 ## Consequences
 
-- A full analysis makes 3 model requests. A chat question makes 1, or 2 if it uses the tool. A model that refuses a schema or tools gets one more request without them.
+- A full analysis makes 3 model requests, or 4 with a Reference card. A chat question makes 1, or 2 if it uses the tool. A model that refuses a schema or tools gets one more request without them.
 - Chat replies are not saved, and the conversation ends when another game is loaded.
 - If a group call fails, its three panels show the error and keep their facts.
 - Agents in the same group share a prompt, so the model can see all three sets of facts. Separation between them is enforced on the output, through fact IDs, rather than by isolation.
