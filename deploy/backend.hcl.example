@@ -1,0 +1,4 @@
+# Copy to backend.hcl, which git ignores: where the state is kept. Both values are outputs of deploy/bootstrap.
+#   tofu init -backend-config=backend.hcl
+bucket = "ace-state-111122223333"
+region = "eu-west-1"

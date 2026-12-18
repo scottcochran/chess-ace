@@ -8,6 +8,7 @@
       "input": {
         "provider": "mammouth",
         "model": "gpt-6-luna",
+        "mode": "local",
         "fact_ids": [
           "AGENT.1",
           "AGENT.2"
@@ -23,6 +24,7 @@
       "input": {
         "provider": "mammouth",
         "model": "other",
+        "mode": "local",
         "fact_ids": [
           "AGENT.1",
           "AGENT.2"
@@ -38,6 +40,7 @@
       "input": {
         "provider": "elsewhere",
         "model": "gpt-6-luna",
+        "mode": "local",
         "fact_ids": [
           "AGENT.1",
           "AGENT.2"
@@ -53,6 +56,7 @@
       "input": {
         "provider": "mammouth",
         "model": "gpt-6-luna",
+        "mode": "local",
         "fact_ids": [
           "AGENT.1",
           "other.1"
@@ -68,6 +72,7 @@
       "input": {
         "provider": "mammouth",
         "model": "gpt-6-luna",
+        "mode": "local",
         "fact_ids": [
           "AGENTs.1"
         ],
@@ -82,6 +87,7 @@
       "input": {
         "provider": "mammouth",
         "model": "gpt-6-luna",
+        "mode": "local",
         "fact_ids": [],
         "tools": []
       }
@@ -94,6 +100,7 @@
       "input": {
         "provider": "mammouth",
         "model": "gpt-6-luna",
+        "mode": "local",
         "fact_ids": [
           "AGENT.1",
           "AGENT.2"
@@ -111,6 +118,7 @@
       "input": {
         "provider": "mammouth",
         "model": "gpt-6-luna",
+        "mode": "local",
         "fact_ids": [
           "AGENT.1",
           "AGENT.2"
@@ -124,6 +132,7 @@
       "reason": "provider or model",
       "input": {
         "model": "gpt-6-luna",
+        "mode": "local",
         "fact_ids": [
           "AGENT.1",
           "AGENT.2"
@@ -137,6 +146,117 @@
       "allow": false,
       "reason": "provider or model",
       "input": {}
+    },
+    {
+      "name": "a hosted copy offers this provider",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "mode": "hosted",
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "name": "a hosted copy does not offer a model on the server's own machine",
+      "check": "pre",
+      "allow": false,
+      "reason": "This provider or model is not allowed.",
+      "input": {
+        "provider": "ollama",
+        "model": "gpt-oss:20b",
+        "mode": "hosted",
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "name": "a hosted copy does not call an address a user gives",
+      "check": "pre",
+      "allow": false,
+      "reason": "This provider or model is not allowed.",
+      "input": {
+        "provider": "custom",
+        "model": "any",
+        "mode": "hosted",
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "name": "the local app still offers a model on this machine",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "provider": "ollama",
+        "model": "gpt-oss:20b",
+        "mode": "local",
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "name": "the local app still offers a custom address",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "provider": "custom",
+        "model": "any",
+        "mode": "local",
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "name": "no mode stated",
+      "check": "pre",
+      "allow": false,
+      "reason": "This provider or model is not allowed.",
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "name": "a mode nobody defined",
+      "check": "pre",
+      "allow": false,
+      "reason": "This provider or model is not allowed.",
+      "input": {
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "mode": "public",
+        "fact_ids": [
+          "AGENT.1",
+          "AGENT.2"
+        ],
+        "tools": []
+      }
     },
     {
       "name": "sound commentary",

@@ -87,6 +87,8 @@ ENTRYPOINT ["ace"]
 
 ARG VERSION=0.0.0
 ARG REVISION=unknown
+# The page of a hosted copy links to the source at this commit (ADR 21).
+ENV ACE_REVISION=${REVISION}
 LABEL org.opencontainers.image.title="ACE chess tutor" \
       org.opencontainers.image.description="Assess, Calculate, Evaluate: a chess tutor with facts from Stockfish and commentary from a model you choose" \
       org.opencontainers.image.licenses="GPL-3.0-or-later" \

@@ -70,6 +70,8 @@ The stream is one long request. It is logged like any other when it ends, at `DE
 
 Its "Not included" section says the page logs nothing and that each of its calls appears in the backend's log. That stays true of the page's own events. The page can now show the backend's log.
 
+**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** a hosted copy refuses the stream and does not show the setting, because the log holds every user's requests.
+
 ## Consequences
 
 - With the setting on, every log line is sent to the browser as well as the terminal. At `TRACE` that includes whole prompts and replies, so the traffic between the backend and the page grows.

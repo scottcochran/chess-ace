@@ -63,8 +63,8 @@
    "folders",
    "plan-architecture"
   ],
-  "links": 37,
-  "links_out": 118,
+  "links": 39,
+  "links_out": 133,
   "links_ext": 0
  },
  "B2": {
@@ -81,7 +81,7 @@
    "hiding"
   ],
   "links": 0,
-  "links_out": 103,
+  "links_out": 104,
   "links_ext": 0
  },
  "B3": {
@@ -149,8 +149,8 @@
    "time.rego",
    "within_limits"
   ],
-  "links": 34,
-  "links_out": 67,
+  "links": 36,
+  "links_out": 73,
   "links_ext": 0
  },
  "B5": {
@@ -164,6 +164,7 @@
    "ACE_ALLOWED_ORIGINS",
    "ACE_DATA_DIR",
    "ACE_LOG_LEVEL",
+   "ACE_MODE",
    "ACE_OLLAMA_URL",
    "ACE_STOCKFISH",
    "ACE_SYZYGY",
@@ -175,7 +176,7 @@
    "presets"
   ],
   "links": 4,
-  "links_out": 26,
+  "links_out": 41,
   "links_ext": 0
  },
  "B6": {
@@ -197,8 +198,8 @@
    "log-page",
    "log-stream"
   ],
-  "links": 59,
-  "links_out": 12,
+  "links": 65,
+  "links_out": 19,
   "links_ext": 0
  },
  "B7": {
@@ -224,7 +225,7 @@
    "save"
   ],
   "links": 2,
-  "links_out": 23,
+  "links_out": 26,
   "links_ext": 0
  },
  "B8": {
@@ -241,7 +242,26 @@
    "stage-run"
   ],
   "links": 0,
-  "links_out": 38,
+  "links_out": 44,
+  "links_ext": 0
+ },
+ "B9": {
+  "file": "B9-hosted-copy-2026.12.17.svg",
+  "title": "The hosted copy: who gets in, what each user has of their own, and one server on AWS",
+  "records": [
+   "ADR-21"
+  ],
+  "anchors": [
+   "hosted-rules",
+   "one-user",
+   "request-1",
+   "request-2",
+   "request-3",
+   "request-4",
+   "sign-in-steps"
+  ],
+  "links": 0,
+  "links_out": 86,
   "links_ext": 0
  },
  "C1": {
@@ -379,13 +399,13 @@
    "records",
    "requirements"
   ],
-  "links": 147,
-  "links_out": 18,
+  "links": 162,
+  "links_out": 19,
   "links_ext": 0
  },
  "H2": {
   "file": "H2-plan-2026.12.17.svg",
-  "title": "The plan: sixteen phases, what is built, what is untested",
+  "title": "The plan: seventeen phases, what is built, what is untested",
   "records": [],
   "anchors": [
    "boxes",
@@ -399,6 +419,7 @@
    "phase-14",
    "phase-15",
    "phase-16",
+   "phase-17",
    "phase-2",
    "phase-3",
    "phase-4",
@@ -408,8 +429,8 @@
    "phase-8",
    "phase-9"
   ],
-  "links": 17,
-  "links_out": 55,
+  "links": 19,
+  "links_out": 60,
   "links_ext": 0
  },
  "H3": {
@@ -435,8 +456,8 @@
    "release.yml",
    "testing"
   ],
-  "links": 17,
-  "links_out": 84,
+  "links": 21,
+  "links_out": 104,
   "links_ext": 0
  }
 }

@@ -3,6 +3,8 @@ import { api, type Settings } from "./api";
 
 interface Props {
   settings: Settings;
+  /** A hosted copy (ADR 21): keys are each user's own, and the log and the cache are not offered. */
+  hosted: boolean;
   /** Whether endgames may be looked up on Lichess. */
   lookups: boolean;
   onLookups: (allowed: boolean) => void;
@@ -16,7 +18,7 @@ interface Props {
 }
 
 export function SettingsDialog(props: Props) {
-  const { settings, onChange, onCleared, onClose } = props;
+  const { settings, hosted, onChange, onCleared, onClose } = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const [provider, setProvider] = useState(settings.provider);
   const [model, setModel] = useState(settings.model);
@@ -135,14 +137,25 @@ export function SettingsDialog(props: Props) {
               No key yet. <a href={chosen.key_url} target="_blank" rel="noreferrer">Get one</a>.{" "}
             </>
           )}
-          Keys entered here are forgotten when the backend restarts. To keep one, put{" "}
-          <code>{chosen.key_name}</code>
-          {custom && (
+          {hosted ? (
             <>
-              {" "}and <code>ACE_CUSTOM_URL</code>
+              Your key is sent to this server, which holds it in memory and uses it only for your
+              own requests to {chosen.name}. It is never written to disk, and is forgotten when
+              you sign out or the server restarts. Someone who took over the server while you
+              were signed in could read it.
             </>
-          )}{" "}
-          in <code>.env</code>.
+          ) : (
+            <>
+              Keys entered here are forgotten when the backend restarts. To keep one, put{" "}
+              <code>{chosen.key_name}</code>
+              {custom && (
+                <>
+                  {" "}and <code>ACE_CUSTOM_URL</code>
+                </>
+              )}{" "}
+              in <code>.env</code>.
+            </>
+          )}
         </p>}
         {error && (
           <p className="notice error" role="alert">
@@ -161,18 +174,22 @@ export function SettingsDialog(props: Props) {
           Used by the Endgame panel. Sends positions with 7 or fewer pieces to Lichess&apos;s
           tablebase.
         </p>
-        <label className="option">
-          <input
-            type="checkbox"
-            checked={props.log}
-            onChange={(event) => props.onLog(event.target.checked)}
-          />
-          Show the backend&apos;s log in the browser console
-        </label>
-        <p className="hint">
-          Prints each policy decision, model call and request in the developer console. If the
-          backend logs at <code>TRACE</code>, that includes your games and questions.
-        </p>
+        {!hosted && (
+          <>
+            <label className="option">
+              <input
+                type="checkbox"
+                checked={props.log}
+                onChange={(event) => props.onLog(event.target.checked)}
+              />
+              Show the backend&apos;s log in the browser console
+            </label>
+            <p className="hint">
+              Prints each policy decision, model call and request in the developer console. If the
+              backend logs at <code>TRACE</code>, that includes your games and questions.
+            </p>
+          </>
+        )}
         <div className="row">
           <button type="submit" className="primary" disabled={busy}>
             Save
@@ -189,7 +206,7 @@ export function SettingsDialog(props: Props) {
               Remove entered key
             </button>
           )}
-          <button
+          {!hosted && <button
             type="button"
             className="apart"
             disabled={busy || cleared}
@@ -203,7 +220,7 @@ export function SettingsDialog(props: Props) {
             }
           >
             {cleared ? "Saved analysis cleared" : "Clear saved analysis"}
-          </button>
+          </button>}
         </div>
       </form>
     </dialog>

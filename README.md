@@ -7,7 +7,7 @@ A local web app for studying chess positions with the [ACE checklist](https://sc
 2. Open Policy Agent rules enforced, per agent, pre and post invocation
 3. Diagrams as a second reading and graph verification of the ADR's, policy, and code 
 
-**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all seventeen [diagrams](diagrams/README.md), and phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 logs to the console, and phase 14 shows that log in the browser's console. Phase 15 adds bot opponents, and phase 16 a Docker image. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. Three optional Reference panels cover openings, tabiyas and endgames. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
+**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all eighteen [diagrams](diagrams/README.md), and phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 logs to the console, and phase 14 shows that log in the browser's console. Phase 15 adds bot opponents, and phase 16 a Docker image. Phase 17 adds a hosted mode for invited users and its description for AWS, built but not yet deployed. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. Three optional Reference panels cover openings, tabiyas and endgames. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
 
 ## Run it
 
@@ -28,7 +28,7 @@ With Docker, nothing else needs installing ([ADR 20](docs/adr/0020-docker-image.
 docker compose up --build
 ```
 
-Open <http://127.0.0.1:8000>. The port is published on this computer alone. `--build` builds the image from this folder. Without it, `docker compose up` fetches the published image, `ghcr.io/scottcochran/chess-ace:0.2.0`, and then needs only `compose.yaml` from this repository.
+Open <http://127.0.0.1:8000>. The port is published on this computer alone. `--build` builds the image from this folder. Without it, `docker compose up` fetches the image `compose.yaml` names, `ghcr.io/scottcochran/chess-ace:0.3.0`. That version is not published yet; the latest published is 0.2.0, so use `--build` for now.
 
 - **Keys:** `compose.yaml` reads `.env` in this folder, if there is one. No key is in the image.
 - **The cache** is kept in a Docker volume, `ace-data`. `docker compose down -v` deletes it.
@@ -43,6 +43,10 @@ docker run --rm -p 127.0.0.1:8000:8000 -v ace-data:/data --env-file .env ace
 ```
 
 `--env-file` keeps any quotes around a value as part of it, so write `MAMMOUTH_API_KEY=your-key` without quotes, or leave the option out and type the key into Settings.
+
+## Host a copy for others
+
+The app can also run as a hosted copy for people you invite ([ADR 21](docs/adr/0021-multi-user-cloud-deployment.md)). With `ACE_MODE=hosted`, people sign in, each brings their own key, and the server never uses yours. [`deploy/`](deploy/README.md) describes one small AWS server for it with OpenTofu, and says how to apply it. It costs money to run, and it has not been deployed yet.
 
 ## Play against a bot
 
@@ -119,7 +123,7 @@ python3 docker/try_image.py http://127.0.0.1:8000
 
 ## Diagrams
 
-[Seventeen diagrams](diagrams/README.md) show the checklist, the system, the agents, the policies, logging, the bot opponent, the Docker image, the page, the Reference cards, the pawn structures and the project's records. They are generated from code and read the records and the app's code when built, so `uv run pytest` fails when one is out of date:
+[Eighteen diagrams](diagrams/README.md) show the checklist, the system, the agents, the policies, logging, the bot opponent, the Docker image, the hosted copy, the page, the Reference cards, the pawn structures and the project's records. They are generated from code and read the records and the app's code when built, so `uv run pytest` fails when one is out of date:
 
 ```bash
 uv run --no-project --python 3.13 python diagrams/gen-ace-family.py
@@ -150,6 +154,8 @@ These environment variables are optional. The backend answers only this machine'
 | `ACE_SYZYGY` | A folder of Syzygy tablebase files (`.rtbw`), to look endgames up without Lichess |
 | `ACE_STOCKFISH` | Path to Stockfish, if it isn't found automatically |
 | `ACE_OLLAMA_URL` | Where Ollama is, if not on this machine at port 11434. From a container: `http://host.docker.internal:11434/v1` |
+| `ACE_MODE` | `local` (the default) or `hosted`. A hosted copy also needs `ACE_OIDC_ISSUER`, `ACE_OIDC_CLIENT_ID`, `ACE_OIDC_CLIENT_SECRET` and `ACE_PUBLIC_URL`, and does not start without them. See [`deploy/`](deploy/README.md) |
+| `ACE_REQUESTS_PER_MINUTE`, `ACE_ENGINES`, `ACE_BOT_ENGINES` | On a hosted copy: each user's ceiling of requests a minute (120), and how many Stockfish processes serve analysis and the bot |
 | `ACE_DATA_DIR` | Where the cache is kept. The default is `backend/data`, which is safe to delete |
 | `ACE_LOG_LEVEL` | The lowest level the backend logs to the console: `ERROR`, `WARNING`, `INFO` (the default), `DEBUG` or `TRACE` |
 

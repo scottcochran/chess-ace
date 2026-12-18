@@ -73,6 +73,8 @@ A test runs an analysis and several settings requests at `TRACE` and fails if th
 - **The page.** It logs nothing. Each of its calls appears in the backend's log.
 - **The policy build.** `uv run ace-policies` prints OPA's own output, as before.
 
+**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** a hosted copy refuses `TRACE` and uses `DEBUG`, adds `u:` and a short hash of the signed-in user to the request's ID, and logs the health address at `DEBUG`.
+
 ## Consequences
 
 - At `INFO` the console shows one line for each policy decision. That is many lines for one analysis, and it is the point of the demonstration.

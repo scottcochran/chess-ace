@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all seventeen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. Phase 16 adds a Docker image, published as `app-v0.2.0`. ADRs 1 to 20 are accepted, and ADR 21, a hosted copy for invited users, is proposed. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all eighteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. Phase 16 adds a Docker image, published as `app-v0.2.0`. Phase 17 adds a hosted mode for invited users and its description for AWS, built and tested here but never deployed. All twenty-one ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -27,7 +27,7 @@ A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evalu
 | 17 | The backend's log shown in the browser's developer console | [ADR 18](docs/adr/0018-log-in-the-browser-console.md) | 14 |
 | 18 | A selectable bot opponent: by policy rules alone, by a shallow search, Stockfish at a level, or the chosen AI model | [ADR 19](docs/adr/0019-bot-opponent.md) | 15 |
 | 19 | Docker containerization | [ADR 20](docs/adr/0020-docker-image.md) | 16 |
-| 20 | Multi-user cloud deployment, described with OpenTofu | [ADR 21](docs/adr/0021-multi-user-cloud-deployment.md), proposed | Not planned yet |
+| 20 | Multi-user cloud deployment, described with OpenTofu | [ADR 21](docs/adr/0021-multi-user-cloud-deployment.md) | 17 |
 
 The app's form and licence are covered by [ADR 1](docs/adr/0001-local-web-app.md) and [ADR 8](docs/adr/0008-licensing.md).
 
@@ -57,13 +57,14 @@ FastAPI
 
 ```text
 backend/
-  ace/{api,graph,agents,facts,providers,policy,games,reference,bot}/
+  ace/{api,graph,agents,facts,providers,policy,games,reference,bot,hosted}/
   tests/
 policies/{lib,agents,cases,config,tests}/
 frontend/src/{board,ace-panels,app}/
 docs/adr/
 diagrams/ace/{src}/
 Dockerfile, compose.yaml, docker/
+deploy/{bootstrap}/
 .github/{workflows,rulesets}/
 ```
 
@@ -179,7 +180,7 @@ This replaces the Lichess extension planned earlier.
 ### 12. Public repository and CI
 
 - [x] The workflows: `checks.yml`, `diagrams.yml`, `release.yml` and `pages.yml`
-- [x] `diagrams/proof-posters.toml`, and `check-links.py` passing on all seventeen diagrams
+- [x] `diagrams/proof-posters.toml`, and `check-links.py` passing on all eighteen diagrams
 - [x] `CODEOWNERS`, `SECURITY.md` and the five rulesets as files
 - [x] The repository on GitHub, public, with TOPAK's settings and rulesets ([ADR 16](docs/adr/0016-public-repository-and-ci.md))
 - [x] `checks` and `diagrams` green on `main`
@@ -241,13 +242,33 @@ This replaces the Lichess extension planned earlier.
 
 **Done when** `docker compose up` on a computer with only Docker gives the working app, and a published image can be traced to its commit.
 
+### 17. A hosted copy for invited users
+
+- [x] The policies are told the mode before every model call, and `config/data.json` lists the providers each mode offers
+- [x] `ACE_MODE=hosted`: sign-in with OpenID Connect, a session cookie, and 401 at every API address without one
+- [x] Each user's own provider, model and keys, in memory; the operator's keys are not read
+- [x] Refused on a hosted copy: Ollama, the custom address, the log stream, the clear button and `TRACE`
+- [x] One analysis, one question and one bot move at a time for each user, and a ceiling of requests a minute
+- [x] Pools of Stockfish processes for analysis and for the bot
+- [x] The page: a sign-in page that says what the server sees, sign-out, and a link to the source at the image's commit
+- [x] `deploy/`: the server, sign-in, name, log, alarm and budget in OpenTofu, with the state encrypted; formatted and valid
+- [x] GitHub checks the description on every push (the `deploy` job of `checks.yml`)
+- [ ] The `deploy` job passes on GitHub. Trivy has never been run on the description
+- [ ] Publish `app-v0.3.0`, the first image with the hosted mode
+- [ ] Apply the description to an AWS account, and sign in through Cognito in a real browser
+- [ ] Two real people use it at once, each with their own key
+- [ ] Check AWS's prices against the estimate in ADR 21
+
+**Done when** an invited person can sign in at the hosted address, analyze a position with their own key, and see nothing of anyone else's.
+
 ## Testing
 
 - **Backend:** `uv run pytest` with a fake model, so tests cost nothing. Covers facts, graph, cache, invalid JSON, limit errors, PGN round trips and Lichess import.
 - **Policies:** `opa test policies/`, with allow and deny cases for all fourteen policies. The same cases also run through the built Wasm bundle.
 - **The bot's chess:** the policy's legal moves are compared with python-chess's, and each rule is broken on purpose to see that the comparison fails.
 - **Diagrams:** `uv run pytest` regenerates the diagrams and fails if a committed one is out of date.
-- **On GitHub:** every push to `main` and every pull request runs the backend, policy, page and diagram checks, and fails if a test is skipped.
+- **On GitHub:** every push to `main` and every pull request runs the backend, policy, page and diagram checks, and fails if a test is skipped. It also tries the image and checks the hosted copy's description.
+- **The hosted mode:** tests with a pretend sign-in provider: two users never see each other's key, a signed-out request is refused at every address, and the limits and pools hold. No test reaches AWS.
 - **The image:** GitHub builds it on every push, starts a container and asks it for the page, the facts, policy decisions and bot moves. It also checks that no key and no build tool is inside.
 - **Keys:** a test that a key never appears in logs, the cache, API responses or OPA input.
 - **Logging:** tests of what each level shows, and that a key is hidden at every level, in the console and in the stream to the page.
@@ -257,7 +278,7 @@ This replaces the Lichess extension planned earlier.
 ## Not in the first version
 
 - Help during live games
-- Accounts, hosting or a saved library of games. Hosting is proposed in [ADR 21](docs/adr/0021-multi-user-cloud-deployment.md)
+- A saved library of games. Accounts and hosting came later, in [ADR 21](docs/adr/0021-multi-user-cloud-deployment.md)
 - Chess variants
 
 ## Open questions

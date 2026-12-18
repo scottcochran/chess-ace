@@ -11,6 +11,7 @@
         "level": 0,
         "provider": "",
         "model": "",
+        "mode": "local",
         "fact_ids": [],
         "tools": []
       }
@@ -26,6 +27,7 @@
         "level": 3,
         "provider": "",
         "model": "",
+        "mode": "local",
         "fact_ids": [],
         "tools": []
       }
@@ -41,6 +43,7 @@
         "level": 8,
         "provider": "",
         "model": "",
+        "mode": "local",
         "fact_ids": [],
         "tools": []
       }
@@ -56,6 +59,7 @@
         "level": 0,
         "provider": "mammouth",
         "model": "gpt-6-luna",
+        "mode": "local",
         "fact_ids": [
           "bot.1",
           "captures.2",
@@ -75,6 +79,7 @@
         "level": 0,
         "provider": "",
         "model": "",
+        "mode": "local",
         "fact_ids": [],
         "tools": []
       }
@@ -90,6 +95,7 @@
         "level": 4,
         "provider": "",
         "model": "",
+        "mode": "local",
         "fact_ids": [],
         "tools": []
       }
@@ -105,6 +111,7 @@
         "level": 0,
         "provider": "",
         "model": "",
+        "mode": "local",
         "fact_ids": [],
         "tools": []
       }
@@ -120,6 +127,7 @@
         "level": 0,
         "provider": "",
         "model": "",
+        "mode": "local",
         "fact_ids": [],
         "tools": [
           "analyze_line"
@@ -137,6 +145,7 @@
         "level": 0,
         "provider": "elsewhere",
         "model": "gpt-6-luna",
+        "mode": "local",
         "fact_ids": [
           "bot.1",
           "captures.2",
@@ -156,6 +165,7 @@
         "level": 0,
         "provider": "mammouth",
         "model": "gpt-6-luna",
+        "mode": "local",
         "fact_ids": [],
         "tools": []
       }
@@ -171,6 +181,7 @@
         "level": 0,
         "provider": "mammouth",
         "model": "gpt-6-luna",
+        "mode": "local",
         "fact_ids": [
           "bot.1",
           "plans.1"
@@ -186,6 +197,177 @@
       "reason": null,
       "input": {
         "opponent": null,
+        "level": 0,
+        "provider": "",
+        "model": "",
+        "mode": "local",
+        "fact_ids": [],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "a hosted copy offers this provider",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "opponent": "model",
+        "level": 0,
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "mode": "hosted",
+        "fact_ids": [
+          "bot.1",
+          "captures.2",
+          "tactics.1"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "a hosted copy does not offer a model on the server's own machine",
+      "check": "pre",
+      "allow": false,
+      "reason": "This provider or model is not allowed.",
+      "input": {
+        "opponent": "model",
+        "level": 0,
+        "provider": "ollama",
+        "model": "gpt-oss:20b",
+        "mode": "hosted",
+        "fact_ids": [
+          "bot.1",
+          "captures.2",
+          "tactics.1"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "a hosted copy does not call an address a user gives",
+      "check": "pre",
+      "allow": false,
+      "reason": "This provider or model is not allowed.",
+      "input": {
+        "opponent": "model",
+        "level": 0,
+        "provider": "custom",
+        "model": "any",
+        "mode": "hosted",
+        "fact_ids": [
+          "bot.1",
+          "captures.2",
+          "tactics.1"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "the local app still offers a model on this machine",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "opponent": "model",
+        "level": 0,
+        "provider": "ollama",
+        "model": "gpt-oss:20b",
+        "mode": "local",
+        "fact_ids": [
+          "bot.1",
+          "captures.2",
+          "tactics.1"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "the local app still offers a custom address",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "opponent": "model",
+        "level": 0,
+        "provider": "custom",
+        "model": "any",
+        "mode": "local",
+        "fact_ids": [
+          "bot.1",
+          "captures.2",
+          "tactics.1"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "no mode stated",
+      "check": "pre",
+      "allow": false,
+      "reason": "This provider or model is not allowed.",
+      "input": {
+        "opponent": "model",
+        "level": 0,
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "bot.1",
+          "captures.2",
+          "tactics.1"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "a mode nobody defined",
+      "check": "pre",
+      "allow": false,
+      "reason": "This provider or model is not allowed.",
+      "input": {
+        "opponent": "model",
+        "level": 0,
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "mode": "public",
+        "fact_ids": [
+          "bot.1",
+          "captures.2",
+          "tactics.1"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "the rules bot on a hosted copy",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "opponent": "rules",
+        "level": 0,
+        "provider": "",
+        "model": "",
+        "mode": "hosted",
+        "fact_ids": [],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "the rules bot has no model, so no mode is asked of it",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "opponent": "rules",
         "level": 0,
         "provider": "",
         "model": "",

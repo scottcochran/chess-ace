@@ -318,3 +318,43 @@ a {
 .ace-menu select {
   font: inherit;
 }
+
+/* A hosted copy (ADR 21): who is signed in, the sign-in page, and the source link. */
+header .visitor {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.app > footer {
+  padding: 0.4rem 1rem;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.sign-in main {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  line-height: 1.5;
+}
+
+.sign-in h2 {
+  font-size: 1rem;
+  margin-top: 2rem;
+}
+
+a.button.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+a.button {
+  display: inline-block;
+  padding: 0.5rem 1.2rem;
+  border-radius: 0.3rem;
+  text-decoration: none;
+  font-weight: 600;
+}

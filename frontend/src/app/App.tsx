@@ -22,6 +22,7 @@ import { detect, download, readText } from "./files";
 import { type Choice, FilesPage } from "./FilesPage";
 import { MoveList } from "./MoveList";
 import { SettingsDialog } from "./SettingsDialog";
+import { commitOf, type Visitor } from "./session";
 import { follow, LOG_ADDRESS } from "./backendLog";
 import {
   against,
@@ -84,7 +85,8 @@ function useRemembered<T>(key: string, read: (saved: string | null) => T) {
   return [value, setValue] as const;
 }
 
-export function App() {
+export function App({ visitor }: { visitor: Visitor }) {
+  const hosted = visitor.mode === "hosted";
   const [session, setSession] = useState<Session>(() => ({
     key: 0,
     game: emptyGame(),
@@ -122,9 +124,10 @@ export function App() {
   /** Whether the backend's log is printed in the browser's console. */
   const [showLog, setShowLog] = useRemembered(LOG_KEY, (saved) => saved === "true");
   useEffect(() => {
-    if (!showLog) return;
+    // A hosted copy does not offer the log: it holds every user's requests (ADR 21).
+    if (!showLog || hosted) return;
     return follow(() => new EventSource(LOG_ADDRESS), console);
-  }, [showLog]);
+  }, [showLog, hosted]);
   /** The opponent, level and side last chosen. A game in progress is not remembered. */
   const [botChoice, setBotChoice] = useRemembered(BOT_KEY, readBot);
   const [playing, setPlaying] = useState<Playing | null>(null);
@@ -547,6 +550,17 @@ export function App() {
             Load / Export
           </button>
         )}
+        {hosted && (
+          <span className="visitor">
+            {visitor.email}
+            <button
+              type="button"
+              onClick={() => void api.signOut().then((next) => window.location.assign(next))}
+            >
+              Sign out
+            </button>
+          </span>
+        )}
       </header>
       {onFiles && (
         <FilesPage
@@ -805,6 +819,7 @@ export function App() {
       {choosing && settings && (
         <SettingsDialog
           settings={settings}
+          hosted={hosted}
           lookups={lookups === "allow"}
           onLookups={(allowed) => setLookups(allowed ? "allow" : "refuse")}
           log={showLog}
@@ -825,6 +840,15 @@ export function App() {
             setSettings(next);
           }}
         />
+      )}
+      {hosted && (
+        <footer>
+          ACE is free software under the GPL.{" "}
+          <a href={visitor.source} target="_blank" rel="noreferrer">
+            Source{commitOf(visitor.source) ? ` at ${commitOf(visitor.source)}` : ""}
+          </a>
+          . Positions and questions pass through this server to the AI provider you choose.
+        </footer>
       )}
     </div>
   );

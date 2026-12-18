@@ -54,7 +54,7 @@ ADR19_SHAPE = (
     ("On the page", 0, 7, (), 0),
     ("The API", 1, 0, (), 0),
     ("Logging", 1, 0, (), 0),
-    ("Not included", 0, 5, (), 0),
+    ("Not included", 1, 5, (), 0),
     ("Consequences", 0, 15, (), 0),
     ("Alternatives", 0, 13, (), 0),
 )
@@ -600,7 +600,10 @@ def draw_adr19(c, X0, WW, y, a):
         ("Logging (ADR 19)", SEC["Logging"]["p"] + [
             "The code, read at build time: `before_bot` and `after_bot` go through `_ask`, and `choose` logs its "
             "own lines. " + linked(poster_link("B6"), "B6") + " draws both, with ADR 17."], "teal", {"status": "built"}),
-        ("Not included (ADR 19)", SEC["Not included"]["li"], "grey", {"dash": "6 4"}),
+        ("Not included (ADR 19), and its amendment", SEC["Not included"]["li"] + SEC["Not included"]["p"] + [
+            "The amendment is the record's last paragraph before its Consequences. " + linked(poster_link("B9"), "B9")
+            + " draws ADR 21 and the pools; the hosted copy is tested with a pretend sign-in and has never run."],
+         "grey", {"dash": "6 4"}),
     ]) + 30
     y += row_cards(c, X0, y, WW, G, [
         ("Consequences (ADR 19)", SEC["Consequences"]["li"] + [

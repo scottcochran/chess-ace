@@ -28,6 +28,8 @@ The provider's address is part of the AI key too, so two custom services never s
 
 The AI key uses the facts rather than only the FEN, because the score trend depends on the game as well as the position.
 
+**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** on a hosted copy the cache is shared by all users and records nobody's name, and the button to clear it is not offered.
+
 ## Consequences
 
 - Returning to an analyzed position is instant and free.

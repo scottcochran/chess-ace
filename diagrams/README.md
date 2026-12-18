@@ -23,13 +23,14 @@ image.
 | B6 | [Logging](ace/B6-logging-2026.12.17.svg) | ADRs 17 and 18 in full: one line of the log from the backend to the terminal and to the browser's console; the five levels, what is logged, how keys are kept out; the stream, its readers and the setting | The log's constants and levels, the lines of `guard.py` that log a decision, the stream's limits, address and fields, the console method for each level, the setting's label, the tests' names |
 | B7 | [The bot opponent](ace/B7-bot-opponent-2026.12.17.svg) | ADR 19 in full: four opponents, the one path every bot move takes, the policy that knows the rules of chess, the weights, the search, Stockfish's levels, the model and its stand-ins | The bot's policy and `chess.rego`, the opponents' levels, weights and rays in `data.json`, Stockfish's levels in the backend and the page, the two execution limits, the tests' names and counts |
 | B8 | [The Docker image](ace/B8-docker-image-2026.12.17.svg) | ADR 20 in full: the four stages of the build and what each keeps, what is and is not in the image, how the container runs, how a tag becomes a published image, and what the trial checks. Built, tried on one computer and on GitHub, and published as `app-v0.2.0` | The `Dockerfile`'s stages, base images, versions, environment and labels; `.dockerignore`; `compose.yaml`; the scripts in `docker/`; the backend's lines for the address, the port and Stockfish's places; the tests of `test_start.py`; the jobs and steps of `image.yml` and `image-trial.yml`; the plan's phase 16 |
+| B9 | [The hosted copy](ace/B9-hosted-copy-2026.12.17.svg) | ADR 21 in full: a request on a hosted copy from the browser through Caddy, the check of the caller, the sign-in gate and the limits to the user's own settings; the sign-in exchange and what is checked; what OpenTofu describes in the AWS account and how the state is kept; the table of hosted-mode rules. Built and tested with a pretend sign-in provider; never applied, and nobody has signed in | The lines of `backend/ace/hosted/` and `api/app.py` for the gate, the limits, the cookies and the sign-in's checks; the pools in `engine.py`; the test names of `test_hosted.py`; every resource of `deploy/*.tf` and some settings; `start.sh.tftpl`; the `deploy` job of `checks.yml`; the plan's phase 17 |
 | C1 | [The page and the checklist](ace/C1-page-and-checklist-2026.12.17.svg) | ADRs 11 and 12 in full: the page as a schematic, the required checklist as states, and what the browser remembers | The browser's saved keys, the checklist's questions, the text colours and their contrast |
 | C2 | [Marks on the board](ace/C2-marks-2026.12.17.svg) | ADR 10 in full: the round trip of a mark through chat, and the policy's third decision | The `marks` decision and its limit, the backend's and the page's mark sources and colours |
 | C3 | [From Lichess](ace/C3-lichess-2026.12.17.svg) | ADRs 9 and 13 in full: import by link, and the Open in ACE bookmark | The host, game ID pattern and refusals in the backend; the pages the bookmark recognises |
 | D1 | [Twelve pawn structures](ace/D1-pawn-structures-2026.12.17.svg) | `docs/pawn-structures.md` drawn whole: each structure, how it is recognised, each side's plans, every change | The document and `structures.py`: the same structures, pawns and changes on both sides |
 | D2 | [The Reference cards](ace/D2-reference-cards-2026.12.17.svg) | ADR 14 in full: each card from its source to what it shows, and every threshold | The thresholds in the code against the numbers ADR 14 states; the openings file's counts |
 | H1 | [The ADR map](ace/H1-adr-map-2026.12.17.svg) | Every decision record, its status, the records it links to, and the plan's requirement it answers | Every ADR's title, status and links; the plan's Requirements table |
-| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: sixteen phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line; every ADR's status; the jobs of `checks.yml` and `diagrams.yml`; the log's tests |
+| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: seventeen phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line; every ADR's status; the jobs of `checks.yml` and `diagrams.yml`; the log's tests |
 | H3 | [The repository](ace/H3-repository-2026.12.17.svg) | What each folder holds, the commands, what git does not keep; ADRs 7, 8 and 16 in full | The tree's top two levels against the plan's layout; `.gitignore`; the declared dependencies; the workflows' jobs and the rulesets' files against ADR 16 |
 
 **Drawn 2026.12.17**, the first five (B1, B3, B4, D1, H1), against ADRs 1 to 15, `PLAN.md` and the code on `main`. H1
@@ -239,3 +240,34 @@ registry. The changed parts of B8 and H2 were looked at in the dark theme.
 diagram, B8, The Docker image, and seventeen in all. H1 has twenty-one records, with ADR 21 proposed; H2 has sixteen
 phases; H3, B1 and B5 have what phase 16 added. The release's 19 files were downloaded, the checksums matched, each
 SVG equals the tree's, and the site serves the tag and the same B8.
+
+**Amended 2026.12.18** for [ADR 21](../docs/adr/0021-multi-user-cloud-deployment.md), now Accepted, and phase 17 of
+`PLAN.md`: a hosted mode in the backend and the page, and a description of one AWS server in `deploy/`. One diagram
+is added, for eighteen: B9, The hosted copy, is where ADR 21 is drawn in full. It has three pictures: a request on a
+hosted copy, from the browser through Caddy, the check of the caller, the sign-in gate and the limits to the user's
+own settings, with what every user shares below; the sign-in exchange between the browser, the backend and the
+provider, with what each step checks; and what OpenTofu describes in the AWS account, beside the operator's computer,
+the state and the `deploy` job. Beside the record it reads the lines of `backend/ace/hosted/` and `api/app.py` the
+pictures lean on, the pools in `engine.py`, the names of tests in `test_hosted.py`, every resource of `deploy/*.tf`
+and of `deploy/bootstrap`, some of their settings, the start script, the `deploy` job's steps, and nine lines of the
+page. **The hosted copy is drawn built, and tested with a pretend sign-in provider. Nothing is drawn tried, and the
+plan's five open boxes are drawn as not done:** the `deploy` job and Trivy have not run, `app-v0.3.0` is not
+published, nothing has been applied to an AWS account, nobody has signed in through Cognito, and AWS's prices are
+unchecked. The diagram runs no `tofu` and reads no account, and never reads `terraform.tfvars`, `backend.hcl` or
+`deploy/.terraform`. H1 has ADR 21 Accepted and requirement 20 with phase 17. H2 has seventeen phases, phase 17 with
+9 of 14 boxes, the plan's new Testing bullet and Status line, and ADR 15's sentence naming the four diagrams added
+later. H3 has `deploy/` and `docker/` in the tree, the new lines of `.gitignore`, `backend/ace/hosted`, and the
+fourth job of `checks.yml`. B1, B4, B5 and B6 have ADR 21's amendments to ADRs 1 and 6, 5, 4, and 17 and 18, each
+drawn with its record; B4 has the mode in the check before a call and the new counts of cases, and B5 a band on each
+user's own provider, model and keys. B2 holds ADR 6's amendment and the plan's Testing list. B8 has version 0.3.0 in
+the tree beside 0.2.0 published, `ACE_REVISION`, and the trial's new step, for which no record of a run exists. B9
+was looked at whole in both themes, and the changed parts of H1, H2, H3, B1, B4, B5, B6 and B8 in the dark one.
+
+**Amended 2026.12.18** for the fixes that followed the first drawing of B9. A user's keys now go when their last
+session ends, by signing out or by running out: B9 draws ADR 21's new Keys row and reads `forget` in `api/app.py`,
+the gate's sweep at most once in 60 seconds, and `Sessions.ended()`, where it had recorded that only sign-out
+dropped them. B9 also has the optional fifth sign-in setting, "Versions are held", the ten records ADR 21 now lists
+as amended with where each is drawn, and 60 test functions in `test_hosted.py`. B7 has ADR 19's amendment, B8 has
+ADR 20's and its Context without "proposed", and H3 has ADR 16's second amendment, the fourth job. B1 and B5 quote
+the new Keys row, B4 and H3 the new line of ADR 5's listing, and H2 the test count. The sweep is drawn tested, not
+run on a server. The changed parts of B9, B7, B8 and H3 were looked at in the dark theme.

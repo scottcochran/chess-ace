@@ -2,6 +2,8 @@
 check on drawings. The bot opponent's policy (ADR 19) is one of the packages counted here and is drawn on B7; the
 log in which every policy invocation appears (ADR 17) is drawn on B6. Both were bands of this diagram until 2026.12.17.
 
+Amended 2026.12.18 for ADR 21: the mode in every check before a call, `modes` in the config, and the new cases.
+
 Reads at build time, strictly (a mismatch raises and the build fails):
   docs/adr/0005-opa-policy-per-agent.md   every section: its paragraphs, bullets, the Checks table, the folder listing,
                                           the build command, and the entrypoint counts it states
@@ -104,7 +106,8 @@ CHECK_RULES = (
 
 # the rules of policies/lib/common.rego, in the file's order, and what a record says each decides ("" = none does)
 COMMON_RULES = (
-    ("model_allowed", "ADR 5, Checks: is this provider and model allowed?"),
+    ("model_allowed", "ADR 5, Checks: is this provider and model allowed? ADR 5, amended by ADR 21: and is the "
+                      "provider one the mode offers?"),
     ("only_own_facts", "ADR 5, Checks: are the agent's facts limited to its own?"),
     ("only_own_tools", "ADR 5, Checks: are the agent's tools limited to its own?"),
     ("pre_reasons", "ADR 5, Checks: each decision returns `allow` and a list of reasons"),
@@ -127,7 +130,8 @@ TREE = (
     ("lib/chess.rego", "the rules of chess, for the bot (ADR 19)"),
     ("agents/captures.rego", "package ace.agents.captures"),
     ("agents/...", "eleven more agents, plus chat and the bot"),
-    ("config/data.json", "allowed providers and models, length limits, the bot's weights and rays"),
+    ("config/data.json", "allowed providers and models, the providers each mode offers, length limits, the bot's "
+                         "weights and rays"),
     ("cases/agents.json", "allow and deny cases, shared by both test runs"),
     ("cases/chat.json", "the same for chat"),
     ("cases/bot.json", "the same for the bot, and the moves it must choose"),
@@ -140,6 +144,20 @@ ADR14_BULLETS = 5
 # policies/config/data.json
 PROVIDERS = ("anthropic", "custom", "gemini", "groq", "mammouth", "ollama", "openai", "openrouter")
 TOOLS = {"chat": ["analyze_line"]}
+# data.json, modes: the providers each mode offers, in the file's order (ADR 21)
+MODES = (("local", ("mammouth", "groq", "ollama", "openrouter", "gemini", "openai", "anthropic", "custom")),
+         ("hosted", ("mammouth", "groq", "openrouter", "gemini", "openai", "anthropic")))
+MODE_LINE = "\tinput.provider in data.config.modes[input.mode].providers"     # policies/lib/common.rego, model_allowed
+GUARD_PY = "backend/ace/policy/guard.py"
+GUARD_MODE = (2, 1)       # guard.py: lines `"mode": self.mode,`, and `def __init__(self, path: … mode: str = "local")`
+# the cases of a `pre` check, by the mode their input states ("" = none): every agent's, chat's, the bot's
+PRE_MODES = ((("", 2), ("hosted", 3), ("local", 11), ("public", 1)),
+             (("", 3), ("hosted", 3), ("local", 11), ("public", 1)),
+             (("", 2), ("hosted", 4), ("local", 14), ("public", 1)))
+# ADR 5, Evaluation: its last paragraph, a line of the file
+A5_AMENDED = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** every check before a call is told the "
+              "mode, `local` or `hosted`. `config/data.json` lists the providers each mode offers, and a provider "
+              "outside the mode's list is denied. An input with no mode is denied.")
 # limit -> (value, the record that states the number; "" = ADR 5, 10 and 14 state none)
 LIMITS = (
     ("summary_characters", 400, ""),
@@ -153,8 +171,8 @@ LIMITS = (
     ("marks", 6, "ADR 10, How chat draws: a reply can have at most 6 marks"),
     ("bot_reason_characters", 200, "ADR 19, The AI model: a reason of at most 200 characters"),
 )
-CASES = (32, 15, 31)                  # cases for every agent, for one agent, for chat
-BOT_CASES = (("pre", 12), ("choose", 6), ("post", 9))      # policies/cases/bot.json, by the decision each case asks
+CASES = (39, 15, 38)                  # cases for every agent, for one agent, for chat
+BOT_CASES = (("pre", 21), ("choose", 6), ("post", 9))      # policies/cases/bot.json, by the decision each case asks
 TESTS = ("test_every_case_passes", "test_every_agent_is_covered", "test_the_bot_chooses_as_expected")
 
 # PLAN.md
@@ -284,6 +302,10 @@ def read_all():
     records.expect(f"{ADR5}: the folder listing's first line", tree[0], "policies/")
     records.expect(f"{ADR5}: the folder listing",
                    tuple(tuple(re.split(r"\s{2,}", ln.strip(), maxsplit=1)) for ln in tree[1:]), TREE)
+    lines5 = [ln for ln in t5.split("\n") if ln.strip()]
+    if A5_AMENDED not in lines5 or lines5[lines5.index(A5_AMENDED) + 1] != "## Consequences":
+        raise records.RecordError(f"{ADR5}, Evaluation: its last paragraph is no longer ADR 21's amendment")
+    r["amended"] = records.plain(A5_AMENDED)
     r["command"] = fence(t5, ADR5, "### Packaging", "bash")
     after = [ln for ln in section(t5, ADR5, "### Packaging") if ln.startswith("The real build script")]
     records.expect(f"{ADR5}: the sentence under the build command", len(after), 1)
@@ -350,7 +372,20 @@ def read_all():
 
     # ---- the data, the cases and the tests
     data = json.loads(records.read("policies/config/data.json"))
-    records.expect("policies/config/data.json: its keys", sorted(data), ["bot", "limits", "providers", "tools"])
+    records.expect("policies/config/data.json: its keys", sorted(data), ["bot", "limits", "modes", "providers", "tools"])
+    records.expect("policies/config/data.json: modes",
+                   tuple((m, tuple(v["providers"])) for m, v in data["modes"].items()), MODES)
+    records.expect("policies/config/data.json: modes, the keys of each", {tuple(v) for v in data["modes"].values()},
+                   {("providers",)})
+    records.expect("policies/config/data.json: the providers of the local mode against all providers",
+                   tuple(sorted(MODES[0][1])), PROVIDERS)
+    m = re.search(r"^model_allowed if \{\n(.*?)\n\}", common, re.M | re.S)
+    records.expect(f"{COMMON}: model_allowed, its last line", m.group(1).split("\n")[-1] if m else None, MODE_LINE)
+    guard = records.read(GUARD_PY)
+    records.expect(f"{GUARD_PY}: the lines that tell a check the mode, and the default",
+                   (guard.count('                "mode": self.mode,\n'),
+                    guard.count('    def __init__(self, path: Path = bundle.BUNDLE, mode: str = "local") -> None:\n')),
+                   GUARD_MODE)
     records.expect("policies/config/data.json: providers", tuple(sorted(data["providers"])), PROVIDERS)
     records.expect("policies/config/data.json: every provider's models",
                    {tuple(v["models"]) for v in data["providers"].values()}, {("*",)})
@@ -363,6 +398,18 @@ def read_all():
     records.expect("policies/cases: how many cases", (len(ca["every_agent"]), len(ca["one_agent"]), len(cc["chat"])),
                    CASES)
     cb = json.loads(records.read("policies/cases/bot.json"))
+
+    def pre_modes(cases):
+        got = {}
+        for k in cases:
+            if k["check"] == "pre":
+                mode = k["input"].get("mode", "")
+                got[mode] = got.get(mode, 0) + 1
+        return tuple(sorted(got.items()))
+    records.expect("policies/cases: the `pre` cases by the mode their input states",
+                   (pre_modes(ca["every_agent"]), pre_modes(cc["chat"]), pre_modes(cb["bot"])), PRE_MODES)
+    records.expect("policies/cases/agents.json: `pre` cases among those for one agent",
+                   sum(1 for k in ca["one_agent"] if k["check"] == "pre"), 0)
     records.expect("policies/cases/bot.json: its list of cases", sorted(cb), ["bot"])
     records.expect("policies/cases/bot.json: how many cases ask each decision",
                    tuple((d, sum(1 for k in cb["bot"] if k["check"] == d)) for d, _ in BOT_CASES), BOT_CASES)
@@ -493,6 +540,7 @@ def build():
         ("Check on drawings (PLAN.md, phase 7)", "built", ""),
         (f"{n_files} policy files in `policies/agents`", "built", ""),
         ("Allow and deny cases, with OPA and through the Wasm bundle (PLAN.md, Testing)", "tested", ""),
+        ("The mode in every check before a call (ADR 21; PLAN.md, phase 17)", "tested", ""),
         ("The three Reference cards with a real key, four analyses through Mammouth (PLAN.md, phase 10)", "tried", ""),
         ("`build/bundle.tar.gz`", ("A build output, not committed · ADR 5", "grey", "2 3"), ""),
     ]
@@ -555,7 +603,9 @@ def build():
         ("① Before the call: the agent's `pre` decision",
          ["Is this provider and model allowed?",
           "Are the agent's facts and tools limited to its own?",
-          "(ADR 5, Checks, the table's first two rows)"], "violet", {}),
+          "(ADR 5, Checks, the table's first two rows)",
+          "The check is told the mode, `local` or `hosted`, and \"a provider outside the mode's list is denied\" "
+          "(ADR 5, amended by ADR 21)."], "violet", {}),
         ("The bundle, evaluated inside the backend",
          ["One Wasm module, loaded at startup. **No OPA server runs** (ADR 5, Decision, Evaluation).",
           "Each decision returns `allow` and a list of reasons.",
@@ -698,7 +748,8 @@ def build():
     spec = [
         ("The `policies` folder",
          ["One Rego package per agent and a shared library (ADR 5, Decision).",
-          "`config/data.json`: allowed providers and models, length limits (ADR 5, Packaging)."], "violet", {}),
+          "`config/data.json`: allowed providers and models, the providers each mode offers, length limits (ADR 5, "
+          "Packaging)."], "violet", {}),
         ("The build: `uv run ace-policies`",
          ["Checks and tests the policies, then builds the bundle. **It stops if a test fails** (ADR 5, Packaging).",
           "OPA is needed only to build and test policies (ADR 5, Consequences)."], "teal", {}),
@@ -834,7 +885,12 @@ def build():
     c.text(rxx, yy + 15, "`config/data.json` (read at build)", 16, "ink", bold=True)
     yy += 30
     yy += c.para(rxx, yy, rww, f"**Providers** ({len(PROVIDERS)}): {', '.join(PROVIDERS)}; each allows every model "
-                 "(`*`). **Tools**: `analyze_line` for chat, none for any other agent. **`bot`**: the opponents and "
+                 "(`*`). **Modes** (ADR 21): " + "; ".join(
+                     f"`{m}` offers {len(ps)}, {', '.join(ps)}" for m, ps in MODES)
+                 + f". The hosted mode leaves out {' and '.join(p for p in MODES[0][1] if p not in MODES[1][1])}. "
+                 "`model_allowed` in `common.rego` needs `input.provider in data.config.modes[input.mode].providers`, "
+                 "and `guard.py` puts `\"mode\": self.mode` in both inputs it builds before a call (read at build; "
+                 + linked(poster_link("B9"), "B9") + " draws the hosted mode). **Tools**: `analyze_line` for chat, none for any other agent. **`bot`**: the opponents and "
                  "their levels, the topics, the weights, the values and rays of the pieces, the castling squares "
                  "(ADR 19; " + linked(poster_link("B7"), "B7") + " draws them). **Limits**:", 13.5,
                  "ink") + 10
@@ -842,7 +898,8 @@ def build():
     yy += c.table(rxx, yy, [("Limit", 230, {"mono": True}), ("Value", 90), ("The record that states the number",
                                                                            rww - 320)], drows, size=13.5,
                   anchor="limits") + 12
-    yy += c.para(rxx, yy, rww, "ADR 5 says the file holds \"allowed providers and models, length limits\"; a dash "
+    yy += c.para(rxx, yy, rww, "ADR 5's listing says the file holds \"allowed providers and models, the providers "
+                 "each mode offers, length limits, the bot's weights and rays\". A dash "
                  "means ADR 5, 10, 14 and 19 state no number.", 13.5, "muted") + 20
     yy = stack(c, rxx, yy, rww, [
         ("The cases and the two test runs",
@@ -854,6 +911,11 @@ def build():
           f"{n_agents} × {every} + {one} + {chat}, and {judged} of the bot's {sum(n for _, n in BOT_CASES)} (those "
           f"that ask `pre` or `post`) = **{runs} runs**. The other {dict(BOT_CASES)['choose']} ask `choose`, and "
           "`test_the_bot_chooses_as_expected` runs them.",
+          "**The mode in the cases** (read at build): of the `pre` cases, by the mode the input states, "
+          + "; ".join(f"{who}: " + ", ".join(f"{n} `{m}`" if m else f"{n} with none" for m, n in pm)
+                      for who, pm in zip(("every agent's", "chat's", "the bot's"), PRE_MODES))
+          + ". `public` is a mode the config does not define. The diagram counts the cases; it does not read what "
+          "each expects.",
           "PLAN.md, phase 4, done when: an illegal cited line is blocked with a reason, and removing the bundle "
           "blocks AI text while facts still show."], "teal", {"status": "tested"}),
     ])
@@ -864,7 +926,7 @@ def build():
     LW = 900
     top = y
     yl = stack(c, X0, top, LW, [
-        ("Evaluation (ADR 5)", r["### Evaluation"], "teal", {}),
+        ("Evaluation (ADR 5)", r["### Evaluation"] + [r["amended"]], "teal", {}),
         ("Alternatives (ADR 5)", r["## Alternatives"], "grey", {}),
         ("Trial result (ADR 5)", [r["trial"]], "green", {"bullets": False}),
     ])

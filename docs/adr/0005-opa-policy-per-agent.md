@@ -40,7 +40,7 @@ policies/
   lib/chess.rego              the rules of chess, for the bot (ADR 19)
   agents/captures.rego        package ace.agents.captures
   agents/...                  eleven more agents, plus chat and the bot
-  config/data.json            allowed providers and models, length limits, the bot's weights and rays
+  config/data.json            allowed providers and models, the providers each mode offers, length limits, the bot's weights and rays
   cases/agents.json           allow and deny cases, shared by both test runs
   cases/chat.json             the same for chat
   cases/bot.json              the same for the bot, and the moves it must choose
@@ -68,6 +68,8 @@ The real build script lists all 30 entrypoints. There were 21 before [ADR 14](00
 - Loading fails if an entrypoint is missing, or if the module needs a built-in function the adapter doesn't supply.
 - In development, startup also compares the revision with the source files and reports an out-of-date bundle.
 - Each evaluation has an execution limit, and access to a Wasm instance is serialized because instances are not safe to share between threads.
+
+**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** every check before a call is told the mode, `local` or `hosted`. `config/data.json` lists the providers each mode offers, and a provider outside the mode's list is denied. An input with no mode is denied.
 
 ## Consequences
 
