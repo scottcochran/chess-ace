@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all seventeen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. Phase 16 adds a Docker image, built and tried here but not yet published. ADRs 1 to 20 are accepted, and ADR 21, a hosted copy for invited users, is proposed. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all seventeen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. Phase 16 adds a Docker image, published as `app-v0.2.0`. ADRs 1 to 20 are accepted, and ADR 21, a hosted copy for invited users, is proposed. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -235,8 +235,8 @@ This replaces the Lichess extension planned earlier.
 - [x] `docker/try_image.py`: the page, the facts, a policy that allows and one that denies, and each bot that needs no model
 - [x] Built and tried here on `linux/arm64`: 544 MB, Stockfish 17.1, every check passed
 - [x] GitHub builds and tries the image on every push (`checks.yml`), and publishes it for both processor kinds on an `app-v` tag (`image.yml`)
-- [ ] The `image` job passes on GitHub. It has run only on this computer so far
-- [ ] Publish `app-v0.2.0`, set the package to public, and run the published image
+- [x] The `image` job passes on GitHub: it passed on its first run, on 2026.12.18
+- [x] Publish `app-v0.2.0`: published on 2026.12.18 for both processor kinds, its provenance verified, and the published image pulled and tried here on `linux/arm64`
 - [ ] Try AI analysis and Ollama from inside a container with a real key
 
 **Done when** `docker compose up` on a computer with only Docker gives the working app, and a published image can be traced to its commit.

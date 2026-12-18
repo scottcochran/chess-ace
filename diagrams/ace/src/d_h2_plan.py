@@ -38,10 +38,10 @@ PHASES = (
     (13, "Console logging", 6, 0),
     (14, "The log in the browser's console", 6, 0),
     (15, "Bot opponents", 11, 0),
-    (16, "Docker image", 8, 3),
+    (16, "Docker image", 10, 1),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
-UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 16: "Not run on GitHub, not published"}
+UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 16: "AI analysis in a container not tried"}
 # The pill of a phase whose boxes are all ticked and which the Status line does not call built: the Status line's
 # own words for it (the diagram's wording) and an accent: phase 12 in that of *tried*, since the records state runs on
 # GitHub; phase 13 in that of the backend, since no record states a real run; phase 14 in that of *tried*, since its
@@ -56,13 +56,13 @@ STATUS_LINE = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "has all seventeen diagrams, with some findings still to settle. Phase 12 has published the repository, "
                "its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the "
                "log in the browser's console. Phase 15 adds four bot opponents, each tried in a real "
-               "game. Phase 16 adds a Docker image, built and tried here but not yet published. ADRs 1 to 20 are accepted, "
+               "game. Phase 16 adds a Docker image, published as `app-v0.2.0`. ADRs 1 to 20 are accepted, "
                "and ADR 21, a hosted copy for invited users, is proposed. See the [README](README.md) to run the app.")
 # What the Status line says of the phases, sentence by sentence (each must be in STATUS_LINE).
 STATUS_BUILT = re.compile(r"phases (\d+) to (\d+) and (\d+) are built\.")
 STATUS_ALSO_BUILT = re.compile(r"Phase (\d+) is built but not yet tried on Lichess\.")
 STATUS_OTHER = (re.compile(r"Phase (\d+) (has all seventeen diagrams, with some findings still to settle)\."),
-                re.compile(r"Phase (\d+) (adds a Docker image, built and tried here but not yet published)\."))
+                re.compile(r"Phase (\d+) (adds a Docker image, published as `app-v0\.2\.0`)\."))
 STATUS_PUBLISHED = (re.compile(r"Phase (\d+) (has published the repository, its checks and the first release of the "
                                r"diagrams)\."),
                     re.compile(r"Phase (\d+) (has console logging), and "),
@@ -115,9 +115,9 @@ TESTING = (
     ("On GitHub", ("built", "tried"),
      "**Built**: the workflows are files in the tree. **Tried**: the records state runs on GitHub, quoted below. "
      "The diagram runs nothing and reads no run on GitHub."),
-    ("The image", ("built", ("Not yet run on GitHub", "amber", "4 3")),
-     "**Built**: the job is in `checks.yml`. No record says it has run on GitHub: phase 16's first open box says it "
-     "has not."),
+    ("The image", ("built", "tried"),
+     "**Built**: the job is in `checks.yml`. **Tried**: phase 16's ninth box says it passed on GitHub, quoted below. "
+     "The diagram reads no run on GitHub."),
     ("Keys", ("tested",),
      "**Tested**: one automated test, with a fake model."),
     ("Logging", ("tested",),
@@ -687,12 +687,12 @@ def build():
            "plan states; the diagram ran neither. B7 draws ADR 19 whole.")
     y += c.para(X0, y, WW, p15, 14.5, "muted") + 10
     b16 = by_n[16]["boxes"]
-    p16 = ("**Phase 16's three unticked boxes** are “" + "”, “".join(records.plain(x) for t, x in b16 if not t)
-           + "”. So the image is drawn **built**, and **tried** only for what its seventh box says, “"
-           + records.plain(b16[6][1]) + "”: one build and one trial, on one computer. The `image` job on GitHub, a "
-           "published image and AI analysis from inside a container are drawn **untested** or not done. The Status "
-           "line says the same: “" + mo[1].group(2) + "”. The measurements are the plan's and ADR 20's; the diagram "
-           "built no image and ran no container. B8 draws ADR 20 whole. **ADR 21 is Proposed**: the plan gives it "
+    p16 = ("**Phase 16's unticked box** is “" + "”, “".join(records.plain(x) for t, x in b16 if not t)
+           + "”, so AI analysis from inside a container is drawn **untested**. The image is drawn **built**, and "
+           "**tried** for what three ticked boxes say and no more: “" + records.plain(b16[6][1]) + "”; “"
+           + records.plain(b16[8][1]) + "”; “" + records.plain(b16[9][1]) + "”. The Status line: “"
+           + records.plain(mo[1].group(2)) + "”. The runs and the measurements are the plan's and ADR 20's; the "
+           "diagram built no image, ran no container and read no tag, run or registry. B8 draws ADR 20 whole. **ADR 21 is Proposed**: the plan gives it "
            "requirement 20 with “" + dict(REQ_NOT_A_PHASE)["20"] + "” for a phase, and no phase builds it.")
     y += c.para(X0, y, WW, p16, 14.5, "muted") + 44
 
@@ -729,9 +729,9 @@ def build():
                       f"ADR 16, Consequences, of a push that breaks a check: “{ADR16_NOT_BLOCKED}”"],
         "The image": ["**Checked when this is built:** `checks.yml` has a job `image`, and `docker/try_image.py` "
                       "exists. The diagram did not read what they do; B8 does.",
-                      "PLAN.md, phase 16, leaves open “" + records.plain(by_n[16]["boxes"][8][1]) + "”. The bullet "
-                      "is written in the present tense; no record says GitHub has built the image yet.",
-                      "Tried on one computer, not on GitHub: “" + records.plain(by_n[16]["boxes"][6][1]) + "”."],
+                      "**Tried**, as the plan says: PLAN.md, phase 16, ticks “"
+                      + records.plain(by_n[16]["boxes"][8][1]) + "”, and “" + records.plain(by_n[16]["boxes"][6][1])
+                      + "”. The diagram did not see a run."],
         "Logging": [f"**Checked when this is built:** `backend/tests/test_logs.py` holds {LOG_TESTS} test functions, "
                     "and `test_key_never_leaks` in `test_analysis.py` sets the log to `TRACE`. The diagram did not "
                     "read what they assert.",

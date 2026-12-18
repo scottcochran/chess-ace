@@ -84,7 +84,7 @@ The [`Dockerfile`](../../Dockerfile) has four stages. Only the last is the image
 - **This is the app's first release.** ADR 16 said "The app has no release: it is run from the tree." That sentence is amended. The first is `app-v0.2.0`, and `pyproject.toml` and `package.json` now say 0.2.0.
 - **Each image carries a signed statement of what built it** (GitHub's build provenance), so a digest can be traced to a commit and a workflow run.
 - **Tag rules:** rulesets 04 and 05 already cover every tag, so an `app-v` tag can't be moved or deleted, and only the custodian creates one.
-- **One step is by hand, once.** GitHub makes a new package private. After the first publish the custodian sets it to public in the package's settings.
+- **The package is public.** GitHub can make a new package private, which the custodian would then change in the package's settings. After the first publish, on 2026-12-18, `0.2.0` could be fetched without signing in.
 
 ### Checks on GitHub
 

@@ -171,10 +171,11 @@ RULESET_OTHER_FILES = ("README.md",)
 REQUIRED_CHECKS = ("backend", "frontend", "regenerate")     # ruleset 03's contexts; the jobs of the two workflows
 CODEOWNERS = (("*", "@scottcochran"),)                      # its lines that are not comments, split on spaces
 PHASE12 = (6, 0)                                            # PLAN.md, phase 12: ticked and unticked boxes
-# PLAN.md, phase 16: the box that says what was tried, and the two open boxes the status strip rests on
+# PLAN.md, phase 16: the three ticked boxes the status strip rests on
 PHASE16_BOXES = ("- [x] Built and tried here on `linux/arm64`: 544 MB, Stockfish 17.1, every check passed",
-                 "- [ ] The `image` job passes on GitHub. It has run only on this computer so far",
-                 "- [ ] Publish `app-v0.2.0`, set the package to public, and run the published image")
+                 "- [x] The `image` job passes on GitHub: it passed on its first run, on 2026.12.18",
+                 "- [x] Publish `app-v0.2.0`: published on 2026.12.18 for both processor kinds, its provenance "
+                 "verified, and the published image pulled and tried here on `linux/arm64`")
 ADR16_AMENDED = ("**Amended by [ADR 20](0020-docker-image.md):** the app is now released too, as a Docker image, under tags prefixed "
                  "`app-`. `checks.yml` gained a third job, `image`, and `image.yml` publishes on such a tag.")
 ADR16_RELEASED = ("The first release, `diagrams-v0.1.0`, was cut on 2026-12-17. The "
@@ -641,7 +642,7 @@ def build():
         ("The workflows and rulesets, as files (PLAN.md, phase 12)", "built", ""),
         ("The checks on main and the first release (PLAN.md, phase 12; diagrams/README.md)", "tried", ""),
         ("The Docker image, built and tried on one computer (PLAN.md, phase 16)", "tried", ""),
-        ("The `image` job on GitHub; a published image (PLAN.md, phase 16)", "untested", ""),
+        ("The `image` job on GitHub; the image published as `app-v0.2.0` (PLAN.md, phase 16)", "tried", ""),
         ("Links to sources at a pinned commit (ADR 16, Still left)", "planned", ""),
     ])
     y += c.para(X0, y, WW,
@@ -1041,8 +1042,8 @@ def build():
                     "`backend/tests/test_policy.py`",
         "The bot's chess": "`backend/tests/test_bot.py` and `policies/cases/bot.json`. B7 draws what they compare",
         "Diagrams": "`backend/tests/test_diagrams.py` (diagrams/README.md, Checking)",
-        "The image": "`.github/workflows/checks.yml`, job `image`, and `docker/try_image.py`. PLAN.md, phase 16, leaves "
-                     "open that the job passes on GitHub. B8 draws what it checks",
+        "The image": "`.github/workflows/checks.yml`, job `image`, and `docker/try_image.py`. PLAN.md, phase 16: \"" + records.plain(PHASE16_BOXES[1][6:])
+                     + "\". B8 draws what it checks",
         "On GitHub": "`.github/workflows/checks.yml` (jobs " + code_list(WORKFLOWS[0][1]) + ") and `diagrams.yml` (job "
                      + code_list(WORKFLOWS[1][1]) + "). The diagram did not read a run",
         "Keys": "The diagram did not look for it",

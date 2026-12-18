@@ -41,7 +41,7 @@ PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "has all seventeen diagrams, with some findings still to settle. Phase 12 has published the repository, "
                "its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the "
                "log in the browser's console. Phase 15 adds four bot opponents, each tried in a real "
-               "game. Phase 16 adds a Docker image, built and tried here but not yet published. ADRs 1 to 20 are accepted, "
+               "game. Phase 16 adds a Docker image, published as `app-v0.2.0`. ADRs 1 to 20 are accepted, "
                "and ADR 21, a hosted copy for invited users, is proposed. See the [README](README.md) to run the app.")
 # ADR 1, Decision: the paragraph after its Network bullet, a line of the file
 A1_AMENDED = ("**Amended by [ADR 20](0020-docker-image.md):** `127.0.0.1` is now the default, not the only address. "

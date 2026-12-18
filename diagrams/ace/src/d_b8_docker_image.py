@@ -9,7 +9,7 @@ images, versions, environment, user and labels), `.dockerignore` (whole), `compo
 PLAN.md (phase 16, requirement 19, Testing, the Status line) and README.md say.
 
 The diagram builds no image, runs no container and reads nothing on GitHub or in a registry. What is tried is what
-PLAN.md's phase 16 says was tried; its three open boxes are drawn as not done."""
+PLAN.md's phase 16 says was tried; its open box is drawn as not done."""
 import json
 import re
 
@@ -159,12 +159,13 @@ TAG_RULESETS = (("04-tags-immutable.json", "tag", ["~ALL"], ["update", "deletion
                 ("05-tags-custodian-creates.json", "tag", ["~ALL"], ["creation"]))
 # PLAN.md
 PLAN_REQ19 = "| 19 | Docker containerization | [ADR 20](docs/adr/0020-docker-image.md) | 16 |"
-PLAN_PHASE16 = (True,) * 8 + (False,) * 3
+PLAN_PHASE16 = (True,) * 10 + (False,)
 PLAN_TRIED = "Built and tried here on `linux/arm64`: 544 MB, Stockfish 17.1, every check passed"
-PLAN_OPEN = ("The `image` job passes on GitHub. It has run only on this computer so far",
-             "Publish `app-v0.2.0`, set the package to public, and run the published image",
-             "Try AI analysis and Ollama from inside a container with a real key")
-PLAN_STATUS_16 = "Phase 16 adds a Docker image, built and tried here but not yet published."
+PLAN_GITHUB = "The `image` job passes on GitHub: it passed on its first run, on 2026.12.18"
+PLAN_PUBLISHED = ("Publish `app-v0.2.0`: published on 2026.12.18 for both processor kinds, its provenance verified, "
+                  "and the published image pulled and tried here on `linux/arm64`")
+PLAN_OPEN = ("Try AI analysis and Ollama from inside a container with a real key",)
+PLAN_STATUS_16 = "Phase 16 adds a Docker image, published as `app-v0.2.0`."
 PLAN_TESTING = ("- **The image:** GitHub builds it on every push, starts a container and asks it for the page, the "
                 "facts, policy decisions and bot moves. It also checks that no key and no build tool is inside.")
 # README.md: sentences quoted here
@@ -172,7 +173,8 @@ README_SAID = (
     "With Docker, nothing else needs installing",
     "One image holds the backend, the page, the policy bundle and Stockfish:",
     "The port is published on this computer alone.",
-    "once a version is published, `docker compose up` alone fetches `ghcr.io/scottcochran/chess-ace`.",
+    "Without it, `docker compose up` fetches the published image, `ghcr.io/scottcochran/chess-ace:0.2.0`, and then "
+    "needs only `compose.yaml` from this repository.",
     "`--env-file` keeps any quotes around a value as part of it, so write `MAMMOUTH_API_KEY=your-key` without "
     "quotes, or leave the option out and type the key into Settings.",
 )
@@ -431,8 +433,9 @@ def read():
             raise records.RecordError(f"PLAN.md: no longer has the line {line!r}")
     items, done = phase(16, "Docker image")
     records.expect("PLAN.md, phase 16: its boxes", tuple(t for t, _ in items), PLAN_PHASE16)
-    records.expect("PLAN.md, phase 16: the box that says what was tried, and the three open boxes",
-                   (items[6][1],) + tuple(x for t, x in items if not t), (PLAN_TRIED,) + PLAN_OPEN)
+    records.expect("PLAN.md, phase 16: the three boxes that say what was run, and the open box",
+                   (items[6][1], items[8][1], items[9][1]) + tuple(x for t, x in items if not t),
+                   (PLAN_TRIED, PLAN_GITHUB, PLAN_PUBLISHED) + PLAN_OPEN)
     status = [ln for ln in plan if ln.startswith("**Status:**")]
     records.expect("PLAN.md: its Status line says " + repr(PLAN_STATUS_16),
                    len(status) == 1 and PLAN_STATUS_16 in status[0], True)
@@ -459,9 +462,9 @@ def build():
     rec, a = r["rec"], r["adr"]
     c = Canvas(ID, "The Docker image: four stages, one image, and how a tag becomes a published image",
                "A second way to run the same code (ADR 20). One image holds the backend, the built page, the policy "
-               "bundle and Stockfish; running from the tree stays as it is. **The image is built and was tried on one "
-               "computer. It has not been built on GitHub, and nothing is published**: PLAN.md's phase 16 leaves three "
-               "boxes open, and they are drawn as not done. The record is drawn in full, in its own words; the lines "
+               "bundle and Stockfish; running from the tree stays as it is. **The image is built, was tried on one "
+               "computer and on GitHub, and is published as `app-v0.2.0`**, as PLAN.md's phase 16 says. Its one open "
+               "box, AI analysis from inside a container, is drawn as not done. The record is drawn in full, in its own words; the lines "
                "marked as the files' are read when this is built.",
                W, "docs/adr/0020-docker-image.md (every section, its table, bullets and command); docs/adr/0021 (its "
                "Status line only); PLAN.md (the Status line's sentence on phase 16, Requirements row 19, phase 16, "
@@ -487,17 +490,18 @@ def build():
         ("The Dockerfile, `compose.yaml`, the settings and the workflows (PLAN.md, phase 16)", "built", ""),
         ("The start, the callers, Ollama's address and Stockfish's places (test_start.py)", "tested", ""),
         ("Built and tried on one computer, `linux/arm64` (PLAN.md, phase 16)", "tried", ""),
-        ("The `image` job on GitHub (PLAN.md, phase 16)", "untested", ""),
-        ("Publishing `app-v" + VERSION + "` (PLAN.md, phase 16)", "planned", ""),
+        ("The `image` job on GitHub (PLAN.md, phase 16)", "tried", "2026.12.18"),
+        ("Published as `app-v" + VERSION + "`, both processor kinds (PLAN.md, phase 16)", "tried", "2026.12.18"),
         ("AI analysis and Ollama from inside a container (PLAN.md, phase 16)", "untested", ""),
         ("ADR 21, a hosted copy", ADR21_STATUS.lower(), "not built"),
     ])
     y += c.para(X0, y, WW,
                 "**Accepted means decided.** What is built is what PLAN.md ticks in phase 16. **Tested** is the "
-                f"{len(START_TESTS)} tests of `backend/tests/test_start.py`, which need no Docker. **Tried** is one "
-                "box of the plan, " + q(PLAN_TRIED) + ", and no more: one build and one trial, on the computer the "
-                "image was written on. The three open boxes are " + ", ".join(q(x) for x in PLAN_OPEN) + ". So no "
-                "run on GitHub, no published image and no `app-v` tag is drawn as done. PLAN.md's Status line: "
+                f"{len(START_TESTS)} tests of `backend/tests/test_start.py`, which need no Docker. **Tried** is three "
+                "boxes of the plan, and no more: " + q(PLAN_TRIED) + "; " + q(PLAN_GITHUB) + "; " + q(PLAN_PUBLISHED)
+                + ". The second box names `linux/arm64` for the image pulled and tried here; no box says the "
+                "`linux/amd64` image was run outside the workflow. The open box is " + q(PLAN_OPEN[0])
+                + ", drawn untested. PLAN.md's Status line: "
                 + q(PLAN_STATUS_16) + " The measurements are ADR 20's and the plan's; the diagram builds no image, "
                 "runs no container and reads nothing on GitHub or in a registry.", 14.5, "muted") + 30
 
@@ -591,7 +595,7 @@ def build():
         ("How it runs, the other points (ADR 20)", [run[3], run[6], run[8], run[9]], "teal", {"status": "built"}),
         ("Keys (ADR 20)", rec.li("Keys") + [
             "Read at build: `.dockerignore` has `**/.env`, `**/.env.*` and `**/*.key`; the `trial` job's second "
-            "step is \"" + TRIAL_STEPS[1] + "\". No record says that step has run on GitHub."], "red",
+            "step is \"" + TRIAL_STEPS[1] + "\". PLAN.md, phase 16: " + q(PLAN_GITHUB) + "."], "red",
          {"status": "built"}),
         ("Ollama and tablebases (ADR 20)", rec.li("Ollama and tablebases") + [
             on("B5") + " draws `ACE_OLLAMA_URL` beside the other provider settings."], "green", {"status": "built"}),
@@ -600,32 +604,34 @@ def build():
     ]) + 40
 
     # ================================================================================== picture 3: publishing
-    y = band(c, X0, y, "From a tag to a published image (ADR 20, Publishing): built, never run", status="untested")
+    y = band(c, X0, y, "From a tag to a published image (ADR 20, Publishing): run once, for `app-v" + VERSION + "`",
+             status="tried", extra="2026.12.18")
     y += c.para(X0, y, WW, "The jobs and steps are read from `.github/workflows/image.yml` and `image-trial.yml` "
-                "when this is built. **None of it has run**: PLAN.md, phase 16, leaves open " + q(PLAN_OPEN[1])
-                + ". The diagram reads no tag, no run and no registry.", 14, "muted") + 14
+                "when this is built. **It has run once**, as the plan says: PLAN.md, phase 16, ticks " + q(PLAN_PUBLISHED)
+                + ". The diagram reads no tag, no run and no registry; **tried** on each card is that box's word.",
+                14, "muted") + 14
     pub = rec.li("Publishing")
     pspecs = [
-        ("1 · The custodian pushes a tag", [pub[1], pub[7]], "grey", {"status": "planned"}),
+        ("1 · The custodian pushes a tag", [pub[1], pub[7]], "grey", {"status": "tried"}),
         ("2 · `tag`: the tag is checked", [
             "Read at build: the step \"" + IMAGE_STEPS[0] + "\". It stops unless the tag is `app-vMAJOR.MINOR.PATCH`, "
             "annotated, with a message, on `main`, pushed by the custodian, and the version `backend/pyproject.toml` "
             f"states, now `{VERSION}`.",
             "Rulesets 04 and 05, read at build: each targets tags and includes `~ALL`; 04 forbids `update` and "
-            "`deletion`, 05 limits `creation`."], "violet", {"status": "untested"}),
+            "`deletion`, 05 limits `creation`."], "violet", {"status": "tried"}),
         ("3 · `amd64`, `arm64`: built and tried", [pub[3],
             "Read at build: both jobs call `image-trial.yml`, on `ubuntu-24.04` and `ubuntu-24.04-arm`, with "
-            "`push: true`. Its last step is \"" + TRIAL_STEPS[5] + "\".", pub[2]], "teal", {"status": "untested"}),
+            "`push: true`. Its last step is \"" + TRIAL_STEPS[5] + "\".", pub[2]], "teal", {"status": "tried"}),
         ("4 · `publish`: one name, and a statement", [pub[4], pub[6],
             "Read at build: the steps \"" + IMAGE_STEPS[1] + "\" and \"" + IMAGE_STEPS[2] + "\"; the names are "
-            "`$IMAGE:$VERSION` and `$IMAGE:sha-$GITHUB_SHA`."], "blue", {"status": "untested"}),
-        ("5 · By hand, once", [pub[8], pub[0]], "grey", {"status": "planned"}),
+            "`$IMAGE:$VERSION` and `$IMAGE:sha-$GITHUB_SHA`."], "blue", {"status": "tried"}),
+        ("5 · The package is public", [pub[8], pub[0]], "grey", {"status": "tried"}),
     ]
     pw = (WW - 4 * 56) / 5
     ph = max(c.card(0, 0, pw, t, b, draw=False, size=S, status=k["status"]) for t, b, _, k in pspecs)
     for i, (t, b, acc, k) in enumerate(pspecs):
         x = X0 + i * (pw + 56)
-        c.card(x, y, pw, t, b, accent=acc, h=ph, size=S, dash="7 4", **k)
+        c.card(x, y, pw, t, b, accent=acc, h=ph, size=S, **k)
         if i:
             c.arrow([(x - 56, y + 30), (x, y + 30)], "grey")
     y += ph + 16
@@ -635,12 +641,12 @@ def build():
                 14.5, "ink") + 40
 
     # ================================================================================== the checks
-    y = band(c, X0, y, "What the trial checks (ADR 20, Checks on GitHub)", status="untested",
-             extra="on GitHub; tried once here")
+    y = band(c, X0, y, "What the trial checks (ADR 20, Checks on GitHub)", status="tried",
+             extra="here and on GitHub")
     chk = rec.li("Checks on GitHub")
     y += row_cards(c, X0, y, WW, G, [
         ("Checks on GitHub (ADR 20)", chk + ["PLAN.md, Testing: " + q(PLAN_TESTING[2:])], "violet",
-         {"status": "untested", "status_extra": "on GitHub", "dash": "7 4"}),
+         {"status": "tried", "status_extra": "on GitHub, 2026.12.18"}),
         ("The `trial` job's steps (image-trial.yml, read at build)",
          [f"{i}. {s}" for i, s in enumerate(TRIAL_STEPS, 1)] + [
              "`checks.yml` has the jobs " + code_list(JOBS[0][1]) + "; `image` calls this workflow, and so do "
@@ -655,8 +661,8 @@ def build():
              "The last three run once for each bot: to move, " + code_list(("rules 0", "search 2", "stockfish 1",
                                                                              "stockfish 8"))
              + "; to mate in one, " + code_list(("rules 0", "search 1", "stockfish 8")) + ".",
-             "PLAN.md, phase 16: " + q(PLAN_TRIED) + ". " + on("B7") + " draws the bots."], "blue",
-         {"status": "tried", "status_extra": "once, on this computer", "bullets": False}),
+             "PLAN.md, phase 16: " + q(PLAN_TRIED) + "; " + q(PLAN_GITHUB) + ". " + on("B7") + " draws the bots."],
+         "blue", {"status": "tried", "status_extra": "here and on GitHub", "bullets": False}),
         (f"`backend/tests/test_start.py`: {len(START_TESTS)} tests (names read at build)",
          [code_list(START_TESTS), "They need no Docker: they test the address and port, the warning, the allowed "
           "callers, Ollama's address and Stockfish's places. The diagram did not read what they assert."], "green",
