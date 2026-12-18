@@ -49,7 +49,8 @@ def build(sources: Path = SOURCES, target: Path = BUNDLE, tested: bool = True) -
     folder, name = sources.parent, sources.name
     if tested:
         _run(folder, opa, "check", "--strict", name)
-        _run(folder, opa, "test", name)
+        # The bot's policy finds every legal move, which takes seconds in OPA's interpreter.
+        _run(folder, opa, "test", "--timeout", "120s", name)
     target.parent.mkdir(parents=True, exist_ok=True)
     options = [
         "--target",
