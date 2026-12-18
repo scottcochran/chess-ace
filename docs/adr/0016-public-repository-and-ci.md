@@ -61,7 +61,7 @@ The admin bypass on 01 and 02 lets the custodian go on merging on their own comp
 
 ### First release
 
-The first release, `diagrams-v0.1.0`, was cut on 2026-12-17, and the [Pages site](https://scottcochran.github.io/chess-ace/) serves it.
+The first release, `diagrams-v0.1.0`, was cut on 2026-12-17. The [Pages site](https://scottcochran.github.io/chess-ace/) serves the latest release.
 
 ### Still left
 

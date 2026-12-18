@@ -144,8 +144,8 @@ RULESET_OTHER_FILES = ("README.md",)
 REQUIRED_CHECKS = ("backend", "frontend", "regenerate")     # ruleset 03's contexts; the jobs of the two workflows
 CODEOWNERS = (("*", "@scottcochran"),)                      # its lines that are not comments, split on spaces
 PHASE12 = (6, 0)                                            # PLAN.md, phase 12: ticked and unticked boxes
-ADR16_RELEASED = ("The first release, `diagrams-v0.1.0`, was cut on 2026-12-17, and the "
-                  "[Pages site](https://scottcochran.github.io/chess-ace/) serves it.")
+ADR16_RELEASED = ("The first release, `diagrams-v0.1.0`, was cut on 2026-12-17. The "
+                  "[Pages site](https://scottcochran.github.io/chess-ace/) serves the latest release.")
 ADR16_FIRST_RUN = "On the first run all 801 tests passed with none skipped."
 DIAGRAMS_README_RELEASE = "**Released 2026.12.17:** `diagrams-v0.1.0`, at commit `2661a12`, release run 50200178781"
 README_GITHUB = ("GitHub runs the same checks on every push to `main` and every pull request "

@@ -59,8 +59,8 @@ STATUS_ADRS = "All sixteen ADRs are accepted."      # checked against the status
 ADRS = 16
 # What the records say of the first release (phase 12's unticked box), each a sentence of the file named.
 # What the records say of the first release and of the first run on GitHub, each a sentence of the file named.
-ADR16_RELEASED = ("The first release, `diagrams-v0.1.0`, was cut on 2026-12-17, and the "
-                  "[Pages site](https://scottcochran.github.io/chess-ace/) serves it.")
+ADR16_RELEASED = ("The first release, `diagrams-v0.1.0`, was cut on 2026-12-17. The "
+                  "[Pages site](https://scottcochran.github.io/chess-ace/) serves the latest release.")
 ADR16_FIRST_RUN = "On the first run all 801 tests passed with none skipped."
 DIAGRAMS_README_RELEASE = "**Released 2026.12.17:** `diagrams-v0.1.0`, at commit `2661a12`, release run 50200178781"
 ADR16_NOT_BLOCKED = "Nothing blocks it while ruleset 03 is disabled."
