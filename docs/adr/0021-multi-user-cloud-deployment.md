@@ -139,7 +139,8 @@ And how it is kept:
 - **The alarm's topic is not encrypted with its own key.** Its messages say only that the alarm changed state.
 - **The budget counts only once the project's tag is turned on in Billing,** by hand.
 - **Records amended:** ADR 1 (who may call), ADR 4 (keys for each user, providers by mode), ADR 5 (the mode in every check before a call), ADR 6 (the clear button), ADR 16 (a fourth job in the checks), ADR 17 and ADR 18 (the level, the user's hash and the stream on a hosted copy), ADR 19 (the bot's Stockfish as a pool) and ADR 20 (the commit in the image, and the trial as a hosted copy).
-- **Not yet done:** applying the description; signing in through Cognito in a real browser; a run of Trivy, which this computer would not run; checking that the **Open in ACE** bookmark ([ADR 13](0013-open-in-ace.md)) made on the hosted page opens the hosted page.
+- **Not yet done:** applying the description; signing in through Cognito in a real browser; checking that the **Open in ACE** bookmark ([ADR 13](0013-open-in-ace.md)) made on the hosted page opens the hosted page.
+- **Done since:** Trivy first ran on GitHub on 2026-12-18 and found no HIGH or CRITICAL mistake in the description. `app-v0.3.0`, the first image with the hosted mode, was published the same day.
 - **Tests:** two signed-in users never see each other's key, provider or model; a signed-out request is refused at every address; a token for another sign-in, client or issuer signs nobody in; the custom address, Ollama, the log stream and the clear button are refused; the limits answer 429; the pools hand out and take back engines when a request is dropped or fails.
 
 ## Alternatives

@@ -28,7 +28,7 @@ With Docker, nothing else needs installing ([ADR 20](docs/adr/0020-docker-image.
 docker compose up --build
 ```
 
-Open <http://127.0.0.1:8000>. The port is published on this computer alone. `--build` builds the image from this folder. Without it, `docker compose up` fetches the image `compose.yaml` names, `ghcr.io/scottcochran/chess-ace:0.3.0`. That version is not published yet; the latest published is 0.2.0, so use `--build` for now.
+Open <http://127.0.0.1:8000>. The port is published on this computer alone. `--build` builds the image from this folder. Without it, `docker compose up` fetches the published image, `ghcr.io/scottcochran/chess-ace:0.3.0`, and then needs only `compose.yaml` from this repository.
 
 - **Keys:** `compose.yaml` reads `.env` in this folder, if there is one. No key is in the image.
 - **The cache** is kept in a Docker volume, `ace-data`. `docker compose down -v` deletes it.

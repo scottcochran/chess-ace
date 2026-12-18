@@ -129,8 +129,12 @@ A21_JOB = ("**GitHub checks the description** on every push, in a fourth job, `d
 A21_NOT_RUN = ("Nothing has been applied to an AWS account, and no real person has signed in through Cognito.")
 PHASE17_BOXES = ("- [x] `deploy/`: the server, sign-in, name, log, alarm and budget in OpenTofu, with the state "
                  "encrypted; formatted and valid",
-                 "- [ ] The `deploy` job passes on GitHub. Trivy has never been run on the description",
-                 "- [ ] Apply the description to an AWS account, and sign in through Cognito in a real browser")
+                 "- [x] The `deploy` job passes on GitHub: it passed on its first run, on 2026.12.18, and Trivy found no "
+                 "HIGH or CRITICAL mistake in the description",
+                 "- [ ] Apply the description to an AWS account, and sign in through Cognito in a real browser",
+                 "- [x] Publish `app-v0.3.0`, the first image with the hosted mode: published on 2026.12.18 for both "
+                 "processor kinds, its provenance verified, and the published image pulled and tried here on "
+                 "`linux/arm64`, as the local app and as a hosted copy that lets nobody in")
 GAMES_FILES = ("__init__.py", "lichess.py", "models.py", "pgn.py", "position.py")
 
 README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a "
@@ -694,7 +698,9 @@ def build():
         ("The Docker image, built and tried on one computer (PLAN.md, phase 16)", "tried", ""),
         ("The `image` job on GitHub; the image published as `app-v0.2.0` (PLAN.md, phase 16)", "tried", ""),
         ("The hosted mode and `deploy/` (PLAN.md, phase 17)", "built", ""),
-        ("`deploy/` applied to an AWS account; the `deploy` job on GitHub (PLAN.md, phase 17)", "untested", ""),
+        ("The `deploy` job on GitHub; the image published again as `app-v0.3.0` (PLAN.md, phase 17)", "tried",
+         "2026.12.18"),
+        ("`deploy/` applied to an AWS account (PLAN.md, phase 17)", "untested", "never applied"),
         ("Links to sources at a pinned commit (ADR 16, Still left)", "planned", ""),
     ])
     y += c.para(X0, y, WW,
@@ -877,7 +883,7 @@ def build():
                  "`image-trial.yml` is the one \"" + quote("docs/adr/0020-docker-image.md", A20_TRIAL)[:-1]
                  + "\". B8 draws both.",
                  "`checks.yml`'s fourth job, `deploy`, is ADR 21's: \"" + records.plain(A21_JOB) + "\" The plan "
-                 "leaves unticked \"" + records.plain(PHASE17_BOXES[1][6:]) + "\".",
+                 "ticks \"" + records.plain(PHASE17_BOXES[1][6:]) + "\".",
                  "`.github/dependabot.yml` is there too: \"" + quote("docs/adr/0020-docker-image.md", A20_DEPENDABOT)
                  + "\" (ADR 20, Consequences).",
                  "Their jobs, read from the files: " + "; ".join(

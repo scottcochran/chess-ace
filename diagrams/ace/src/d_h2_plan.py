@@ -39,7 +39,7 @@ PHASES = (
     (14, "The log in the browser's console", 6, 0),
     (15, "Bot opponents", 11, 0),
     (16, "Docker image", 10, 1),
-    (17, "A hosted copy for invited users", 9, 5),
+    (17, "A hosted copy for invited users", 11, 3),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
 UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 16: "AI analysis in a container not tried",
@@ -713,9 +713,9 @@ def build():
     p17 = (f"**Phase 17's {sum(1 for t, _ in b17 if not t)} unticked boxes** are “"
            + "”; “".join(records.plain(x) for t, x in b17 if not t)
            + "”. So the hosted copy is drawn **built**, **tested** for what the Testing bullet says (a pretend sign-in "
-           "provider, and no test that reaches AWS), and **untested** for real: the description was never applied, "
-           "nobody has signed in through Cognito, Trivy has not run on the description, and `app-v0.3.0`, the first "
-           "image with the hosted mode, is not published. The Status line: “" + records.plain(mo[2].group(2))
+           "provider, and no test that reaches AWS), and **untested** for real: the description was never applied "
+           "and nobody has signed in through Cognito. Two of its ticked boxes state runs: “"
+           + records.plain(b17[9][1]) + "”; “" + records.plain(b17[10][1]) + "”. The Status line: “" + records.plain(mo[2].group(2))
            + "”. Requirement 20 names phase 17. The diagram applied nothing and reached no account. B9 draws ADR 21 "
            "whole.")
     y += c.para(X0, y, WW, p17, 14.5, "muted") + 44

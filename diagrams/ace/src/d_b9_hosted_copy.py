@@ -10,8 +10,8 @@ Testing, the Status line) and README.md say.
 
 The diagram runs nothing: no `tofu`, no Trivy, no sign-in, and it reads no AWS account, no GitHub run and no
 registry. It never lists or reads `deploy/.terraform`, `terraform.tfvars` or `backend.hcl`. **Tested** here is the
-automated tests, which use a pretend sign-in provider; nothing is drawn tried, because no record says any of it ran
-for real."""
+automated tests, which use a pretend sign-in provider. **Tried** is two things PLAN.md's phase 17 ticks as run: the
+`deploy` job on GitHub, and `app-v0.3.0` published and tried. Nothing in the AWS account is drawn tried."""
 import json
 import re
 
@@ -33,7 +33,7 @@ ADR21_EXPECTED = (21, "Host a copy for invited users, described with OpenTofu", 
 ADR21_SHAPE = (
     ("Context", 5, 3, (6,)), ("Decision", 2, 0, ()), ("Hosted mode", 1, 6, (13,)), ("Sign-in", 0, 9, ()),
     ("The server", 0, 0, (11,)), ("The name", 1, 0, ()), ("What OpenTofu describes", 2, 12, ()),
-    ("A deploy", 5, 0, ()), ("Consequences", 0, 18, ()), ("Alternatives", 3, 13, ()), ("Sources", 0, 7, ()),
+    ("A deploy", 5, 0, ()), ("Consequences", 0, 19, ()), ("Alternatives", 3, 13, ()), ("Sources", 0, 7, ()),
 )
 CONTEXT_HEAD = ["What", "The local app", "With several users"]
 MODE_HEAD = ["Area", "Rule"]
@@ -46,9 +46,11 @@ SERVER_PARTS = ("Machine", "System", "Programs", "HTTPS", "Open ports", "Disk", 
 DESCRIBES = (5, 7)                    # bullets under "Everything above", and under "And how it is kept"
 ALT_GROUPS = (("How it is described", 3), ("What it runs on", 4), ("Who signs in, and keys", 6))
 NOT_RUN = "Nothing has been applied to an AWS account, and no real person has signed in through Cognito."
-NOT_DONE = ("**Not yet done:** applying the description; signing in through Cognito in a real browser; a run of Trivy, "
-            "which this computer would not run; checking that the **Open in ACE** bookmark (ADR 13) made on the hosted "
+NOT_DONE = ("**Not yet done:** applying the description; signing in through Cognito in a real browser; "
+            "checking that the **Open in ACE** bookmark (ADR 13) made on the hosted "
             "page opens the hosted page.")
+DONE_SINCE = ("**Done since:** Trivy first ran on GitHub on 2026-12-18 and found no HIGH or CRITICAL mistake in the "
+              "description. `app-v0.3.0`, the first image with the hosted mode, was published the same day.")
 
 # ---- the backend: lines of the code the pictures lean on, each once in its file unless a count is given
 HOSTED = "backend/ace/hosted/"
@@ -251,10 +253,16 @@ CHECK_LINES = ("        run: tofu fmt -check -recursive -diff deploy",
 # ---- PLAN.md and README.md
 PLAN_REQ20 = ("| 20 | Multi-user cloud deployment, described with OpenTofu | "
               "[ADR 21](docs/adr/0021-multi-user-cloud-deployment.md) | 17 |")
-PLAN_PHASE17 = (True,) * 9 + (False,) * 5
+PLAN_PHASE17 = (True,) * 11 + (False,) * 3
+# the two ticked boxes that state a run
+PLAN_RUN = (
+    "The `deploy` job passes on GitHub: it passed on its first run, on 2026.12.18, and Trivy found no HIGH or CRITICAL "
+    "mistake in the description",
+    "Publish `app-v0.3.0`, the first image with the hosted mode: published on 2026.12.18 for both processor kinds, its "
+    "provenance verified, and the published image pulled and tried here on `linux/arm64`, as the local app and as a "
+    "hosted copy that lets nobody in",
+)
 PLAN_OPEN = (
-    "The `deploy` job passes on GitHub. Trivy has never been run on the description",
-    "Publish `app-v0.3.0`, the first image with the hosted mode",
     "Apply the description to an AWS account, and sign in through Cognito in a real browser",
     "Two real people use it at once, each with their own key",
     "Check AWS's prices against the estimate in ADR 21",
@@ -400,10 +408,11 @@ def read():
     if NOT_RUN not in rec.p("Decision")[1]:
         raise records.RecordError(f"ADR 21, Decision: its second paragraph no longer says {NOT_RUN!r}")
     cons = rec.li("Consequences")
-    records.expect("ADR 21, Consequences: the bullet on what is not yet done", cons[-2], NOT_DONE)
-    if not cons[-1].startswith("**Tests:**") or not cons[-3].startswith("**Records amended:**"):
-        raise records.RecordError("ADR 21, Consequences: its last three bullets are no longer Records amended, Not "
-                                  "yet done and Tests")
+    records.expect("ADR 21, Consequences: the bullets on what is not yet done, and done since", tuple(cons[-3:-1]),
+                   (NOT_DONE, DONE_SINCE))
+    if not cons[-1].startswith("**Tests:**") or not cons[-4].startswith("**Records amended:**"):
+        raise records.RecordError("ADR 21, Consequences: its last four bullets are no longer Records amended, Not "
+                                  "yet done, Done since and Tests")
 
     # ---- the backend and the page
     lines_once("", CODE_LINES)
@@ -473,6 +482,8 @@ def read():
     items, done = phase(17, "A hosted copy for invited users")
     records.expect("PLAN.md, phase 17: its boxes", tuple(t for t, _ in items), PLAN_PHASE17)
     records.expect("PLAN.md, phase 17: its open boxes", tuple(x for t, x in items if not t), PLAN_OPEN)
+    records.expect("PLAN.md, phase 17: its two ticked boxes that state a run", tuple(x for t, x in items[9:11] if t),
+                   PLAN_RUN)
     status = [ln for ln in plan if ln.startswith("**Status:**")]
     records.expect("PLAN.md: its Status line says " + repr(PLAN_STATUS_17),
                    len(status) == 1 and PLAN_STATUS_17 in status[0], True)
@@ -556,10 +567,10 @@ def build():
                "A third way to run the same code (ADR 21). With `ACE_MODE=hosted` the backend lets in only people who "
                "have signed in, keeps a provider, a model and keys for each of them, holds each to limits, and "
                "refuses what would let one user see or spend another's. `deploy/` describes one small AWS server "
-               "for it with OpenTofu. **Built, and tested with a pretend sign-in provider. Never run**: nothing has "
-               "been applied to an AWS account, nobody has signed in through Cognito, Trivy has not run on the "
-               "description, and `app-v0.3.0`, the first image with the hosted mode, is not published. The local "
-               "app is unchanged.",
+               "for it with OpenTofu. **Built, and tested with a pretend sign-in provider. Never deployed**: nothing "
+               "has been applied to an AWS account, and nobody has signed in through Cognito. The description has "
+               "passed GitHub's check, and `app-v0.3.0`, the first image with the hosted mode, is published. The "
+               "local app is unchanged.",
                W, "ADR 21 (whole: every section, its three tables, every bullet); PLAN.md (phase 17, every box; "
                "Requirements, row 20; Testing, The hosted mode; the Status line); README.md (Host a copy for others; "
                "Settings, two rows); deploy/README.md (the paragraph “It has not been applied”). Read as a check: "
@@ -581,16 +592,19 @@ def build():
         ("`deploy/`, \"formatted and valid\" (PLAN.md, phase 17)", "built", ""),
         ("Applied to an AWS account (PLAN.md, phase 17; ADR 21)", "untested", "never applied"),
         ("A sign-in through Cognito in a real browser", "untested", ""),
-        ("The `deploy` job on GitHub, and Trivy", "untested", "never run"),
-        ("`app-v0.3.0`", "untested", "not published"),
+        ("The `deploy` job on GitHub, and Trivy (PLAN.md, phase 17)", "tried", "2026.12.18"),
+        ("`app-v0.3.0` published, and tried as a hosted copy that lets nobody in (PLAN.md, phase 17)", "tried",
+         "2026.12.18"),
         ("Two real people at once", "untested", ""),
         ("AWS's prices checked against the estimate", "planned", ""),
     ])
     y += c.para(X0, y, WW,
-                "**Accepted means decided.** **Built** is what PLAN.md ticks in phase 17: nine boxes. **Tested** is the "
-                "automated tests: " + q(records.plain(PLAN_TESTING[2:])) + " (PLAN.md, Testing). **Nothing here is "
-                "tried.** ADR 21, Decision: " + q(rec.p("Decision")[1]) + " The plan leaves five boxes open, drawn "
-                "below as not done. The diagram ran no test, no `tofu` and no scan, and read no account.", 14.5,
+                "**Accepted means decided.** **Built** is what PLAN.md ticks in phase 17: its first nine boxes. **Tested** is the "
+                "automated tests: " + q(records.plain(PLAN_TESTING[2:])) + " (PLAN.md, Testing). **Tried** is what two "
+                "more ticked boxes state: " + q(PLAN_RUN[0]) + "; " + q(PLAN_RUN[1]) + ". That try had no sign-in "
+                "provider and no AWS. ADR 21, Decision: " + q(rec.p("Decision")[1]) + " The plan leaves three boxes "
+                "open, drawn below as not done. The diagram ran no test, no `tofu` and no scan, and read no account, "
+                "run or registry.", 14.5,
                 "muted") + 12
     y += c.para(X0, y, WW, "**Decision (ADR 21):** " + rec.p("Decision")[0], 15, "ink") + 34
 
@@ -887,8 +901,8 @@ def build():
             + TOOLS[1][1] + ", each checked against a SHA-256.",
             "The findings marked as intended: " + code_list(sorted({i for _, i in TRIVY_IGNORED}))
             + f", {len(TRIVY_IGNORED)} marks.",
-            "[[amber|Never run.]] PLAN.md, phase 17, open: " + q(PLAN_OPEN[0]) + ".",
-        ], "pink", {"status": "untested", "status_extra": "never run"}),
+            "PLAN.md, phase 17, ticked: " + q(PLAN_RUN[0]) + ". ADR 21: " + q(cons[-2]),
+        ], "pink", {"status": "tried", "status_extra": "on GitHub, 2026.12.18"}),
     ]
     oh = sum(c.card(0, 0, OW, t, b, draw=False, size=S, **k) for t, b, _, k in ospecs) + 2 * 22
     spare = max(0.0, (top + 44 + oh) - (top + 44 + 40 + hn + 26 + 44 + ho + APD)) / 2
@@ -913,9 +927,9 @@ def build():
                 + "; ".join(describes[0][1]) + ".", 14, "muted") + 26
     y += row_cards(c, X0, y, WW, G, [
         ("A deploy (ADR 21): its five steps", rec.p("A deploy") + [
-            "PLAN.md, phase 17, open: " + q(PLAN_OPEN[1]) + ". " + on("B8") + " draws how a tag becomes a published "
-            "image; the one release so far is `app-v0.2.0`."], "grey", {"bullets": False, "status": "untested",
-                                                                       "status_extra": "never done"}),
+            "Step 1 is done for 0.3.0. PLAN.md, phase 17, ticked: " + q(PLAN_RUN[1]) + ". " + on("B8") + " draws how "
+            "a tag becomes a published image. Steps 2 to 4 have not been done."], "grey",
+         {"bullets": False, "status": "untested", "status_extra": "never applied"}),
         ("deploy/README.md, and README.md", [
             q(records.plain(DEPLOY_README)) + " (deploy/README.md)",
             q(records.plain(README_HOST)) + " (README.md, Host a copy for others)",
@@ -989,16 +1003,18 @@ def build():
     y += row_cards(c, X0, y, WW, G, [
         (f"PLAN.md, phase 17: A hosted copy for invited users ({sum(t for t, _ in items)} of {len(items)} boxes ticked)",
          [("[[blue|ticked]] " if t else "[[red|open]] ") + x for t, x in items] + [r["done"]], "amber", {"dash": "7 4"}),
-        ("Not done, as the records say", [
+        ("Not done, and done since, as the records say", [
+            cons[-3] + " (ADR 21, Consequences.)",
             cons[-2] + " (ADR 21, Consequences.)",
             "PLAN.md, the Status line: " + q(PLAN_STATUS_17),
             "PLAN.md, Requirements, row 20: \"" + PLAN_REQ20.split(" | ")[1] + "\", ADR 21, phase 17.",
-            "So nothing on this diagram is drawn **tried**. What is **tested** is the backend's hosted mode, with a "
-            "pretend sign-in provider and a fake model; `deploy/` has no test, and the plan says it is \"formatted "
-            "and valid\", which the diagram did not check.",
+            "So what is drawn **tried** is the `deploy` job and the published image, and nothing in the AWS account. "
+            "What is **tested** is the backend's hosted mode, with a pretend sign-in provider and a fake model. "
+            "`deploy/` has no test of its own: the plan says it is \"formatted and valid\" and that GitHub's job "
+            "passed, neither of which the diagram checked.",
         ], "red", {"status": "untested"}),
         ("Records amended (ADR 21, Consequences), and where each is drawn", [
-            cons[-3],
+            cons[-4],
             "ADR 1 and ADR 6: " + on("B1") + ". ADR 4: " + on("B5") + ". ADR 5: " + on("B4") + ". ADR 16: " + on("H3")
             + ". ADR 17 and ADR 18: " + on("B6") + ". ADR 19: " + on("B7") + ". ADR 20: " + on("B8") + ". Each "
             "amendment is drawn with its record.",

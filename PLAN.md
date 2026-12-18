@@ -253,8 +253,8 @@ This replaces the Lichess extension planned earlier.
 - [x] The page: a sign-in page that says what the server sees, sign-out, and a link to the source at the image's commit
 - [x] `deploy/`: the server, sign-in, name, log, alarm and budget in OpenTofu, with the state encrypted; formatted and valid
 - [x] GitHub checks the description on every push (the `deploy` job of `checks.yml`)
-- [ ] The `deploy` job passes on GitHub. Trivy has never been run on the description
-- [ ] Publish `app-v0.3.0`, the first image with the hosted mode
+- [x] The `deploy` job passes on GitHub: it passed on its first run, on 2026.12.18, and Trivy found no HIGH or CRITICAL mistake in the description
+- [x] Publish `app-v0.3.0`, the first image with the hosted mode: published on 2026.12.18 for both processor kinds, its provenance verified, and the published image pulled and tried here on `linux/arm64`, as the local app and as a hosted copy that lets nobody in
 - [ ] Apply the description to an AWS account, and sign in through Cognito in a real browser
 - [ ] Two real people use it at once, each with their own key
 - [ ] Check AWS's prices against the estimate in ADR 21
