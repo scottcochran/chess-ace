@@ -38,7 +38,7 @@ OPTIONAL_GROUP = "ref"
 # the name facts.ts gives each group, which is the checklist's step in the ACE notes (and ADR 14's "Reference")
 FRONT_NAMES = (("mpt", "Assess"), ("cca", "Calculate"), ("tps", "Evaluate"), ("ref", "Reference"))
 # backend/ace/agents/prompts/*.md that are not an agent's section
-OTHER_PROMPTS = ("bot", "chat", "common")     # bot: the opponent of ADR 19, drawn on B4
+OTHER_PROMPTS = ("bot", "chat", "common")     # bot: the opponent of ADR 19, drawn on B7
 # the only facts module whose builders mark a fact aside=True, and how many times
 ASIDE = (("reference.py", 5),)
 # PLAN.md: phase -> (title, boxes ticked); none may be unticked
@@ -276,7 +276,7 @@ def build():
 
     c = Canvas(ID, "The agents: groups, facts and optional cards",
                "Twelve agents write the panels' AI text, and a thirteenth, chat, answers questions. A fourteenth, the bot "
-               "opponent of ADR 19, chooses a move and is drawn on B4, not here. Code computes "
+               "opponent of ADR 19, chooses a move and is drawn on B7, not here. Code computes "
                "every fact an agent is given, and the model only explains them (ADR 2). The nine agents of the ACE "
                "checklist are combined into three model requests, one per group (ADR 3). Three more, **Opening, "
                "Tabiya and Endgame, are optional**: they share a fourth request, made only while one of their cards "
@@ -476,7 +476,7 @@ def build():
                 f"`{PROMPTS}/` holds one `.md` file per agent, and `bot.md`, `chat.md` and `common.md` beside them. "
                 f"`BUILDERS` in `{SERVICE}` has the nine, and `REFERENCE` the three optional ones. ADR 2's table "
                 "and PLAN.md's Architecture table name the same groups and agents. The **Model requests** column "
-                "is PLAN.md's, word for word; its table's last row, Bot opponent, is not drawn here but on B4 (ADR 19). "
+                "is PLAN.md's, word for word; its table's last row, Bot opponent, is not drawn here but on B7 (ADR 19). "
                 "ADR 2's table has no row for the three optional agents: its Decision "
                 "names them and leaves their facts to the sources ADR 14 names, drawn below.", 14, "muted") + 44
 
