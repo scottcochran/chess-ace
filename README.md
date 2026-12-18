@@ -2,6 +2,11 @@
 
 A local web app for studying chess positions with the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md): Assess, Calculate, Evaluate.
 
+**About this repo** This repo is a demo of the following:
+1. LangGraph Agents scoped by role and policy
+2. Open Policy Agent rules enforced, per agent, pre and post invocation
+3. Diagrams as a second reading and graph verification of the ADR's, policy, and code 
+
 **Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all fourteen [diagrams](diagrams/README.md), and phase 12 has published the repository, its checks and the first release of the diagrams. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. Three optional Reference panels cover openings, tabiyas and endgames. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
 
 ## Run it
