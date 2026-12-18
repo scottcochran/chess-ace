@@ -1,13 +1,17 @@
 import asyncio
+import logging
 import re
 import time
 from urllib.parse import urlsplit
 
 import httpx
 
+from ace import logs
 from ace.errors import AceError
 from ace.games.models import MAX_TEXT_CHARS, LoadedGames
 from ace.games.pgn import load_pgn
+
+log = logging.getLogger(__name__)
 
 EXPORT_URL = "https://lichess.org/game/export/{}"
 HOSTS = {"lichess.org", "www.lichess.org"}
@@ -59,16 +63,34 @@ class LichessClient:
     async def _fetch(self, identifier: str) -> dict:
         wait = self._blocked_until - time.monotonic()
         if wait > 0:
+            log.info("Lichess was not asked: it limited requests, %d s left to wait", int(wait) + 1)
             raise AceError(f"Lichess is limiting requests. Try again in {int(wait) + 1} s.", 429)
+        address = EXPORT_URL.format(identifier)
+        start = time.perf_counter()
         try:
             async with httpx.AsyncClient(transport=self._transport, timeout=15) as client:
                 response = await client.get(
-                    EXPORT_URL.format(identifier),
+                    address,
                     params={"pgnInJson": "true", "division": "false"},
                     headers={"Accept": "application/json", "User-Agent": "ace-chess-tutor"},
                 )
         except httpx.HTTPError as error:
+            log.warning(
+                "GET %s failed after %d ms: %s",
+                address,
+                logs.milliseconds(start),
+                type(error).__name__,
+            )
             raise AceError("Lichess could not be reached. Check your connection.", 502) from error
+        log.log(
+            logging.INFO if response.status_code == 200 else logging.WARNING,
+            "GET %s %d in %d ms, %d bytes",
+            address,
+            response.status_code,
+            logs.milliseconds(start),
+            len(response.content),
+        )
+        logs.trace(log, "GET %s reply: %s", address, response.text)
         if response.status_code == 404:
             raise AceError("Lichess has no game with that link.", 404)
         if response.status_code == 429:

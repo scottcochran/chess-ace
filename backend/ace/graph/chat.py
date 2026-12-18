@@ -148,6 +148,15 @@ class Chat:
         result: ChatReply = state["result"]
         if state["lookup"]:
             result.looked_up = state["lookup"].facts
+        if result.error:
+            outcome = "no answer"
+        elif result.denied:
+            outcome = "blocked by policy"
+        elif result.marks_denied:
+            outcome = "answered, drawing left out by policy"
+        else:
+            outcome = "answered"
+        log.info("chat: %s, %d engine lookups", outcome, state["lookups"])
         return result
 
     async def _facts(self, state: State) -> State:
@@ -192,10 +201,14 @@ class Chat:
         for number, call in enumerate(message.tool_calls):
             moves = call["args"].get("moves")
             if number:
+                log.info("chat: a second tool call was refused; one is allowed per question")
                 text = ONLY_ONE
             elif call["name"] != ANALYZE_LINE["function"]["name"] or not _is_line(moves):
+                log.warning("chat: the model's tool call could not be read")
                 text = UNREADABLE
             else:
+                log.info("chat: tool %s, %d moves", call["name"], len(moves))
+                log.debug("chat: looking up %s", " ".join(moves))
                 lookup = await look_up(state["board"], moves, self._engine)
                 text = "\n".join(fact.text for fact in lookup.facts)
             answers.append(ToolMessage(text, tool_call_id=call["id"] or ""))
@@ -223,7 +236,9 @@ class Chat:
     async def _after(self, state: State) -> State:
         text, drawn = read_drawing(state["messages"][-1].text)
         if not text:
+            log.warning("chat: the model's reply was empty")
             return {"result": ChatReply(error=NO_ANSWER)}
+        log.debug("chat: reply of %d characters with %d marks", len(text), len(drawn))
         facts, boards = _given(state), [state["board"]]
         if state["lookup"]:
             facts = facts + state["lookup"].facts
@@ -232,7 +247,6 @@ class Chat:
         said = "\n".join(turn.reply for turn in state["turns"] if turn.fen == here)
         decision = self._guard.after_chat(text, facts, boards, said, state["lookups"])
         if not decision.allow:
-            log.info("Policy blocked chat: %s", " ".join(decision.reasons))
             return {"result": ChatReply(denied=decision.reasons)}
         if not drawn:
             return {"result": ChatReply(reply=text)}
@@ -246,7 +260,6 @@ class Chat:
         ]
         drawing = self._guard.drawing(drawn, known)
         if not drawing.allow:
-            log.info("Policy left out a drawing: %s", " ".join(drawing.reasons))
             return {"result": ChatReply(reply=text, marks_denied=drawing.reasons)}
         marks = [Mark(orig=mark.orig, dest=mark.dest, source="tutor") for mark in drawn]
         return {"result": ChatReply(reply=text, marks=marks)}

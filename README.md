@@ -108,6 +108,23 @@ These environment variables are optional. The backend answers only this machine'
 | `ACE_SYZYGY` | A folder of Syzygy tablebase files (`.rtbw`), to look endgames up without Lichess |
 | `ACE_STOCKFISH` | Path to Stockfish, if it isn't found automatically |
 | `ACE_DATA_DIR` | Where the cache is kept. The default is `backend/data`, which is safe to delete |
+| `ACE_LOG_LEVEL` | The lowest level the backend logs to the console: `ERROR`, `WARNING`, `INFO` (the default), `DEBUG` or `TRACE` |
+
+## Read the log
+
+The backend logs to the console where it runs ([ADR 17](docs/adr/0017-console-logging.md)). At the default level, `INFO`, there is one line for each request, policy decision, model call and call to Lichess:
+
+```text
+21:35:10 INFO    72311c ace.policy.guard: policy material/pre: allow (0.4 ms)
+```
+
+The six characters after the level are the same on every line of one request. `DEBUG` adds positions, counts and timings. `TRACE` adds whole prompts, replies, policy input and results, and request bodies, so it puts your games and questions on the console:
+
+```bash
+cd backend && ACE_LOG_LEVEL=TRACE uv run ace
+```
+
+No API key is logged at any level.
 
 ## Licence
 

@@ -101,9 +101,17 @@
   "file": "B4-policies-2026.12.17.svg",
   "title": "The policies: two check points, one bundle",
   "records": [
-   "ADR-5"
+   "ADR-5",
+   "ADR-17"
   ],
   "anchors": [
+   "DEBUG",
+   "ERROR",
+   "INFO",
+   "TRACE",
+   "WARNING",
+   "adr17-levels",
+   "adr17-logged",
    "attacks.rego",
    "captures.rego",
    "chat.rego",
@@ -147,8 +155,8 @@
    "time.rego",
    "within_limits"
   ],
-  "links": 31,
-  "links_out": 34,
+  "links": 60,
+  "links_out": 39,
   "links_ext": 0
  },
  "B5": {
@@ -161,6 +169,7 @@
    "ACE_ALLOWED_HOSTS",
    "ACE_ALLOWED_ORIGINS",
    "ACE_DATA_DIR",
+   "ACE_LOG_LEVEL",
    "ACE_STOCKFISH",
    "ACE_SYZYGY",
    "adr4-presets",
@@ -170,8 +179,8 @@
    "open-questions",
    "presets"
   ],
-  "links": 0,
-  "links_out": 11,
+  "links": 2,
+  "links_out": 19,
   "links_ext": 0
  },
  "C1": {
@@ -282,7 +291,7 @@
  },
  "H1": {
   "file": "H1-adr-map-2026.12.17.svg",
-  "title": "Sixteen decisions: the ADR map",
+  "title": "Seventeen decisions: the ADR map",
   "records": [],
   "anchors": [
    "ADR-1",
@@ -293,6 +302,7 @@
    "ADR-14",
    "ADR-15",
    "ADR-16",
+   "ADR-17",
    "ADR-2",
    "ADR-3",
    "ADR-4",
@@ -304,13 +314,13 @@
    "records",
    "requirements"
   ],
-  "links": 64,
-  "links_out": 14,
+  "links": 67,
+  "links_out": 15,
   "links_ext": 0
  },
  "H2": {
   "file": "H2-plan-2026.12.17.svg",
-  "title": "The plan: twelve phases, what is built, what is untested",
+  "title": "The plan: thirteen phases, what is built, what is untested",
   "records": [],
   "anchors": [
    "boxes",
@@ -320,6 +330,7 @@
    "phase-10",
    "phase-11",
    "phase-12",
+   "phase-13",
    "phase-2",
    "phase-3",
    "phase-4",
@@ -329,8 +340,8 @@
    "phase-8",
    "phase-9"
   ],
-  "links": 12,
-  "links_out": 27,
+  "links": 13,
+  "links_out": 37,
   "links_ext": 0
  },
  "H3": {
@@ -357,7 +368,7 @@
    "testing"
   ],
   "links": 15,
-  "links_out": 57,
+  "links_out": 61,
   "links_ext": 0
  }
 }

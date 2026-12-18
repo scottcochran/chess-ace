@@ -33,8 +33,9 @@ W = 3400
 S = 14
 
 # ------------------------------------------------------------------------------------------- what the diagram expects
-ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"), (16, "Accepted"))
-ADR_COUNT = 16
+ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"), (16, "Accepted"),
+              (17, "Accepted"))
+ADR_COUNT = 17
 
 GITIGNORE = (".env", "*.key", ".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/", "node_modules/", "dist/",
              "build/", "*.tsbuildinfo", ".DS_Store", "backend/data/")
@@ -64,15 +65,16 @@ PLAN_PATHS = (
     "policies/cases", "policies/config", "policies/lib", "policies/tests",
 )
 BACKEND_TESTS = ("test_analysis.py", "test_api.py", "test_chat.py", "test_diagrams.py", "test_engine.py",
-                 "test_facts.py", "test_games.py", "test_lichess.py", "test_marks.py", "test_policy.py",
+                 "test_facts.py", "test_games.py", "test_lichess.py", "test_logs.py", "test_marks.py", "test_policy.py",
                  "test_reference.py", "test_settings.py")
+LOG_FILES = ("backend/ace/logs.py", "backend/ace/api/logged.py", "backend/tests/test_logs.py")     # ADR 17's
 FRONTEND_TESTS = 10              # *.test.ts* under frontend/src
 DOCS_NOTES = ("Assess Calculate Evaluate(ACE).md", "Lichess ACE Tutor.md", "pawn-structures.md")
 POLICY_FILES = (("agents", 13), ("cases", ("agents.json", "chat.json")), ("config", ("data.json",)),
                 ("lib", ("common.rego",)), ("tests", ("agents_test.rego",)))
 # the records (README.md, PLAN.md, the ADRs) that link or name each note
 NOTE_LINKS = (
-    ("Assess Calculate Evaluate(ACE).md", ("README.md", "PLAN.md", "docs/adr/0003-langgraph-agent-topology.md",
+    ("Assess Calculate Evaluate(ACE).md", ("PLAN.md", "docs/adr/0003-langgraph-agent-topology.md",
                                            "docs/adr/0014-optional-reference-cards.md")),
     ("Lichess ACE Tutor.md", ("docs/adr/0012-required-checklist.md",)),
     ("pawn-structures.md", ("README.md", "PLAN.md", "docs/adr/0014-optional-reference-cards.md",
@@ -111,10 +113,12 @@ README_BLOCKS = (
                          "cd frontend && npm test && npm run build")),
     ("Diagrams", "bash", ("uv run --no-project --python 3.13 python diagrams/gen-ace-family.py",)),
     ("Change a policy", "bash", ("cd backend && uv run ace-policies",)),
+    ("Read the log", "text", ("21:35:10 INFO    72311c ace.policy.guard: policy material/pre: allow (0.4 ms)",)),
+    ("Read the log", "bash", ("cd backend && ACE_LOG_LEVEL=TRACE uv run ace",)),
 )
 README_SECTIONS = ("Run it", "Add an API key", "Use the board and panels", "Develop", "Diagrams", "Change a policy",
-                   "Settings", "Licence")
-PLAN_TESTING = ("Backend", "Policies", "Diagrams", "On GitHub", "Keys", "Live check", "Browser")
+                   "Settings", "Read the log", "Licence")
+PLAN_TESTING = ("Backend", "Policies", "Diagrams", "On GitHub", "Keys", "Logging", "Live check", "Browser")
 ADR_SECTIONS = {7: ("Context", "Decision", "Consequences", "Alternatives"),
                 8: ("Context", "Decision", "Consequences", "Alternatives", "Sources"),
                 16: ("Context", "Decision", "Consequences", "Alternatives")}
@@ -391,7 +395,7 @@ def build():
     # ---- the records
     adrs = {a["n"]: a for a in records.adrs()}
     records.expect("docs/adr: the number of records", len(adrs), ADR_COUNT)
-    records.expect("docs/adr: the status of ADRs 1, 5, 7, 8, 15 and 16",
+    records.expect("docs/adr: the status of ADRs 1, 5, 7, 8, 15, 16 and 17",
                    tuple((n, adrs[n]["status"]) for n, _ in ADR_STATUS), ADR_STATUS)
     quote("README.md", README_STATUS)
     quote("README.md", README_TRIED)
@@ -663,6 +667,8 @@ def build():
                [("`backend/ace`: the app's package",
                  ["PLAN.md, Project layout names eight packages: " + code_list(children(plan, "backend/ace")) + ".",
                   "The tree has the same eight (compared below). B1 draws what runs in them.",
+                  "Beside them, `logs.py`, and `api/logged.py` in `api`: the console log of ADR 17, which B4 "
+                  "draws.",
                   "`pyproject.toml` gives it two commands: " + ", ".join(f"`{k}` (`{v}`)" for k, v in SCRIPTS_BACKEND)
                   + "."], "teal", {"status": "built"}),
                 ("`backend/tests`: the backend's tests",
@@ -717,7 +723,8 @@ def build():
               "grey", {}),
              ("The notes: three files beside `docs/adr`",
               ["ADR 15, Context counts \"three notes files\". The tree: " + code_list(DOCS_NOTES) + ".",
-               "Named or linked by (the diagram's own search): the ACE notes by README.md, PLAN.md, ADR 3 and ADR 14; "
+               "Named or linked by (the diagram's own search): the ACE notes by PLAN.md, ADR 3 and ADR 14 (README.md links "
+               "the A1 diagram on the diagrams site instead); "
                "the tutor notes by ADR 12 only; the pawn structures by README.md, PLAN.md, ADR 14 and ADR 15."], "grey", {})])
     diagrams = ("`diagrams/`", "grey",
                 "ADR 15, Layout, quoted on each card. The method is TOPAK's (ADR 15, Decision).",
@@ -829,7 +836,7 @@ def build():
     # ================================================================================================ commands
     y = band(c, X0, y, "Run, test and check each part: every command the records give")
     blocks = {(s, i): lines for i, (s, _, lines) in enumerate(README_BLOCKS)}
-    run, dev, tst, dia, pol = (README_BLOCKS[i][2] for i in (0, 2, 3, 4, 5))
+    run, dev, tst, dia, pol, trc = (README_BLOCKS[i][2] for i in (0, 2, 3, 4, 5, 7))
     dr = records.read("diagrams/README.md")
     regen_some = quote("diagrams/README.md",
                        "uv run --no-project --python 3.13 python diagrams/gen-ace-family.py B3 H1")
@@ -842,6 +849,11 @@ def build():
     quote("PLAN.md", "- **Policies:** `opa test policies/`, with allow and deny cases for all thirteen policies.")
     quote("README.md", "You need [uv](https://docs.astral.sh/uv/), Node.js, Stockfish and OPA (`brew install "
           "stockfish opa`).")
+    quote("README.md", "`TRACE` adds whole prompts, replies, policy input and results, and request bodies, so it puts "
+          "your games and questions on the console")
+    quote("README.md", "No API key is logged at any level.")
+    for rel in LOG_FILES:
+        records.read(rel)
     quote("README.md", "Open <http://127.0.0.1:8000>.")
     quote("README.md", "Run these in two terminals, then open <http://127.0.0.1:5173>. The page reloads as you edit "
           "it.")
@@ -850,7 +862,7 @@ def build():
     quote("README.md", "so `uv run pytest` fails when one is out of date")
     quote(F5, "`uv run ace-policies` checks and tests the policies, then builds the bundle. It stops if a test "
           "fails.")
-    assert len(blocks) == 6
+    assert len(blocks) == 8
     crow = [
         [f"`{run[0]}`", "First line of two to run the app. Needs uv, Node.js, Stockfish and OPA (`brew install "
          "stockfish opa`).", "README.md, Run it",
@@ -871,6 +883,10 @@ def build():
         [f"`{pol[0]}`", "\"After a change, run this and restart the backend\". It \"checks and tests the policies, "
          "then builds the bundle. It stops if a test fails.\"",
          "README.md, Change a policy; ADR 5, Packaging", "script `ace-policies` is `ace.policy.bundle:main`"],
+        [f"`{trc[0]}`", "Runs the backend with the log at its lowest level: \"`TRACE` adds whole prompts, replies, "
+         "policy input and results, and request bodies, so it puts your games and questions on the console\". "
+         "\"No API key is logged at any level.\"", "README.md, Read the log; ADR 17, drawn whole on B4",
+         "`backend/ace/logs.py` is there; the diagram does not run it"],
         ["`opa test policies/`", "The policies' own tests, \"with allow and deny cases for all thirteen policies\".",
          "PLAN.md, Testing (Policies)", f"{POLICY_FILES[0][1]} files in `policies/agents`; the diagram does not run "
          "`opa`"],
@@ -893,7 +909,8 @@ def build():
                  anchor="commands") + 14
     y += c.para(X0, y, WW,
                 f"README.md has {len(README_BLOCKS)} fenced blocks; the diagram holds all of them and draws the "
-                "five that are commands (the sixth is the one line of `.env`, `MAMMOUTH_API_KEY=your-key`). The two "
+                "six that are commands (the other two are the one line of `.env`, `MAMMOUTH_API_KEY=your-key`, and "
+                "the sample log line of Read the log). The two "
                 "TOPAK commands are shortened here at `…`; diagrams/README.md gives them whole. Quoted words are "
                 "the record's; the rest is a paraphrase.", 13.5, "muted") + 40
 
@@ -938,6 +955,7 @@ def build():
         "On GitHub": "`.github/workflows/checks.yml` (jobs " + code_list(WORKFLOWS[0][1]) + ") and `diagrams.yml` (job "
                      + code_list(WORKFLOWS[1][1]) + "). The diagram did not read a run",
         "Keys": "The diagram did not look for it",
+        "Logging": "`backend/tests/test_logs.py`",
         "Live check": "Not a file. README.md: \"" + README_TRIED + "\"",
         "Browser": f"{FRONTEND_TESTS} `*.test.ts` files under `frontend/src`, which `npm test` runs. The plan does "
                    "not say whether this line means them",
@@ -948,7 +966,7 @@ def build():
                             ("In the tree: the diagram's own look", RW - 890)],
                   [[k, records.plain(t), in_tree[k]] for k, t in testing], size=S, anchor="testing")
     hr2 += 12 + c.para(RX, top + hr2 + 12, RW,
-                       "The plan's seven lines, whole, read from the file. The right column is the diagram's own: "
+                       "The plan's eight lines, whole, read from the file. The right column is the diagram's own: "
                        "file names and counts from the tree, held as literals. PLAN.md, Testing names neither "
                        "`npm test` nor `ruff`; README.md, Develop runs both.", 13.5, "muted")
     for word in ("npm test", "ruff", "vitest"):

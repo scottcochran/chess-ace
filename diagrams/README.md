@@ -18,7 +18,7 @@ image.
 | B1 | [The system](ace/B1-system-2026.12.17.svg) | The parts of the running app, where each runs, and what moves between them; ADRs 1 and 6 in full | The package folders of `backend/ace`, `frontend/src` and `policies`, against the plan's layout |
 | B2 | [One analysis](ace/B2-one-analysis-2026.12.17.svg) | The steps from the click to the panels and the five ways out, then one chat question; ADR 3 in full | Every node and edge of the two LangGraph graphs; the one-at-a-time rule for a local model |
 | B3 | [The agents](ace/B3-agents-2026.12.17.svg) | Twelve agents in four grouped requests, the facts each receives, the three optional ones, and chat | The agent groups in the backend and the frontend, the prompt files, the facts builders, the plan's phases |
-| B4 | [The policies](ace/B4-policies-2026.12.17.svg) | ADR 5 in full: the two check points, the bundle, every policy package and its entrypoints | The Rego files, the build script's entrypoints (27), the shared library's rules, the limits, the cases |
+| B4 | [The policies](ace/B4-policies-2026.12.17.svg) | ADRs 5 and 17 in full: the two check points, the bundle, every policy package and its entrypoints; the console log, its levels and what is logged | The Rego files, the build script's entrypoints (27), the shared library's rules, the limits, the cases; the log's constants and the lines of `guard.py` that log a decision |
 | B5 | [Providers and keys](ace/B5-providers-and-keys-2026.12.17.svg) | ADR 4 in full: where a key lives, where it goes and where it never goes; the presets and which were tried | The presets in `settings.py`, the providers the policy allows, the `.gitignore` lines for keys |
 | C1 | [The page and the checklist](ace/C1-page-and-checklist-2026.12.17.svg) | ADRs 11 and 12 in full: the page as a schematic, and the required checklist as states | The browser's saved keys, the checklist's questions, the text colours and their contrast |
 | C2 | [Marks on the board](ace/C2-marks-2026.12.17.svg) | ADR 10 in full: the round trip of a mark through chat, and the policy's third decision | The `marks` decision and its limit, the backend's and the page's mark sources and colours |
@@ -26,7 +26,7 @@ image.
 | D1 | [Twelve pawn structures](ace/D1-pawn-structures-2026.12.17.svg) | `docs/pawn-structures.md` drawn whole: each structure, how it is recognised, each side's plans, every change | The document and `structures.py`: the same structures, pawns and changes on both sides |
 | D2 | [The Reference cards](ace/D2-reference-cards-2026.12.17.svg) | ADR 14 in full: each card from its source to what it shows, and every threshold | The thresholds in the code against the numbers ADR 14 states; the openings file's counts |
 | H1 | [The ADR map](ace/H1-adr-map-2026.12.17.svg) | Every decision record, its status, the records it links to, and the plan's requirement it answers | Every ADR's title, status and links; the plan's Requirements table |
-| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: twelve phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line; every ADR's status; the jobs of `checks.yml` and `diagrams.yml` |
+| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: thirteen phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line; every ADR's status; the jobs of `checks.yml` and `diagrams.yml`; the log's tests |
 | H3 | [The repository](ace/H3-repository-2026.12.17.svg) | What each folder holds, the commands, what git does not keep; ADRs 7, 8 and 16 in full | The tree's top two levels against the plan's layout; `.gitignore`; the declared dependencies; the workflows' jobs and the rulesets' files against ADR 16 |
 
 **Drawn 2026.12.17**, the first five (B1, B3, B4, D1, H1), against ADRs 1 to 15, `PLAN.md` and the code on `main`. H1
@@ -128,3 +128,13 @@ release and no longer names which.
 
 **Released 2026.12.17:** `diagrams-v0.1.2`, at commit `7ba8b3d`, release run 50205233596: a patch, with that amendment
 to H2 and H3 and the other twelve unchanged. The same checks pass, and the site now serves this tag.
+
+**Amended 2026.12.17** for [ADR 17](../docs/adr/0017-console-logging.md), console logging, and phase 13 of `PLAN.md`.
+B4 draws ADR 17 in full, with its two tables, and compares the levels, the format, the statuses and the lines of
+`guard.py` that log a policy decision with the code. H1 has the seventeenth record and requirement 16. H2 has phase
+13, the new Status line and the Testing section's Logging line. H3 has the new files, `README.md`'s Read the log
+section and its command; it also follows `README.md`'s first line, which no longer links the ACE notes. B5 has the
+`ACE_LOG_LEVEL` row and cites ADR 17 where a key never reaches the log. B1, B2 and C3 changed in what they expect:
+B2 draws the Logging line, and C3's reader of `lichess.py` now skips the module's logger. The logging is drawn built
+and tested, not tried: no record says the log was read on a real run. Every footer now says ADRs 1 to 17. The changed
+parts of B2, B4, B5, H1, H2 and H3 were looked at in both themes.

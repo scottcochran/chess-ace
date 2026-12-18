@@ -1,6 +1,5 @@
 import asyncio
 import json
-import logging
 
 import chess
 import httpx
@@ -8,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
+from ace import logs
 from ace.agents import prompts
 from ace.agents.schema import GROUPS, read_sections, reply_schema
 from ace.api.app import create_app
@@ -191,7 +191,7 @@ def test_odd_keys_are_refused_without_repeating_them(bad):
 
 
 def test_key_never_leaks(no_engine, guard, tmp_path, caplog):
-    caplog.set_level(logging.DEBUG)
+    caplog.set_level(logs.TRACE)
     path = tmp_path / "cache.sqlite"
     cache = Cache(path)
     model = FakeModel({"tps": RuntimeError("unexpected")})

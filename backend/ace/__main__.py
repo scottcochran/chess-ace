@@ -1,12 +1,19 @@
-import logging
-
 import uvicorn
+
+from ace import logs
 
 
 def main() -> None:
-    logging.basicConfig(format="%(levelname)s:     %(message)s")
-    logging.getLogger("ace").setLevel(logging.INFO)
-    uvicorn.run("ace.api.app:create_app", factory=True, host="127.0.0.1", port=8000)
+    logs.setup()
+    # The backend logs its own requests (ace.api.logged), in the format of its other lines.
+    uvicorn.run(
+        "ace.api.app:create_app",
+        factory=True,
+        host="127.0.0.1",
+        port=8000,
+        log_config=None,
+        access_log=False,
+    )
 
 
 if __name__ == "__main__":

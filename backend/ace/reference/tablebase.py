@@ -12,6 +12,7 @@ import chess.syzygy
 import httpx
 from pydantic import BaseModel, Field
 
+from ace import logs
 from ace.cache import Cache
 
 log = logging.getLogger(__name__)
@@ -135,6 +136,7 @@ class Tablebase:
         key = "tablebase|" + board.fen()
         saved = self._cache.get(key)
         if saved:
+            log.debug("Tablebase result for %s came from the cache", board.fen())
             return TableView(result=TableResult.model_validate_json(saved))
         async with self._lock:
             view = await self._fetch(board)
@@ -165,9 +167,15 @@ class Tablebase:
     async def _fetch(self, board: chess.Board) -> TableView:
         wait = self._blocked_until - time.monotonic()
         if wait > 0:
+            log.info(
+                "The Lichess tablebase was not asked: it limited lookups, %d s left to wait",
+                int(wait) + 1,
+            )
             return TableView(
                 problem=f"Lichess is limiting lookups. Try again in {int(wait) + 1} s."
             )
+        log.debug("Tablebase lookup of %s", board.fen())
+        start = time.perf_counter()
         try:
             async with httpx.AsyncClient(transport=self._transport, timeout=10) as client:
                 response = await client.get(
@@ -175,8 +183,20 @@ class Tablebase:
                     params={"fen": board.fen()},
                     headers={"Accept": "application/json", "User-Agent": "ace-chess-tutor"},
                 )
-        except httpx.HTTPError:
+        except httpx.HTTPError as error:
+            log.warning(
+                "GET %s failed after %d ms: %s", URL, logs.milliseconds(start), type(error).__name__
+            )
             return TableView(problem="The Lichess tablebase could not be reached.")
+        log.log(
+            logging.INFO if response.status_code == 200 else logging.WARNING,
+            "GET %s %d in %d ms, %d bytes",
+            URL,
+            response.status_code,
+            logs.milliseconds(start),
+            len(response.content),
+        )
+        logs.trace(log, "GET %s reply: %s", URL, response.text)
         if response.status_code == 429:
             self._blocked_until = time.monotonic() + COOLDOWN_SECONDS
             return TableView(
@@ -189,6 +209,7 @@ class Tablebase:
         except (ValueError, KeyError, TypeError):
             result = None
         if result is None:
+            log.warning("The Lichess tablebase's reply could not be read")
             return TableView(problem="The Lichess tablebase has no result for this position.")
         return TableView(result=result)
 

@@ -130,6 +130,13 @@ class Analysis:
         # Several calls at once can use up the memory of the user's own computer.
         local = is_local(connection.preset.base_url)
         config: RunnableConfig = {"max_concurrency": 1} if local else {}
+        log.debug(
+            "analysis of %s: groups %s, refresh %s, %s",
+            board.fen(),
+            ", ".join(start["groups"]),
+            refresh,
+            "one call at a time" if local else "calls in parallel",
+        )
         async for update in self._graph.astream(start, config, stream_mode="updates"):
             for change in update.values():
                 if change and change.get("results"):
@@ -182,6 +189,12 @@ class Analysis:
                     allowed.append(agent)
                 else:
                     results[agent] = PanelResult(denied=decision.reasons)
+        log.debug(
+            "analysis: asking for %s; nothing to explain for %s; denied %s",
+            ", ".join(allowed) or "none",
+            ", ".join(a for a, r in results.items() if r.idle) or "none",
+            ", ".join(a for a, r in results.items() if r.denied) or "none",
+        )
         return {"allowed": allowed, "results": results}
 
     async def _ask(self, group: str, state: State) -> dict[str, Any]:
@@ -192,7 +205,16 @@ class Analysis:
         key = _cache_key(connection, self._guard.revision, user)
         cached = None if state["refresh"] else self._cache.get(key)
         if cached:
+            log.info("analysis %s: saved result used, no model call", group)
+            log.debug("analysis %s: cache key %s", group, key)
             return {"results": RESULTS.validate_json(cached)}
+        log.debug(
+            "analysis %s: asking for %s, cache key %s%s",
+            group,
+            ", ".join(agents),
+            key,
+            " (refresh)" if state["refresh"] else "",
+        )
         schema = reply_schema({agent: [fact.id for fact in panels[agent]] for agent in agents})
         try:
             model = self._model_for(connection)
@@ -205,17 +227,20 @@ class Analysis:
         results = {}
         for agent, section in state["sections"].items():
             if section is None:
+                log.warning("analysis %s: the reply had no usable section for %s", group, agent)
                 results[agent] = PanelResult(error=UNUSABLE)
                 continue
             decision = self._guard.after(agent, state["board"], state["sheet"].panels, section)
             if decision.allow:
                 results[agent] = PanelResult(section=section)
             else:
-                log.info("Policy blocked %s: %s", agent, " ".join(decision.reasons))
                 results[agent] = PanelResult(denied=decision.reasons)
         # A denial is kept too: the same reply would only be denied again.
         if not any(result.error for result in results.values()):
             self._cache.put(state["key"], RESULTS.dump_json(results).decode())
+            log.debug("analysis %s: result saved", group)
+        else:
+            log.debug("analysis %s: result not saved, because a section was unusable", group)
         return {"results": results}
 
 

@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from dotenv import dotenv_values
 from pydantic import BaseModel, SecretStr
 
+from ace import logs
 from ace.errors import AceError
 
 log = logging.getLogger(__name__)
@@ -179,6 +180,8 @@ class Settings:
         self._env = {
             p.id: env[p.key_name] for p in PRESETS.values() if p.key_name and env.get(p.key_name)
         }
+        for key in self._env.values():
+            logs.hide(key)
         self._entered: dict[str, SecretStr] = {}
         self._custom_url = self._env_url = ""
         if env.get("ACE_CUSTOM_URL"):
@@ -209,13 +212,22 @@ class Settings:
             self._entered.pop(CUSTOM, None)
             self._custom_url = url
         if checked:
+            logs.hide(checked.get_secret_value())
             self._entered[provider] = checked
         self._provider = provider
         self._model = model
+        # Logged only now that everything was valid: a refused value could be a misplaced key.
+        log.info(
+            "Settings: provider %s, model %s%s",
+            provider,
+            model,
+            "; a key was entered" if checked else "",
+        )
 
     def remove_key(self, provider: str) -> None:
         """Forget a key that was entered on screen."""
-        self._entered.pop(self._preset(provider).id, None)
+        if self._entered.pop(self._preset(provider).id, None):
+            log.info("Settings: the key entered for %s was forgotten", provider)
 
     def connection(self) -> Connection:
         problem = self._problem()
