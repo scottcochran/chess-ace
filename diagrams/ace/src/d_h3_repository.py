@@ -98,7 +98,8 @@ GAMES_LIMITS = (("models.py", "MAX_TEXT_CHARS", "2_000_000"), ("models.py", "MAX
 GAMES_FILES = ("__init__.py", "lichess.py", "models.py", "pgn.py", "position.py")
 
 README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a "
-                 "try on Lichess.")
+                 "try on Lichess. Phase 11 has all fourteen [diagrams](diagrams/README.md), and phase 12 has published the "
+                 "repository, its checks and the first release of the diagrams.")
 README_TRIED = "Only Mammouth and Ollama have been tested with real models so far."
 # every fenced block of README.md: (section, language, lines)
 README_BLOCKS = (
@@ -127,7 +128,8 @@ ADR16_PARTS = (
     ("Settings", ["Setting", "Value"], 8, 1),
     ("Rulesets", ["Ruleset", "Rules", "Enforcement"], 5, 2),
     ("Workflows", ["Workflow", "Runs on", "Does"], 4, 5),
-    ("Still left", None, 0, 2),
+    ("First release", None, 0, 1),
+    ("Still left", None, 0, 1),
 )
 ADR16_SETTINGS = ("Visibility", "Issues, wiki, projects, discussions", "Merging", "Actions",
                   "Private vulnerability reporting", "Dependabot alerts", "Pages", "Code owner")
@@ -587,7 +589,9 @@ def build():
     ])
     y += c.para(X0, y, WW,
                 "**Accepted means decided.** What is built is as README.md's status line says: \"phases 1 to 8 and "
-                "10 of the plan are built, and phase 9 is waiting for a try on Lichess.\" The tests use a fake "
+                "10 of the plan are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all fourteen "
+                "diagrams, and phase 12 has published the repository, its checks and the first release of the "
+                "diagrams.\" The tests use a fake "
                 "model (PLAN.md, Testing), and \"" + README_TRIED + "\" (README.md, Add an API key). The folders, "
                 "files and counts below are the working tree's on the day the diagram was built: a new folder in "
                 "the top two levels, a new record or a new test file fails the build until this diagram is "
@@ -1072,18 +1076,18 @@ def build():
                                "PLAN.md, Requirements, row 15: \"A public repository with settings like TOPAK's, and "
                                "CI/CD including the diagram checks\", ADR 16, phase 12.",
                                f"PLAN.md, phase 12: all {PHASE12[0]} boxes ticked. H2 draws each."], "pink", {}),
-        ("Still left (ADR 16, Decision)", [other16["Still left"][0][2:]], "violet",
-         {"status": "planned", "dash": "6 4"}),
-        ("The first release (ADR 16, Still left, after the list)", [
-            other16["Still left"][1],
+        ("First release (ADR 16, Decision)", [
+            other16["First release"][0],
             "PLAN.md, phase 12, ticked: \"" + boxes12[5][1] + "\"; and \"" + boxes12[4][1] + "\".",
             "diagrams/README.md: \"" + DIAGRAMS_README_RELEASE.replace("*", "") + "\".",
             f"ADR 16, Consequences: \"{ADR16_FIRST_RUN}\"",
             "These are the records' statements of runs on GitHub. The diagram did not see them."], "green",
          {"status": "tried"}),
+        ("Still left (ADR 16, Decision)", [other16["Still left"][0][2:]], "violet",
+         {"status": "planned", "dash": "6 4"}),
     ])
-    records.expect("ADR 16, Still left: its bullet and its sentence",
-                   (other16["Still left"][0][:2], other16["Still left"][1]), ("- ", records.plain(ADR16_RELEASED)))
+    records.expect("ADR 16, First release and Still left: the sentence and the bullet",
+                   (other16["First release"][0], other16["Still left"][0][:2]), (records.plain(ADR16_RELEASED), "- "))
     quote(F16, ADR16_FIRST_RUN)
     quote("PLAN.md", "| 15 | A public repository with settings like TOPAK's, and CI/CD including the diagram checks | "
           "[ADR 16](docs/adr/0016-public-repository-and-ci.md) | 12 |")

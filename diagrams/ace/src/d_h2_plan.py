@@ -69,7 +69,8 @@ WORKFLOW_JOBS = ((".github/workflows/checks.yml", ("backend", "frontend")),
                  (".github/workflows/diagrams.yml", ("regenerate",)))
 PHASES_INTRO = "Each phase ends with something that works and can be tried."
 README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a "
-                 "try on Lichess.")
+                 "try on Lichess. Phase 11 has all fourteen [diagrams](diagrams/README.md), and phase 12 has published the "
+                 "repository, its checks and the first release of the diagrams.")
 README_REAL = "Only Mammouth and Ollama have been tested with real models so far."
 REQUIREMENTS = 15                      # rows of PLAN.md's Requirements table
 REQ_NOT_A_PHASE = (("7", "Done"),)     # rows whose Phase cell is not a list of phase numbers
@@ -379,8 +380,8 @@ def build():
     if README_REAL not in readme:
         raise records.RecordError(f"README.md: no longer says {README_REAL!r}")
     readme_phases = {int(x) for x in re.findall(r"\d+", README_STATUS)}
-    readme_named = set(range(1, 9)) | {10, 9}
-    records.expect("README.md, Status: the phase numbers it writes", readme_phases, {1, 8, 10, 9})
+    readme_named = set(range(1, 9)) | {10, 9, 11, 12}
+    records.expect("README.md, Status: the phase numbers it writes", readme_phases, {1, 8, 10, 9, 11, 12})
     readme_silent = sorted({p["n"] for p in phases} - readme_named)
 
     # the Requirements table: count, and the Phase column
@@ -437,9 +438,9 @@ def build():
                "counts are read from PLAN.md when the diagram is built.",
                W, "PLAN.md (every section: the opening paragraph, Status, Requirements (the # and Phase columns; the "
                "table whole is on H1), Architecture, Project layout, Phases 1 to 12, Testing, Not in the first "
-               "version, Open questions); README.md (the Status line's first sentence; Add an API key, “Only "
+               "version, Open questions); README.md (the Status line's first two sentences; Add an API key, “Only "
                "Mammouth and Ollama …”); docs/adr/0001 to 0016 (each file's Status line); docs/adr/0015 (First diagrams, the "
-               "row count); docs/adr/0016 (Workflows; Rulesets, row 03; Still left; Consequences); diagrams/README.md (the note "
+               "row count); docs/adr/0016 (Workflows; Rulesets, row 03; First release; Consequences); diagrams/README.md (the note "
                "“Released 2026.12.17”); the tree (the folders "
                "Project layout names, `policies/agents/*.rego`, `backend/tests/test_analysis.py`, "
                "`test_policy.py`, `test_diagrams.py`, `diagrams/ace/src/d_*.py`, the jobs of `.github/workflows/checks.yml` "
@@ -468,7 +469,7 @@ def build():
     y += 26
     y += c.para(X0, y, WW, "“" + records.plain(plan["intro"]) + "”", 15) + 8
     y += c.para(X0, y, WW, "“" + records.plain(plan["status"]) + "”", 15) + 14
-    c.text(X0, y + 14, "README.md, the first sentence of its Status line, and Add an API key", 13, "faint", bold=True)
+    c.text(X0, y + 14, "README.md, the first two sentences of its Status line, and Add an API key", 13, "faint", bold=True)
     y += 26
     y += c.para(X0, y, WW, "“" + records.plain(README_STATUS) + "”   …   “" + README_REAL + "”", 15) + 14
     verdict = ("[[teal|They agree.]]" if agree else "[[red|They disagree.]]")
@@ -590,7 +591,7 @@ def build():
            + (" (the diagram's own count)." if len(drawn) == len(listed_ids) else
               f" [[amber|(the diagram's own count; without one: {', '.join(i for i in listed_ids if i not in have)})]]."))
     y += c.para(X0, y, WW, p11, 14.5, "muted") + 10
-    p12 = ("**Phase 12's last box** is the first release, now ticked. ADR 16, Still left: “"
+    p12 = ("**Phase 12's last box** is the first release, now ticked. ADR 16, First release: “"
            + records.plain(ADR16_RELEASED) + "” `diagrams/README.md`: “" + DIAGRAMS_README_RELEASE.replace("*", "")
            + "”. Its three boxes on GitHub (“" + records.plain(by_n[12]["boxes"][3][1]) + "”; “"
            + records.plain(by_n[12]["boxes"][4][1]) + "”; “" + records.plain(by_n[12]["boxes"][5][1])

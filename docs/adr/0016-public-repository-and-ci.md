@@ -59,11 +59,13 @@ The admin bypass on 01 and 02 lets the custodian go on merging on their own comp
 - **Only the diagrams are released.** The app has no release: it is run from the tree. A tag is prefixed `diagrams-` so that it can't be read as a version of the app.
 - **`proof-posters.toml`** is in `diagrams/`, and tells `check-links.py` and the other proof-posters scripts where the family's parts are.
 
+### First release
+
+The first release, `diagrams-v0.1.0`, was cut on 2026-12-17, and the [Pages site](https://scottcochran.github.io/chess-ace/) serves it.
+
 ### Still left
 
 - Links from a diagram to its sources at a pinned commit. Every link still stays inside the family.
-
-The first release, `diagrams-v0.1.0`, was cut on 2026-12-17, and the [Pages site](https://scottcochran.github.io/chess-ace/) serves it.
 
 ## Consequences
 

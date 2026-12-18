@@ -58,6 +58,12 @@ published, not built, and its GitHub line as built and tried. H3 draws the relea
 tried, and only the links to pinned sources as still left. Both cite the records for the runs: no diagram reads
 GitHub. The changed parts of H2 and H3 were looked at in both themes.
 
+**Amended 2026.12.17** for three wordings corrected in the records after the release. `README.md`'s Status line now
+names phases 11 and 12, so H2 no longer says it is silent on them, and H2 and H3 hold its two sentences. ADR 16's
+sentence on the release moved to its own part, First release, and H2 and H3 cite it there; H3 draws that part
+before Still left, as the record has it. `SECURITY.md` changed in words no diagram holds. The changed parts of H2
+and H3 were looked at in both themes.
+
 Drawing surfaced stale wording in the records and a few differences in the code. What was corrected, and what is
 left, is in [`findings-2026.12.17.md`](findings-2026.12.17.md).
 

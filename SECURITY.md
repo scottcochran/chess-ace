@@ -17,5 +17,5 @@ model provider's key you give it. [ADR 4](docs/adr/0004-model-providers-and-keys
 Report it privately: on this repository's **Security** tab, choose **Report a vulnerability**. Please don't open a
 public issue or pull request for it.
 
-This is one person's project, with no release and no supported version: the fix goes to `main`. You should hear back
-within two weeks.
+This is one person's project, with no release of the app and no supported version: the fix goes to `main`. You should
+hear back within two weeks.
