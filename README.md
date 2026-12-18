@@ -7,7 +7,7 @@ A local web app for studying chess positions with the [ACE checklist](https://sc
 2. Open Policy Agent rules enforced, per agent, pre and post invocation
 3. Diagrams as a second reading and graph verification of the ADR's, policy, and code 
 
-**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all fourteen [diagrams](diagrams/README.md), and phase 12 has published the repository, its checks and the first release of the diagrams. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. Three optional Reference panels cover openings, tabiyas and endgames. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
+**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all fourteen [diagrams](diagrams/README.md), and phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 logs to the console, and phase 14 shows that log in the browser's console. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. Three optional Reference panels cover openings, tabiyas and endgames. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
 
 ## Run it
 
@@ -125,6 +125,8 @@ cd backend && ACE_LOG_LEVEL=TRACE uv run ace
 ```
 
 No API key is logged at any level.
+
+To read the same lines in the browser, turn on **Show the backend's log in the browser console** under **Settings** and open the developer console ([ADR 18](docs/adr/0018-log-in-the-browser-console.md)). Each line starts with `ace`, and the console's own level filter applies.
 
 ## Licence
 

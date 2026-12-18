@@ -39,8 +39,9 @@ PLAN_POLICIES = ("lib", "agents", "cases", "config", "tests")
 PLAN_FRONTEND = ("board", "ace-panels", "app")
 PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 "
                "has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository, "
-               "its checks and the first release of the diagrams. Phase 13 has console logging. All seventeen ADRs are "
-               "accepted. See the [README](README.md) to run the app.")
+               "its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the "
+               "log in the browser's console. All eighteen ADRs are accepted. See the [README](README.md) to run "
+               "the app.")
 PLAN_SKETCH = (
     "React page (board, move list, 9 panels and 3 optional ones, chat, files, settings)",
     "   | REST + server-sent events, 127.0.0.1 only",
@@ -184,6 +185,10 @@ def build():
     records.expect("PLAN.md, Architecture: the sketch", plan_sketch(), PLAN_SKETCH)
     plan_lines = records.read("PLAN.md").split("\n")
     records.expect("PLAN.md: its Status line", plan_lines[4], PLAN_STATUS)
+    a18 = records.read("docs/adr/0018-log-in-the-browser-console.md")
+    for said in ("**The backend offers its log as a stream,", "- **Address:** `GET /api/v1/logs`,"):
+        if said not in a18:
+            raise records.RecordError(f"ADR 18: no longer says {said!r}")
     _, open_rows = records.md_table("PLAN.md", "## Open questions")
     records.expect("PLAN.md, Open questions: the first two", tuple(r[0] for r in open_rows[:2]), PLAN_OPEN)
     if README_TRIED not in records.read("README.md"):
@@ -247,7 +252,9 @@ def build():
     # FastAPI, across the top of the backend
     f_h = c.card(cx[0], fy, BKW - 2 * PAD, "FastAPI (ADR 1)", [
         "Takes REST requests and sends server-sent events for panel updates (ADR 1). The API is versioned under "
-        "`/api/v1` and takes a FEN or PGN (ADR 9).",
+        "`/api/v1` and takes a FEN or PGN (ADR 9). \"The backend offers its log as a stream\" at "
+        "`GET /api/v1/logs`, which the page prints in the browser's console when a setting is on (ADR 18; C1 "
+        "draws it).",
         "Rejects requests whose `Host` or `Origin` header is not on its allowed list (ADR 1). The lists are "
         "`ACE_ALLOWED_HOSTS` and `ACE_ALLOWED_ORIGINS`; by default the backend answers only this machine's own "
         "page (README, Settings).",

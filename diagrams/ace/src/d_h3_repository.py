@@ -34,8 +34,8 @@ S = 14
 
 # ------------------------------------------------------------------------------------------- what the diagram expects
 ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"), (16, "Accepted"),
-              (17, "Accepted"))
-ADR_COUNT = 17
+              (17, "Accepted"), (18, "Accepted"))
+ADR_COUNT = 18
 
 GITIGNORE = (".env", "*.key", ".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/", "node_modules/", "dist/",
              "build/", "*.tsbuildinfo", ".DS_Store", "backend/data/")
@@ -67,8 +67,9 @@ PLAN_PATHS = (
 BACKEND_TESTS = ("test_analysis.py", "test_api.py", "test_chat.py", "test_diagrams.py", "test_engine.py",
                  "test_facts.py", "test_games.py", "test_lichess.py", "test_logs.py", "test_marks.py", "test_policy.py",
                  "test_reference.py", "test_settings.py")
-LOG_FILES = ("backend/ace/logs.py", "backend/ace/api/logged.py", "backend/tests/test_logs.py")     # ADR 17's
-FRONTEND_TESTS = 10              # *.test.ts* under frontend/src
+LOG_FILES = ("backend/ace/logs.py", "backend/ace/api/logged.py", "backend/tests/test_logs.py",     # ADR 17's
+             "frontend/src/app/backendLog.ts", "frontend/src/app/backendLog.test.ts")              # ADR 18's
+FRONTEND_TESTS = 11              # *.test.ts* under frontend/src
 DOCS_NOTES = ("Assess Calculate Evaluate(ACE).md", "Lichess ACE Tutor.md", "pawn-structures.md")
 POLICY_FILES = (("agents", 13), ("cases", ("agents.json", "chat.json")), ("config", ("data.json",)),
                 ("lib", ("common.rego",)), ("tests", ("agents_test.rego",)))
@@ -689,6 +690,9 @@ def build():
                    + ". The tree has the same three.",
                    f"{FRONTEND_TESTS} test files named `*.test.ts` are under it; `npm test` runs them (README.md, "
                    "Develop).",
+                   "In `app`, `backendLog.ts` and its test: the backend's log in the browser's console (ADR 18; "
+                   "README.md, Read the log: \"turn on **Show the backend's log in the browser console** under "
+                   "**Settings**\"), which C1 draws.",
                    "C1 and C2 draw the page."], "brown", {"status": "built"}),
                  ("`frontend/node_modules`: installed packages",
                   ["No record names it. `.gitignore` has `node_modules/`, and README.md, Run it runs `npm install`.",
@@ -852,6 +856,8 @@ def build():
     quote("README.md", "`TRACE` adds whole prompts, replies, policy input and results, and request bodies, so it puts "
           "your games and questions on the console")
     quote("README.md", "No API key is logged at any level.")
+    quote("README.md", "To read the same lines in the browser, turn on **Show the backend's log in the browser "
+          "console** under **Settings** and open the developer console")
     for rel in LOG_FILES:
         records.read(rel)
     quote("README.md", "Open <http://127.0.0.1:8000>.")

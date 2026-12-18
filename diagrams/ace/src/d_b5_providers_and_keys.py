@@ -184,6 +184,7 @@ P_REQ2 = "| 2 | API key and model provider support |"
 P_REQ3 = "| 3 | Free model API by default. **Changed:** Mammouth is the default, and Groq is the free option |"
 P_FAKE = "with a fake model, so tests cost nothing"
 A17_KEYS = "No key is logged at any level."                 # ADR 17, Keys
+A18_KEYS = "The stream carries the records the terminal prints."     # ADR 18, Keys and callers
 LOG_LEVEL_READ = '    level, complaint = level_from(name if name is not None else os.environ.get("ACE_LOG_LEVEL"))'
 URL_IGNORED = '                log.warning("ACE_CUSTOM_URL was ignored. %s", error.message)'
 
@@ -445,7 +446,8 @@ def q(s):
 def build():
     adr = next(a for a in records.adrs() if a["n"] == 4)
     a17 = next(a for a in records.adrs() if a["n"] == 17)
-    for rel, sentence in ((a17["file"], A17_KEYS), ("backend/ace/logs.py", LOG_LEVEL_READ)):
+    for rel, sentence in ((a17["file"], A17_KEYS), ("backend/ace/logs.py", LOG_LEVEL_READ),
+                          ("docs/adr/0018-log-in-the-browser-console.md", A18_KEYS)):
         if sentence not in records.read(rel):
             raise records.RecordError(f"{rel}: no longer says {sentence!r}")
     if "ACE_LOG_LEVEL" in records.read(SETTINGS_PY):
@@ -663,7 +665,8 @@ def build():
                    "PLAN.md, Testing: a key never appears in \"API responses\""], "accent": "red"},
         {"cells": ["⑥", "The backend → its log", "Never the key.",
                    "ADR 4, Keys: the same sentence. PLAN.md, Testing: never \"in logs\". ADR 17 (" + a17["status"].lower()
-                   + "), Keys: " + q(A17_KEYS) + " B4 draws its four rules."], "accent": "red"},
+                   + "), Keys: " + q(A17_KEYS) + " B4 draws its four rules. The page may show this log in the "
+                   "browser's console (ADR 18, Keys and callers): " + q(A18_KEYS) + " C1 draws it."], "accent": "red"},
         {"cells": ["⑦", "The backend → the cache", "Never the key.",
                    "ADR 4, Keys: the same sentence. PLAN.md, Testing: never in \"the cache\". ADR 6, Consequences: "
                    "\"The cache contains positions and commentary, never keys.\""], "accent": "red"},

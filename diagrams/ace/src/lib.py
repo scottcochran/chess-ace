@@ -37,7 +37,7 @@ FAMILY = "ACE"
 DATE = "2026.12.17"
 # The family's cut. A diagram amended later says so in its footer (Canvas note=); one drawn new later states what it
 # was drawn against (Canvas state=). Unamended diagrams regenerate byte for byte.
-STATE = "State of record: ADRs 1 to 17, PLAN.md and the code on main, 2026.12.17"
+STATE = "State of record: ADRs 1 to 18, PLAN.md and the code on main, 2026.12.17"
 
 TOP = "top"
 HALO_PAD = 7
