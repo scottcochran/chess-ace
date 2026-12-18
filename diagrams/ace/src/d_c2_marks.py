@@ -430,6 +430,7 @@ def build():
                "frontend/src/ace-panels/Chat.tsx, frontend/src/app/App.tsx")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
+    c.note = "amended 2026.12.18"
     y = c.y
 
     # ---- status strip
@@ -439,7 +440,7 @@ def build():
         ("Chat that sees and draws, with a policy check (PLAN.md, phase 7)", "built", ""),
         ("The `marks` decision's allow and deny cases (PLAN.md, Testing)", "tested", ""),
         ("The drawing rules in the chat prompt (ADR 10, Trial result)", "tried", "Mammouth and Ollama"),
-        ("Groq and the other four providers (PLAN.md, Open questions)", "untested", ""),
+        ("The drawing rules on any other provider (ADR 10, Trial result)", "untested", ""),
         ("Saving marks with a game (ADR 10, Consequences)", ("Not part of this decision", "grey", "2 3"), ""),
     ])
     y += c.para(X0, y, WW,

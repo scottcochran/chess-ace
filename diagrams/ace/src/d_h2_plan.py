@@ -21,7 +21,7 @@ W = 4160
 S = 14
 
 # ------------------------------------------------------------------------------------------------ expectations
-# (number, title, ticked boxes, unticked boxes) of every phase, as PLAN.md says on 2026.12.17
+# (number, title, ticked boxes, unticked boxes) of every phase, as PLAN.md says on 2026.12.18
 PHASES = (
     (1, "Board and files", 4, 0),
     (2, "Facts", 4, 0),
@@ -37,16 +37,16 @@ PHASES = (
     (12, "Public repository and CI", 6, 0),
     (13, "Console logging", 6, 0),
     (14, "The log in the browser's console", 6, 0),
-    (15, "Bot opponents", 10, 1),
+    (15, "Bot opponents", 11, 0),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
-UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 15: "Model opponent not tried"}
+UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled"}
 # The pill of a phase whose boxes are all ticked and which the Status line does not call built: the Status line's
 # own words for it (the diagram's wording) and an accent: phase 12 in that of *tried*, since the records state runs on
 # GitHub; phase 13 in that of the backend, since no record states a real run; phase 14 in that of *tried*, since its
-# last box states a try in a real browser.
+# last box states a try in a real browser; phase 15 in that of *tried*, since its last two boxes state games played.
 PUBLISHED_PILL = {12: ("Published and released", "green"), 13: ("Has console logging", "teal"),
-                  14: ("Shows the log in the browser", "green")}
+                  14: ("Shows the log in the browser", "green"), 15: ("Four opponents tried", "green")}
 # A line of a phase that is neither a box nor its "Done when".
 PHASE_NOTES = {9: "This replaces the Lichess extension planned earlier."}
 SECTIONS = ("Requirements", "Architecture", "Project layout", "Phases", "Testing", "Not in the first version",
@@ -54,18 +54,17 @@ SECTIONS = ("Requirements", "Architecture", "Project layout", "Phases", "Testing
 STATUS_LINE = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 "
                "has all sixteen diagrams, with some findings still to settle. Phase 12 has published the repository, "
                "its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the "
-               "log in the browser's console. Phase 15 adds four bot opponents; the AI model as an opponent is tested "
-               "with a fake model only. All nineteen ADRs are accepted. See the [README](README.md) to run the app.")
+               "log in the browser's console. Phase 15 adds four bot opponents, each tried in a real "
+               "game. All nineteen ADRs are accepted. See the [README](README.md) to run the app.")
 # What the Status line says of the phases, sentence by sentence (each must be in STATUS_LINE).
 STATUS_BUILT = re.compile(r"phases (\d+) to (\d+) and (\d+) are built\.")
 STATUS_ALSO_BUILT = re.compile(r"Phase (\d+) is built but not yet tried on Lichess\.")
-STATUS_OTHER = (re.compile(r"Phase (\d+) (has all sixteen diagrams, with some findings still to settle)\."),
-                re.compile(r"Phase (\d+) (adds four bot opponents; the AI model as an opponent is tested with a fake "
-                           r"model only)\."))
+STATUS_OTHER = (re.compile(r"Phase (\d+) (has all sixteen diagrams, with some findings still to settle)\."),)
 STATUS_PUBLISHED = (re.compile(r"Phase (\d+) (has published the repository, its checks and the first release of the "
                                r"diagrams)\."),
                     re.compile(r"Phase (\d+) (has console logging), and "),
-                    re.compile(r", and phase (\d+) (shows the log in the browser's console)\."))
+                    re.compile(r", and phase (\d+) (shows the log in the browser's console)\."),
+                    re.compile(r"Phase (\d+) (adds four bot opponents, each tried in a real game)\."))
 STATUS_ADRS = "All nineteen ADRs are accepted."     # checked against each record's own status
 ADR_STATUSES = ("Accepted",) * 19
 LOG_TESTS = 27                         # test functions in backend/tests/test_logs.py
@@ -84,10 +83,10 @@ README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are bu
                  "try on Lichess. Phase 11 has all sixteen [diagrams](diagrams/README.md), and phase 12 has published the "
                  "repository, its checks and the first release of the diagrams. Phase 13 logs to the console, and "
                  "phase 14 shows that log in the browser's console. Phase 15 adds bot opponents.")
-README_REAL = "Only Mammouth and Ollama have been tested with real models so far."
+README_REAL = "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far."
 REQUIREMENTS = 18                      # rows of PLAN.md's Requirements table
 REQ_NOT_A_PHASE = (("7", "Done"),)     # rows whose Phase cell is not a list of phase numbers
-OPEN_QUESTIONS = 5                     # rows of PLAN.md's Open questions table
+OPEN_QUESTIONS = 3                     # rows of PLAN.md's Open questions table
 NOT_IN_FIRST = 3                       # bullets of "Not in the first version"
 GROUP_ROWS = 6                         # rows of the Architecture section's table
 MISSING_FOLDERS = ()                   # folders the Project layout names that the tree does not have
@@ -115,7 +114,7 @@ TESTING = (
      "**Tested**: one automated test, with a fake model."),
     ("Logging", ("tested",),
      "**Tested**: automated tests, with a fake model."),
-    ("Live check", (("Mammouth: tried", "green", None), ("Groq: untested", "amber", "4 3")),
+    ("Live check", (("Mammouth: tried", "green", None), ("Groq: tried", "green", None)),
      "A run with real models, so **tried** or **untested**, never tested."),
     ("Browser", (("No record of a run", "grey", "2 3"),),
      "The plan does not say how this is checked, or that it was."),
@@ -492,6 +491,7 @@ def build():
                "(only as what phase 11's unticked box points at)")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
+    c.note = "amended 2026.12.18"
     y = c.y
 
     # ---- status strip
@@ -508,10 +508,9 @@ def build():
         *[(f"Phase {n}", (*PUBLISHED_PILL[n], None), "") for n in sorted(said_published)],
         ("Boxes", (f"{ticked} of {boxes} ticked", "teal", None), ""),
         ("Automated tests", "tested", "a fake model"),
-        ("Rules bot, search bot, Stockfish at a level (phase 15)", "tried", ""),
-        ("The AI model as an opponent (phase 15)", "untested", ""),
-        ("Mammouth, Ollama", "tried", ""),
-        ("Groq, OpenRouter, Gemini, OpenAI, Anthropic", "untested", ""),
+        ("The four bot opponents (phase 15)", "tried", ""),
+        ("Mammouth, Ollama, Groq, Anthropic", "tried", ""),
+        ("OpenRouter, Gemini, OpenAI", "untested", ""),
         ("Open questions", "open", str(len(questions))),
     ])
     c.text(X0, y + 14, "PLAN.md, its opening and its Status line, whole", 13, "faint", bold=True)
@@ -661,10 +660,11 @@ def build():
            "The diagram ran no browser. B6 draws ADR 18 whole.")
     y += c.para(X0, y, WW, p14, 14.5, "muted") + 10
     b15 = by_n[15]["boxes"]
-    p15 = ("**Phase 15's unticked box** is “" + records.plain(b15[-1][1]) + "”. The Status line says the same: “"
-           + mo[1].group(2) + "”; so the AI model as an opponent is drawn **untested**: built, tested with a fake "
-           "model, never run for real. Its box before that, ticked, is “" + records.plain(b15[-2][1]) + "”: a run for "
-           "real, so those three opponents are drawn **tried**, for what the box says and no more. “"
+    p15 = ("**Phase 15's last two boxes** are “" + records.plain(b15[-2][1]) + "” and “"
+           + records.plain(b15[-1][1]) + "”, both ticked. Each is a run for real, so the four opponents are drawn "
+           "**tried**, for what the boxes say and no more: they do not name the models, the levels or how the games "
+           "went. The Status line says the same: “" + mp[-1].group(2) + "”. The tries are the plan's record; the "
+           "diagram ran no game. “"
            + records.plain(b15[2][1]) + "” and “" + records.plain(b15[3][1]) + "” are tests and a measurement the "
            "plan states; the diagram ran neither. B7 draws ADR 19 whole.")
     y += c.para(X0, y, WW, p15, 14.5, "muted") + 44
@@ -709,12 +709,12 @@ def build():
         "Keys": ["**Checked when this is built:** `test_key_never_leaks` exists in "
                  "`backend/tests/test_analysis.py`. The diagram did not read what it asserts."],
         "Live check": [
-            "[[amber|The diagram's own observation: the plan says elsewhere that the Groq half did not happen.]] "
+            "**Groq: tried**, for what the records say. "
             f"Open questions: “{records.plain(questions[0][0])}”. README.md: “{README_REAL}”",
             "**Mammouth: tried.** Phase 3's ticked box, “"
             + records.plain(phases[2]["boxes"][0][1]) + "”, and phase 10's, “"
             + records.plain(phases[9]["boxes"][-1][1]) + "”. No line says the full run this bullet lists (load a "
-            "PGN, analyze, ask a question, export) was made in one go.",
+            "PGN, analyze, ask a question, export) was made in one go, on Mammouth or on Groq.",
             "**Ollama** was also run for real (README.md), and phase 6 is done when “"
             + records.plain(phases[5]["done"][0]) + "” This bullet does not name it."],
         "Browser": ["No box, and no other line of the plan or the README, says these four were looked at in a "
@@ -724,7 +724,7 @@ def build():
     }
     tspecs = []
     for (label, text), (_, pills, why) in zip(plan["tests"], TESTING):
-        acc = ("teal" if pills in (("tested",), ("built", "tried")) else "amber" if label == "Live check" else "grey")
+        acc = ("teal" if pills in (("tested",), ("built", "tried")) else "green" if label == "Live check" else "grey")
         tspecs.append((label, pills, [f"“{records.plain(text)}”", why] + notes[label], acc))
     TGAP = 26
     tcw = (WW - (len(tspecs) - 1) * TGAP) / len(tspecs)
@@ -749,9 +749,9 @@ def build():
     qcols = [("Question", RW - 420), ("Settle by", 420, {"bold": True})]
     yr = y0 + c.table(RX, y0, qcols, [[records.plain(q), records.plain(s)] for q, s in questions], size=14.5,
                       accent="red", anchor="open-questions") + 14
-    yr += c.para(RX, yr, RW, "**The diagram's own grouping.** Rows 1 to 3 wait for keys: they are why Groq and the "
-                 "other four providers are drawn **untested**. Row 4 stands before phase 9's unticked box, the try "
-                 "on Lichess.", 14, "muted")
+    yr += c.para(RX, yr, RW, "**The diagram's own grouping.** Rows 1 and 2 wait for keys: row 1 is why OpenRouter, "
+                 "Gemini and OpenAI are drawn **untested**, and Groq and Anthropic **tried**. Row 3 stands before "
+                 "phase 9's unticked box, the try on Lichess.", 14, "muted")
     y = max(yl, yr) + 44
 
     # ---- band 5: architecture and layout, as the plan states them

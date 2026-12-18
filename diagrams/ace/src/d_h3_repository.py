@@ -110,7 +110,7 @@ GAMES_FILES = ("__init__.py", "lichess.py", "models.py", "pgn.py", "position.py"
 README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a "
                  "try on Lichess. Phase 11 has all sixteen [diagrams](diagrams/README.md), and phase 12 has published the "
                  "repository, its checks and the first release of the diagrams.")
-README_TRIED = "Only Mammouth and Ollama have been tested with real models so far."
+README_TRIED = "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far."
 # every fenced block of README.md: (section, language, lines)
 README_BLOCKS = (
     ("Run it", "bash", ("cd frontend && npm install && npm run build",
@@ -589,6 +589,7 @@ def build():
                "`backend/ace/games` (one line and three limits)")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
+    c.note = "amended 2026.12.18"
     y = c.y
 
     # ---- status strip
@@ -596,7 +597,7 @@ def build():
         ("Phases 1 to 8 and 10 (README.md, Status)", "built", ""),
         ("Phase 9, on Lichess (README.md, Status)", "untested", ""),
         (f"{len(BACKEND_TESTS)} backend test files, with a fake model (PLAN.md, Testing)", "tested", ""),
-        ("Mammouth and Ollama only (README.md, Add an API key)", "tried", ""),
+        ("Mammouth, Ollama, Groq and Anthropic only (README.md, Add an API key)", "tried", ""),
         ("The workflows and rulesets, as files (PLAN.md, phase 12)", "built", ""),
         ("The checks on main and the first release (PLAN.md, phase 12; diagrams/README.md)", "tried", ""),
         ("Links to sources at a pinned commit (ADR 16, Still left)", "planned", ""),

@@ -8,7 +8,7 @@ Reads at build time, and fails the build when one moves:
   - the tables of ADR 2, ADR 4, ADR 5 (Checks), ADR 6, ADR 14 (the two tablebase sources) and PLAN.md's Architecture
     table: their header rows and row counts (TABLES); the cells are drawn as read
   - PLAN.md: its Status line (PLAN_STATUS), the Architecture sketch (PLAN_SKETCH), the folders its Project layout
-    names (PLAN_BACKEND, PLAN_FRONTEND, PLAN_POLICIES) and the first two Open questions (PLAN_OPEN)
+    names (PLAN_BACKEND, PLAN_FRONTEND, PLAN_POLICIES) and the first Open question (PLAN_OPEN)
   - README.md: the sentence on which providers were run with real models (README_TRIED)
   - the working tree: the folders of backend/ace, frontend/src and policies (BACKEND_PACKAGES, FRONTEND_FOLDERS,
     POLICY_FOLDERS)
@@ -40,8 +40,8 @@ PLAN_FRONTEND = ("board", "ace-panels", "app")
 PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 "
                "has all sixteen diagrams, with some findings still to settle. Phase 12 has published the repository, "
                "its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the "
-               "log in the browser's console. Phase 15 adds four bot opponents; the AI model as an opponent is tested "
-               "with a fake model only. All nineteen ADRs are accepted. See the [README](README.md) to run the app.")
+               "log in the browser's console. Phase 15 adds four bot opponents, each tried in a real "
+               "game. All nineteen ADRs are accepted. See the [README](README.md) to run the app.")
 # ADR 19 (drawn whole on B7): the sentences quoted here, each in the record word for word
 A5_COUNT = ("There are fourteen: the nine checklist agents, the three optional reference agents of ADR 14, chat, and "
             "the bot opponent of ADR 19.")
@@ -61,10 +61,10 @@ PLAN_SKETCH = (
     "   '- SQLite cache",
 )
 PLAN_OPEN = (
-    "Does Groq work as well? It has been tested only with a pretend reply, for lack of a key",
-    "Do OpenRouter, Gemini, OpenAI and Anthropic work? They have been tested only with pretend replies",
+    "Do OpenRouter, Gemini and OpenAI work? They have been tested only with pretend replies. Groq, Anthropic and "
+    "several Mammouth models were tried on 2026.12.18, and analysis, chat and the bot opponent worked with each",
 )
-README_TRIED = "Only Mammouth and Ollama have been tested with real models so far."
+README_TRIED = "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far."
 # (file, the line the table follows, its header row, its number of rows)
 TABLES = {
     "adr2": ("docs/adr/0002-engine-grounded-facts.md", "## Decision", ["Group", "Agent", "Facts"], 9),
@@ -205,7 +205,7 @@ def build():
         if said not in a18:
             raise records.RecordError(f"ADR 18: no longer says {said!r}")
     _, open_rows = records.md_table("PLAN.md", "## Open questions")
-    records.expect("PLAN.md, Open questions: the first two", tuple(r[0] for r in open_rows[:2]), PLAN_OPEN)
+    records.expect("PLAN.md, Open questions: the first", tuple(r[0] for r in open_rows[:1]), PLAN_OPEN)
     if README_TRIED not in records.read("README.md"):
         raise records.RecordError(f"README.md: no longer says {README_TRIED!r}")
     t_adr2, t_adr4, t_adr5, t_adr6, t_plan = (table(k) for k in ("adr2", "adr4", "adr5", "adr6", "plan"))
@@ -233,15 +233,15 @@ def build():
                "working tree")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
+    c.note = "amended 2026.12.18"
     y = c.y
 
     # ---- status strip
     y = status_strip(c, X0, X1, y, [(f"ADR {n}", adrs[n]["status"].lower(), "") for n, _ in ADR_STATUS] + [
         ("Phases 1 to 8 and 10 (PLAN.md)", "built", ""),
         ("Facts, graph, cache, Lichess import (PLAN.md, Testing)", "tested", "with a fake model"),
-        ("Mammouth, Ollama (README)", "tried", "real models"),
-        ("Groq, OpenRouter, Gemini, OpenAI, Anthropic (PLAN.md, Open questions)", "untested",
-         "only pretend replies"),
+        ("Mammouth, Ollama, Groq, Anthropic (README)", "tried", "real models"),
+        ("OpenRouter, Gemini, OpenAI (PLAN.md, Open questions)", "untested", "only pretend replies"),
     ])
     y += c.para(X0, y, WW,
                 "Every part in the picture is **built**: PLAN.md ticks every item of phases 1 to 8 and 10, which "
@@ -364,9 +364,10 @@ def build():
         "**Mammouth is the default, and Groq is the free option.** Also OpenRouter, Gemini, OpenAI, Anthropic, or "
         "a custom OpenAI-compatible URL.",
         "Custom URLs must use HTTPS unless they are on this machine.",
-        "[[green|Tried with a real model:]] Mammouth (README, Add an API key).",
-        "[[amber|Untested:]] Groq, OpenRouter, Gemini, OpenAI and Anthropic have been tested only with pretend "
-        "replies (PLAN.md, Open questions).",
+        "[[green|Tried with a real model:]] Mammouth, Groq and Anthropic (README, Add an API key; PLAN.md, Open "
+        "questions).",
+        "[[amber|Untested:]] OpenRouter, Gemini and OpenAI have been tested only with pretend replies (PLAN.md, "
+        "Open questions).",
     ])
     h2 = max(max(c.card(0, 0, cw, t, b, draw=False, size=SP) for t, b, _ in row2),
              c.card(0, 0, ocw, prov[0], prov[1], draw=False, size=SP))
@@ -738,10 +739,9 @@ def build():
             "(PLAN.md, Testing).",
             "**Tested:** `uv run pytest` with a fake model, so tests cost nothing. Covers facts, graph, cache, "
             "invalid JSON, limit errors, PGN round trips and Lichess import (PLAN.md, Testing).",
-            "**Tried:** \"Only Mammouth and Ollama have been tested with real models so far\" (README, Add an API "
-            "key).",
-            "**Untested:** Groq, and OpenRouter, Gemini, OpenAI and Anthropic, \"tested only with pretend "
-            "replies\" (PLAN.md, Open questions).",
+            "**Tried:** \"" + README_TRIED[:-1] + "\" (README, Add an API key).",
+            "**Untested:** OpenRouter, Gemini and OpenAI, \"tested only with pretend replies\" (PLAN.md, Open "
+            "questions).",
         ], "green", {}),
     ]) + 28
     top = y

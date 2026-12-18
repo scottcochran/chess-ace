@@ -195,3 +195,12 @@ looked at whole in both themes, and the changed parts of B4, C1, H1 and H3.
 **Released 2026.12.18:** `diagrams-v0.5.0`, at commit `d7af702`, release run 50228977822: a minor release, in which B6
 (logging) and B7 (the bot opponent) are added, their bands leave B4 and C1, and A1, B1, B2, B3, B5, H2 and H3 follow. The
 same checks pass on sixteen SVGs, and the site now serves this tag.
+
+**Amended 2026.12.18** for the tries with real providers that `PLAN.md` now records: phase 15's last box is ticked, the
+Status line says each of the four bot opponents was tried in a real game, and the Open questions table is down to
+three rows. `README.md` names Groq and Anthropic among the providers run with real models. B7 draws the AI model as
+an opponent tried, for what the plan's box says and no more. H2 has phase 15 with 11 of 11 boxes and three open
+questions. B5 draws Groq and Anthropic tried and OpenRouter, Gemini and OpenAI untested, and A1, B1, B2, B3, C2, D2
+and H3 follow in their status strips and quotations. The tries are the plan's record: the diagrams ran nothing. The
+ten amended diagrams keep their file names and say "amended 2026.12.18" in their footers. The changed parts of B7,
+H2, B5, B1, B2, A1, B3, C2 and H3 were looked at in the dark theme, and B7's phase 15 card was rendered in light.

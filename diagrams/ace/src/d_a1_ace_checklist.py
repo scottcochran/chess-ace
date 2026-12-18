@@ -444,6 +444,7 @@ def build():
                "frontend/src/ace-panels/facts.ts")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
+    c.note = "amended 2026.12.18"
     y = c.y
 
     # ---- status strip
@@ -452,15 +453,17 @@ def build():
     quoted(PLAN, "- [x] Board highlights when hovering over or focusing a panel, with an on/off toggle")
     quoted(PLAN, "- [x] Test Mammouth with a real key")
     quoted(PLAN, "`uv run pytest` with a fake model")
-    quoted("README.md", "Only Mammouth and Ollama have been tested with real models so far.")
-    quoted(PLAN, "They have been tested only with pretend replies")
+    quoted("README.md", "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far.")
+    quoted(PLAN, "| Do OpenRouter, Gemini and OpenAI work? They have been tested only with pretend replies. Groq, "
+                 "Anthropic and several Mammouth models were tried on 2026.12.18, and analysis, chat and the bot "
+                 "opponent worked with each |")
     y = status_strip(c, X0, X1, y, [(f"ADR {n}", adrs[n]["status"].lower(), "") for n in (2, 3, 12, 14)] + [
         ("Nine panels of facts (PLAN.md, phase 2)", "built", ""),
         ("Board hints from a panel, with a toggle (PLAN.md, phase 6)", "built", ""),
         ("The required checklist (PLAN.md, phase 8)", "built", ""),
         ("Facts and graph (PLAN.md, Testing)", "tested", "with a fake model"),
-        ("AI commentary through Mammouth and Ollama (README.md)", "tried", ""),
-        ("Through Groq and the other four providers (PLAN.md, Open questions)", "untested", ""),
+        ("AI commentary through Mammouth, Ollama, Groq and Anthropic (README.md)", "tried", ""),
+        ("Through OpenRouter, Gemini and OpenAI (PLAN.md, Open questions)", "untested", ""),
     ])
     y += c.para(X0, y, WW,
                 "The notes and the tutor notes are records, not code: they have no status of their own. **Accepted "

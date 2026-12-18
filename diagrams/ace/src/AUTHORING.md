@@ -28,8 +28,8 @@ looked at as rendered images.
   |---|---|
   | *built* | code that exists on `main` |
   | *tested* | covered by the automated tests, which use a fake model |
-  | *tried* | run for real at least once (the Mammouth and Ollama calls) |
-  | *untested* | built but never run for real (Groq and the other four providers; the bookmark on lichess.org) |
+  | *tried* | run for real at least once (the Mammouth, Ollama, Groq and Anthropic calls) |
+  | *untested* | built but never run for real (OpenRouter, Gemini and OpenAI; the bookmark on lichess.org) |
   | *planned* | in a record, not built |
 
 - **Status is shown, not implied.** `status=` pills: `accepted`, `proposed`, `built`, `tested`, `tried`,

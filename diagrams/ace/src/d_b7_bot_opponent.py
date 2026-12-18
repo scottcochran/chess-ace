@@ -69,10 +69,10 @@ ADR19_OPPONENTS_HEAD = ["Opponent", "Who picks the move", "From what", "Levels",
 # ADR 19's four opponents, in its order: (its name, its Levels cell, the kind and levels in data.json's bot.opponents,
 # and whether PLAN.md, phase 15 says it was played for real)
 BOT_OPPONENTS = (
-    ("Rules bot", "None", "rules", [0], True),
-    ("Search bot", "Depth 1, 2 or 3 half-moves", "search", [1, 2, 3], True),
-    ("Stockfish", "1 to 8", "stockfish", [1, 2, 3, 4, 5, 6, 7, 8], True),
-    ("AI model", "None", "model", [0], False),
+    ("Rules bot", "None", "rules", [0], "Chrome played it"),
+    ("Search bot", "Depth 1, 2 or 3 half-moves", "search", [1, 2, 3], "Chrome played it"),
+    ("Stockfish", "1 to 8", "stockfish", [1, 2, 3, 4, 5, 6, 7, 8], "Chrome played it"),
+    ("AI model", "None", "model", [0], "models from Mammouth, Groq and Anthropic played, on 2026.12.18"),
 )
 ADR19_IDEAS = ("Movement is data", "Nothing recurses", "One definition of attack", "Legal means safe afterwards",
                "Special moves are separate sets", "A forced outcome is a property of the position")
@@ -144,9 +144,11 @@ BOT_TESTS = ("test_reference_positions_have_the_known_number_of_moves",
 # PLAN.md
 PLAN_REQ18 = ("| 18 | A selectable bot opponent: by policy rules alone, by a shallow search, Stockfish at a level, or the "
               "chosen AI model | [ADR 19](docs/adr/0019-bot-opponent.md) | 15 |")
-PLAN_PHASE15 = (True,) * 10 + (False,)          # its boxes: the last, the model with a real provider, is open
+PLAN_PHASE15 = (True,) * 11                     # its boxes: all ticked since 2026.12.18
 PLAN_PHASE15_TRIED = "Try it in a real browser: Chrome played the rules bot, the search bot and Stockfish"
-PLAN_PHASE15_OPEN = "Try the AI model as an opponent with a real provider"
+PLAN_PHASE15_MODEL = ("Try the AI model as an opponent with a real provider: on 2026.12.18 models from Mammouth, "
+                      "Groq and Anthropic each played as the opponent")
+PLAN_STATUS_15 = "Phase 15 adds four bot opponents, each tried in a real game."     # in PLAN.md's Status line
 PLAN_BOT_TESTING = ("- **The bot's chess:** the policy's legal moves are compared with python-chess's, and each rule is "
                     "broken on purpose to see that the comparison fails.")
 README_BOT_CHECKED = "Every bot's move is checked by the bot's policy before it is played."
@@ -345,8 +347,11 @@ def read_adr19(adrs):
             raise records.RecordError(f"PLAN.md: no longer has the line {line!r}")
     out["phase15"] = plan_items(plan, "### 15. Bot opponents")
     records.expect("PLAN.md, phase 15: its boxes", tuple(t for t, _ in out["phase15"]), PLAN_PHASE15)
-    records.expect("PLAN.md, phase 15: the try in a browser and the open box",
-                   (out["phase15"][-2][1], out["phase15"][-1][1]), (PLAN_PHASE15_TRIED, PLAN_PHASE15_OPEN))
+    records.expect("PLAN.md, phase 15: the try in a browser and the try with real providers",
+                   (out["phase15"][-2][1], out["phase15"][-1][1]), (PLAN_PHASE15_TRIED, PLAN_PHASE15_MODEL))
+    status = [ln for ln in plan.split("\n") if ln.startswith("**Status:**")]
+    records.expect("PLAN.md: its Status line says " + repr(PLAN_STATUS_15),
+                   len(status) == 1 and PLAN_STATUS_15 in status[0], True)
     done = [ln for ln in section(plan, "PLAN.md", "### 15. Bot opponents") if ln.startswith("**Done when**")]
     records.expect("PLAN.md, phase 15: Done when", len(done), 1)
     out["done15"] = records.plain(done[0])
@@ -432,15 +437,16 @@ def draw_adr19(c, X0, WW, y, a):
          {"status": "built"}),
         (f"PLAN.md, phase 15: Bot opponents ({sum(t for t, _ in p15)} of {len(p15)} boxes ticked)",
          [("[[blue|ticked]] " if t else "[[red|open]] ") + records.plain(x) for t, x in p15] + [a["done15"]],
-         "amber", {"dash": "7 4"}),
+         "teal", {"status": "tried"}),
     ]) + 12
     y += c.para(X0, y, WW,
                 "**Built**: the boxes for the policy, the search, Stockfish's levels, the model, the two checks and "
                 "the Play menu. **Tested**: \"" + records.plain(p15[2][1]) + "\"; PLAN.md, Testing: \""
                 + PLAN_BOT_TESTING[2:].replace("**", "") + "\" **Tried**: \"" + PLAN_PHASE15_TRIED + "\", a run for "
-                "real of three of the four, for what the box says and no more. **Untested**: the AI model as an "
-                "opponent, whose box \"" + PLAN_PHASE15_OPEN + "\" is open; PLAN.md's Status line says it \"is tested "
-                "with a fake model only\".", 14, "muted") + 30
+                "real of three of the four; and \"" + PLAN_PHASE15_MODEL + "\", the fourth. Each is drawn tried for "
+                "what its box says and no more: the boxes do not name the models, the levels or how the games "
+                "went. PLAN.md's Status line: \"" + PLAN_STATUS_15 + "\" The automated tests still use a fake "
+                "model.", 14, "muted") + 30
 
     # ---- the four opponents
     c.text(X0, y + 17, "The four opponents (ADR 19's table, whole; the last two columns are the diagram's own)", 17,
@@ -450,9 +456,7 @@ def draw_adr19(c, X0, WW, y, a):
     orows = []
     for row, (_, _, kind, levels, tried) in zip(opp, BOT_OPPONENTS):
         own = f"`{kind}`: levels " + ", ".join(str(n) for n in levels)
-        ran = ("[[green|Tried]]: Chrome played it (PLAN.md, phase 15)" if tried else
-               "[[amber|Untested]]: tested with a fake model only (PLAN.md, Status and phase 15)")
-        orows.append(row + [own, ran] if tried else {"cells": row + [own, ran], "accent": "amber"})
+        orows.append(row + [own, "[[green|Tried]]: " + tried + " (PLAN.md, phase 15)"])
     y += c.table(X0, y, [(head[0], 150, {"bold": True}), (head[1], 170), (head[2], 640), (head[3], 250),
                          (head[4], 220), ("In `data.json`, `bot.opponents`", 330),
                          ("Run for real?", WW - 1760)], orows, size=S, anchor="bot-opponents") + 14
@@ -580,9 +584,9 @@ def draw_adr19(c, X0, WW, y, a):
             "The code, read at build time: `backend/ace/graph/bot.py` asks the model in `for _ in range(2):`, "
             "has `STAND_IN_DEPTH = 2`, and gives it the topics " + code_list(BOT_TOPICS[1:]) + "; `data.json` has "
             "`limits.bot_reason_characters` 200.",
-            "[[amber|Untested]]: PLAN.md, phase 15, leaves \"" + PLAN_PHASE15_OPEN + "\" open, and its Open "
-            "questions ask whether the model plays usable moves."], "amber",
-         {"status": "tested", "status_extra": "with a fake model", "dash": "7 4"}),
+            "[[green|Tried]]: PLAN.md, phase 15, ticks \"" + PLAN_PHASE15_MODEL + "\". The box does not name the "
+            "models or say how the games went, and the automated tests use a fake model."], "amber",
+         {"status": "tried"}),
         ("On the page (ADR 19)", SEC["On the page"]["li"] + [
             "The code, read at build time: `frontend/src/app/bot.ts` lists the kinds as `rules`, `search`, "
             "`stockfish`, `model`, and names them \"ACE rules bot\", \"ACE search bot, depth …\" and \"Stockfish "
@@ -623,12 +627,13 @@ def build():
                "not list never reaches the board. The record is drawn in full, in its own words; the columns marked "
                "as the code's, the data's or the tests' are read when this is built.",
                W, "docs/adr/0019-bot-opponent.md (every section, bullet, table and the sketch); ADR 5, Packaging (the "
-               "number of entrypoints); PLAN.md, Requirements row 18, phase 15, Testing (The bot's chess), "
+               "number of entrypoints); PLAN.md, the Status line (one sentence), Requirements row 18, phase 15, Testing (The bot's chess), "
                "Architecture (the bot's path and row); README.md, Play against a bot (one sentence). Read as a "
                "check: policies/agents/bot.rego, policies/lib/chess.rego, policies/config/data.json (bot), "
                "backend/ace/policy/guard.py and wasm.py, engine.py, bot/search.py, graph/bot.py, api/app.py, "
                "backend/tests/test_bot.py (ten test names), frontend/src/app/bot.ts and App.tsx")
     X0, X1 = c.x0, c.x1
+    c.note = "amended 2026.12.18"
     WW = X1 - X0
     y = c.y
 
@@ -637,13 +642,13 @@ def build():
         ("The bot's policy and its checks before and after a bot move (PLAN.md, phase 15)", "built", ""),
         ("The policy's legal moves against python-chess's (PLAN.md, Testing)", "tested", ""),
         ("Rules bot, search bot and Stockfish played in Chrome (PLAN.md, phase 15)", "tried", ""),
-        ("The AI model as an opponent (PLAN.md, phase 15)", "untested", ""),
+        ("Models from Mammouth, Groq and Anthropic as the opponent, 2026.12.18 (PLAN.md, phase 15)", "tried", ""),
     ])
     y += c.para(X0, y, WW,
                 "**Accepted means decided.** What is built is what PLAN.md ticks; **tested** means the automated "
                 "tests, which use a fake model; **tried** means run for real: PLAN.md, phase 15, says \""
-                + PLAN_PHASE15_TRIED + "\", and the diagram draws as tried only what that box says. The AI model as "
-                "an opponent has been tested with a fake model only, so it is drawn untested. The diagram runs no "
+                + PLAN_PHASE15_TRIED + "\", and \"" + PLAN_PHASE15_MODEL + "\". The diagram "
+                "draws as tried only what those two boxes say; the tries are the plan's record. The diagram runs no "
                 "policy, no engine, no test and no game. Until 2026.12.17 this record was drawn on "
                 + linked(poster_link("B4"), "B4") + ", which still draws the bot's package among the fourteen and "
                 "its three entrypoints among the 30.", 14.5, "muted") + 30

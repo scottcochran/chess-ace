@@ -146,19 +146,20 @@ PHASE6 = ("### 6. Settings and polish", 4)
 TESTING = ("Backend", "Policies", "The bot's chess", "Diagrams", "On GitHub", "Keys", "Logging", "Live check", "Browser")
 OPEN_HEAD = ["Question", "Settle by"]
 OPEN_QUESTIONS = (
-    ("Does Groq work as well? It has been tested only with a pretend reply, for lack of a key",
-     "When a key is available"),
-    ("Do OpenRouter, Gemini, OpenAI and Anthropic work? They have been tested only with pretend replies",
+    ("Do OpenRouter, Gemini and OpenAI work? They have been tested only with pretend replies. Groq, Anthropic and "
+     "several Mammouth models were tried on 2026.12.18, and analysis, chat and the bot opponent worked with each",
      "When keys are available"),
     ("What are Groq's real free limits? Check the account's limits page", "When a key is available"),
-    ("Does the AI model play usable moves as an opponent? It has been tested only with pretend replies",
-     "When tried with a real provider"),
     ("What does Lichess's fair play page say about tools like the bookmark? Someone has to read it in a browser",
      "Before using the bookmark"),
 )
 
+# the parts of the first open question that the table of presets quotes; each must be in it
+OQ_PRETEND = "tested only with pretend replies"
+OQ_TRIED = ("Groq, Anthropic and several Mammouth models were tried on 2026.12.18, and analysis, chat and the bot "
+            "opponent worked with each")
 # sentences quoted word for word; `said` fails the build when a record no longer holds one
-R_ONLY = "Only Mammouth and Ollama have been tested with real models so far."
+R_ONLY = "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far."
 R_TYPED = "A key typed into Settings works too, but is forgotten when the backend restarts."
 R_ENV = "Put it in a file called `.env` in this folder, which git ignores:"
 R_CHOOSE = "Choose another provider under **Settings** in the app. No restart is needed."
@@ -192,18 +193,18 @@ URL_IGNORED = '                log.warning("ACE_CUSTOM_URL was ignored. %s", err
 
 # Run with a real model? id -> (status, the records' words). README.md and PLAN.md, nothing else.
 RUN = {
-    "mammouth": ("tried", "README.md: named in \"Only Mammouth and Ollama have been tested with real models so "
-                          "far.\" PLAN.md, phase 3: \"Test Mammouth with a real key\", ticked; phase 10: \"four "
+    "mammouth": ("tried", "README.md: named in \"" + R_ONLY + "\" PLAN.md, Open questions: \"" + OQ_TRIED
+                          + "\"; phase 3: \"Test Mammouth with a real key\", ticked; phase 10: \"four "
                           "analyses through Mammouth\""),
-    "groq": ("untested", "PLAN.md, Open questions: \"tested only with a pretend reply, for lack of a key\""),
+    "groq": ("tried", "README.md: named in the same sentence. PLAN.md, Open questions: \"" + OQ_TRIED + "\""),
     "ollama": ("tried", "README.md: named in the same sentence; \"`gpt-oss:20b` (13 GB) took about 90 seconds per "
                         "position\". PLAN.md, phase 6, ticked: done when \"switching from Mammouth to Ollama works "
                         "without a restart\""),
-    "openrouter": ("untested", "PLAN.md, Open questions: \"tested only with pretend replies\""),
-    "gemini": ("untested", "PLAN.md, Open questions: \"tested only with pretend replies\""),
-    "openai": ("untested", "PLAN.md, Open questions: \"tested only with pretend replies\""),
-    "anthropic": ("untested", "PLAN.md, Open questions: \"tested only with pretend replies\""),
-    "custom": ("untested", "README.md's \"Only Mammouth and Ollama\" leaves it out. PLAN.md's Open questions does "
+    "openrouter": ("untested", "PLAN.md, Open questions: \"" + OQ_PRETEND + "\""),
+    "gemini": ("untested", "PLAN.md, Open questions: \"" + OQ_PRETEND + "\""),
+    "openai": ("untested", "PLAN.md, Open questions: \"" + OQ_PRETEND + "\""),
+    "anthropic": ("tried", "README.md: named in the same sentence. PLAN.md, Open questions: \"" + OQ_TRIED + "\""),
+    "custom": ("untested", "README.md's \"Only Mammouth, Ollama, Groq and Anthropic\" leaves it out. PLAN.md's Open questions does "
                            "not name it"),
 }
 RUN_ACCENT = {"tried": "green", "untested": "amber"}
@@ -489,15 +490,20 @@ def build():
 
     n_presets = len(CODE_PRESETS)
     tried = [p[1] for p in CODE_PRESETS if RUN[p[0]][0] == "tried"]
-    records.expect("the providers run with a real model", tried, ["Mammouth", "Ollama"])
+    records.expect("the providers run with a real model", tried, ["Mammouth", "Groq", "Ollama", "Anthropic"])
+    records.expect("README.md's sentence names the providers drawn tried, and no other preset",
+                   [n for _, n, *_ in CODE_PRESETS if re.search(rf"\b{re.escape(n)}\b", R_ONLY)], tried)
+    for part in (OQ_PRETEND, OQ_TRIED):
+        if part not in OPEN_QUESTIONS[0][0]:
+            raise records.RecordError(f"B5: the first open question no longer says {part!r}")
 
     c = Canvas(ID, "Providers and keys: where a model call goes, and what a key never touches",
                "The app can call eight model providers. **Mammouth is the default, and Groq is the free option** "
                "(ADR 4). A key comes from `.env` or from the Settings screen, is held in the backend's memory, and "
                "is sent only to its own provider's URL: it is **never logged, cached, sent to OPA or returned to "
                "the browser**. There is no request queue and no quota tracking: at a limit the panels say so. "
-               "**Only Mammouth and Ollama have been run with a real model** (README.md); Groq and the other four "
-               "presets have been tested only with pretend replies (PLAN.md, Open questions).",
+               "**Only Mammouth, Ollama, Groq and Anthropic have been run with a real model** (README.md); OpenRouter, "
+               "Gemini and OpenAI have been tested only with pretend replies (PLAN.md, Open questions).",
                W, "ADR 4, every section (Context, Decision and its presets table, Keys, Replies and limits, "
                "Consequences, Alternatives, Sources); ADR 3, Decision (the sentence on the chat completions API); ADR 5, "
                "Checks (the row on provider and model); ADR 6, Consequences (the sentence on "
@@ -509,6 +515,7 @@ def build():
                ".gitignore")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
+    c.note = "amended 2026.12.18"
     y = c.y
 
     # ================================================================================== status strip
@@ -519,18 +526,19 @@ def build():
         ("A key never appears in logs, the cache, API responses or OPA input (PLAN.md, Testing)", "tested", ""),
         ("Mammouth (README.md; PLAN.md, phases 3 and 10)", "tried", ""),
         ("Ollama (README.md)", "tried", ""),
-        ("Groq (PLAN.md, Open questions)", "untested", ""),
-        ("OpenRouter, Gemini, OpenAI, Anthropic (PLAN.md, Open questions)", "untested", ""),
+        ("Groq, Anthropic (README.md; PLAN.md, Open questions)", "tried", "2026.12.18"),
+        ("OpenRouter, Gemini, OpenAI (PLAN.md, Open questions)", "untested", ""),
         ("Custom address (README.md)", "untested", ""),
-        ("A full run on Groq (PLAN.md, Testing, Live check)", "planned", ""),
+        ("A full run on Groq, with a PGN and an export (PLAN.md, Testing, Live check)", "planned", ""),
         ("Request queue, quota tracking (ADR 4)", "notbuilt", ""),
     ])
     y += c.para(X0, y, WW,
                 f"**Accepted means decided.** **Built** is what PLAN.md ticks: it says {q(P_STATUS)}. **Tested** "
                 "means the automated tests, which use a fake model, so a provider that is only tested has never "
-                f"answered. **Tried** means run for real: README.md says {q(R_ONLY)} PLAN.md's Testing section "
-                "still lists a live run on Groq, and its Open questions say why that has not happened: "
-                f"{q(OPEN_QUESTIONS[0][0])}.", 14.5, "muted") + 34
+                f"answered. **Tried** means run for real: README.md says {q(R_ONLY)} PLAN.md's Open questions "
+                f"say {q(OPEN_QUESTIONS[0][0])}. The tries are the records' word; the diagram called no provider. "
+                "PLAN.md's Testing section lists a live run on Groq that also loads a PGN and exports; no record "
+                "says that was done.", 14.5, "muted") + 34
 
     # ================================================================================== the picture
     y = band(c, X0, y, "Where a key lives, where it goes, and where it never goes (ADR 4, Keys)", status="built")
@@ -734,7 +742,7 @@ def build():
           "option\", phase 3.",
           "ADR 4, Decision: \"This replaces \"free by default\".\""], "grey", {}),
         ("Still open (PLAN.md, Open questions)",
-         [q(OPEN_QUESTIONS[2][0]) + f" Settle by: {OPEN_QUESTIONS[2][1].lower()}.",
+         [q(OPEN_QUESTIONS[1][0]) + f" Settle by: {OPEN_QUESTIONS[1][1].lower()}.",
           "ADR 4, Sources, of Groq's rate limits page: \"The page doesn't clearly say which plan its table "
           "covers.\"",
           "The diagram's own arithmetic: 100 requests a day at three requests a position is 33 positions."],
@@ -844,19 +852,20 @@ def build():
           "(checked at build that it exists, not what it asserts)."], "teal", {"status": "tested"}),
         ("Testing: Live check (PLAN.md)",
          [f"\"**Live check:** {tests['Live check']}\"",
-          "Mammouth: run (README.md; PLAN.md, phases 3 and 10). **Groq: not run**, \"for lack of a key\" "
-          "(PLAN.md, Open questions).",
-          "Listed in diagrams/findings-2026.12.17.md, 13."], "violet", {"status": "planned"}),
+          "Mammouth: run (README.md; PLAN.md, phases 3 and 10). Groq: \"" + OQ_TRIED + "\" (PLAN.md, Open "
+          "questions). **No record says a PGN was loaded or a game exported on Groq.**",
+          "diagrams/findings-2026.12.17.md lists the bullet (from the first five diagrams, row 2) as the records "
+          "stood on 2026.12.17."], "violet", {"status": "planned"}),
     ]) + 30
     c.text(X0, y + 19, "Open questions (PLAN.md), the whole table", 19, "ink", bold=True)
     y += 36
     orow = []
     for i, (qu, by) in enumerate(opens):
-        about = ("Groq", "OpenRouter, Gemini, OpenAI, Anthropic", "Groq",
-                 "whichever provider is chosen in Settings: the model as a bot opponent (ADR 19; B7 draws it)",
+        about = ("OpenRouter, Gemini, OpenAI: untested. Groq, Anthropic, Mammouth: tried, also as the bot opponent "
+                 "(ADR 19; B7 draws it)", "Groq",
                  "not about a provider: the bookmark of ADR 13")[i]
         cells = [qu, by, about]
-        orow.append({"cells": cells, "accent": "amber"} if i < 4 else cells)
+        orow.append({"cells": cells, "accent": "amber"} if i < 2 else cells)
     y += c.table(X0, y, [("Question", 1500), ("Settle by", 420), ("About (the diagram's own column)", WW - 1920)],
                  orow, size=S, anchor="open-questions") + 44
 

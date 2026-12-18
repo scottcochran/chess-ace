@@ -79,6 +79,7 @@ def _module_value(rel, name):
         raise records.RecordError(f"{rel}: expected one module-level assignment to {name}, found {len(found)}")
     return found[0]
 
+README_TRIED = "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far."
 
 def backend_groups():
     node = _module_value(SCHEMA, "GROUPS")
@@ -290,6 +291,9 @@ def build():
                "frontend/src/ace-panels/facts.ts, backend/tests/test_analysis.py and test_reference.py")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
+    c.note = "amended 2026.12.18"
+    if README_TRIED not in records.read("README.md"):
+        raise records.RecordError(f"README.md: no longer says {README_TRIED!r}")
     y = c.y
 
     # ---- status strip
@@ -309,7 +313,8 @@ def build():
                 "**Accepted means decided.** What is built is what PLAN.md ticks in phases 2, 3, 5 and 10. **Tested** "
                 "means the automated tests, which use a fake model. **Tried** is PLAN.md, phase 3: \"Test Mammouth "
                 "with a real key\", and phase 10: \"Try all three cards with a real key\", four analyses through "
-                "Mammouth. **Only Mammouth and Ollama have been tried with real models** (README.md).", 14.5, "muted") + 34
+                "Mammouth. **" + README_TRIED[:-1].replace("tested", "tried").replace(" so far", "")
+                + "** (README.md).", 14.5, "muted") + 34
 
     # =================================================================== the picture
     y = band(c, X0, y, "From facts to panels: four grouped requests, and chat apart (ADR 2, ADR 3, ADR 14)")

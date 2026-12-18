@@ -146,7 +146,7 @@ README_PANELS = (
     "sends the position to Lichess, so the app asks first. While one of them is shown, analyzing a position can "
     "take a fourth request.")
 README_SYZYGY = ("`ACE_SYZYGY`", "A folder of Syzygy tablebase files (`.rtbw`), to look endgames up without Lichess")
-README_REAL = "Only Mammouth and Ollama have been tested with real models so far."
+README_REAL = "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far."
 README_FOURTH = "A Reference panel on show can add a fourth."
 
 
@@ -460,6 +460,7 @@ def build():
                f"policies/agents/*.rego, policies/lib/common.rego and {TESTS_PY}")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
+    c.note = "amended 2026.12.18"
     y = c.y
 
     # ---- status strip

@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all sixteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents; the AI model as an opponent is tested with a fake model only. All nineteen ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all sixteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. All nineteen ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -218,7 +218,7 @@ This replaces the Lichess extension planned earlier.
 - [x] `bot/pre` and `bot/post` around every bot move; `POST /api/v1/bot/move`
 - [x] The Play menu, the bot's reasons under the board, the bot named in the PGN
 - [x] Try it in a real browser: Chrome played the rules bot, the search bot and Stockfish
-- [ ] Try the AI model as an opponent with a real provider
+- [x] Try the AI model as an opponent with a real provider: on 2026.12.18 models from Mammouth, Groq and Anthropic each played as the opponent
 
 **Done when** a game can be played against each of the four opponents, and no move reaches the board without `bot/post` allowing it.
 
@@ -244,8 +244,6 @@ This replaces the Lichess extension planned earlier.
 
 | Question | Settle by |
 |---|---|
-| Does Groq work as well? It has been tested only with a pretend reply, for lack of a key | When a key is available |
-| Do OpenRouter, Gemini, OpenAI and Anthropic work? They have been tested only with pretend replies | When keys are available |
+| Do OpenRouter, Gemini and OpenAI work? They have been tested only with pretend replies. Groq, Anthropic and several Mammouth models were tried on 2026.12.18, and analysis, chat and the bot opponent worked with each | When keys are available |
 | What are Groq's real free limits? Check the account's limits page | When a key is available |
-| Does the AI model play usable moves as an opponent? It has been tested only with pretend replies | When tried with a real provider |
 | What does Lichess's fair play page say about tools like the bookmark? Someone has to read it in a browser | Before using the bookmark |

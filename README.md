@@ -54,7 +54,7 @@ Choose another provider under **Settings** in the app. No restart is needed.
 | Anthropic | `ANTHROPIC_API_KEY` | Paid |
 | Custom address | `ACE_CUSTOM_KEY` with `ACE_CUSTOM_URL`, if it needs one | Depends on the service |
 
-Only Mammouth and Ollama have been tested with real models so far. A key typed into Settings works too, but is forgotten when the backend restarts.
+Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far. A key typed into Settings works too, but is forgotten when the backend restarts.
 
 Analyzing a position makes three model requests, which cost about $0.002 in total with Mammouth's `gpt-6-luna`. A Reference panel on show can add a fourth. Results are saved, so returning to a position is free. **Analyze every position** does this for each new position you stay on, and is off whenever you open the page. A chat question makes one request, or two if it looks up a line, and is not saved.
 

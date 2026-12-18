@@ -235,12 +235,13 @@ GUARDS = (
             "only if the facts do."),
     ("PLAN.md", "- [x] Checks before and after each call, with reasons shown in the panel"),
     ("PLAN.md", "- [x] Analyze button, per-group refresh, AI text cache and limit messages"),
-    ("README.md", "Only Mammouth and Ollama have been tested with real models so far. A key typed into Settings "
-                  "works too, but is forgotten when the backend restarts."),
-    ("PLAN.md", "| Does Groq work as well? It has been tested only with a pretend reply, for lack of a key | When a "
-                "key is available |"),
-    ("PLAN.md", "| Do OpenRouter, Gemini, OpenAI and Anthropic work? They have been tested only with pretend "
-                "replies | When keys are available |"),
+    ("README.md", "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far. A key typed into "
+                  "Settings works too, but is forgotten when the backend restarts."),
+    ("PLAN.md", "| Do OpenRouter, Gemini and OpenAI work? They have been tested only with pretend replies. Groq, "
+                "Anthropic and several Mammouth models were tried on 2026.12.18, and analysis, chat and the bot "
+                "opponent worked with each | When keys are available |"),
+    ("PLAN.md", "- **Live check:** one full run each on Mammouth and Groq: load a PGN, analyze, ask a question, "
+                "export."),
 )
 
 # The request counts and costs, as the records state them: (where, the words, quoted). Each must be in its file once.
@@ -607,8 +608,8 @@ def build():
                "firing) and AI text appearing in the panels: what is skipped, what comes from the cache, and what a "
                "refresh, a failed call, a denial and a player who has already moved on each do. Then the same for "
                "one chat question. ADR 3 is drawn whole, with ADR 6's decision and cache table and every request "
-               "count and cost the records state. **The automated tests use a fake model; only Mammouth and Ollama "
-               "have been run with real models** (README.md). The two graphs are read from the code at build time "
+               "count and cost the records state. **The automated tests use a fake model; only Mammouth, Ollama, "
+               "Groq and Anthropic have been run with real models** (README.md). The two graphs are read from the code at build time "
                "and compared with ADR 3's two sketches.",
                W, "docs/adr/0003 (every section); docs/adr/0006 (every section, its cache table); docs/adr/0005 "
                "(Checks: the two rows before the call, the bullets; Packaging: the entrypoints; Consequences); "
@@ -620,6 +621,7 @@ def build():
                "write); backend/ace/agents/schema.py (GROUPS, CORE)")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
+    c.note = "amended 2026.12.18"
     y = c.y
 
     # ---- status strip
@@ -630,15 +632,15 @@ def build():
     items += [
         ("The analysis graph and the chat graph (PLAN.md, phases 3 and 5)", "built", ""),
         ("Graph, cache, invalid JSON, limit errors (PLAN.md, Testing)", "tested", "with a fake model"),
-        ("Mammouth and Ollama (README.md)", "tried", ""),
-        ("Groq, OpenRouter, Gemini, OpenAI, Anthropic (PLAN.md, Open questions)", "untested", "pretend replies only"),
+        ("Mammouth, Ollama, Groq and Anthropic (README.md)", "tried", ""),
+        ("OpenRouter, Gemini, OpenAI (PLAN.md, Open questions)", "untested", "pretend replies only"),
     ]
     y = status_strip(c, X0, X1, y, items)
     y += c.para(X0, y, WW,
                 "**Accepted means decided.** What is built is what PLAN.md ticks: every item of phases 3 to 6 is "
                 "ticked. The backend's tests run both graphs with a fake model, so they cost nothing (PLAN.md, "
-                "Testing). README.md says only Mammouth and Ollama have been run with real models; the other "
-                "providers have had pretend replies only (PLAN.md, Open questions).", 14.5, "muted") + 34
+                "Testing). README.md says only Mammouth, Ollama, Groq and Anthropic have been run with real "
+                "models; OpenRouter, Gemini and OpenAI have had pretend replies only (PLAN.md, Open questions).", 14.5, "muted") + 34
 
     # ================================================================================== picture 1: one analysis
     y = band(c, X0, y, "One analysis: the steps in order, and the five ways out (ADR 3, ADR 5, ADR 6)")
@@ -1055,8 +1057,8 @@ def build():
     for i, (t, b, acc, k) in enumerate(specs):
         c.card(X0 + i * (cwp + 30), y, cwp, t, b, accent=acc, h=h, size=S, **k)
     y += h + 18
-    y += c.para(X0, y, WW, "The plan's Testing list names a live check on Mammouth and Groq; README.md says the two "
-                "providers run with real models are Mammouth and Ollama, and the plan's Open questions say Groq has "
-                "had a pretend reply only. That difference is in the family's findings of 2026.12.17 and is still "
-                "open.", 14, "muted") + 30
+    y += c.para(X0, y, WW, "The plan's Testing list names a live check: \"one full run each on Mammouth and Groq: load a "
+                "PGN, analyze, ask a question, export.\" Since 2026.12.18 README.md names Groq among the providers "
+                "run with real models, and the plan's Open questions say analysis, chat and the bot opponent worked "
+                "with it. No record says a PGN was loaded or a game exported in that run.", 14, "muted") + 30
     return c
