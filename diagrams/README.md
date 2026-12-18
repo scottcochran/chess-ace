@@ -119,3 +119,6 @@ family's parts are), and a tag `diagrams-vMAJOR.MINOR.PATCH` makes a release wit
 **Released 2026.12.17:** `diagrams-v0.1.0`, at commit `2661a12`, release run 50200178781: the fourteen SVGs, `pins.json`
 and `SHA256SUMS`. The assets' checksums verify, each SVG is byte for byte the one in the tree at the tag, and the
 site's `pins.json` names the tag.
+
+**Released 2026.12.17:** `diagrams-v0.1.1`, at commit `4922646`, release run 50201934352: a patch, in which H2 and H3
+record the first release and the other twelve are unchanged. The same checks pass, and the site now serves this tag.
