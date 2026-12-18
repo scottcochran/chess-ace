@@ -14,19 +14,35 @@ image.
 
 | Id | Diagram | What it shows | Reads at build time |
 |---|---|---|---|
-| B1 | [The system](ace/B1-system-2026.12.17.svg) | The parts of the running app, where each runs, and what moves between them (ADRs 1, 2, 3, 5, 6) | The package folders of `backend/ace` and `frontend/src` |
-| B3 | [The agents](ace/B3-agents-2026.12.17.svg) | Twelve agents in four grouped requests, the facts each receives, the three optional ones, and chat (ADRs 2, 3, 14) | The agent groups in the backend and the frontend, the prompt files, the facts builders, the plan's phases |
-| B4 | [The policies](ace/B4-policies-2026.12.17.svg) | ADR 5 drawn whole: the two check points, the bundle, every policy package and its entrypoints | The Rego files, the build script's entrypoints (27), the shared library's rules, the limits, the cases |
+| A1 | [The ACE checklist](ace/A1-ace-checklist-2026.12.17.svg) | The ACE notes drawn whole: three steps, nine entries, every list; and how the app applies them | The notes' headings and lists; the nine agents in the backend and the frontend, in the notes' order |
+| B1 | [The system](ace/B1-system-2026.12.17.svg) | The parts of the running app, where each runs, and what moves between them; ADRs 1 and 6 in full | The package folders of `backend/ace`, `frontend/src` and `policies`, against the plan's layout |
+| B2 | [One analysis](ace/B2-one-analysis-2026.12.17.svg) | The steps from the click to the panels and the five ways out, then one chat question; ADR 3 in full | Every node and edge of the two LangGraph graphs; the one-at-a-time rule for a local model |
+| B3 | [The agents](ace/B3-agents-2026.12.17.svg) | Twelve agents in four grouped requests, the facts each receives, the three optional ones, and chat | The agent groups in the backend and the frontend, the prompt files, the facts builders, the plan's phases |
+| B4 | [The policies](ace/B4-policies-2026.12.17.svg) | ADR 5 in full: the two check points, the bundle, every policy package and its entrypoints | The Rego files, the build script's entrypoints (27), the shared library's rules, the limits, the cases |
+| B5 | [Providers and keys](ace/B5-providers-and-keys-2026.12.17.svg) | ADR 4 in full: where a key lives, where it goes and where it never goes; the presets and which were tried | The presets in `settings.py`, the providers the policy allows, the `.gitignore` lines for keys |
+| C1 | [The page and the checklist](ace/C1-page-and-checklist-2026.12.17.svg) | ADRs 11 and 12 in full: the page as a schematic, and the required checklist as states | The browser's saved keys, the checklist's questions, the text colours and their contrast |
+| C2 | [Marks on the board](ace/C2-marks-2026.12.17.svg) | ADR 10 in full: the round trip of a mark through chat, and the policy's third decision | The `marks` decision and its limit, the backend's and the page's mark sources and colours |
+| C3 | [From Lichess](ace/C3-lichess-2026.12.17.svg) | ADRs 9 and 13 in full: import by link, and the Open in ACE bookmark | The host, game ID pattern and refusals in the backend; the pages the bookmark recognises |
 | D1 | [Twelve pawn structures](ace/D1-pawn-structures-2026.12.17.svg) | `docs/pawn-structures.md` drawn whole: each structure, how it is recognised, each side's plans, every change | The document and `structures.py`: the same structures, pawns and changes on both sides |
+| D2 | [The Reference cards](ace/D2-reference-cards-2026.12.17.svg) | ADR 14 in full: each card from its source to what it shows, and every threshold | The thresholds in the code against the numbers ADR 14 states; the openings file's counts |
 | H1 | [The ADR map](ace/H1-adr-map-2026.12.17.svg) | Every decision record, its status, the records it links to, and the plan's requirement it answers | Every ADR's title, status and links; the plan's Requirements table |
+| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: eleven phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line |
+| H3 | [The repository](ace/H3-repository-2026.12.17.svg) | What each folder holds, the commands, what git does not keep; ADRs 7 and 8 in full | The tree's top two levels against the plan's layout; `.gitignore`; the declared dependencies |
 
-**Drawn 2026.12.17**, the family's first five, against ADRs 1 to 15, `PLAN.md` and the code on `main`. H1 was drawn
-first, by hand; B1, B3, B4 and D1 were drawn in parallel by one agent each, then looked at in both themes and their
-reports checked against the files. Nine more diagrams are listed in ADR 15 and not drawn: A1, B2, B5, C1, C2, C3, D2,
-H2 and H3.
+**Drawn 2026.12.17**, the first five (B1, B3, B4, D1, H1), against ADRs 1 to 15, `PLAN.md` and the code on `main`. H1
+was drawn first, by hand; the other four in parallel by one agent each, then looked at in both themes and their
+reports checked against the files.
 
-Drawing surfaced stale wording in the records. What was corrected the same day, and what was left, is in
-[`findings-2026.12.17.md`](findings-2026.12.17.md).
+**Amended 2026.12.17**, the same day, twice. First B3 and H1, for the wording corrected in `PLAN.md`, `README.md` and
+ADR 3. Then B1, B3, B4 and D1, for the findings corrected in ADRs 2, 5, 6 and 14: each stopped building when its
+record changed, its expectations were moved to what the record now says, and remarks on the old wording were removed.
+
+**Drawn 2026.12.17**, the other nine (A1, B2, B5, C1, C2, C3, D2, H2, H3), in parallel by one agent each against the
+corrected records, then looked at in both themes. Every ADR is now drawn in full on one diagram, except ADR 2, which
+B1 and B3 draw between them, and ADR 15, which is this family.
+
+Drawing surfaced stale wording in the records and a few differences in the code. What was corrected, and what is
+left, is in [`findings-2026.12.17.md`](findings-2026.12.17.md).
 
 ## Regenerating
 

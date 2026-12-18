@@ -38,8 +38,8 @@ PLAN_BACKEND = ("api", "graph", "agents", "facts", "providers", "policy", "games
 PLAN_POLICIES = ("lib", "agents", "cases", "config", "tests")
 PLAN_FRONTEND = ("board", "ace-panels", "app")
 PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 "
-               "has its first five diagrams. All fifteen ADRs are accepted. See the [README](README.md) to run the "
-               "app.")
+               "has all fourteen diagrams, with some findings still to settle. All fifteen ADRs are accepted. See the "
+               "[README](README.md) to run the app.")
 PLAN_SKETCH = (
     "React page (board, move list, 9 panels and 3 optional ones, chat, files, settings)",
     "   | REST + server-sent events, 127.0.0.1 only",
@@ -58,8 +58,8 @@ README_TRIED = "Only Mammouth and Ollama have been tested with real models so fa
 TABLES = {
     "adr2": ("docs/adr/0002-engine-grounded-facts.md", "## Decision", ["Group", "Agent", "Facts"], 9),
     "adr4": ("docs/adr/0004-model-providers-and-keys.md", "## Decision", ["Preset", "Starting model", "Key"], 5),
-    "adr5": ("docs/adr/0005-opa-policy-per-agent.md", "### Checks", ["Check", "Question"], 7),
-    "adr6": ("docs/adr/0006-analysis-trigger-and-cache.md", "## Decision", ["Cache", "Key"], 2),
+    "adr5": ("docs/adr/0005-opa-policy-per-agent.md", "### Checks", ["Check", "Question"], 8),
+    "adr6": ("docs/adr/0006-analysis-trigger-and-cache.md", "## Decision", ["Cache", "Key"], 3),
     "plan": ("PLAN.md", "## Architecture", ["Group", "Panels", "Model requests"], 5),
 }
 ADR14 = "docs/adr/0014-optional-reference-cards.md"
@@ -259,8 +259,8 @@ def build():
     row1 = [
         ("Facts builders (ADR 2)", [
             "python-chess supplies legal moves, checks, captures, attacks, pins and material.",
-            "Each of the nine agents has a facts builder. Every fact has an ID, such as `captures.3`, so that "
-            "commentary can cite it.",
+            "Each agent has a facts builder: the nine of ADR 2's table, and the three optional reference agents "
+            "of ADR 14. Every fact has an ID, such as `captures.3`, so that commentary can cite it.",
             "Facts update on every position change. They use no model requests (ADR 6).",
         ], "blue"),
         ("Keys (ADR 4)", [
@@ -270,7 +270,7 @@ def build():
             "Each key is tied to its provider and is sent only to that provider's URL.",
         ], "teal"),
         ("SQLite cache (ADR 6)", [
-            "Two caches: engine results and AI text.",
+            "Three kinds of result in one cache: engine results, AI text, and tablebase results from Lichess.",
             "Contains positions and commentary, never keys. Settings include a button to clear it.",
             "Kept where `ACE_DATA_DIR` says. The default is `backend/data`, which is safe to delete (README, "
             "Settings).",
@@ -530,8 +530,9 @@ def build():
             "**Code computes the facts, and the model only explains them.**",
             "python-chess supplies legal moves, checks, captures, attacks, pins and material.",
             "Stockfish supplies scores and best lines.",
-            "Each of the nine agents has a facts builder. Every fact has an ID, such as `captures.3`, so that "
-            "commentary can cite it.",
+            "Each agent has a facts builder: the nine below, and the three optional reference agents of ADR 14, "
+            "whose facts come from the sources that record names. Every fact has an ID, such as `captures.3`, so "
+            "that commentary can cite it.",
             "Stockfish runs with one thread and a fixed node limit, so the same position gives repeatable results.",
             "Facts appear in the panels without waiting for a model call.",
         ], "blue", {}),
@@ -545,7 +546,8 @@ def build():
     ])
     ht = c.table(TX, top, [("Group", 110, {"bold": True}), ("Agent", 190, {"bold": True}), ("Facts", TW - 300)],
                  t_adr2, size=S, anchor="adr2-facts")
-    c.para(TX, top + ht + 10, TW, f"ADR 2's table, whole. The agents and their groups are drawn on {on('B3')}.",
+    c.para(TX, top + ht + 10, TW, f"ADR 2's table, whole: the nine its Decision calls “the nine below”. The agents and their "
+           f"groups are drawn on {on('B3')}.",
            13, "muted")
     y = top + max(hl, ht + 34) + 44
 
@@ -593,8 +595,9 @@ def build():
     top = y
     hl = row_cards(c, X0, y, LW, G, [
         ("Decision and packaging (ADR 5)", [
-            "Write one Rego package per agent (nine plus chat) and a shared library. Compile them into a single "
-            "OPA bundle containing a Wasm module, and evaluate it inside the backend. **No OPA server runs.**",
+            "Write one Rego package per agent and a shared library. There are thirteen: the nine checklist "
+            "agents, the three optional reference agents of ADR 14, and chat. Compile them into a single OPA bundle "
+            "containing a Wasm module, and evaluate it inside the backend. **No OPA server runs.**",
             "`opa build` compiles the folder into one `bundle.tar.gz` holding `policy.wasm`, `data.json`, the Rego "
             "source and a manifest.",
             "The build sets the bundle's revision to a hash of the policy and data files. That revision is the "
@@ -634,19 +637,19 @@ def build():
     top = y
     hl = row_at(c, y, [
         (X0, 330, "ADR 6 · Context", [
-            "Every full analysis uses three model requests.",
+            "Every full analysis uses three model requests, or four with a Reference card (ADR 14).",
             "Stepping through a game could trigger dozens of analyses the user never reads.",
         ], "grey", {}),
         (X0 + 330 + G, 560, "Decision (ADR 6)", [
             "Facts update on every position change. They use no model requests.",
-            "AI analysis runs when the user presses **Analyze**.",
+            "AI analysis runs when the user presses **Analyze position**.",
             "Only categories with a panel on show are analyzed.",
             "An **Analyze every position** toggle is available and off by default. It warns about usage when "
             "turned on, waits for a pause in navigation, and runs one analysis at a time. It skips positions "
             "already analyzed, finished games and positions where an analysis failed. The setting is not "
             "remembered between visits.",
             "Results for a position the user has left are kept, because they are already paid for.",
-            "SQLite stores two caches (the table).",
+            "SQLite stores three kinds of result in one cache (the table).",
         ], "teal", {}),
         (X0 + 330 + 560 + 2 * G, 330, "Consequences (ADR 6)", [
             "Returning to an analyzed position is instant and free.",

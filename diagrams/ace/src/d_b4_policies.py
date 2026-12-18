@@ -39,7 +39,7 @@ COMMON = "policies/lib/common.rego"
 EXPECTED_ADRS = (
     (5, "Give every agent its own OPA policy, bundled and evaluated as Wasm", "Accepted", "2026-12-17"),
     (10, "Let the player and the tutor both draw on the board", "Accepted", "2026-12-17"),
-    (14, "Add three optional cards for openings, tabiyas and endgames", "Accepted", ""),
+    (14, "Add three optional cards for openings, tabiyas and endgames", "Accepted", "2026-12-17"),
 )
 
 # policies/agents/*.rego, sorted: (file stem, the decisions its package defines)
@@ -59,7 +59,8 @@ PACKAGES = (
     ("time", ("pre", "post")),
 )
 ENTRYPOINTS = 27                      # 12 agents x 2, and chat's 3
-ADR5_COUNTS = (21, 27)                # "so the bundle has 21"; "27 since ADR 14 added three agents"
+# "so the bundle has 27: …"; "lists all 27 entrypoints. There were 21 before ADR 14 added three agents"
+ADR5_COUNTS = (27, 27, 21)
 ADR10_COUNTS = (20, 21)               # "The bundle grows from 20 entrypoints to 21"
 
 # the three lines of bundle.py that make the list of entrypoints
@@ -78,6 +79,7 @@ CHECKS = (
     ("After the call", "Does each key point cite one of this agent's fact IDs?"),
     ("After the call", "Is the text within its length limits?"),
     ("After the call, Checks and Captures only", "Does every cited line start with a check, or with a capture?"),
+    ("After the call, Opening, Tabiya and Endgame only", "Is every opening named in the text also named in the facts?"),
 )
 # The diagram's own cross-reference: the rule that answers each row of CHECKS, and the file it is in.
 CHECK_RULES = (
@@ -88,6 +90,7 @@ CHECK_RULES = (
     (("points_cited", COMMON),),
     (("within_limits", COMMON),),
     (("starts_with_checks", "policies/agents/checks.rego"), ("starts_with_captures", "policies/agents/captures.rego")),
+    (("openings_known", COMMON),),
 )
 
 # the rules of policies/lib/common.rego, in the file's order, and what a record says each decides ("" = none does)
@@ -100,8 +103,8 @@ COMMON_RULES = (
     ("moves_known", "ADR 5, Checks: is every move named in the text legal here, or stated by a fact?"),
     ("points_cited", "ADR 5, Checks: does each key point cite one of this agent's fact IDs?"),
     ("within_limits", "ADR 5, Checks: is the text within its length limits?"),
-    ("openings_known", "ADR 14: the three new agents' policies block a reply that names an opening missing from "
-                       "the facts"),
+    ("openings_known", "ADR 5, Checks: is every opening named in the text also named in the facts? ADR 14: the "
+                       "three new agents' policies block a reply that names an opening missing from the facts"),
     ("opening_reasons", "ADR 14, the same rule: its reason. ADR 5, Consequences: messages use `concat`"),
     ("sound", ""),
     ("post_reasons", "ADR 5, Checks: each decision returns `allow` and a list of reasons"),
@@ -113,7 +116,7 @@ COMMON_RULES = (
 TREE = (
     ("lib/common.rego", "shared checks"),
     ("agents/captures.rego", "package ace.agents.captures"),
-    ("agents/...", "eight more agents, plus chat"),
+    ("agents/...", "eleven more agents, plus chat"),
     ("config/data.json", "allowed providers and models, length limits"),
     ("cases/agents.json", "allow and deny cases, shared by both test runs"),
     ("cases/chat.json", "the same for chat"),
@@ -272,8 +275,10 @@ def read_all():
     after = [ln for ln in section(t5, ADR5, "### Packaging") if ln.startswith("The real build script")]
     records.expect(f"{ADR5}: the sentence under the build command", len(after), 1)
     r["after_command"] = records.plain(after[0])
-    numbers(t5, ADR5, r"so the bundle has (\d+)\.[\s\S]*lists every entrypoint: (\d+) since", ADR5_COUNTS)
-    records.expect(f"{ADR5}: the number of entrypoints it ends on", ADR5_COUNTS[-1], ENTRYPOINTS)
+    numbers(t5, ADR5, r"so the bundle has (\d+): twelve agents with two each, and chat's three\.[\s\S]*"
+            r"lists all (\d+) entrypoints\. There were (\d+) before", ADR5_COUNTS)
+    records.expect(f"{ADR5}: the number of entrypoints it states the bundle has", ADR5_COUNTS[:2],
+                   (ENTRYPOINTS, ENTRYPOINTS))
 
     # ---- ADR 10 and ADR 14
     numbers(records.read(ADR10), ADR10, r"The bundle grows from (\d+) entrypoints to (\d+)\.", ADR10_COUNTS)
@@ -473,7 +478,8 @@ def build():
         ("What the folder holds today (the diagram's own count, read at build)",
          [f"**{n_files} files** in `policies/agents`: {WORDS[n_agents]} agents plus chat, one package each, and the "
           "shared library `common.rego`.",
-          "ADR 5's Decision says \"nine plus chat\"; ADR 14 added three agents."], "grey", {}),
+          f"ADR 5's Decision counts the same {WORDS[n_files]}: the nine checklist agents, the three optional "
+          "reference agents of ADR 14, and chat."], "grey", {}),
     ]) + 44
 
     # ================================================================================== the picture
@@ -523,7 +529,8 @@ def build():
           "Does each key point cite one of this agent's fact IDs?",
           "Is the text within its length limits?",
           "Checks and Captures only: does every cited line start with a check, or with a capture?",
-          "(ADR 5, Checks, the table's last five rows)"], "violet", {}),
+          "Opening, Tabiya and Endgame only: is every opening named in the text also named in the facts?",
+          "(ADR 5, Checks, the table's last six rows)"], "violet", {}),
     ]
     panel_ok = ("Panel: its facts and the AI text",
                 ["Only an explicit `allow: true` lets a call or its output through (ADR 5, Checks).",
@@ -637,8 +644,8 @@ def build():
                     [check, question, own])
     top = y
     yl = y + c.table(X0, y, cols, rows, size=S, anchor="checks") + 16
-    yl += c.para(X0, yl, TW, "ADR 5's table has no row for the reference agents' check on opening names, which "
-                 "ADR 14 added; it is `openings_known` in `common.rego` (the diagram's own observation).", 13.5,
+    yl += c.para(X0, yl, TW, "The table's last row is the reference agents' check on opening names, which ADR 14 "
+                 "added (ADR 14, AI analysis, policies and chat, beside).", 13.5,
                  "muted")
     rxx = X0 + TW + 40
     yr = stack(c, rxx, top, WW - TW - 40, [
@@ -660,7 +667,7 @@ def build():
         ("`opa build`, target Wasm",
          ["Compiles the folder into one `bundle.tar.gz`. The `cases` and `tests` folders are left out (ADR 5, "
           "Packaging).",
-          f"The real build script lists every entrypoint (ADR 5): **{ENTRYPOINTS}**, counted below."], "violet", {}),
+          f"The real build script lists all **{ENTRYPOINTS}** entrypoints (ADR 5), counted below."], "violet", {}),
         ("The bundle: `build/bundle.tar.gz`",
          ["Holds `policy.wasm`, `data.json`, the Rego source and a manifest (ADR 5, Packaging).",
           "Its revision is a hash of the policy and data files: the policy version in the cache key (ADR 5, "
@@ -710,8 +717,9 @@ def build():
           f"`post` and `marks`: {n_agents} × 2 + 3 = **{len(r['entrypoints'])}**.",
           "**From the build script:** `backend/ace/policy/bundle.py` lists `ace/agents/<file>/<check>` for every "
           "file in `policies/agents`, with `marks` for chat only. The two lists are the same.",
-          f"**ADR 5** says \"so the bundle has {ADR5_COUNTS[0]}\" (Packaging, a bullet) and then \"{ADR5_COUNTS[1]} "
-          "since ADR 14 added three agents\" (under the command).",
+          f"**ADR 5**, Packaging: \"so the bundle has {ADR5_COUNTS[0]}: twelve agents with two each, and chat's "
+          f"three\" (a bullet), and \"There were {ADR5_COUNTS[2]} before ADR 14 added three agents\" (under the "
+          "command).",
           f"**ADR 10**, Consequences: \"The bundle grows from {ADR10_COUNTS[0]} entrypoints to {ADR10_COUNTS[1]}.\""],
          "teal", {"status": "built"}),
     ])
@@ -729,9 +737,9 @@ def build():
              ("More than the shared checks", WW - 2040)]
     more = {"checks": "ADR 5, Checks: every cited line starts with a check",
             "captures": "ADR 5, Checks: every cited line starts with a capture",
-            "opening": "ADR 14: no opening named that the facts do not name",
-            "tabiya": "ADR 14: no opening named that the facts do not name",
-            "endgame": "ADR 14: no opening named that the facts do not name",
+            "opening": "ADR 5, Checks; ADR 14: no opening named that the facts do not name",
+            "tabiya": "ADR 5, Checks; ADR 14: no opening named that the facts do not name",
+            "endgame": "ADR 5, Checks; ADR 14: no opening named that the facts do not name",
             "chat": "ADR 5, Checks: its own rules. ADR 10: `marks_allow` requires "}
     prows = []
     for p in r["packages"]:
@@ -745,7 +753,7 @@ def build():
         prows.append({"cells": cells, "accent": "violet"} if note != "—" else cells)
     y += c.table(X0, y, pcols, prows, size=13.5, anchor="packages") + 14
     y += c.para(X0, y, WW, f"**{n_files} packages, {ENTRYPOINTS} entrypoints** = {n_agents} × 2 + 3, counted at "
-                f"build. ADR 5, Packaging: \"{ADR5_COUNTS[1]} since ADR 14 added three agents\".", 14, "muted") + 44
+                f"build. ADR 5, Packaging: \"so the bundle has {ADR5_COUNTS[0]}\".", 14, "muted") + 44
 
     # ================================================================================== the shared library, the data
     y = band(c, X0, y, "The shared library, the data and the cases")

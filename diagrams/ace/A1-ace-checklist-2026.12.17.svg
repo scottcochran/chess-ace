@@ -1,0 +1,948 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="3852" viewBox="0 0 3200 3852" aria-labelledby="t d">
+<title id="t">ACE A1 — The ACE checklist: Assess, Calculate, Evaluate</title>
+<desc id="d">What the method is, as its own notes state it: three steps in order, three entries under each, and what the notes list for each entry. Then the notes whole, section by section, and how the app applies them: nine panels, one agent each, in the notes' order. The notes are a player's checklist, not a specification: the app's panels are named for the nine entries, and most of the notes' other sections have no panel of their own. The three optional Reference cards are not part of the checklist (ADR 14).</desc>
+<style>
+svg{--bg:#ffffff;--page:#eaeaea;--ink:#1e2430;--muted:#4a5262;--faint:#7d8596;--panel:#f5f6f8;--line:#d4d8e0;--zebra:#fafbfc;--blue:#2f5aa8;--blue-t:#edf2fb;--teal:#166b5b;--teal-t:#e8f5f1;--amber:#a35a00;--amber-t:#fdf3e4;--violet:#6b46a8;--violet-t:#f3eefb;--red:#a4262c;--red-t:#fcefef;--grey:#5f6878;--grey-t:#f1f2f4;--brown:#8a4b14;--brown-t:#f9f0e6;--pink:#9d2f6e;--pink-t:#fbeef5;--green:#2e7d32;--green-t:#edf6ee;}
+@media (prefers-color-scheme: dark){svg:not([data-theme=light]){--bg:#12151b;--page:#12151b;--ink:#e6e9ef;--muted:#b0b8c6;--faint:#7f8898;--panel:#1a1e26;--line:#363d4a;--zebra:#161a21;--blue:#8fb0ec;--blue-t:#1a2540;--teal:#6cc7b0;--teal-t:#12302a;--amber:#f0b15c;--amber-t:#33260f;--violet:#b9a0e8;--violet-t:#261d38;--red:#f08a8f;--red-t:#3a1a1d;--grey:#a3abb9;--grey-t:#22262e;--brown:#e0a56b;--brown-t:#2f2215;--pink:#ec8cc2;--pink-t:#351a2a;--green:#85c98a;--green-t:#17291a;}}
+svg[data-theme=dark]{--bg:#12151b;--page:#12151b;--ink:#e6e9ef;--muted:#b0b8c6;--faint:#7f8898;--panel:#1a1e26;--line:#363d4a;--zebra:#161a21;--blue:#8fb0ec;--blue-t:#1a2540;--teal:#6cc7b0;--teal-t:#12302a;--amber:#f0b15c;--amber-t:#33260f;--violet:#b9a0e8;--violet-t:#261d38;--red:#f08a8f;--red-t:#3a1a1d;--grey:#a3abb9;--grey-t:#22262e;--brown:#e0a56b;--brown-t:#2f2215;--pink:#ec8cc2;--pink-t:#351a2a;--green:#85c98a;--green-t:#17291a;}
+a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
+.rd-target{opacity:0} g:target>.rd-target{opacity:1;animation:rd-pulse 0.9s ease-in-out 3} @keyframes rd-pulse{50%{stroke-width:9}} g[id]{scroll-margin-top:90px} g.rd-row:target>rect:first-child{fill:var(--amber-t);stroke:var(--amber);stroke-width:3;animation:rd-pulse 0.9s ease-in-out 3} @media (prefers-reduced-motion:reduce){g:target>.rd-target,g.rd-row:target>rect:first-child{animation:none}}
+.f-bg{fill:var(--bg)} .s-bg{stroke:var(--bg)}
+.f-page{fill:var(--page)} .s-page{stroke:var(--page)}
+.f-ink{fill:var(--ink)} .s-ink{stroke:var(--ink)}
+.f-muted{fill:var(--muted)} .s-muted{stroke:var(--muted)}
+.f-faint{fill:var(--faint)} .s-faint{stroke:var(--faint)}
+.f-panel{fill:var(--panel)} .s-panel{stroke:var(--panel)}
+.f-line{fill:var(--line)} .s-line{stroke:var(--line)}
+.f-zebra{fill:var(--zebra)} .s-zebra{stroke:var(--zebra)}
+.f-blue{fill:var(--blue)} .ft-blue{fill:var(--blue-t)} .s-blue{stroke:var(--blue)}
+.f-teal{fill:var(--teal)} .ft-teal{fill:var(--teal-t)} .s-teal{stroke:var(--teal)}
+.f-amber{fill:var(--amber)} .ft-amber{fill:var(--amber-t)} .s-amber{stroke:var(--amber)}
+.f-violet{fill:var(--violet)} .ft-violet{fill:var(--violet-t)} .s-violet{stroke:var(--violet)}
+.f-red{fill:var(--red)} .ft-red{fill:var(--red-t)} .s-red{stroke:var(--red)}
+.f-grey{fill:var(--grey)} .ft-grey{fill:var(--grey-t)} .s-grey{stroke:var(--grey)}
+.f-brown{fill:var(--brown)} .ft-brown{fill:var(--brown-t)} .s-brown{stroke:var(--brown)}
+.f-pink{fill:var(--pink)} .ft-pink{fill:var(--pink-t)} .s-pink{stroke:var(--pink)}
+.f-green{fill:var(--green)} .ft-green{fill:var(--green-t)} .s-green{stroke:var(--green)}
+</style>
+<defs><marker id="arw-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2f5aa8" class="f-blue"/></marker><marker id="arw-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#166b5b" class="f-teal"/></marker><marker id="arw-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a35a00" class="f-amber"/></marker><marker id="arw-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6b46a8" class="f-violet"/></marker><marker id="arw-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a4262c" class="f-red"/></marker><marker id="arw-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5f6878" class="f-grey"/></marker><marker id="arw-brown" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a4b14" class="f-brown"/></marker><marker id="arw-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9d2f6e" class="f-pink"/></marker><marker id="arw-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2e7d32" class="f-green"/></marker><marker id="arw-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1e2430" class="f-ink"/></marker><marker id="arw-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4a5262" class="f-muted"/></marker><marker id="arw-faint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7d8596" class="f-faint"/></marker></defs>
+<rect width="3200" height="3852" fill="#eaeaea" class="f-page"/>
+<g id="top">
+<rect x="39.0" y="37.0" width="3122.0" height="158.0" rx="14" fill="#f1f2f4" stroke="#5f6878" class="rd-target ft-grey s-grey" stroke-width="3.5" opacity="0"/>
+<text x="56" y="64" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" letter-spacing="1.5" font-weight="bold" fill="#7d8596" class="f-faint">ACE · A1</text>
+<text x="56.0" y="100.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="30" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">The ACE checklist: Assess, Calculate, Evaluate</tspan></text>
+<text x="56.0" y="140.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#4a5262" class="f-muted" text-anchor="start">What the method is, as its own notes state it: three steps in order, three entries under each, and what the notes list for each entry. Then the notes whole, section by section, and how the app applies them: nine panels, one agent each, in the notes' order. <tspan font-weight="bold">The notes are a player's checklist, not a specification</tspan>: the app's panels are named for the nine entries, and most of the notes' other sections have no panel of their own. The three</text>
+<text x="56.0" y="163.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#4a5262" class="f-muted" text-anchor="start">optional Reference cards are not part of the checklist (<a href="D2-reference-cards-2026.12.17.svg#top">ADR 14</a>).</text>
+</g>
+<line x1="56" y1="196" x2="3144" y2="196" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1.5"/>
+<text x="56.0" y="245.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="15" fill="#7d8596" class="f-faint" text-anchor="start"><tspan font-weight="bold">Status</tspan></text>
+<text x="136.0" y="245.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><a href="H1-adr-map-2026.12.17.svg#ADR-2"><tspan font-weight="bold">ADR 2</tspan></a></text>
+<rect x="184.5" y="230.0" width="69.8" height="21.5" rx="10.75" fill="#edf2fb" stroke="#2f5aa8" class="ft-blue s-blue" stroke-width="1.2"/>
+<text x="193.5" y="244.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">Accepted</tspan></text>
+<text x="280.3" y="245.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><a href="B2-one-analysis-2026.12.17.svg#top"><tspan font-weight="bold">ADR 3</tspan></a></text>
+<rect x="328.8" y="230.0" width="69.8" height="21.5" rx="10.75" fill="#edf2fb" stroke="#2f5aa8" class="ft-blue s-blue" stroke-width="1.2"/>
+<text x="337.8" y="244.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">Accepted</tspan></text>
+<text x="424.6" y="245.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><a href="C1-page-and-checklist-2026.12.17.svg#top"><tspan font-weight="bold">ADR 12</tspan></a></text>
+<rect x="480.6" y="230.0" width="69.8" height="21.5" rx="10.75" fill="#edf2fb" stroke="#2f5aa8" class="ft-blue s-blue" stroke-width="1.2"/>
+<text x="489.6" y="244.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">Accepted</tspan></text>
+<text x="576.3" y="245.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><a href="D2-reference-cards-2026.12.17.svg#top"><tspan font-weight="bold">ADR 14</tspan></a></text>
+<rect x="632.4" y="230.0" width="69.8" height="21.5" rx="10.75" fill="#edf2fb" stroke="#2f5aa8" class="ft-blue s-blue" stroke-width="1.2"/>
+<text x="641.4" y="244.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">Accepted</tspan></text>
+<text x="728.1" y="245.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Nine panels of facts (PLAN.md, phase 2)</tspan></text>
+<rect x="994.9" y="230.0" width="43.5" height="21.5" rx="10.75" fill="#e8f5f1" stroke="#166b5b" class="ft-teal s-teal" stroke-width="1.2"/>
+<text x="1003.9" y="244.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">Built</tspan></text>
+<text x="1064.5" y="245.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Board hints from a panel, with a toggle (PLAN.md, phase 6)</tspan></text>
+<rect x="1452.8" y="230.0" width="43.5" height="21.5" rx="10.75" fill="#e8f5f1" stroke="#166b5b" class="ft-teal s-teal" stroke-width="1.2"/>
+<text x="1461.8" y="244.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">Built</tspan></text>
+<text x="1522.3" y="245.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">The required checklist (PLAN.md, phase 8)</tspan></text>
+<rect x="1804.9" y="230.0" width="43.5" height="21.5" rx="10.75" fill="#e8f5f1" stroke="#166b5b" class="ft-teal s-teal" stroke-width="1.2"/>
+<text x="1813.9" y="244.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">Built</tspan></text>
+<text x="1874.4" y="245.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Facts and graph (PLAN.md, Testing)</tspan></text>
+<rect x="2115.7" y="230.0" width="161.1" height="21.5" rx="10.75" fill="#e8f5f1" stroke="#166b5b" class="ft-teal s-teal" stroke-width="1.2"/>
+<text x="2124.7" y="244.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">Tested · with a fake model</tspan></text>
+<text x="2302.8" y="245.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">AI commentary through Mammouth and Ollama (README.md)</tspan></text>
+<rect x="2710.6" y="230.0" width="88.3" height="21.5" rx="10.75" fill="#edf6ee" stroke="#2e7d32" class="ft-green s-green" stroke-width="1.2"/>
+<text x="2719.6" y="244.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#2e7d32" class="f-green" text-anchor="start"><tspan font-weight="bold">Tried for real</tspan></text>
+<text x="136.0" y="279.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Through Groq and the other four providers (PLAN.md, Open questions)</tspan></text>
+<rect x="602.2" y="264.0" width="67.2" height="21.5" rx="10.75" fill="#fdf3e4" stroke="#a35a00" class="ft-amber s-amber" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="611.2" y="278.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">Untested</tspan></text>
+<text x="56.0" y="320.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14.5" fill="#4a5262" class="f-muted" text-anchor="start">The notes and the tutor notes are records, not code: they have no status of their own. <tspan font-weight="bold">Accepted means decided, not built</tspan>; what is built, tested and tried is as PLAN.md and README.md state it.</text>
+<text x="56.0" y="377.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="22" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">The checklist: three steps in order, nine entries (docs/Assess Calculate Evaluate(ACE).md, The Checklist)</tspan></text>
+<rect x="56.0" y="421.6" width="973.3" height="430.5" rx="14" fill="none" stroke="#2f5aa8" class="s-blue" stroke-width="2.2" stroke-dasharray="10 6"/>
+<rect x="74.0" y="407.6" width="93.8" height="28" rx="6" fill="#ffffff" stroke="#2f5aa8" class="f-bg s-blue" stroke-width="1.4"/>
+<text x="84.0" y="428.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">1. Assess</tspan></text>
+<text x="78.0" y="469.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#4a5262" class="f-muted" text-anchor="start">The tutor notes call these three <tspan font-weight="bold">MPT</tspan>. In the code they are group <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">mpt</tspan>, which the page names Assess.</text>
+<g id="entry-material">
+<rect x="71.0" y="479.5" width="311.8" height="357.6" rx="14" fill="#edf2fb" stroke="#2f5aa8" class="rd-target ft-blue s-blue" stroke-width="3.5" opacity="0"/>
+<rect x="78.0" y="486.5" width="297.8" height="343.6" rx="8" fill="#edf2fb" stroke="#2f5aa8" class="ft-blue s-blue" stroke-width="1.6"/>
+<text x="94.0" y="516.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">Material</tspan></text>
+<text x="94.0" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="106.7" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the notes:</tspan> no section of its own. It is</text>
+<text x="106.7" y="564.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">item 1 of 9 in <a href="#notes-assess-position">Assess, Position</a>.</text>
+<text x="94.0" y="587.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="106.7" y="587.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Nothing is listed under it.</text>
+<text x="94.0" y="610.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="106.7" y="610.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the app:</tspan> the panel and agent</text>
+<text x="106.7" y="630.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">material</tspan>, in group <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">mpt</tspan>.</text>
+</g>
+<g id="entry-position">
+<rect x="386.8" y="479.5" width="311.8" height="357.6" rx="14" fill="#edf2fb" stroke="#2f5aa8" class="rd-target ft-blue s-blue" stroke-width="3.5" opacity="0"/>
+<rect x="393.8" y="486.5" width="297.8" height="343.6" rx="8" fill="#edf2fb" stroke="#2f5aa8" class="ft-blue s-blue" stroke-width="1.6"/>
+<text x="409.8" y="516.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">Position</tspan></text>
+<text x="409.8" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="422.5" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the notes:</tspan> a section of its own,</text>
+<text x="422.5" y="564.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#notes-assess-position">Assess, Position</a>, with 9 items and 3</text>
+<text x="422.5" y="584.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">more under them.</text>
+<text x="409.8" y="607.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="422.5" y="607.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">It lists: Material · Position · Stage ·</text>
+<text x="422.5" y="627.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Space · Ranks, files, diagonals ·</text>
+<text x="422.5" y="647.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Outposts · Whole board awareness ·</text>
+<text x="422.5" y="666.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Static vs dynamic advantage ·</text>
+<text x="422.5" y="686.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Compensation</text>
+<text x="409.8" y="709.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="422.5" y="709.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the app:</tspan> the panel and agent</text>
+<text x="422.5" y="729.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">position</tspan>, in group <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">mpt</tspan>.</text>
+</g>
+<g id="entry-time">
+<rect x="702.6" y="479.5" width="311.8" height="357.6" rx="14" fill="#edf2fb" stroke="#2f5aa8" class="rd-target ft-blue s-blue" stroke-width="3.5" opacity="0"/>
+<rect x="709.6" y="486.5" width="297.8" height="343.6" rx="8" fill="#edf2fb" stroke="#2f5aa8" class="ft-blue s-blue" stroke-width="1.6"/>
+<text x="725.6" y="516.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">Time</tspan></text>
+<text x="725.6" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="738.2" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the notes:</tspan> a section of its own,</text>
+<text x="738.2" y="564.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#notes-assess-time">Assess, Time</a>, with 3 items and 2 more</text>
+<text x="738.2" y="584.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">under them.</text>
+<text x="725.6" y="607.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="738.2" y="607.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">It lists: Tempo · Development · Initiative</text>
+<text x="725.6" y="630.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="738.2" y="630.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the app:</tspan> the panel and agent <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">time</tspan>, in</text>
+<text x="738.2" y="650.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">group <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">mpt</tspan>.</text>
+</g>
+<rect x="1113.3" y="421.6" width="973.3" height="430.5" rx="14" fill="none" stroke="#166b5b" class="s-teal" stroke-width="2.2" stroke-dasharray="10 6"/>
+<rect x="1131.3" y="407.6" width="190.3" height="28" rx="6" fill="#ffffff" stroke="#166b5b" class="f-bg s-teal" stroke-width="1.4"/>
+<text x="1141.3" y="428.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">2. Calculate (depth 3+)</tspan></text>
+<text x="1135.3" y="469.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#4a5262" class="f-muted" text-anchor="start">The tutor notes call these three <tspan font-weight="bold">CCA</tspan>. In the code they are group <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">cca</tspan>, which the page names Calculate.</text>
+<g id="entry-checks">
+<rect x="1128.3" y="479.5" width="311.8" height="357.6" rx="14" fill="#e8f5f1" stroke="#166b5b" class="rd-target ft-teal s-teal" stroke-width="3.5" opacity="0"/>
+<rect x="1135.3" y="486.5" width="297.8" height="343.6" rx="8" fill="#e8f5f1" stroke="#166b5b" class="ft-teal s-teal" stroke-width="1.6"/>
+<text x="1151.3" y="516.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">Checks</tspan></text>
+<text x="1151.3" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1164.0" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the notes:</tspan> no section of its own. It is</text>
+<text x="1164.0" y="564.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">item 1 of 6 in <a href="#notes-calculate-forcing-moves">Calculate, Forcing Moves</a>.</text>
+<text x="1151.3" y="587.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1164.0" y="587.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Under it: Capture with check · Check</text>
+<text x="1164.0" y="607.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">threat by reflection: queen or bishop on</text>
+<text x="1164.0" y="627.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">diagonals</text>
+<text x="1151.3" y="650.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1164.0" y="650.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the app:</tspan> the panel and agent <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">checks</tspan>,</text>
+<text x="1164.0" y="669.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">in group <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">cca</tspan>.</text>
+</g>
+<g id="entry-captures">
+<rect x="1444.1" y="479.5" width="311.8" height="357.6" rx="14" fill="#e8f5f1" stroke="#166b5b" class="rd-target ft-teal s-teal" stroke-width="3.5" opacity="0"/>
+<rect x="1451.1" y="486.5" width="297.8" height="343.6" rx="8" fill="#e8f5f1" stroke="#166b5b" class="ft-teal s-teal" stroke-width="1.6"/>
+<text x="1467.1" y="516.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">Captures</tspan></text>
+<text x="1467.1" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1479.8" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the notes:</tspan> no section of its own. It is</text>
+<text x="1479.8" y="564.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">item 2 of 6 in <a href="#notes-calculate-forcing-moves">Calculate, Forcing Moves</a>.</text>
+<text x="1467.1" y="587.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1479.8" y="587.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Nothing is listed under it.</text>
+<text x="1467.1" y="610.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1479.8" y="610.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the app:</tspan> the panel and agent</text>
+<text x="1479.8" y="630.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">captures</tspan>, in group <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">cca</tspan>.</text>
+</g>
+<g id="entry-attacks">
+<rect x="1759.9" y="479.5" width="311.8" height="357.6" rx="14" fill="#e8f5f1" stroke="#166b5b" class="rd-target ft-teal s-teal" stroke-width="3.5" opacity="0"/>
+<rect x="1766.9" y="486.5" width="297.8" height="343.6" rx="8" fill="#e8f5f1" stroke="#166b5b" class="ft-teal s-teal" stroke-width="1.6"/>
+<text x="1782.9" y="516.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">Attacks</tspan></text>
+<text x="1782.9" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1795.6" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the notes:</tspan> no section of its own. It is</text>
+<text x="1795.6" y="564.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">item 3 of 6 in <a href="#notes-calculate-forcing-moves">Calculate, Forcing Moves</a>.</text>
+<text x="1782.9" y="587.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1795.6" y="587.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Under it: Danger levels</text>
+<text x="1782.9" y="610.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1795.6" y="610.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the app:</tspan> the panel and agent</text>
+<text x="1795.6" y="630.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">attacks</tspan>, in group <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">cca</tspan>.</text>
+</g>
+<path d="M 1037.3 636.8 L 1105.3 636.8" fill="none" stroke="#5f6878" class="s-grey" stroke-width="2.4" marker-end="url(#arw-grey)" stroke-linejoin="round"/>
+<rect x="2170.7" y="421.6" width="973.3" height="430.5" rx="14" fill="none" stroke="#6b46a8" class="s-violet" stroke-width="2.2" stroke-dasharray="10 6"/>
+<rect x="2188.7" y="407.6" width="103.6" height="28" rx="6" fill="#ffffff" stroke="#6b46a8" class="f-bg s-violet" stroke-width="1.4"/>
+<text x="2198.7" y="428.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">3. Evaluate</tspan></text>
+<text x="2192.7" y="469.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#4a5262" class="f-muted" text-anchor="start">The tutor notes call these three <tspan font-weight="bold">TPS</tspan>. In the code they are group <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">tps</tspan>, which the page names Evaluate.</text>
+<g id="entry-tactics">
+<rect x="2185.7" y="479.5" width="311.8" height="357.6" rx="14" fill="#f3eefb" stroke="#6b46a8" class="rd-target ft-violet s-violet" stroke-width="3.5" opacity="0"/>
+<rect x="2192.7" y="486.5" width="297.8" height="343.6" rx="8" fill="#f3eefb" stroke="#6b46a8" class="ft-violet s-violet" stroke-width="1.6"/>
+<text x="2208.7" y="516.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">Tactics</tspan></text>
+<text x="2208.7" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2221.3" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the notes:</tspan> a section of its own,</text>
+<text x="2221.3" y="564.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#notes-evaluate-tactics">Evaluate, Tactics</a>, with 19 items and 4</text>
+<text x="2221.3" y="584.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">more under them.</text>
+<text x="2208.7" y="607.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2221.3" y="607.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">It lists: Forks · Pins · Skewers ·</text>
+<text x="2221.3" y="627.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Discoveries · X-ray / aligned · Removing</text>
+<text x="2221.3" y="647.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">the defender · Deflection · Sacrifice ·</text>
+<text x="2221.3" y="666.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Interposition · Obstruction · Windmill ·</text>
+<text x="2221.3" y="686.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Triangulation · Waiting move · Anchor</text>
+<text x="2221.3" y="706.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">the pawn(s) · Freeze the pawn(s) ·</text>
+<text x="2221.3" y="726.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Positional tactic · Under the mask of... ·</text>
+<text x="2221.3" y="746.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Use the least valuable piece for a task ·</text>
+<text x="2221.3" y="766.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Prefer good moves that are also traps</text>
+<text x="2208.7" y="789.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2221.3" y="789.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the app:</tspan> the panel and agent</text>
+<text x="2221.3" y="809.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">tactics</tspan>, in group <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">tps</tspan>.</text>
+</g>
+<g id="entry-plans">
+<rect x="2501.4" y="479.5" width="311.8" height="357.6" rx="14" fill="#f3eefb" stroke="#6b46a8" class="rd-target ft-violet s-violet" stroke-width="3.5" opacity="0"/>
+<rect x="2508.4" y="486.5" width="297.8" height="343.6" rx="8" fill="#f3eefb" stroke="#6b46a8" class="ft-violet s-violet" stroke-width="1.6"/>
+<text x="2524.4" y="516.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">Plans</tspan></text>
+<text x="2524.4" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2537.1" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the notes:</tspan> a section of its own,</text>
+<text x="2537.1" y="564.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#notes-evaluate-plans">Evaluate, Plans</a>, with 6 items.</text>
+<text x="2524.4" y="587.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2537.1" y="587.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">It lists: Wish list · What if you could</text>
+<text x="2537.1" y="607.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">make 3 free moves? · Roadmap ·</text>
+<text x="2537.1" y="627.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Procedures · Systems · Transformations</text>
+<text x="2524.4" y="650.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2537.1" y="650.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the app:</tspan> the panel and agent <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">plans</tspan>,</text>
+<text x="2537.1" y="669.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">in group <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">tps</tspan>.</text>
+</g>
+<g id="entry-strategies">
+<rect x="2817.2" y="479.5" width="311.8" height="357.6" rx="14" fill="#f3eefb" stroke="#6b46a8" class="rd-target ft-violet s-violet" stroke-width="3.5" opacity="0"/>
+<rect x="2824.2" y="486.5" width="297.8" height="343.6" rx="8" fill="#f3eefb" stroke="#6b46a8" class="ft-violet s-violet" stroke-width="1.6"/>
+<text x="2840.2" y="516.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">Strategies</tspan></text>
+<text x="2840.2" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2852.9" y="544.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the notes:</tspan> a section of its own,</text>
+<text x="2852.9" y="564.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#notes-evaluate-strategies">Evaluate, Strategies</a>, with 5 items.</text>
+<text x="2840.2" y="587.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2852.9" y="587.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">It lists: Control the center · Develop the</text>
+<text x="2852.9" y="607.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">pieces · Don't move the same piece</text>
+<text x="2852.9" y="627.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">twice during the opening · King safety ·</text>
+<text x="2852.9" y="647.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Induce weaknesses</text>
+<text x="2840.2" y="669.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2852.9" y="669.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">In the app:</tspan> the panel and agent</text>
+<text x="2852.9" y="689.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">strategies</tspan>, in group <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">tps</tspan>.</text>
+</g>
+<path d="M 2094.7 636.8 L 2162.7 636.8" fill="none" stroke="#5f6878" class="s-grey" stroke-width="2.4" marker-end="url(#arw-grey)" stroke-linejoin="round"/>
+<text x="56.0" y="891.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#7d8596" class="f-faint" text-anchor="start"><tspan font-weight="bold">Legend (this diagram's own: one accent for each step of the method)</tspan></text>
+<rect x="499.6382" y="879.075" width="26" height="16" rx="4" fill="#edf2fb" stroke="#2f5aa8" class="ft-blue s-blue" stroke-width="1.6"/>
+<text x="533.6" y="891.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Assess</text>
+<rect x="601.5398" y="879.075" width="26" height="16" rx="4" fill="#e8f5f1" stroke="#166b5b" class="ft-teal s-teal" stroke-width="1.6"/>
+<text x="635.5" y="891.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Calculate</text>
+<rect x="715.7394" y="879.075" width="26" height="16" rx="4" fill="#f3eefb" stroke="#6b46a8" class="ft-violet s-violet" stroke-width="1.6"/>
+<text x="749.7" y="891.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Evaluate</text>
+<rect x="826.3328" y="879.075" width="26" height="16" rx="4" fill="#f1f2f4" stroke="#5f6878" class="ft-grey s-grey" stroke-width="1.6"/>
+<text x="860.3" y="891.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">a section of the notes that is not an entry</text>
+<rect x="1120.4836" y="879.075" width="26" height="16" rx="4" fill="#fdf3e4" stroke="#a35a00" class="ft-amber s-amber" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="1154.5" y="891.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">a section with the name of an optional Reference card</text>
+<path d="M 1491.2382 886.575 L 1515.2382 886.575" fill="none" stroke="#5f6878" class="s-grey" stroke-width="2" marker-end="url(#arw-grey)"/>
+<text x="1525.2" y="891.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">the order in which the notes number the steps</text>
+<text x="56.0" y="925.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#4a5262" class="f-muted" text-anchor="start">The notes number the steps 1, 2, 3 and write "(depth 3+)" after Calculate; they say nothing more about the order of the entries than the order they list them in. The abbreviations MPT, CCA and TPS are the tutor notes' (docs/Lichess ACE Tutor.md, Panels), not the notes'. Checked when this diagram is built: the notes' nine entries, in the notes' order, are the nine core agents of <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">GROUPS</tspan> in <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">schema.py</tspan>, in the code's order, and the notes' three steps are the names <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">facts.ts</tspan> gives the three core</text>
+<text x="56.0" y="945.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#4a5262" class="f-muted" text-anchor="start">groups.</text>
+<text x="56.0" y="1011.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="22" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">Assess: the notes' section, whole (7 subsections, 49 list items)</tspan></text>
+<g id="notes-assess-position">
+<rect x="49.0" y="1036.9" width="438.0" height="400.8" rx="14" fill="#edf2fb" stroke="#2f5aa8" class="rd-target ft-blue s-blue" stroke-width="3.5" opacity="0"/>
+<rect x="56.0" y="1043.9" width="424.0" height="386.8" rx="8" fill="#edf2fb" stroke="#2f5aa8" class="ft-blue s-blue" stroke-width="1.6"/>
+<text x="72.0" y="1073.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">Position</tspan></text>
+<text x="72.0" y="1092.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Entry of the checklist. Panel and agent <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.0">position</tspan>. Also holds the</text>
+<text x="72.0" y="1111.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">entry Material as an item.</text>
+</g>
+<text x="73.0" y="1148.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="1148.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Material</text>
+<text x="73.0" y="1170.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="1170.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Position</text>
+<text x="73.0" y="1192.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="1192.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Stage</text>
+<text x="73.0" y="1214.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="1214.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Space</text>
+<text x="95.0" y="1235.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="110.0" y="1235.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Uncontested squares</text>
+<text x="95.0" y="1257.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="110.0" y="1257.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Square monopoly</text>
+<text x="95.0" y="1279.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="110.0" y="1279.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Access</text>
+<text x="73.0" y="1301.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="1301.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Ranks, files, diagonals</text>
+<text x="73.0" y="1323.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="1323.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Outposts</text>
+<text x="73.0" y="1345.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="1345.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Whole board awareness</text>
+<text x="73.0" y="1367.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="1367.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Static vs dynamic advantage</text>
+<text x="73.0" y="1389.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="1389.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Compensation</text>
+<g id="notes-assess-game-state">
+<rect x="493.0" y="1036.9" width="438.0" height="400.8" rx="14" fill="#f1f2f4" stroke="#5f6878" class="rd-target ft-grey s-grey" stroke-width="3.5" opacity="0"/>
+<rect x="500.0" y="1043.9" width="424.0" height="386.8" rx="8" fill="#f1f2f4" stroke="#5f6878" class="ft-grey s-grey" stroke-width="1.6"/>
+<text x="516.0" y="1073.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">Game State</tspan></text>
+<text x="516.0" y="1092.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry: no panel has this name.</text>
+</g>
+<text x="517.0" y="1130.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="532.0" y="1130.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Stage: opening, middle, end</text>
+<text x="517.0" y="1152.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="532.0" y="1152.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Character: dynamic, positional, open, closed, drawing</text>
+<g id="notes-assess-time">
+<rect x="937.0" y="1036.9" width="438.0" height="400.8" rx="14" fill="#edf2fb" stroke="#2f5aa8" class="rd-target ft-blue s-blue" stroke-width="3.5" opacity="0"/>
+<rect x="944.0" y="1043.9" width="424.0" height="386.8" rx="8" fill="#edf2fb" stroke="#2f5aa8" class="ft-blue s-blue" stroke-width="1.6"/>
+<text x="960.0" y="1073.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">Time</tspan></text>
+<text x="960.0" y="1092.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Entry of the checklist. Panel and agent <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.0">time</tspan>.</text>
+</g>
+<text x="961.0" y="1130.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="976.0" y="1130.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Tempo</text>
+<text x="961.0" y="1152.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="976.0" y="1152.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Development</text>
+<text x="961.0" y="1173.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="976.0" y="1173.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Initiative</text>
+<text x="983.0" y="1195.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="998.0" y="1195.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Zwischenzug</text>
+<text x="983.0" y="1217.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="998.0" y="1217.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Force opponent to make decisions</text>
+<g id="notes-assess-pieces">
+<rect x="1381.0" y="1036.9" width="438.0" height="400.8" rx="14" fill="#f1f2f4" stroke="#5f6878" class="rd-target ft-grey s-grey" stroke-width="3.5" opacity="0"/>
+<rect x="1388.0" y="1043.9" width="424.0" height="386.8" rx="8" fill="#f1f2f4" stroke="#5f6878" class="ft-grey s-grey" stroke-width="1.6"/>
+<text x="1404.0" y="1073.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">Pieces</tspan></text>
+<text x="1404.0" y="1092.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry: no panel has this name.</text>
+</g>
+<text x="1405.0" y="1130.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1420.0" y="1130.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Piece activity</text>
+<text x="1405.0" y="1152.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1420.0" y="1152.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Underutilized pieces</text>
+<text x="1405.0" y="1173.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1420.0" y="1173.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Undefended pieces</text>
+<text x="1405.0" y="1195.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1420.0" y="1195.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Type 2 undefended</text>
+<text x="1405.0" y="1217.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1420.0" y="1217.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Tasks</text>
+<text x="1405.0" y="1239.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1420.0" y="1239.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Movement</text>
+<text x="1405.0" y="1261.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1420.0" y="1261.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Rerouting</text>
+<text x="1405.0" y="1283.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1420.0" y="1283.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Replacement</text>
+<text x="1405.0" y="1305.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1420.0" y="1305.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Teleportation: knights are agents of chaos</text>
+<text x="1405.0" y="1327.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1420.0" y="1327.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Best attacking piece is the king's bishop: same color as the</text>
+<text x="1420.0" y="1347.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">opposing king's starting square</text>
+<text x="1405.0" y="1369.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1420.0" y="1369.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Queen is a weak defender</text>
+<text x="1405.0" y="1390.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1420.0" y="1390.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Active vs passive rooks</text>
+<text x="1405.0" y="1412.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1420.0" y="1412.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Rook lift</text>
+<g id="notes-assess-king">
+<rect x="1825.0" y="1036.9" width="438.0" height="400.8" rx="14" fill="#f1f2f4" stroke="#5f6878" class="rd-target ft-grey s-grey" stroke-width="3.5" opacity="0"/>
+<rect x="1832.0" y="1043.9" width="424.0" height="386.8" rx="8" fill="#f1f2f4" stroke="#5f6878" class="ft-grey s-grey" stroke-width="1.6"/>
+<text x="1848.0" y="1073.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">King</tspan></text>
+<text x="1848.0" y="1092.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry: no panel has this name.</text>
+</g>
+<text x="1849.0" y="1130.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1864.0" y="1130.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">King safety</text>
+<text x="1849.0" y="1152.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1864.0" y="1152.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">King walk</text>
+<text x="1849.0" y="1173.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1864.0" y="1173.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">King as active defender</text>
+<text x="1849.0" y="1195.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1864.0" y="1195.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">King as attacker</text>
+<g id="notes-assess-pawns">
+<rect x="2269.0" y="1036.9" width="438.0" height="400.8" rx="14" fill="#f1f2f4" stroke="#5f6878" class="rd-target ft-grey s-grey" stroke-width="3.5" opacity="0"/>
+<rect x="2276.0" y="1043.9" width="424.0" height="386.8" rx="8" fill="#f1f2f4" stroke="#5f6878" class="ft-grey s-grey" stroke-width="1.6"/>
+<text x="2292.0" y="1073.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">Pawns</tspan></text>
+<text x="2292.0" y="1092.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry: no panel has this name.</text>
+</g>
+<text x="2293.0" y="1130.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2308.0" y="1130.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Shield pawns</text>
+<text x="2293.0" y="1152.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2308.0" y="1152.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Passed pawn</text>
+<text x="2293.0" y="1173.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2308.0" y="1173.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Backward pawn</text>
+<text x="2293.0" y="1195.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2308.0" y="1195.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Promotion</text>
+<text x="2293.0" y="1217.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2308.0" y="1217.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Pawn box</text>
+<text x="2315.0" y="1239.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="2330.0" y="1239.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">bb</text>
+<text x="2315.0" y="1261.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="2330.0" y="1261.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">ww</text>
+<g id="notes-assess-piece-coordination">
+<rect x="2713.0" y="1036.9" width="438.0" height="400.8" rx="14" fill="#f1f2f4" stroke="#5f6878" class="rd-target ft-grey s-grey" stroke-width="3.5" opacity="0"/>
+<rect x="2720.0" y="1043.9" width="424.0" height="386.8" rx="8" fill="#f1f2f4" stroke="#5f6878" class="ft-grey s-grey" stroke-width="1.6"/>
+<text x="2736.0" y="1073.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">Piece Coordination</tspan></text>
+<text x="2736.0" y="1092.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry: no panel has this name.</text>
+</g>
+<text x="2737.0" y="1130.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2752.0" y="1130.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Harmony between pieces</text>
+<text x="2737.0" y="1152.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2752.0" y="1152.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Pawns: connected pawns, pawn chains</text>
+<text x="2737.0" y="1173.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2752.0" y="1173.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Minor pieces: bishop pair, connected knights, bishop and</text>
+<text x="2752.0" y="1193.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">pawn</text>
+<text x="2737.0" y="1215.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2752.0" y="1215.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Rooks: connected rooks</text>
+<text x="2737.0" y="1237.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2752.0" y="1237.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">King: king's guard; king, knight and bishop; king and rook;</text>
+<text x="2752.0" y="1257.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">king and queen</text>
+<text x="2737.0" y="1279.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2752.0" y="1279.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Queen: queen and pawn, queen and bishop, queen and</text>
+<text x="2752.0" y="1299.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">knight, queen and rook</text>
+<text x="56.0" y="1492.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="22" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">Calculate: the notes' section, whole (5 subsections, 28 list items)</tspan></text>
+<g id="notes-calculate-calculation-order">
+<rect x="49.0" y="1517.7" width="615.6" height="293.3" rx="14" fill="#f1f2f4" stroke="#5f6878" class="rd-target ft-grey s-grey" stroke-width="3.5" opacity="0"/>
+<rect x="56.0" y="1524.7" width="601.6" height="279.3" rx="8" fill="#f1f2f4" stroke="#5f6878" class="ft-grey s-grey" stroke-width="1.6"/>
+<text x="72.0" y="1554.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">Calculation Order</tspan></text>
+<text x="72.0" y="1573.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry: no panel has this name.</text>
+</g>
+<text x="72.0" y="1610.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">1 &amp; 2 &amp;</tspan></text>
+<text x="72.0" y="1632.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">1 a2&amp;</tspan></text>
+<text x="72.0" y="1654.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">1 b2&amp;</tspan></text>
+<text x="72.0" y="1676.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">2 a2&amp;</tspan></text>
+<g id="notes-calculate-forcing-moves">
+<rect x="670.6" y="1517.7" width="615.6" height="293.3" rx="14" fill="#e8f5f1" stroke="#166b5b" class="rd-target ft-teal s-teal" stroke-width="3.5" opacity="0"/>
+<rect x="677.6" y="1524.7" width="601.6" height="279.3" rx="8" fill="#e8f5f1" stroke="#166b5b" class="ft-teal s-teal" stroke-width="1.6"/>
+<text x="693.6" y="1554.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">Forcing Moves</tspan></text>
+<text x="693.6" y="1573.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry. Holds the entries Checks, Captures, Attacks as items.</text>
+</g>
+<text x="694.6" y="1610.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="709.6" y="1610.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Checks</text>
+<text x="716.6" y="1632.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="731.6" y="1632.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Capture with check</text>
+<text x="716.6" y="1654.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="731.6" y="1654.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Check threat by reflection: queen or bishop on diagonals</text>
+<text x="694.6" y="1676.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="709.6" y="1676.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Captures</text>
+<text x="694.6" y="1698.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="709.6" y="1698.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Attacks</text>
+<text x="716.6" y="1720.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="731.6" y="1720.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Danger levels</text>
+<text x="694.6" y="1742.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="709.6" y="1742.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Threats</text>
+<text x="694.6" y="1764.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="709.6" y="1764.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Pressure</text>
+<text x="694.6" y="1786.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="709.6" y="1786.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Indirect force</text>
+<g id="notes-calculate-responses-to-attacks">
+<rect x="1292.2" y="1517.7" width="615.6" height="293.3" rx="14" fill="#f1f2f4" stroke="#5f6878" class="rd-target ft-grey s-grey" stroke-width="3.5" opacity="0"/>
+<rect x="1299.2" y="1524.7" width="601.6" height="279.3" rx="8" fill="#f1f2f4" stroke="#5f6878" class="ft-grey s-grey" stroke-width="1.6"/>
+<text x="1315.2" y="1554.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">Responses to Attacks</tspan></text>
+<text x="1315.2" y="1573.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry: no panel has this name.</text>
+</g>
+<text x="1316.2" y="1610.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1331.2" y="1610.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Move</text>
+<text x="1316.2" y="1632.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1331.2" y="1632.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Capture</text>
+<text x="1316.2" y="1654.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1331.2" y="1654.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Block</text>
+<text x="1316.2" y="1676.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1331.2" y="1676.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Defend</text>
+<text x="1316.2" y="1698.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1331.2" y="1698.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Counterattack (danger levels)</text>
+<text x="1316.2" y="1720.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1331.2" y="1720.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Check</text>
+<g id="notes-calculate-exchanges">
+<rect x="1913.8" y="1517.7" width="615.6" height="293.3" rx="14" fill="#f1f2f4" stroke="#5f6878" class="rd-target ft-grey s-grey" stroke-width="3.5" opacity="0"/>
+<rect x="1920.8" y="1524.7" width="601.6" height="279.3" rx="8" fill="#f1f2f4" stroke="#5f6878" class="ft-grey s-grey" stroke-width="1.6"/>
+<text x="1936.8" y="1554.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">Exchanges</tspan></text>
+<text x="1936.8" y="1573.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry: no panel has this name.</text>
+</g>
+<text x="1937.8" y="1610.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1952.8" y="1610.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Bad for good</text>
+<text x="1937.8" y="1632.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1952.8" y="1632.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Trade like for like; mirror pieces when even</text>
+<text x="1937.8" y="1654.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1952.8" y="1654.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">1 piece threshold for queen trade</text>
+<text x="1937.8" y="1676.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1952.8" y="1676.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Keep the tension</text>
+<g id="notes-calculate-move-selection">
+<rect x="2535.4" y="1517.7" width="615.6" height="293.3" rx="14" fill="#f1f2f4" stroke="#5f6878" class="rd-target ft-grey s-grey" stroke-width="3.5" opacity="0"/>
+<rect x="2542.4" y="1524.7" width="601.6" height="279.3" rx="8" fill="#f1f2f4" stroke="#5f6878" class="ft-grey s-grey" stroke-width="1.6"/>
+<text x="2558.4" y="1554.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">Move Selection</tspan></text>
+<text x="2558.4" y="1573.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry: no panel has this name.</text>
+</g>
+<text x="2559.4" y="1610.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2574.4" y="1610.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Forced</text>
+<text x="2559.4" y="1632.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2574.4" y="1632.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Legal</text>
+<text x="2559.4" y="1654.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2574.4" y="1654.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Positional</text>
+<text x="2559.4" y="1676.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2574.4" y="1676.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Developing</text>
+<text x="2559.4" y="1698.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2574.4" y="1698.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Attacking</text>
+<text x="2559.4" y="1720.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2574.4" y="1720.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Defensive</text>
+<text x="2559.4" y="1742.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2574.4" y="1742.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Waiting</text>
+<text x="2559.4" y="1764.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2574.4" y="1764.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Tactical</text>
+<text x="2559.4" y="1786.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2574.4" y="1786.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Strategic</text>
+<text x="56.0" y="1866.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="22" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">Evaluate: the notes' section, whole (5 subsections, 48 list items)</tspan></text>
+<g id="notes-evaluate-tactics">
+<rect x="49.0" y="1891.0" width="1016.7" height="359.0" rx="14" fill="#f3eefb" stroke="#6b46a8" class="rd-target ft-violet s-violet" stroke-width="3.5" opacity="0"/>
+<rect x="56.0" y="1898.0" width="1002.7" height="345.0" rx="8" fill="#f3eefb" stroke="#6b46a8" class="ft-violet s-violet" stroke-width="1.6"/>
+<text x="72.0" y="1928.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">Tactics</tspan></text>
+<text x="72.0" y="1947.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Entry of the checklist. Panel and agent <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.0">tactics</tspan>.</text>
+</g>
+<text x="73.0" y="1984.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="1984.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Forks</text>
+<text x="95.0" y="2006.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="110.0" y="2006.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Central fork</text>
+<text x="73.0" y="2028.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="2028.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Pins</text>
+<text x="95.0" y="2049.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="110.0" y="2049.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Absolute pin</text>
+<text x="95.0" y="2071.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="110.0" y="2071.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Relative pin</text>
+<text x="73.0" y="2093.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="2093.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Skewers</text>
+<text x="73.0" y="2115.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="2115.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Discoveries</text>
+<text x="73.0" y="2137.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="2137.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">X-ray / aligned</text>
+<text x="73.0" y="2159.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="2159.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Removing the defender</text>
+<text x="73.0" y="2181.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="2181.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Deflection</text>
+<text x="73.0" y="2203.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="2203.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Sacrifice</text>
+<text x="571.3" y="1984.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="586.3" y="1984.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Interposition</text>
+<text x="571.3" y="2006.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="586.3" y="2006.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Obstruction</text>
+<text x="571.3" y="2028.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="586.3" y="2028.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Windmill</text>
+<text x="571.3" y="2049.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="586.3" y="2049.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Triangulation</text>
+<text x="571.3" y="2071.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="586.3" y="2071.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Waiting move</text>
+<text x="571.3" y="2093.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="586.3" y="2093.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Anchor the pawn(s)</text>
+<text x="571.3" y="2115.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="586.3" y="2115.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Freeze the pawn(s)</text>
+<text x="593.3" y="2137.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="608.3" y="2137.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Deep freeze: 1 pawn blockades 1 or more pawns</text>
+<text x="571.3" y="2159.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="586.3" y="2159.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Positional tactic</text>
+<text x="571.3" y="2181.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="586.3" y="2181.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Under the mask of...</text>
+<text x="571.3" y="2203.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="586.3" y="2203.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Use the least valuable piece for a task</text>
+<text x="571.3" y="2225.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="586.3" y="2225.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Prefer good moves that are also traps</text>
+<g id="notes-evaluate-plans">
+<rect x="1071.7" y="1891.0" width="515.3" height="359.0" rx="14" fill="#f3eefb" stroke="#6b46a8" class="rd-target ft-violet s-violet" stroke-width="3.5" opacity="0"/>
+<rect x="1078.7" y="1898.0" width="501.3" height="345.0" rx="8" fill="#f3eefb" stroke="#6b46a8" class="ft-violet s-violet" stroke-width="1.6"/>
+<text x="1094.7" y="1928.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">Plans</tspan></text>
+<text x="1094.7" y="1947.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Entry of the checklist. Panel and agent <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.0">plans</tspan>.</text>
+</g>
+<text x="1095.7" y="1984.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1110.7" y="1984.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Wish list</text>
+<text x="1095.7" y="2006.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1110.7" y="2006.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">What if you could make 3 free moves?</text>
+<text x="1095.7" y="2028.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1110.7" y="2028.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Roadmap</text>
+<text x="1095.7" y="2049.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1110.7" y="2049.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Procedures</text>
+<text x="1095.7" y="2071.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1110.7" y="2071.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Systems</text>
+<text x="1095.7" y="2093.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1110.7" y="2093.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Transformations</text>
+<g id="notes-evaluate-strategies">
+<rect x="1593.0" y="1891.0" width="515.3" height="359.0" rx="14" fill="#f3eefb" stroke="#6b46a8" class="rd-target ft-violet s-violet" stroke-width="3.5" opacity="0"/>
+<rect x="1600.0" y="1898.0" width="501.3" height="345.0" rx="8" fill="#f3eefb" stroke="#6b46a8" class="ft-violet s-violet" stroke-width="1.6"/>
+<text x="1616.0" y="1928.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">Strategies</tspan></text>
+<text x="1616.0" y="1947.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Entry of the checklist. Panel and agent <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.0">strategies</tspan>.</text>
+</g>
+<text x="1617.0" y="1984.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1632.0" y="1984.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Control the center</text>
+<text x="1617.0" y="2006.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1632.0" y="2006.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Develop the pieces</text>
+<text x="1617.0" y="2028.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1632.0" y="2028.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Don't move the same piece twice during the opening</text>
+<text x="1617.0" y="2049.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1632.0" y="2049.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">King safety</text>
+<text x="1617.0" y="2071.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#6b46a8" class="f-violet" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1632.0" y="2071.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Induce weaknesses</text>
+<g id="notes-evaluate-defense">
+<rect x="2114.3" y="1891.0" width="515.3" height="359.0" rx="14" fill="#f1f2f4" stroke="#5f6878" class="rd-target ft-grey s-grey" stroke-width="3.5" opacity="0"/>
+<rect x="2121.3" y="1898.0" width="501.3" height="345.0" rx="8" fill="#f1f2f4" stroke="#5f6878" class="ft-grey s-grey" stroke-width="1.6"/>
+<text x="2137.3" y="1928.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">Defense</tspan></text>
+<text x="2137.3" y="1947.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry: no panel has this name.</text>
+</g>
+<text x="2138.3" y="1984.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2153.3" y="1984.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Active vs passive defense</text>
+<text x="2138.3" y="2006.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2153.3" y="2006.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Blocking</text>
+<text x="2138.3" y="2028.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2153.3" y="2028.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Overprotection</text>
+<text x="2138.3" y="2049.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2153.3" y="2049.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Over-defending</text>
+<text x="2138.3" y="2071.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2153.3" y="2071.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Discovered defense</text>
+<text x="2138.3" y="2093.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2153.3" y="2093.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Fortresses</text>
+<text x="2138.3" y="2115.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2153.3" y="2115.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Prophylaxis</text>
+<text x="2160.3" y="2137.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="2175.3" y="2137.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Type 1: prevent the attack</text>
+<text x="2160.3" y="2159.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="2175.3" y="2159.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Type 2: diminish the attack's effectiveness</text>
+<g id="notes-evaluate-superseding-concepts">
+<rect x="2635.7" y="1891.0" width="515.3" height="359.0" rx="14" fill="#f1f2f4" stroke="#5f6878" class="rd-target ft-grey s-grey" stroke-width="3.5" opacity="0"/>
+<rect x="2642.7" y="1898.0" width="501.3" height="345.0" rx="8" fill="#f1f2f4" stroke="#5f6878" class="ft-grey s-grey" stroke-width="1.6"/>
+<text x="2658.7" y="1928.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">Superseding Concepts</tspan></text>
+<text x="2658.7" y="1947.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry: no panel has this name.</text>
+</g>
+<text x="2659.7" y="1984.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2674.7" y="1984.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Colinear: move on same axis as attacking piece</text>
+<text x="2659.7" y="2006.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2674.7" y="2006.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Clearance</text>
+<text x="2659.7" y="2028.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2674.7" y="2028.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Guarding</text>
+<text x="2659.7" y="2049.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2674.7" y="2049.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Overworked</text>
+<text x="2659.7" y="2071.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2674.7" y="2071.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Induced weakness</text>
+<text x="2538.4" y="2305.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="22" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Mating Patterns (6 list items)</tspan></text>
+<text x="56.0" y="2305.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="22" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Game Phases: the notes' section, whole (3 subsections, 29 list items)</tspan></text>
+<g id="notes-game-phases-opening">
+<rect x="49.0" y="2330.0" width="1225.2" height="315.2" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
+<rect x="56.0" y="2337.0" width="1211.2" height="301.2" rx="8" fill="#fdf3e4" stroke="#a35a00" class="ft-amber s-amber" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="72.0" y="2367.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">Opening</tspan></text>
+<text x="72.0" y="2386.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry. An optional Reference card has this name (<a href="D2-reference-cards-2026.12.17.svg#top">ADR 14</a>); it is not part of the checklist.</text>
+</g>
+<text x="73.0" y="2423.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="2423.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Types: openings, gambits, defenses</text>
+<text x="73.0" y="2445.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="2445.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Tabiya: known position with well-studied branches</text>
+<text x="73.0" y="2467.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="2467.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Fianchetto</text>
+<text x="95.0" y="2488.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="110.0" y="2488.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Double fianchetto</text>
+<text x="95.0" y="2510.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">–</tspan></text>
+<text x="110.0" y="2510.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Hyper-fianchetto</text>
+<text x="674.6" y="2423.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Principles</tspan></text>
+<text x="675.6" y="2445.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="690.6" y="2445.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Control the center</text>
+<text x="675.6" y="2467.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="690.6" y="2467.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Develop pieces</text>
+<text x="675.6" y="2488.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="690.6" y="2488.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Knights before bishops</text>
+<text x="675.6" y="2510.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="690.6" y="2510.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Piece coordination</text>
+<text x="675.6" y="2532.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="690.6" y="2532.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Good pawn structure</text>
+<text x="675.6" y="2554.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="690.6" y="2554.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Castle</text>
+<text x="675.6" y="2576.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="690.6" y="2576.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Connect rooks</text>
+<text x="675.6" y="2598.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="690.6" y="2598.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Bishops to long diagonals</text>
+<text x="675.6" y="2620.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="690.6" y="2620.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Independent value</text>
+<g id="notes-game-phases-middle-game">
+<rect x="1280.2" y="2330.0" width="619.6" height="315.2" rx="14" fill="#f1f2f4" stroke="#5f6878" class="rd-target ft-grey s-grey" stroke-width="3.5" opacity="0"/>
+<rect x="1287.2" y="2337.0" width="605.6" height="301.2" rx="8" fill="#f1f2f4" stroke="#5f6878" class="ft-grey s-grey" stroke-width="1.6"/>
+<text x="1303.2" y="2367.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">Middle Game</tspan></text>
+<text x="1303.2" y="2386.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry: no panel has this name.</text>
+</g>
+<text x="1304.2" y="2423.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1319.2" y="2423.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Control the center</text>
+<text x="1304.2" y="2445.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1319.2" y="2445.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Control open files</text>
+<text x="1304.2" y="2467.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1319.2" y="2467.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Binds</text>
+<text x="1304.2" y="2488.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1319.2" y="2488.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Piece coordination</text>
+<text x="1304.2" y="2510.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1319.2" y="2510.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Favorable exchanges</text>
+<text x="1304.2" y="2532.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1319.2" y="2532.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Active queen</text>
+<text x="1304.2" y="2554.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1319.2" y="2554.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Keep the tension</text>
+<g id="notes-game-phases-endgame">
+<rect x="1905.8" y="2330.0" width="619.6" height="315.2" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
+<rect x="1912.8" y="2337.0" width="605.6" height="301.2" rx="8" fill="#fdf3e4" stroke="#a35a00" class="ft-amber s-amber" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="1928.8" y="2367.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">Endgame</tspan></text>
+<text x="1928.8" y="2386.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry. An optional Reference card has this name (<a href="D2-reference-cards-2026.12.17.svg#top">ADR 14</a>); it is not part of the checklist.</text>
+</g>
+<text x="1929.8" y="2423.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1944.8" y="2423.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Liquidation</text>
+<text x="1929.8" y="2445.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1944.8" y="2445.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Tables of solved endgames</text>
+<text x="1929.8" y="2467.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1944.8" y="2467.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Active king</text>
+<text x="1929.8" y="2488.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1944.8" y="2488.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Build the bridge</text>
+<text x="1929.8" y="2510.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1944.8" y="2510.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Principle of 2 weaknesses</text>
+<text x="1929.8" y="2532.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1944.8" y="2532.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Power loves a vacuum: occupy empty squares with pieces</text>
+<text x="1929.8" y="2554.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1944.8" y="2554.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Closed positions allow time for slow moves</text>
+<text x="1929.8" y="2576.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1944.8" y="2576.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Repurpose pieces for the greater good</text>
+<g id="notes-mating-patterns">
+<rect x="2531.4" y="2330.0" width="619.6" height="315.2" rx="14" fill="#f1f2f4" stroke="#5f6878" class="rd-target ft-grey s-grey" stroke-width="3.5" opacity="0"/>
+<rect x="2538.4" y="2337.0" width="605.6" height="301.2" rx="8" fill="#f1f2f4" stroke="#5f6878" class="ft-grey s-grey" stroke-width="1.6"/>
+<text x="2554.4" y="2367.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">Mating Patterns</tspan></text>
+<text x="2554.4" y="2386.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Not an entry: no panel has this name.</text>
+</g>
+<text x="2555.4" y="2423.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2570.4" y="2423.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Ladder mate</text>
+<text x="2555.4" y="2445.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2570.4" y="2445.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">2 queens rectangle</text>
+<text x="2555.4" y="2467.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2570.4" y="2467.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Smothered mates</text>
+<text x="2555.4" y="2488.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2570.4" y="2488.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Mating nets</text>
+<text x="2555.4" y="2510.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2570.4" y="2510.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Queen and: king, rook, bishop, knight, pawn</text>
+<text x="2555.4" y="2532.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2570.4" y="2532.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Rook and: king, knight</text>
+<text x="56.0" y="2670.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#4a5262" class="f-muted" text-anchor="start"><tspan font-weight="bold">The diagram's own observation, checked against </tspan><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">GROUPS</tspan><tspan font-weight="bold"> when it is built.</tspan> Under these five headings the notes hold 160 list items. Four of the nine entries have no section of their own: Material is an item of Assess, Position, and Checks, Captures and Attacks are items of Calculate, Forcing Moves. No entry of the checklist and no panel is named for Game State, Pieces, King, Pawns, Piece Coordination, Calculation Order, Responses to Attacks, Exchanges, Move Selection, Defense,</text>
+<text x="56.0" y="2690.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#4a5262" class="f-muted" text-anchor="start">Superseding Concepts, Middle Game or Mating Patterns. Opening and Endgame are also the names of optional Reference cards. The notes give no key to the notation under Calculation Order or to "bb" and "ww" under Pawn box, and none is drawn.</text>
+<text x="56.0" y="2757.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="22" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">How the app applies the checklist (</tspan><a href="B2-one-analysis-2026.12.17.svg#top"><tspan font-weight="bold">ADR 3</tspan></a><tspan font-weight="bold">, </tspan><a href="C1-page-and-checklist-2026.12.17.svg#top"><tspan font-weight="bold">ADR 12</tspan></a><tspan font-weight="bold">, </tspan><a href="D2-reference-cards-2026.12.17.svg#top"><tspan font-weight="bold">ADR 14</tspan></a><tspan font-weight="bold">, </tspan><a href="H1-adr-map-2026.12.17.svg#ADR-2"><tspan font-weight="bold">ADR 2</tspan></a><tspan font-weight="bold">, PLAN.md)</tspan></text>
+<rect x="56.0" y="2789.0" width="601.6" height="236.8" rx="8" fill="#e8f5f1" stroke="#166b5b" class="ft-teal s-teal" stroke-width="1.6"/>
+<text x="72.0" y="2819.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">Nine panels, one agent each</tspan></text>
+<rect x="72.0" y="2829.0" width="194.4" height="21.5" rx="10.75" fill="#e8f5f1" stroke="#166b5b" class="ft-teal s-teal" stroke-width="1.2"/>
+<text x="81.0" y="2843.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">Built · PLAN.md, phases 2 and 3</tspan></text>
+<text x="72.0" y="2876.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="84.7" y="2876.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">"Each of the nine ACE subcategories needs its own analysis and policy." (<a href="B2-one-analysis-2026.12.17.svg#top">ADR 3</a>,</text>
+<text x="84.7" y="2896.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Context)</text>
+<text x="72.0" y="2919.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="84.7" y="2919.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">"An agent is a facts builder, a prompt section, an output schema and a policy." (<a href="B2-one-analysis-2026.12.17.svg#top">ADR 3</a>,</text>
+<text x="84.7" y="2939.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Decision)</text>
+<text x="72.0" y="2962.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="84.7" y="2962.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Agents that pass their pre-check are combined into one call per group, so the three steps</text>
+<text x="84.7" y="2982.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">are three model requests (<a href="B2-one-analysis-2026.12.17.svg#top">ADR 3</a>, Decision; PLAN.md, Architecture).</text>
+<text x="72.0" y="3004.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="84.7" y="3004.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">B3 draws the agents.</text>
+<rect x="677.6" y="2789.0" width="601.6" height="236.8" rx="8" fill="#edf2fb" stroke="#2f5aa8" class="ft-blue s-blue" stroke-width="1.6"/>
+<text x="693.6" y="2819.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">The notes feed the prompts, and the facts set the limit</tspan></text>
+<text x="693.6" y="2847.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="706.3" y="2847.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Prompts draw on the matching parts of the ACE notes (<a href="B2-one-analysis-2026.12.17.svg#top">ADR 3</a>, Decision). No record says</text>
+<text x="706.3" y="2866.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">which part matches which agent.</text>
+<text x="693.6" y="2889.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="706.3" y="2889.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">"Some ideas in the ACE notes, such as initiative or harmony between pieces, have no</text>
+<text x="706.3" y="2909.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">exact calculation. The model may discuss them, but must cite the facts it relies on." (<a href="H1-adr-map-2026.12.17.svg#ADR-2">ADR</a></text>
+<text x="706.3" y="2929.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="H1-adr-map-2026.12.17.svg#ADR-2">2</a>, Consequences)</text>
+<rect x="1299.2" y="2789.0" width="601.6" height="236.8" rx="8" fill="#f9f0e6" stroke="#8a4b14" class="ft-brown s-brown" stroke-width="1.6"/>
+<text x="1315.2" y="2819.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#8a4b14" class="f-brown" text-anchor="start"><tspan font-weight="bold">The checklist can be required before a move</tspan></text>
+<rect x="1315.2" y="2829.0" width="154.7" height="21.5" rx="10.75" fill="#e8f5f1" stroke="#166b5b" class="ft-teal s-teal" stroke-width="1.2"/>
+<text x="1324.2" y="2843.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">Built · PLAN.md, phase 8</tspan></text>
+<text x="1315.2" y="2876.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#8a4b14" class="f-brown" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1327.9" y="2876.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">The tutor notes ask for three settings: require the checklist before a turn, require it on</text>
+<text x="1327.9" y="2896.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">each ply, and choose which entries are required (<a href="C1-page-and-checklist-2026.12.17.svg#top">ADR 12</a>, Context).</text>
+<text x="1315.2" y="2919.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#8a4b14" class="f-brown" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1327.9" y="2919.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">"While an entry is required and not yet done, its card covers the facts and AI analysis and</text>
+<text x="1327.9" y="2939.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">shows a question instead" (<a href="C1-page-and-checklist-2026.12.17.svg#top">ADR 12</a>, What completes an entry). The player presses <tspan font-weight="bold">Done</tspan>;</text>
+<text x="1327.9" y="2959.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">the app doesn't judge the answer.</text>
+<text x="1315.2" y="2982.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#8a4b14" class="f-brown" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1327.9" y="2982.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">"Both requirements are off by default" (<a href="C1-page-and-checklist-2026.12.17.svg#top">ADR 12</a>, When it is required).</text>
+<text x="1315.2" y="3004.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#8a4b14" class="f-brown" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1327.9" y="3004.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">C1 draws <a href="C1-page-and-checklist-2026.12.17.svg#top">ADR 12</a> in full.</text>
+<rect x="1920.8" y="2789.0" width="601.6" height="236.8" rx="8" fill="#fdf3e4" stroke="#a35a00" class="ft-amber s-amber" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="1936.8" y="2819.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">The Reference cards are not part of the checklist</tspan></text>
+<rect x="1936.8" y="2829.0" width="64.6" height="21.5" rx="10.75" fill="#fdf3e4" stroke="#a35a00" class="ft-amber s-amber" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="1945.8" y="2843.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">Optional</tspan></text>
+<text x="1936.8" y="2876.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1949.5" y="2876.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">"They are knowledge to look up, not something to work out at the board, and the ACE</text>
+<text x="1949.5" y="2896.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">checklist stays at nine." (<a href="D2-reference-cards-2026.12.17.svg#top">ADR 14</a>, Checklist)</text>
+<text x="1936.8" y="2919.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1949.5" y="2919.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">They can't be required in the checklist (<a href="D2-reference-cards-2026.12.17.svg#top">ADR 14</a>, Checklist).</text>
+<text x="1936.8" y="2942.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1949.5" y="2942.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">In the code, <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">CORE</tspan> is the three groups of the checklist and <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">ref</tspan> is outside it (<tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">schema.py</tspan>,</text>
+<text x="1949.5" y="2962.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">facts.ts</tspan>: read when this diagram is built).</text>
+<rect x="2542.4" y="2789.0" width="601.6" height="236.8" rx="8" fill="#fdf3e4" stroke="#a35a00" class="ft-amber s-amber" stroke-width="1.6"/>
+<text x="2558.4" y="2819.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">What </tspan><a href="D2-reference-cards-2026.12.17.svg#top"><tspan font-weight="bold">ADR 14</tspan></a><tspan font-weight="bold"> takes from the notes</tspan></text>
+<text x="2558.4" y="2847.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2571.1" y="2847.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">The notes mention all three Reference cards (<a href="D2-reference-cards-2026.12.17.svg#top">ADR 14</a>, Context).</text>
+<text x="2558.4" y="2869.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2571.1" y="2869.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">They define a tabiya as a "known position with well-studied branches", list</text>
+<text x="2571.1" y="2889.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">"Transformations" under Plans, and list "Tables of solved endgames" under Endgame</text>
+<text x="2571.1" y="2909.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">(<a href="D2-reference-cards-2026.12.17.svg#top">ADR 14</a>, Context).</text>
+<text x="2558.4" y="2932.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2571.1" y="2932.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Checked when this diagram is built: the notes have those three items, under Game</text>
+<text x="2571.1" y="2952.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Phases, Opening; Evaluate, Plans; and Game Phases, Endgame.</text>
+<text x="56.0" y="3078.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="19" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">The tutor notes, whole (docs/Lichess ACE Tutor.md)</tspan></text>
+<g id="notes-tutor-panels">
+<rect x="49.0" y="3092.8" width="1030.0" height="161.9" rx="14" fill="#e8f5f1" stroke="#166b5b" class="rd-target ft-teal s-teal" stroke-width="3.5" opacity="0"/>
+<rect x="56.0" y="3099.8" width="1016.0" height="147.9" rx="8" fill="#e8f5f1" stroke="#166b5b" class="ft-teal s-teal" stroke-width="1.6"/>
+<text x="72.0" y="3129.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">Panels</tspan></text>
+<text x="72.0" y="3148.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Built: nine panels in these three groups (PLAN.md, phase 2; Architecture).</text>
+</g>
+<text x="73.0" y="3186.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="3186.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">MPT:</tspan> Material, Position, Time</text>
+<text x="73.0" y="3207.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="3207.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">CCA:</tspan> Checks, Captures, Attacks</text>
+<text x="73.0" y="3229.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="88.0" y="3229.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">TPS:</tspan> Tactics, Plans, Strategies</text>
+<g id="notes-tutor-board-hints">
+<rect x="1085.0" y="3092.8" width="1030.0" height="161.9" rx="14" fill="#e8f5f1" stroke="#166b5b" class="rd-target ft-teal s-teal" stroke-width="3.5" opacity="0"/>
+<rect x="1092.0" y="3099.8" width="1016.0" height="147.9" rx="8" fill="#e8f5f1" stroke="#166b5b" class="ft-teal s-teal" stroke-width="1.6"/>
+<text x="1108.0" y="3129.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">Board Hints</tspan></text>
+<text x="1108.0" y="3148.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Built: board highlights when hovering over or focusing a panel, with an on/off toggle (PLAN.md, phase 6).</text>
+</g>
+<text x="1109.0" y="3186.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1124.0" y="3186.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Hover or focus a panel to highlight board hints</text>
+<text x="1109.0" y="3207.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="1124.0" y="3207.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Toggle highlights on or off</text>
+<g id="notes-tutor-checklist-settings">
+<rect x="2121.0" y="3092.8" width="1030.0" height="161.9" rx="14" fill="#f9f0e6" stroke="#8a4b14" class="rd-target ft-brown s-brown" stroke-width="3.5" opacity="0"/>
+<rect x="2128.0" y="3099.8" width="1016.0" height="147.9" rx="8" fill="#f9f0e6" stroke="#8a4b14" class="ft-brown s-brown" stroke-width="1.6"/>
+<text x="2144.0" y="3129.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#8a4b14" class="f-brown" text-anchor="start"><tspan font-weight="bold">Checklist Settings</tspan></text>
+<text x="2144.0" y="3148.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#4a5262" class="f-muted" text-anchor="start">Built: before my turn, on every ply, and which entries (PLAN.md, phase 8; <a href="C1-page-and-checklist-2026.12.17.svg#top">ADR 12</a>).</text>
+</g>
+<text x="2145.0" y="3186.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#8a4b14" class="f-brown" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2160.0" y="3186.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Toggle: require checklist before turn</text>
+<text x="2145.0" y="3207.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#8a4b14" class="f-brown" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2160.0" y="3207.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Toggle: require checklist each ply</text>
+<text x="2145.0" y="3229.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#8a4b14" class="f-brown" text-anchor="start"><tspan font-weight="bold">•</tspan></text>
+<text x="2160.0" y="3229.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Toggles: choose which checklist entries are required</text>
+<text x="56.0" y="3300.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="19" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">PLAN.md, Architecture: the table, whole</tspan></text>
+<text x="1256.0" y="3300.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="19" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">The diagram's own cross-reference: each entry, from the notes to its panel</tspan></text>
+<g id="plan-architecture">
+<rect x="49.0" y="3314.7" width="1174.0" height="214.7" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
+<rect x="56" y="3321.7" width="1160" height="34.2" fill="#5f6878" stroke="#5f6878" class="f-grey s-grey" stroke-width="1"/>
+<text x="65.0" y="3343.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Group</tspan></text>
+<text x="295.0" y="3343.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Panels</tspan></text>
+<text x="625.0" y="3343.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Model requests</tspan></text>
+<rect x="56" y="3355.9" width="1160" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="3376.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">MPT</tspan></text>
+<text x="295.0" y="3376.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Material, Position, Time</text>
+<text x="625.0" y="3376.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">1</text>
+<rect x="56" y="3389.2" width="1160" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="3410.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">CCA</tspan></text>
+<text x="295.0" y="3410.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Checks, Captures, Attacks</text>
+<text x="625.0" y="3410.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">1</text>
+<rect x="56" y="3422.5" width="1160" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="3443.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">TPS</tspan></text>
+<text x="295.0" y="3443.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Tactics, Plans, Strategies</text>
+<text x="625.0" y="3443.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">1</text>
+<rect x="56" y="3455.8" width="1160" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="3476.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Reference (optional)</tspan></text>
+<text x="295.0" y="3476.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Opening, Tabiya, Endgame</text>
+<text x="625.0" y="3476.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">1, and only while one of them is shown and has something to explain</text>
+<rect x="56" y="3489.1" width="1160" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="3510.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Chat</tspan></text>
+<text x="295.0" y="3510.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Chat window</text>
+<text x="625.0" y="3510.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">1 per question, or 2 with an engine lookup</text>
+<line x1="286" y1="3321.6750000000043" x2="286" y2="3522.4" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="616" y1="3321.6750000000043" x2="616" y2="3522.4" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<rect x="56" y="3321.6750000000043" width="1160" height="200.7" fill="none" stroke="#5f6878" class="s-grey" stroke-width="1.4"/>
+</g>
+<g id="entries">
+<rect x="1249.0" y="3314.7" width="1902.0" height="366.1" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
+<rect x="1256" y="3321.7" width="1888" height="52.4" fill="#5f6878" stroke="#5f6878" class="f-grey s-grey" stroke-width="1"/>
+<text x="1265.0" y="3343.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Step (notes)</tspan></text>
+<text x="1455.0" y="3343.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Entry (notes)</tspan></text>
+<text x="1575.0" y="3343.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Where the notes treat it</tspan></text>
+<text x="1865.0" y="3343.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Tutor notes</tspan></text>
+<text x="1965.0" y="3343.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Group in</tspan></text>
+<text x="1965.0" y="3361.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">schema.py</tspan></text>
+<text x="2095.0" y="3343.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Its name on the</tspan></text>
+<text x="2095.0" y="3361.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">page (facts.ts)</tspan></text>
+<text x="2245.0" y="3343.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Agent and panel</tspan></text>
+<text x="2385.0" y="3343.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Facts its builder computes (</tspan><a href="H1-adr-map-2026.12.17.svg#ADR-2"><tspan font-weight="bold">ADR 2</tspan></a><tspan font-weight="bold">, Decision, the table)</tspan></text>
+<rect x="1256" y="3374.1" width="1888" height="33.3" fill="#edf2fb" stroke="#d4d8e0" class="ft-blue s-line" stroke-width="1"/>
+<rect x="1256" y="3374.1" width="5" height="33.3" fill="#2f5aa8" class="f-blue"/>
+<text x="1265.0" y="3395.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Assess</tspan></text>
+<text x="1455.0" y="3395.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Material</tspan></text>
+<text x="1575.0" y="3395.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">an item of Assess, Position</text>
+<text x="1865.0" y="3395.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">MPT</text>
+<text x="1965.0" y="3395.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">mpt</tspan></text>
+<text x="2095.0" y="3395.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Assess</text>
+<text x="2245.0" y="3395.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">material</tspan></text>
+<text x="2385.0" y="3395.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Piece counts, imbalance, bishop pair</text>
+<rect x="1256" y="3407.4" width="1888" height="33.3" fill="#edf2fb" stroke="#d4d8e0" class="ft-blue s-line" stroke-width="1"/>
+<rect x="1256" y="3407.4" width="5" height="33.3" fill="#2f5aa8" class="f-blue"/>
+<text x="1265.0" y="3428.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Assess</tspan></text>
+<text x="1455.0" y="3428.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Position</tspan></text>
+<text x="1575.0" y="3428.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">its own section, Assess, Position</text>
+<text x="1865.0" y="3428.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">MPT</text>
+<text x="1965.0" y="3428.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">mpt</tspan></text>
+<text x="2095.0" y="3428.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Assess</text>
+<text x="2245.0" y="3428.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">position</tspan></text>
+<text x="2385.0" y="3428.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Space, pawn structure, open files, king safety</text>
+<rect x="1256" y="3440.7" width="1888" height="33.3" fill="#edf2fb" stroke="#d4d8e0" class="ft-blue s-line" stroke-width="1"/>
+<rect x="1256" y="3440.7" width="5" height="33.3" fill="#2f5aa8" class="f-blue"/>
+<text x="1265.0" y="3461.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Assess</tspan></text>
+<text x="1455.0" y="3461.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Time</tspan></text>
+<text x="1575.0" y="3461.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">its own section, Assess, Time</text>
+<text x="1865.0" y="3461.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">MPT</text>
+<text x="1965.0" y="3461.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">mpt</tspan></text>
+<text x="2095.0" y="3461.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Assess</text>
+<text x="2245.0" y="3461.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">time</tspan></text>
+<text x="2385.0" y="3461.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Development, side to move, castling, mobility</text>
+<rect x="1256" y="3474.0" width="1888" height="33.3" fill="#e8f5f1" stroke="#d4d8e0" class="ft-teal s-line" stroke-width="1"/>
+<rect x="1256" y="3474.0" width="5" height="33.3" fill="#166b5b" class="f-teal"/>
+<text x="1265.0" y="3495.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Calculate (depth 3+)</tspan></text>
+<text x="1455.0" y="3495.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Checks</tspan></text>
+<text x="1575.0" y="3495.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">an item of Calculate, Forcing Moves</text>
+<text x="1865.0" y="3495.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">CCA</text>
+<text x="1965.0" y="3495.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">cca</tspan></text>
+<text x="2095.0" y="3495.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Calculate</text>
+<text x="2245.0" y="3495.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">checks</tspan></text>
+<text x="2385.0" y="3495.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Every legal check, with engine score</text>
+<rect x="1256" y="3507.3" width="1888" height="33.3" fill="#e8f5f1" stroke="#d4d8e0" class="ft-teal s-line" stroke-width="1"/>
+<rect x="1256" y="3507.3" width="5" height="33.3" fill="#166b5b" class="f-teal"/>
+<text x="1265.0" y="3528.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Calculate (depth 3+)</tspan></text>
+<text x="1455.0" y="3528.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Captures</tspan></text>
+<text x="1575.0" y="3528.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">an item of Calculate, Forcing Moves</text>
+<text x="1865.0" y="3528.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">CCA</text>
+<text x="1965.0" y="3528.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">cca</tspan></text>
+<text x="2095.0" y="3528.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Calculate</text>
+<text x="2245.0" y="3528.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">captures</tspan></text>
+<text x="2385.0" y="3528.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Every legal capture, with exchange result</text>
+<rect x="1256" y="3540.6" width="1888" height="33.3" fill="#e8f5f1" stroke="#d4d8e0" class="ft-teal s-line" stroke-width="1"/>
+<rect x="1256" y="3540.6" width="5" height="33.3" fill="#166b5b" class="f-teal"/>
+<text x="1265.0" y="3561.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Calculate (depth 3+)</tspan></text>
+<text x="1455.0" y="3561.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Attacks</tspan></text>
+<text x="1575.0" y="3561.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">an item of Calculate, Forcing Moves</text>
+<text x="1865.0" y="3561.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">CCA</text>
+<text x="1965.0" y="3561.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">cca</tspan></text>
+<text x="2095.0" y="3561.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Calculate</text>
+<text x="2245.0" y="3561.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">attacks</tspan></text>
+<text x="2385.0" y="3561.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Attacked, undefended and overloaded pieces; threats</text>
+<rect x="1256" y="3573.9" width="1888" height="33.3" fill="#f3eefb" stroke="#d4d8e0" class="ft-violet s-line" stroke-width="1"/>
+<rect x="1256" y="3573.9" width="5" height="33.3" fill="#6b46a8" class="f-violet"/>
+<text x="1265.0" y="3594.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Evaluate</tspan></text>
+<text x="1455.0" y="3594.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Tactics</tspan></text>
+<text x="1575.0" y="3594.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">its own section, Evaluate, Tactics</text>
+<text x="1865.0" y="3594.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">TPS</text>
+<text x="1965.0" y="3594.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">tps</tspan></text>
+<text x="2095.0" y="3594.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Evaluate</text>
+<text x="2245.0" y="3594.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">tactics</tspan></text>
+<text x="2385.0" y="3594.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Pins, forks, skewers, discoveries; the engine's line when it is a mate or one move stands out</text>
+<rect x="1256" y="3607.2" width="1888" height="33.3" fill="#f3eefb" stroke="#d4d8e0" class="ft-violet s-line" stroke-width="1"/>
+<rect x="1256" y="3607.2" width="5" height="33.3" fill="#6b46a8" class="f-violet"/>
+<text x="1265.0" y="3628.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Evaluate</tspan></text>
+<text x="1455.0" y="3628.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Plans</tspan></text>
+<text x="1575.0" y="3628.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">its own section, Evaluate, Plans</text>
+<text x="1865.0" y="3628.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">TPS</text>
+<text x="1965.0" y="3628.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">tps</tspan></text>
+<text x="2095.0" y="3628.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Evaluate</text>
+<text x="2245.0" y="3628.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">plans</tspan></text>
+<text x="2385.0" y="3628.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Top engine lines, weak squares, piece activity</text>
+<rect x="1256" y="3640.5" width="1888" height="33.3" fill="#f3eefb" stroke="#d4d8e0" class="ft-violet s-line" stroke-width="1"/>
+<rect x="1256" y="3640.5" width="5" height="33.3" fill="#6b46a8" class="f-violet"/>
+<text x="1265.0" y="3661.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Evaluate</tspan></text>
+<text x="1455.0" y="3661.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Strategies</tspan></text>
+<text x="1575.0" y="3661.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">its own section, Evaluate, Strategies</text>
+<text x="1865.0" y="3661.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">TPS</text>
+<text x="1965.0" y="3661.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">tps</tspan></text>
+<text x="2095.0" y="3661.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Evaluate</text>
+<text x="2245.0" y="3661.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">strategies</tspan></text>
+<text x="2385.0" y="3661.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Game phase, long-term imbalances, score trend</text>
+<line x1="1446" y1="3321.6750000000043" x2="1446" y2="3673.8" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="1566" y1="3321.6750000000043" x2="1566" y2="3673.8" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="1856" y1="3321.6750000000043" x2="1856" y2="3673.8" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="1956" y1="3321.6750000000043" x2="1956" y2="3673.8" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="2086" y1="3321.6750000000043" x2="2086" y2="3673.8" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="2236" y1="3321.6750000000043" x2="2236" y2="3673.8" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="2376" y1="3321.6750000000043" x2="2376" y2="3673.8" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<rect x="1256" y="3321.6750000000043" width="1888" height="352.1" fill="none" stroke="#5f6878" class="s-grey" stroke-width="1.4"/>
+</g>
+<text x="56.0" y="3703.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#4a5262" class="f-muted" text-anchor="start">The columns of the cross-reference are read from the notes, the tutor notes, <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">schema.py</tspan>, <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">facts.ts</tspan> and <a href="H1-adr-map-2026.12.17.svg#ADR-2">ADR 2</a>'s table when the diagram is built; putting them side by side is the diagram's own. <a href="C1-page-and-checklist-2026.12.17.svg#top">ADR 12</a>'s table of nine cards is read as a check only (the same nine names in the same order); C1 draws it.</text>
+<line x1="56" y1="3752.675000000006" x2="3144" y2="3752.675000000006" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1.2"/>
+<text x="56.0" y="3778.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#7d8596" class="f-faint" text-anchor="start">Sources: docs/Assess Calculate Evaluate(ACE).md (every heading and list; it has no table); docs/Lichess ACE Tutor.md (whole); <a href="B2-one-analysis-2026.12.17.svg#top">ADR 3</a> (Context, Decision); <a href="C1-page-and-checklist-2026.12.17.svg#top">ADR 12</a> (Context, What completes an entry, When it is required); <a href="D2-reference-cards-2026.12.17.svg#top">ADR 14</a> (Context, Checklist); <a href="H1-adr-map-2026.12.17.svg#ADR-2">ADR 2</a> (Decision, its table; Consequences); PLAN.md (Architecture, its table; phases 2, 3, 6 and 8; Testing; Open questions); README.md (Add an API key); read as a check: backend/ace/agents/schema.py, frontend/src/ace-panels/facts.ts</text>
+<text x="56.0" y="3797.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#7d8596" class="f-faint" text-anchor="start">State of record: ADRs 1 to 15, PLAN.md and the code on main, 2026.12.17 · generated 2026.12.17 by diagrams/gen-ace-family.py · GPL-3.0-or-later (LICENSE)</text>
+</svg>

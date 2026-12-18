@@ -71,7 +71,7 @@ cd frontend && npm test && npm run build
 
 ## Diagrams
 
-[Five diagrams](diagrams/README.md) show the system, the agents, the policies, the pawn structures and the ADRs. They are generated from code and read the records and the app's code when built, so `uv run pytest` fails when one is out of date:
+[Fourteen diagrams](diagrams/README.md) show the checklist, the system, the agents, the policies, the page, the Reference cards, the pawn structures and the project's records. They are generated from code and read the records and the app's code when built, so `uv run pytest` fails when one is out of date:
 
 ```bash
 uv run --no-project --python 3.13 python diagrams/gen-ace-family.py

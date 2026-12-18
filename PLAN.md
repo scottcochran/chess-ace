@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has its first five diagrams. All fifteen ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all fourteen diagrams, with some findings still to settle. All fifteen ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -159,9 +159,10 @@ This replaces the Lichess extension planned earlier.
 - [x] A test that fails when a committed diagram is out of date
 - [x] The first five [diagrams](diagrams/README.md): the system, the agents, the policies, the pawn structures and the ADR map
 - [x] Correct the stale wording the drawing found in this plan, the README and ADR 3
-- [ ] Review the look of the first five
-- [ ] Settle the [findings](diagrams/findings-2026.12.17.md) left in ADRs 2, 4, 5, 6 and 14 and the pawn structures document
-- [ ] The other nine diagrams listed in [ADR 15](docs/adr/0015-generated-diagrams.md)
+- [x] Review the look of the first five
+- [x] Correct what the drawing found in ADRs 2, 5, 6 and 14
+- [x] The other nine diagrams listed in [ADR 15](docs/adr/0015-generated-diagrams.md)
+- [ ] Settle the other [findings](diagrams/findings-2026.12.17.md), in ADR 4, this plan, the pawn structures document and the policies
 
 **Done when** every diagram listed in ADR 15 regenerates byte for byte, and changing something a diagram draws fails the tests.
 

@@ -1,0 +1,911 @@
+"""H3 — The repository: what each folder holds, which places are not committed, how each part is run and tested, and
+the licence. ADR 7 and ADR 8 are drawn in full here.
+
+Read at build time, each compared both ways with a module-level literal (a difference fails the build):
+  - the working tree's top two levels with pathlib: the root's files and the folders (ROOT_FILES, TREE), and one
+    level more under the three folders PLAN.md's layout opens (THIRD). Names `.gitignore` matches, and `.git`, are
+    left out, and no ignored folder is listed. `.env` and `*.key` files are never read.
+  - `.gitignore`, whole (GITIGNORE)
+  - PLAN.md: the "Project layout" block, expanded to paths (PLAN_PATHS), and the Testing list (PLAN_TESTING)
+  - README.md: its status line, every fenced block with its section (README_BLOCKS)
+  - docs/adr/0007 and 0008: every section, drawn from the file (ADR_SECTIONS, the bullet counts, ADR 8's table)
+  - docs/adr/0001 (its four Decision bullets), docs/adr/0005 (the Packaging listing), docs/adr/0015 (the Layout)
+  - counts: ADR files, backend test files, frontend test files, the notes in docs/, the files of policies/
+  - backend/pyproject.toml and frontend/package.json: licence, scripts, dependencies; LICENSE's first two lines;
+    backend/.python-version; three limits in backend/ace/games; where backend/ace/api/app.py finds the built page
+"""
+import fnmatch
+import json
+import re
+import tomllib
+
+import records
+from lib import Canvas, STATUS, text_width
+
+ID, SLUG = "H3", "repository"
+RECORDS = ("ADR-7", "ADR-8")      # drawn in full here: every section of each
+
+W = 3000
+S = 14
+
+# ------------------------------------------------------------------------------------------- what the diagram expects
+ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"))
+ADR_COUNT = 15
+
+GITIGNORE = (".env", "*.key", ".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/", "node_modules/", "dist/",
+             "build/", "*.tsbuildinfo", ".DS_Store", "backend/data/")
+ROOT_FILES = (".gitignore", "LICENSE", "PLAN.md", "README.md")
+# the folders of the top two levels, ignored names left out
+TREE = (
+    ("backend", ("ace", "tests")),
+    ("diagrams", ("ace",)),
+    ("docs", ("adr",)),
+    ("frontend", ("src",)),
+    ("policies", ("agents", "cases", "config", "lib", "tests")),
+)
+# one level more, under the folders PLAN.md's layout opens
+THIRD = (
+    ("backend/ace", ("agents", "api", "facts", "games", "graph", "policy", "providers", "reference")),
+    ("diagrams/ace", ("src",)),
+    ("frontend/src", ("ace-panels", "app", "board")),
+)
+# PLAN.md, Project layout, with its braces expanded and every parent folder added
+PLAN_PATHS = (
+    "backend", "backend/ace", "backend/ace/agents", "backend/ace/api", "backend/ace/facts", "backend/ace/games",
+    "backend/ace/graph", "backend/ace/policy", "backend/ace/providers", "backend/ace/reference", "backend/tests",
+    "diagrams", "diagrams/ace", "diagrams/ace/src", "docs", "docs/adr", "frontend", "frontend/src",
+    "frontend/src/ace-panels", "frontend/src/app", "frontend/src/board", "policies", "policies/agents",
+    "policies/cases", "policies/config", "policies/lib", "policies/tests",
+)
+BACKEND_TESTS = ("test_analysis.py", "test_api.py", "test_chat.py", "test_diagrams.py", "test_engine.py",
+                 "test_facts.py", "test_games.py", "test_lichess.py", "test_marks.py", "test_policy.py",
+                 "test_reference.py", "test_settings.py")
+FRONTEND_TESTS = 10              # *.test.ts* under frontend/src
+DOCS_NOTES = ("Assess Calculate Evaluate(ACE).md", "Lichess ACE Tutor.md", "pawn-structures.md")
+POLICY_FILES = (("agents", 13), ("cases", ("agents.json", "chat.json")), ("config", ("data.json",)),
+                ("lib", ("common.rego",)), ("tests", ("agents_test.rego",)))
+# the records (README.md, PLAN.md, the ADRs) that link or name each note
+NOTE_LINKS = (
+    ("Assess Calculate Evaluate(ACE).md", ("README.md", "PLAN.md", "docs/adr/0003-langgraph-agent-topology.md",
+                                           "docs/adr/0014-optional-reference-cards.md")),
+    ("Lichess ACE Tutor.md", ("docs/adr/0012-required-checklist.md",)),
+    ("pawn-structures.md", ("README.md", "PLAN.md", "docs/adr/0014-optional-reference-cards.md",
+                            "docs/adr/0015-generated-diagrams.md")),
+)
+DIAGRAM_SRC = ("AUTHORING.md", "lib.py", "metrics.py", "records.py")      # diagrams/ace/src, the d_*.py left out
+
+LICENSE_HEAD = ("GNU GENERAL PUBLIC LICENSE", "Version 3, 29 June 2007")
+LICENCE = "GPL-3.0-or-later"
+PYTHON = "3.13"
+SCRIPTS_BACKEND = (("ace", "ace.__main__:main"), ("ace-policies", "ace.policy.bundle:main"))
+SCRIPTS_FRONTEND = (("build", "tsc --noEmit && vite build"), ("dev", "vite"), ("test", "vitest run"))
+DEV_BACKEND = ("pytest>=8", "ruff>=0.12")
+# every declared dependency, and the row of ADR 8's table that names it ("" when no row does)
+DEPS_BACKEND = (("chess", "python-chess"), ("fastapi", "LangGraph, LangChain, FastAPI"), ("httpx", ""),
+                ("langchain-openai", "LangGraph, LangChain, FastAPI"), ("langgraph", "LangGraph, LangChain, FastAPI"),
+                ("python-dotenv", ""), ("uvicorn", ""), ("wasmtime", "Wasmtime"))
+DEPS_FRONTEND = (("@lichess-org/chessground", "Chessground"), ("react", ""), ("react-dom", ""))
+DEVDEPS_FRONTEND = ("@types/react", "@types/react-dom", "@vitejs/plugin-react", "typescript", "vite", "vitest")
+GAMES_LIMITS = (("models.py", "MAX_TEXT_CHARS", "2_000_000"), ("models.py", "MAX_NODES", "20_000"),
+                ("pgn.py", "MAX_GAMES", "500"))
+GAMES_FILES = ("__init__.py", "lichess.py", "models.py", "pgn.py", "position.py")
+
+README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a "
+                 "try on Lichess.")
+README_TRIED = "Only Mammouth and Ollama have been tested with real models so far."
+# every fenced block of README.md: (section, language, lines)
+README_BLOCKS = (
+    ("Run it", "bash", ("cd frontend && npm install && npm run build",
+                        "cd ../backend && uv run ace-policies && uv run ace")),
+    ("Add an API key", "bash", ("MAMMOUTH_API_KEY=your-key",)),
+    ("Develop", "bash", ("cd backend && uv run ace", "cd frontend && npm run dev")),
+    ("Develop", "bash", ("cd backend && uv run pytest && uv run ruff check .",
+                         "cd frontend && npm test && npm run build")),
+    ("Diagrams", "bash", ("uv run --no-project --python 3.13 python diagrams/gen-ace-family.py",)),
+    ("Change a policy", "bash", ("cd backend && uv run ace-policies",)),
+)
+README_SECTIONS = ("Run it", "Add an API key", "Use the board and panels", "Develop", "Diagrams", "Change a policy",
+                   "Settings", "Licence")
+PLAN_TESTING = ("Backend", "Policies", "Diagrams", "Keys", "Live check", "Browser")
+ADR_SECTIONS = {7: ("Context", "Decision", "Consequences", "Alternatives"),
+                8: ("Context", "Decision", "Consequences", "Alternatives", "Sources")}
+ADR_BULLETS = {(7, "Decision"): 7, (7, "Consequences"): 4, (7, "Alternatives"): 2,
+               (8, "Consequences"): 4, (8, "Alternatives"): 1, (8, "Sources"): 3}
+ADR8_HEAD = ["Component", "Licence", "How it is used"]
+ADR8_ROWS = 6
+ADR1_DECISION = 4
+ADR5_LISTING = (
+    "policies/",
+    "  lib/common.rego             shared checks",
+    "  agents/captures.rego        package ace.agents.captures",
+    "  agents/...                  eleven more agents, plus chat",
+    "  config/data.json            allowed providers and models, length limits",
+    "  cases/agents.json           allow and deny cases, shared by both test runs",
+    "  cases/chat.json             the same for chat",
+    "  tests/agents_test.rego      runs the cases with OPA",
+)
+ADR15_LAYOUT = (
+    "diagrams/",
+    "  README.md              index: one row per diagram, one dated note per drawing or amendment",
+    "  gen-ace-family.py      the generator: all diagrams, or the ids given",
+    "  ace/",
+    "    <ID>-<slug>-<date>.svg",
+    "    manifest.json        each diagram's file, title, anchors and link counts",
+    "    src/",
+    "      lib.py, metrics.py the library, copied from TOPAK",
+    "      d_<id>_<slug>.py   one module per diagram: ID, SLUG, build()",
+    "      AUTHORING.md       this repo's content rules and visual language",
+)
+
+F7 = "docs/adr/0007-fen-pgn-and-game-state.md"
+F8 = "docs/adr/0008-licensing.md"
+F1 = "docs/adr/0001-local-web-app.md"
+F5 = "docs/adr/0005-opa-policy-per-agent.md"
+F15 = "docs/adr/0015-generated-diagrams.md"
+
+
+# ---------------------------------------------------------------------------------------------- reads
+def quote(rel, s):
+    """`s`, once it is found word for word in the file (line breaks aside)."""
+    if " ".join(s.split()) not in " ".join(records.read(rel).split()):
+        raise records.RecordError(f"{rel}: no longer says {s!r}")
+    return s
+
+
+def ignored(name, rel, is_dir):
+    """Whether a line of .gitignore (GITIGNORE) matches: a line ending in / is for folders, a line with another
+    / is a path from the root, any other is a name anywhere."""
+    if name == ".git":
+        return True
+    for pat in GITIGNORE:
+        if pat.endswith("/"):
+            if not is_dir:
+                continue
+            pat = pat[:-1]
+        if fnmatch.fnmatchcase(rel if "/" in pat else name, pat):
+            return True
+    return False
+
+
+def folders(rel):
+    """The folders directly under `rel` that .gitignore does not match, sorted. Ignored folders are not opened."""
+    p = records.ROOT / rel if rel else records.ROOT
+    if not p.is_dir():
+        raise records.RecordError(f"{rel}: no such folder")
+    return tuple(sorted(d.name for d in p.iterdir()
+                        if d.is_dir() and not ignored(d.name, f"{rel}/{d.name}" if rel else d.name, True)))
+
+
+def files(rel, pattern="*"):
+    p = records.ROOT / rel if rel else records.ROOT
+    if not p.is_dir():
+        raise records.RecordError(f"{rel}: no such folder")
+    return tuple(sorted(f.name for f in p.glob(pattern)
+                        if f.is_file() and not ignored(f.name, f"{rel}/{f.name}" if rel else f.name, False)))
+
+
+def fenced(rel, lead=None):
+    """Every fenced block of a Markdown file: (the ## section it is in, its language, its lines)."""
+    out, section, block = [], "", None
+    for ln in records.read(rel).split("\n"):
+        if block is not None:
+            if ln.strip() == "```":
+                out.append((section, block[0], tuple(block[1:])))
+                block = None
+            else:
+                block.append(ln)
+        elif ln.strip().startswith("```"):
+            block = [ln.strip()[3:]]
+        elif ln.startswith("## ") or ln.startswith("### "):
+            section = ln.lstrip("# ")
+    if block is not None:
+        raise records.RecordError(f"{rel}: a fenced block is not closed")
+    return tuple(out)
+
+
+def block_in(rel, section, first):
+    found = [b[2] for b in fenced(rel) if b[0] == section and b[2] and b[2][0] == first]
+    if len(found) != 1:
+        raise records.RecordError(f"{rel}: {len(found)} blocks under {section!r} start with {first!r}")
+    return found[0]
+
+
+def sections(rel):
+    """A record's ## sections, in order: (name, its non-empty lines)."""
+    out = []
+    for ln in records.read(rel).split("\n"):
+        if ln.startswith("## "):
+            out.append((ln[3:], []))
+        elif out and ln.strip():
+            out[-1][1].append(ln)
+    return out
+
+
+def bullets(lines):
+    return [records.plain(ln[2:]) for ln in lines if ln.startswith("- ")]
+
+
+def plan_paths():
+    """PLAN.md's Project layout block as paths: braces expanded, indented lines under the line above."""
+    block = [b for b in fenced("PLAN.md") if b[0] == "Project layout"]
+    if len(block) != 1:
+        raise records.RecordError("PLAN.md: Project layout does not hold one fenced block")
+    paths, parent = set(), ""
+    for ln in block[0][2]:
+        m = re.fullmatch(r"(  )?([\w./-]*?)(?:\{([\w,-]+)\})?/", ln)
+        if not m:
+            raise records.RecordError(f"PLAN.md: Project layout has a line the diagram cannot read: {ln!r}")
+        stem = (parent + "/" if m.group(1) else "") + m.group(2).rstrip("/")
+        if not m.group(1):
+            parent = stem if not m.group(3) and "/" not in stem else parent
+        for leaf in (m.group(3).split(",") if m.group(3) else [""]):
+            parts = [p for p in (stem + ("/" + leaf if leaf else "")).split("/") if p]
+            for i in range(1, len(parts) + 1):
+                paths.add("/".join(parts[:i]))
+    return tuple(sorted(paths))
+
+
+def children(paths, parent):
+    pre = parent + "/" if parent else ""
+    return tuple(sorted(p[len(pre):] for p in paths if p.startswith(pre) and "/" not in p[len(pre):]))
+
+
+# ---------------------------------------------------------------------------------------------- layout helpers
+def row_cards(c, x, y, w, gap, specs, size=S):
+    """A row of cards of equal height, measured over every card in the row. specs: (title, body, accent, kwargs).
+    Returns (height, the cards' x, the cards' width)."""
+    n = len(specs)
+    cw = (w - (n - 1) * gap) / n
+    h = max(c.card(0, 0, cw, t, b, draw=False, size=size, status=k.get("status")) for t, b, _, k in specs)
+    xs = [x + i * (cw + gap) for i in range(n)]
+    for xx, (t, b, acc, k) in zip(xs, specs):
+        c.card(xx, y, cw, t, b, accent=acc, h=h, size=size, **k)
+    return h, xs, cw
+
+
+def stack(c, x, y, w, specs, gap=16, size=S):
+    for t, b, acc, k in specs:
+        y += c.card(x, y, w, t, b, accent=acc, size=size, **k) + gap
+    return y - gap
+
+
+def band(c, x, y, title, accent="ink", status=None, extra=""):
+    c.text(x, y + 22, title, 22, accent, bold=True)
+    if status:
+        c.status(x + text_width(title, 22, True) + 20, y + 4, status, extra)
+    return y + 54
+
+
+def status_strip(c, x0, x1, y, items):
+    c.text(x0, y + 15, "Status", 15, "faint", bold=True)
+    px0 = x0 + 80
+    px = px0
+    for lab, key, extra in items:
+        lw = text_width(lab, 13.5, True) + 8
+        pw = text_width(STATUS[key][0] + (f" · {extra}" if extra else ""), 11.5, True) + 18
+        if px + lw + pw > x1:
+            px = px0
+            y += 34
+        c.text(px, y + 15, lab, 13.5, "ink", bold=True)
+        px += lw
+        px += c.status(px, y, key, extra) + 26
+    return y + 42
+
+
+def not_committed(c, x, y, w):
+    c.pill(x + w - 14, y + 13, "not committed", "amber", 11, dash="4 3", anchor="end")
+
+
+CP, CG, CTOP, CBOT = 18, 14, 34, 20     # a folder's region: side padding, gap between cards, top and bottom room
+
+
+def col_height(c, w, intro, specs):
+    h = CTOP + c.para(0, 0, w - 2 * CP, intro, 13.5, draw=False) + 14
+    h += sum(c.card(0, 0, w - 2 * CP, t, b, draw=False, size=S) for t, b, _, _ in specs)
+    return h + CG * (len(specs) - 1) + CBOT
+
+
+def col_draw(c, x, y, w, H, label, accent, intro, specs):
+    """One top-level folder: a region, a line on what the records say of it, and a card per place inside it. Room
+    left over (H is the tallest folder's height) is shared between the cards."""
+    extra = (H - col_height(c, w, intro, specs)) / len(specs)
+    c.region(x, y, w, H, label, accent, dash=None)
+    yy = y + CTOP
+    yy += c.para(x + CP, yy, w - 2 * CP, intro, 13.5, "muted") + 14
+    for t, b, acc, k in specs:
+        k = dict(k)
+        gone = k.pop("ignored", False)
+        hh = c.card(0, 0, w - 2 * CP, t, b, draw=False, size=S) + extra
+        c.card(x + CP, yy, w - 2 * CP, t, b, accent=acc, h=hh, size=S, **k)
+        if gone:
+            not_committed(c, x + CP, yy, w - 2 * CP)
+        yy += hh + CG
+
+
+def code_list(names):
+    return ", ".join(f"`{n}`" for n in names)
+
+
+# ---------------------------------------------------------------------------------------------- the diagram
+def build():
+    # ---- the records
+    adrs = {a["n"]: a for a in records.adrs()}
+    records.expect("docs/adr: the number of records", len(adrs), ADR_COUNT)
+    records.expect("docs/adr: the status of ADRs 1, 5, 7, 8 and 15",
+                   tuple((n, adrs[n]["status"]) for n, _ in ADR_STATUS), ADR_STATUS)
+    quote("README.md", README_STATUS)
+    quote("README.md", README_TRIED)
+    records.expect("README.md: its sections",
+                   tuple(ln[3:] for ln in records.read("README.md").split("\n") if ln.startswith("## ")),
+                   README_SECTIONS)
+    records.expect("README.md: its fenced blocks", fenced("README.md"), README_BLOCKS)
+    records.expect(".gitignore", tuple(ln for ln in records.read(".gitignore").split("\n") if ln.strip()), GITIGNORE)
+
+    # ---- the tree
+    records.expect("the repository root: its files", files(""), ROOT_FILES)
+    level1 = folders("")
+    tree = tuple((d, folders(d)) for d in level1)
+    records.expect("the working tree: the folders of its top two levels", tree, TREE)
+    third = tuple((p, folders(p)) for p, _ in THIRD)
+    records.expect("the working tree: the folders PLAN.md's layout opens", third, THIRD)
+    plan = plan_paths()
+    records.expect("PLAN.md: Project layout, as paths", plan, PLAN_PATHS)
+    tree_paths = set(level1)
+    for d, subs in tree + third:
+        tree_paths |= {f"{d}/{s}" for s in subs}
+    two_deep = {p for p in tree_paths if p.count("/") < 2 and p.split("/")[0] in level1}
+    opened = {p for p, _ in THIRD}
+    comparable = {p for p in tree_paths if p.count("/") < 2 or p.rsplit("/", 1)[0] in opened}
+    only_tree = sorted(comparable - set(plan))
+    only_plan = sorted(set(plan) - comparable)
+
+    # ---- counts and named files
+    records.expect("backend/tests: its test files", files("backend/tests", "test_*.py"), BACKEND_TESTS)
+    n_front = sum(1 for f in sorted((records.ROOT / "frontend/src").rglob("*.test.ts*"))
+                  if f.is_file() and "node_modules" not in f.parts)
+    records.expect("frontend/src: its test files", n_front, FRONTEND_TESTS)
+    records.expect("docs: its notes", files("docs", "*.md"), DOCS_NOTES)
+    for folder, want in POLICY_FILES:
+        got = files(f"policies/{folder}")
+        records.expect(f"policies/{folder}: its files", len(got) if isinstance(want, int) else got, want)
+    records.expect("diagrams/ace/src: its files other than the diagrams' modules",
+                   tuple(f for f in files("diagrams/ace/src") if not f.startswith("d_")), DIAGRAM_SRC)
+    for name in ("README.md", "gen-ace-family.py"):
+        records.read(f"diagrams/{name}")
+    records.read("diagrams/ace/manifest.json")
+    records.expect("backend/ace/games: its files", files("backend/ace/games"), GAMES_FILES)
+    records.expect("ADR 5: the Packaging listing", block_in(F5, "Packaging", "policies/"),
+                   ADR5_LISTING)
+    records.expect("ADR 15: the Layout block", block_in(F15, "Layout", "diagrams/"), ADR15_LAYOUT)
+
+    # ---- licence, scripts, dependencies
+    lic = tuple(ln.strip() for ln in records.read("LICENSE").split("\n") if ln.strip())[:2]
+    records.expect("LICENSE: its first two lines", lic, LICENSE_HEAD)
+    py = tomllib.loads(records.read("backend/pyproject.toml"))
+    pk = json.loads(records.read("frontend/package.json"))
+    records.expect("backend/pyproject.toml: license", py["project"]["license"], LICENCE)
+    records.expect("frontend/package.json: license", pk["license"], LICENCE)
+    records.expect("backend/pyproject.toml: requires-python", py["project"]["requires-python"], ">=" + PYTHON)
+    records.expect("backend/.python-version", records.read("backend/.python-version").strip(), PYTHON)
+    records.expect("backend/pyproject.toml: scripts", tuple(sorted(py["project"]["scripts"].items())),
+                   SCRIPTS_BACKEND)
+    records.expect("frontend/package.json: scripts", tuple(sorted(pk["scripts"].items())), SCRIPTS_FRONTEND)
+    records.expect("backend/pyproject.toml: the dev group", tuple(py["dependency-groups"]["dev"]), DEV_BACKEND)
+    records.expect("backend/pyproject.toml: dependencies",
+                   tuple(sorted(re.match(r"[A-Za-z0-9_.-]+", d).group(0) for d in py["project"]["dependencies"])),
+                   tuple(n for n, _ in DEPS_BACKEND))
+    records.expect("frontend/package.json: dependencies", tuple(sorted(pk["dependencies"])),
+                   tuple(n for n, _ in DEPS_FRONTEND))
+    records.expect("frontend/package.json: devDependencies", tuple(sorted(pk["devDependencies"])), DEVDEPS_FRONTEND)
+    app_py = records.read("backend/ace/api/app.py")
+    if len(re.findall(r'^FRONTEND = Path\(__file__\)\.resolve\(\)\.parents\[3\] / "frontend" / "dist"$', app_py,
+                      re.M)) != 1:
+        raise records.RecordError("backend/ace/api/app.py: FRONTEND is no longer frontend/dist")
+    for fname, const, value in GAMES_LIMITS:
+        found = re.findall(rf"^{const} = ([\d_]+)$", records.read(f"backend/ace/games/{fname}"), re.M)
+        records.expect(f"backend/ace/games/{fname}: {const}", found, [value])
+    for fname in ("pgn.py", "position.py"):
+        if not re.search(r"^import chess$", records.read(f"backend/ace/games/{fname}"), re.M):
+            raise records.RecordError(f"backend/ace/games/{fname}: no longer imports chess")
+
+    # ---- ADR 7, ADR 8, ADR 1
+    sec = {}
+    for n, rel in ((7, F7), (8, F8), (1, F1)):
+        found = sections(rel)
+        if n in ADR_SECTIONS:
+            records.expect(f"{rel}: its sections", tuple(name for name, _ in found), ADR_SECTIONS[n])
+        sec[n] = dict(found)
+    for (n, name), count in ADR_BULLETS.items():
+        records.expect(f"ADR {n}, {name}: its bullets", len(bullets(sec[n][name])), count)
+    head8, rows8 = records.md_table(F8, "## Context")
+    records.expect("ADR 8: the columns of its table", head8, ADR8_HEAD)
+    records.expect("ADR 8: the rows of its table", len(rows8), ADR8_ROWS)
+    components = [r[0] for r in rows8]
+    text8 = records.read(F8).lower()
+    for dep, row in DEPS_BACKEND + DEPS_FRONTEND:
+        if row and row not in components:
+            raise records.RecordError(f"ADR 8: its table has no row {row!r}, where the diagram finds {dep}")
+        if not row and dep.lower() in text8:
+            raise records.RecordError(f"ADR 8 now names {dep}; the diagram says it does not")
+    adr1 = bullets(sec[1]["Decision"])
+    records.expect("ADR 1, Decision: its bullets", len(adr1), ADR1_DECISION)
+    adr1_backend = quote(F1, "Python 3.13 managed with uv, FastAPI, LangGraph 1.x.")
+    adr1_frontend = quote(F1, "Vite, React, TypeScript and `@lichess-org/chessground`, managed with npm.")
+
+    testing = []
+    for ln in sections("PLAN.md") and dict(sections("PLAN.md"))["Testing"]:
+        m = re.fullmatch(r"- \*\*(.+?):\*\* (.+)", ln)
+        if not m:
+            raise records.RecordError(f"PLAN.md, Testing: a line is not '- **Kind:** text': {ln!r}")
+        testing.append((m.group(1), m.group(2)))
+    records.expect("PLAN.md, Testing: its kinds", tuple(k for k, _ in testing), PLAN_TESTING)
+
+    # ================================================================================================ canvas
+    c = Canvas(ID, "The repository: what each folder holds",
+               "The top two levels of the working tree, read when this diagram is built, with what the records say "
+               "each place holds and which record decides it; the places git does not keep; the commands that run, "
+               "test and check each part; and the licence. ADR 7 (FEN, PGN and game state) and ADR 8 (the licence) "
+               "are drawn in full. **No record describes most folders one by one**: PLAN.md's layout names them, "
+               "and the rest is the diagram's own comparison, marked as such. **Dashed amber places are not "
+               "committed**, and the diagram does not look inside them.",
+               W, "the working tree's top two levels (folders; files at the root); `.gitignore` (whole); README.md "
+               "(Status, Run it, Add an API key, Develop, Diagrams, Change a policy, Settings, Licence; every "
+               "fenced block); PLAN.md (Project layout, Testing, Requirements row 7 and the sentence under the "
+               "table, phase 1); ADR 1 (Decision); ADR 5 (Packaging); ADR 7 (whole); ADR 8 (whole); ADR 15 "
+               "(Context, Layout, What is taken from TOPAK); diagrams/README.md; `backend/pyproject.toml`; "
+               "`frontend/package.json`; `LICENSE` (its first two lines); `backend/ace/api/app.py` and "
+               "`backend/ace/games` (one line and three limits)")
+    X0, X1 = c.x0, c.x1
+    WW = X1 - X0
+    y = c.y
+
+    # ---- status strip
+    y = status_strip(c, X0, X1, y, [(f"ADR {n}", adrs[n]["status"].lower(), "") for n, _ in ADR_STATUS] + [
+        ("Phases 1 to 8 and 10 (README.md, Status)", "built", ""),
+        ("Phase 9, on Lichess (README.md, Status)", "untested", ""),
+        (f"{len(BACKEND_TESTS)} backend test files, with a fake model (PLAN.md, Testing)", "tested", ""),
+        ("Mammouth and Ollama only (README.md, Add an API key)", "tried", ""),
+    ])
+    y += c.para(X0, y, WW,
+                "**Accepted means decided.** What is built is as README.md's status line says: \"phases 1 to 8 and "
+                "10 of the plan are built, and phase 9 is waiting for a try on Lichess.\" The tests use a fake "
+                "model (PLAN.md, Testing), and \"" + README_TRIED + "\" (README.md, Add an API key). The folders, "
+                "files and counts below are the working tree's on the day the diagram was built: a new folder in "
+                "the top two levels, a new record or a new test file fails the build until this diagram is "
+                "amended.", 14.5, "muted") + 34
+
+    # ================================================================================================ the tree
+    y = band(c, X0, y, "The tree: the root, its five folders, and what the records say each place holds")
+    RP = 28                       # the root region's padding
+    top = y + 8
+    ix, iw = X0 + RP, WW - 2 * RP
+    yy = top + 36
+    amber = {"dash": "6 4"}
+    root_specs = [
+        ("`README.md`: run it, use it, develop it",
+         [f"{len(README_SECTIONS)} sections: {', '.join(README_SECTIONS)}.",
+          "Its commands are in the table below. Its Settings table of environment variables is drawn on B5."],
+         "grey", {}),
+        ("`PLAN.md`: requirements, layout, phases, testing",
+         ["Requirement 7, \"ADRs and plan\": \"docs/adr and this file\", phase \"Done\" (PLAN.md, Requirements).",
+          "Its Project layout block is compared with the tree below. H2 draws its phases."], "grey", {}),
+        ("`LICENSE`: the GNU General Public License, version 3",
+         ["ADR 8, Decision: \"add a `LICENSE` file in phase 1\". PLAN.md, phase 1, ticked: \"Set up the backend, "
+          "frontend and `LICENSE`\".",
+          f"The file begins \"{LICENSE_HEAD[0]}\", \"{LICENSE_HEAD[1]}\" (read at build time)."], "blue",
+         {"status": "built"}),
+        ("`.gitignore`: what git does not keep",
+         [f"{len(GITIGNORE)} lines, drawn whole below. No record describes the file; README.md says of `.env` "
+          "\"which git ignores\", and ADR 5 that the bundle \"is not committed to git\"."], "grey", {}),
+        ("`.env`: the API keys",
+         ["README.md, Add an API key: \"Put it in a file called `.env` in this folder, which git ignores\".",
+          "`ACE_PROVIDER` and `ACE_MODEL` \"also work in `.env`\" (README.md, Settings).",
+          "This diagram never reads it."], "amber", amber),
+        ("`build/`: the policy bundle",
+         ["README.md, Change a policy: `uv run ace-policies` \"tests the policies and compiles them into "
+          "`build/bundle.tar.gz`\".",
+          "ADR 5, Packaging: \"The bundle is a build output and is not committed to git.\""], "amber", amber),
+    ]
+    quote("README.md", "Put it in a file called `.env` in this folder, which git ignores")
+    quote("README.md", "These also work in `.env`")
+    quote("README.md", "It tests the policies and compiles them into `build/bundle.tar.gz`.")
+    quote(F5, "The bundle is a build output and is not committed to git.")
+    quote(F8, "add a `LICENSE` file in phase 1")
+    quote("PLAN.md", "- [x] Set up the backend, frontend and `LICENSE`")
+    quote("PLAN.md", "| 7 | ADRs and plan | [docs/adr](docs/adr/) and this file | Done |")
+    hr, xs, cw = row_cards(c, ix, yy, iw, 20, root_specs)
+    for i in (4, 5):
+        not_committed(c, xs[i], yy, cw)
+    yy += hr + 44
+
+    # the five folders
+    CGAP = 28
+    colw = (iw - 3 * CGAP) / 4
+    quote("README.md", "The default is `backend/data`, which is safe to delete")
+    quote("PLAN.md", "- **Backend:** `uv run pytest` with a fake model, so tests cost nothing.")
+    quote("README.md", "The policies are in `policies/`.")
+    quote(F5, "The `cases` and `tests` folders are left out.")
+    quote(F15, "fourteen ADRs, the plan, the README and three notes files")
+    quote("diagrams/README.md", "[`findings-2026.12.17.md`](findings-2026.12.17.md)")
+    backend = ("`backend/`", "teal",
+               f"ADR 1, Decision, Backend: \"{adr1_backend}\" `backend/.python-version` and `pyproject.toml` both "
+               f"say {PYTHON}.",
+               [("`backend/ace`: the app's package",
+                 ["PLAN.md, Project layout names eight packages: " + code_list(children(plan, "backend/ace")) + ".",
+                  "The tree has the same eight (compared below). B1 draws what runs in them.",
+                  "`pyproject.toml` gives it two commands: " + ", ".join(f"`{k}` (`{v}`)" for k, v in SCRIPTS_BACKEND)
+                  + "."], "teal", {"status": "built"}),
+                ("`backend/tests`: the backend's tests",
+                 ["PLAN.md, Testing: \"`uv run pytest` with a fake model, so tests cost nothing.\"",
+                  f"{len(BACKEND_TESTS)} files named `test_*.py`: "
+                  + ", ".join(t[5:-3] for t in BACKEND_TESTS) + ".",
+                  "`test_diagrams.py` regenerates the diagrams and fails on any difference (diagrams/README.md, "
+                  "Checking)."], "teal", {"status": "tested"}),
+                ("`backend/data`: the cache",
+                 ["README.md, Settings, `ACE_DATA_DIR`: \"Where the cache is kept. The default is `backend/data`, "
+                  "which is safe to delete\".",
+                  "ADR 6 decides what is cached. B1 draws it."], "amber", {"dash": "6 4", "ignored": True})])
+    frontend = ("`frontend/`", "brown",
+                f"ADR 1, Decision, Frontend: \"{adr1_frontend}\" `package.json` has three scripts: "
+                + ", ".join(f"`{k}` (`{v}`)" for k, v in SCRIPTS_FRONTEND) + ".",
+                [("`frontend/src`: the page",
+                  ["PLAN.md, Project layout names three folders: " + code_list(children(plan, "frontend/src"))
+                   + ". The tree has the same three.",
+                   f"{FRONTEND_TESTS} test files named `*.test.ts` are under it; `npm test` runs them (README.md, "
+                   "Develop).",
+                   "C1 and C2 draw the page."], "brown", {"status": "built"}),
+                 ("`frontend/node_modules`: installed packages",
+                  ["No record names it. `.gitignore` has `node_modules/`, and README.md, Run it runs `npm install`.",
+                   "That `npm install` fills it is the diagram's own remark."], "amber",
+                  {"dash": "6 4", "ignored": True}),
+                 ("`frontend/dist`: the built page",
+                  ["No record names it. `.gitignore` has `dist/`, and README.md, Run it runs `npm run build`.",
+                   "The code: `backend/ace/api/app.py` looks for the page in `frontend/dist` (read at build "
+                   "time)."], "amber", {"dash": "6 4", "ignored": True})])
+    policies = ("`policies/`", "violet",
+                "README.md, Change a policy: \"The policies are in `policies/`.\" ADR 5, Packaging lists the folder; "
+                "each card quotes that listing. B4 draws ADR 5 whole.",
+                [("`policies/lib`: shared checks",
+                  ["ADR 5, Packaging: `lib/common.rego`, \"shared checks\". The tree: " + code_list(files("policies/lib"))
+                   + "."], "violet", {}),
+                 ("`policies/agents`: one package per agent",
+                  ["ADR 5, Packaging: `agents/captures.rego`, \"package ace.agents.captures\", and \"eleven more "
+                   f"agents, plus chat\". The tree: {POLICY_FILES[0][1]} files."], "violet", {}),
+                 ("`policies/config`: providers, models, limits",
+                  ["ADR 5, Packaging: `config/data.json`, \"allowed providers and models, length limits\". "
+                   "README.md, Change a policy says the same."], "violet", {}),
+                 ("`policies/cases`: allow and deny cases",
+                  ["ADR 5, Packaging: `cases/agents.json`, \"allow and deny cases, shared by both test runs\"; "
+                   "`cases/chat.json`, \"the same for chat\"."], "violet", {}),
+                 ("`policies/tests`: the OPA test",
+                  ["ADR 5, Packaging: `tests/agents_test.rego`, \"runs the cases with OPA\". \"The `cases` and "
+                   "`tests` folders are left out\" of the bundle."], "violet", {})])
+    docs = ("`docs/`", "grey",
+            "PLAN.md, Requirements, row 7: \"ADRs and plan\", decided in \"docs/adr and this file\".",
+            [("`docs/adr`: the decision records",
+              [f"{ADR_COUNT} files, numbered 1 to {ADR_COUNT} without a gap. H1 draws every one with its status."],
+              "grey", {}),
+             ("The notes: three files beside `docs/adr`",
+              ["ADR 15, Context counts \"three notes files\". The tree: " + code_list(DOCS_NOTES) + ".",
+               "Named or linked by (the diagram's own search): the ACE notes by README.md, PLAN.md, ADR 3 and ADR 14; "
+               "the tutor notes by ADR 12 only; the pawn structures by README.md, PLAN.md, ADR 14 and ADR 15."], "grey", {})])
+    diagrams = ("`diagrams/`", "grey",
+                "ADR 15, Layout, quoted on each card. The method is TOPAK's (ADR 15, Decision).",
+                [("Its files: the index and the generator",
+                  ["`README.md`: \"index: one row per diagram, one dated note per drawing or amendment\". "
+                   "`gen-ace-family.py`: \"the generator: all diagrams, or the ids given\".",
+                   "diagrams/README.md also links `findings-2026.12.17.md`, which ADR 15's layout does not name."],
+                  "grey", {}),
+                 ("`diagrams/ace`: the diagrams and their source",
+                  ["`<ID>-<slug>-<date>.svg`; `manifest.json`: \"each diagram's file, title, anchors and link "
+                   "counts\"; `src/` with `lib.py, metrics.py` \"the library, copied from TOPAK\", `d_<id>_<slug>.py` "
+                   "\"one module per diagram: ID, SLUG, build()\", and `AUTHORING.md`.",
+                   "The tree's `src` also has `records.py`, which ADR 15's layout does not name."], "grey", {})])
+    enc = {n: n.replace(" ", "%20").replace("(", "%28").replace(")", "%29") for n in DOCS_NOTES}
+    links = tuple((n, tuple(rel for rel in ["README.md", "PLAN.md"] + [adrs[k]["file"] for k in sorted(adrs)]
+                            if enc[n] in records.read(rel) or n in records.read(rel))) for n in DOCS_NOTES)
+    records.expect("the records that link each note of docs/", links, NOTE_LINKS)
+    if "records.py" in "\n".join(ADR15_LAYOUT) or "findings" in "\n".join(ADR15_LAYOUT):
+        raise records.RecordError("ADR 15's layout now names records.py or the findings file")
+
+    hb = col_height(c, colw, backend[2], backend[3])
+    hf = col_height(c, colw, frontend[2], frontend[3])
+    hp = col_height(c, colw, policies[2], policies[3])
+    hd = col_height(c, colw, docs[2], docs[3])
+    hg = col_height(c, colw, diagrams[2], diagrams[3])
+    VG = 34
+    H = max(hb, hf, hp, hd + VG + hg)
+    spare = H - (hd + VG + hg)
+    for i, (label, accent, intro, specs) in enumerate((backend, frontend, policies)):
+        col_draw(c, ix + i * (colw + CGAP), yy, colw, H, label, accent, intro, specs)
+    x4 = ix + 3 * (colw + CGAP)
+    col_draw(c, x4, yy, colw, hd + spare / 2, *docs)
+    col_draw(c, x4, yy + hd + spare / 2 + VG, colw, hg + spare / 2, *diagrams)
+    yy += H + RP
+    c.region(X0, top, WW, yy - top, "The repository root", "grey", dash=None)
+    y = yy + 22
+    y += c.legend(X0, y, [("box", "teal", "the backend"), ("box", "brown", "the page"), ("box", "violet", "policies"),
+                          ("box", "grey", "records, notes and diagrams"), ("box", "blue", "the licence"),
+                          ("box", "amber", "not committed: `.gitignore` matches it, and the diagram does not look "
+                           "inside", "6 4")]) + 40
+
+    # ================================================================================================ compared
+    y = band(c, X0, y, "The tree against PLAN.md, Project layout: the diagram's own comparison")
+    DECIDES = {
+        "": "ADR 1, Decision: \"a Python backend and a React page\". ADR 5: policies. ADR 15: `diagrams/`. PLAN.md, "
+            "Requirements, row 7: `docs/adr`",
+        "backend": "ADR 1, Decision, Backend",
+        "backend/ace": "By the folders' names, the diagram's own reading: `facts` ADR 2; `graph`, `agents` ADR 3; "
+                       "`providers` ADR 4; `policy` ADR 5; `games` ADR 7 and ADR 9; `reference` ADR 14; `api` ADR 1",
+        "diagrams": "ADR 15, Layout",
+        "diagrams/ace": "ADR 15, Layout",
+        "docs": "PLAN.md, Requirements, row 7",
+        "frontend": "ADR 1, Decision, Frontend",
+        "frontend/src": "No record assigns them. ADR 10, ADR 11 and ADR 12 decide the page",
+        "policies": "ADR 5, Packaging, which names all five",
+    }
+    quote(F1, "Build a local web app with a Python backend and a React page.")
+    rows = []
+    for parent in [""] + list(level1) + [p for p, _ in THIRD]:
+        t = children(comparable, parent)
+        p = children(plan, parent)
+        ot, op = [n for n in t if n not in p], [n for n in p if n not in t]
+        verdict = "the same folders" if not (ot or op) else "[[red|" + "; ".join(
+            ([f"only in the tree: {', '.join(ot)}"] if ot else [])
+            + ([f"only in the plan: {', '.join(op)}"] if op else [])) + "]]"
+        cells = [f"`{parent}/`" if parent else "the root", code_list(t), code_list(p), verdict, DECIDES[parent]]
+        rows.append(cells if not (ot or op) else {"cells": cells, "accent": "red"})
+    rows.append(["the root's files", code_list(ROOT_FILES), "none: the layout names folders only",
+                 "not comparable", "`LICENSE`: ADR 8 and PLAN.md, phase 1. `PLAN.md`: Requirements, row 7. No record "
+                 "decides `README.md` or `.gitignore`"])
+    y += c.table(X0, y, [("Folder", 190, {"bold": True}), ("Its folders in the working tree, sorted", 600),
+                         ("Its folders in PLAN.md, Project layout, sorted", 600), ("Compared", 300),
+                         ("Which record decides what is in it", WW - 1690)], rows, size=S, anchor="compared") + 14
+    y += c.para(X0, y, WW,
+                "Folders only, read with `pathlib`; names that `.gitignore` matches, and `.git`, are left out, so "
+                "`build/`, `backend/data`, `frontend/dist` and `frontend/node_modules` are not in either column. "
+                "The third level is read only under the three folders the plan's layout opens. "
+                + (f"**The plan's layout and the tree name the same {len(plan)} folders.**" if not (only_tree or only_plan)
+                   else "[[red|The plan's layout and the tree differ]]: " + code_list(only_tree + only_plan) + ".")
+                + " The last column is the diagram's own: B1 notes that no record describes what each folder "
+                "holds, and PLAN.md, Requirements names a record for each requirement, not for each folder.",
+                13.5, "muted") + 40
+
+    # ================================================================================================ commands
+    y = band(c, X0, y, "Run, test and check each part: every command the records give")
+    blocks = {(s, i): lines for i, (s, _, lines) in enumerate(README_BLOCKS)}
+    run, dev, tst, dia, pol = (README_BLOCKS[i][2] for i in (0, 2, 3, 4, 5))
+    dr = records.read("diagrams/README.md")
+    regen_some = quote("diagrams/README.md",
+                       "uv run --no-project --python 3.13 python diagrams/gen-ace-family.py B3 H1")
+    regen_check = quote("diagrams/README.md", "--generator diagrams/gen-ace-family.py --family-dir diagrams/ace "
+                        "--python 3.13 --expect B3")
+    render = quote("diagrams/README.md", "--family-dir diagrams/ace --width 1800")
+    if "scripts/regen_check.py" not in dr or "scripts/render.py B3" not in dr:
+        raise records.RecordError("diagrams/README.md: no longer gives the skill's two commands")
+    quote(F15, "--generator diagrams/gen-ace-family.py --family-dir diagrams/ace --python 3.13")
+    quote("PLAN.md", "- **Policies:** `opa test policies/`, with allow and deny cases for all thirteen policies.")
+    quote("README.md", "You need [uv](https://docs.astral.sh/uv/), Node.js, Stockfish and OPA (`brew install "
+          "stockfish opa`).")
+    quote("README.md", "Open <http://127.0.0.1:8000>.")
+    quote("README.md", "Run these in two terminals, then open <http://127.0.0.1:5173>. The page reloads as you edit "
+          "it.")
+    quote("README.md", "After a change, run this and restart the backend:")
+    quote("README.md", "Until the bundle exists, AI commentary is blocked and the facts still show.")
+    quote("README.md", "so `uv run pytest` fails when one is out of date")
+    quote(F5, "`uv run ace-policies` checks and tests the policies, then builds the bundle. It stops if a test "
+          "fails.")
+    assert len(blocks) == 6
+    crow = [
+        [f"`{run[0]}`", "First line of two to run the app. Needs uv, Node.js, Stockfish and OPA (`brew install "
+         "stockfish opa`).", "README.md, Run it",
+         "`frontend/package.json`: `build` is `tsc --noEmit && vite build`"],
+        [f"`{run[1]}`", "Second line: then \"Open http://127.0.0.1:8000\". \"Until the bundle exists, AI commentary "
+         "is blocked and the facts still show.\"", "README.md, Run it and Change a policy",
+         "`backend/pyproject.toml`: scripts `ace` and `ace-policies`"],
+        [f"`{dev[0]}`", "One of two terminals for developing.", "README.md, Develop", "script `ace`"],
+        [f"`{dev[1]}`", "The other terminal: \"then open http://127.0.0.1:5173. The page reloads as you edit it.\"",
+         "README.md, Develop", "`package.json`: `dev` is `vite`"],
+        [f"`{tst[0]}`", "\"Run the tests\": the backend's tests \"with a fake model, so tests cost nothing\", "
+         "which also regenerate the diagrams and fail \"if a committed one is out of date\"; then the linter.",
+         "README.md, Develop; PLAN.md, Testing (Backend, Diagrams)",
+         "the dev group: " + code_list(DEV_BACKEND) + f"; {len(BACKEND_TESTS)} test files"],
+        [f"`{tst[1]}`", "\"Run the tests\": the page's tests, then a build, which checks the types first.",
+         "README.md, Develop", f"`test` is `vitest run`; {FRONTEND_TESTS} test files; `build` starts with `tsc "
+         "--noEmit`"],
+        [f"`{pol[0]}`", "\"After a change, run this and restart the backend\". It \"checks and tests the policies, "
+         "then builds the bundle. It stops if a test fails.\"",
+         "README.md, Change a policy; ADR 5, Packaging", "script `ace-policies` is `ace.policy.bundle:main`"],
+        ["`opa test policies/`", "The policies' own tests, \"with allow and deny cases for all thirteen policies\".",
+         "PLAN.md, Testing (Policies)", f"{POLICY_FILES[0][1]} files in `policies/agents`; the diagram does not run "
+         "`opa`"],
+        [f"`{dia[0]}`", "Regenerates every diagram, from the repository root. \"`uv run pytest` fails when one is "
+         "out of date\".", "README.md, Diagrams; diagrams/README.md, Regenerating",
+         "`diagrams/gen-ace-family.py` is there"],
+        [f"`{regen_some}`", "Regenerates some diagrams, by id.", "diagrams/README.md, Regenerating", ""],
+        ["`uv run ../TOPAK/…/scripts/regen_check.py " + regen_check + "`",
+         "The skill's check: which diagrams changed, and whether each was expected. Needs the TOPAK repository "
+         "beside this one.", "diagrams/README.md, Checking; ADR 15, Checking (without `--expect`)",
+         "not run by the diagram"],
+        ["`uv run ../TOPAK/…/scripts/render.py B3 " + render + "`",
+         "Renders both themes to look at; `rsvg-convert` and Chrome are needed.", "diagrams/README.md, Checking",
+         "not run by the diagram"],
+    ]
+    quote("PLAN.md", "regenerates the diagrams and fails if a committed one is out of date")
+    quote("diagrams/README.md", "It needs the TOPAK repository\nbeside this one")
+    y += c.table(X0, y, [("Command", 900, {}), ("What it does, as the record says", 900),
+                         ("Where it is documented", 500), ("What the build checks", WW - 2300)], crow, size=S,
+                 anchor="commands") + 14
+    y += c.para(X0, y, WW,
+                f"README.md has {len(README_BLOCKS)} fenced blocks; the diagram holds all of them and draws the "
+                "five that are commands (the sixth is the one line of `.env`, `MAMMOUTH_API_KEY=your-key`). The two "
+                "TOPAK commands are shortened here at `…`; diagrams/README.md gives them whole. Quoted words are "
+                "the record's; the rest is a paraphrase.", 13.5, "muted") + 40
+
+    # ================================================================================================ ignore + tests
+    y = band(c, X0, y, "What git does not keep (`.gitignore`, whole) and what is tested (PLAN.md, Testing, whole)")
+    LW = 1280
+    G = 40
+    said = {
+        ".env": "README.md, Add an API key: \"Put it in a file called `.env` in this folder, which git ignores\". "
+                "ADR 4: \"Keys come from `.env` or the settings screen.\"",
+        "*.key": "No record names it.",
+        ".venv/": "No record names it.",
+        "__pycache__/": "No record names it.",
+        ".pytest_cache/": "No record names it. README.md, Develop runs `uv run pytest`.",
+        ".ruff_cache/": "No record names it. README.md, Develop runs `uv run ruff check .`.",
+        "node_modules/": "No record names it. README.md, Run it runs `npm install`.",
+        "dist/": "No record names it. README.md, Run it runs `npm run build`; the backend's code looks for the page "
+                 "in `frontend/dist`.",
+        "build/": "README.md, Change a policy: `build/bundle.tar.gz`. ADR 5, Packaging: \"The bundle is a build "
+                  "output and is not committed to git.\"",
+        "*.tsbuildinfo": "No record names it.",
+        ".DS_Store": "No record names it.",
+        "backend/data/": "README.md, Settings: \"The default is `backend/data`, which is safe to delete\". ADR 6: "
+                         "\"The cache contains positions and commentary, never keys.\"",
+    }
+    quote("docs/adr/0004-model-providers-and-keys.md", "Keys come from `.env` or the settings screen.")
+    quote("docs/adr/0006-analysis-trigger-and-cache.md", "The cache contains positions and commentary, never keys.")
+    records.expect("the diagram's notes on .gitignore", tuple(said), GITIGNORE)
+    top = y
+    hl = c.table(X0, top, [("Line", 190, {}), ("What the records say of it", LW - 190)],
+                 [{"cells": [f"`{g}`", said[g]], "accent": "amber"} if not said[g].startswith("No record")
+                  else [f"`{g}`", said[g]] for g in GITIGNORE], size=S, anchor="gitignore")
+    hl += 12 + c.para(X0, top + hl + 12, LW,
+                      f"All {len(GITIGNORE)} lines, in the file's order. Tinted rows are the four a record speaks of. "
+                      "The diagram holds the lines and uses them to leave ignored names out of the tree; it does "
+                      "not check which ignored places exist on this machine.", 13.5, "muted")
+    in_tree = {
+        "Backend": f"{len(BACKEND_TESTS)} `test_*.py` files in `backend/tests`",
+        "Policies": "`policies/tests/agents_test.rego`, `policies/cases/agents.json` and `chat.json`; "
+                    "`backend/tests/test_policy.py`",
+        "Diagrams": "`backend/tests/test_diagrams.py` (diagrams/README.md, Checking)",
+        "Keys": "The diagram did not look for it",
+        "Live check": "Not a file. README.md: \"" + README_TRIED + "\"",
+        "Browser": f"{FRONTEND_TESTS} `*.test.ts` files under `frontend/src`, which `npm test` runs. The plan does "
+                   "not say whether this line means them",
+    }
+    RX = X0 + LW + G
+    RW = X1 - RX
+    hr2 = c.table(RX, top, [("Kind", 130, {"bold": True}), ("PLAN.md, Testing", 760),
+                            ("In the tree: the diagram's own look", RW - 890)],
+                  [[k, records.plain(t), in_tree[k]] for k, t in testing], size=S, anchor="testing")
+    hr2 += 12 + c.para(RX, top + hr2 + 12, RW,
+                       "The plan's six lines, whole, read from the file. The right column is the diagram's own: "
+                       "file names and counts from the tree, held as literals. PLAN.md, Testing names neither "
+                       "`npm test` nor `ruff`; README.md, Develop runs both.", 13.5, "muted")
+    for word in ("npm test", "ruff", "vitest"):
+        if any(word in t for _, t in testing):
+            raise records.RecordError(f"PLAN.md, Testing now names {word}; the diagram says it does not")
+    y = top + max(hl, hr2) + 44
+
+    # ================================================================================================ ADR 8
+    y = band(c, X0, y, "ADR 8, drawn whole: license the project under GPL-3.0-or-later", status="accepted")
+    top = y
+    T8 = 1180
+    c.text(X0, top + 15, "Context: the components and their licences (ADR 8's table, whole)", 15, "faint", bold=True)
+    h8 = 28 + c.table(X0, top + 28, [(head8[0], 330, {"bold": True}), (head8[1], 340), (head8[2], T8 - 670)],
+                      [[records.plain(x) for x in r] for r in rows8], size=S, anchor="adr8-components")
+    ctx8 = [ln for ln in sec[8]["Context"] if not ln.startswith("|")]
+    records.expect("ADR 8, Context: its lines outside the table", len(ctx8), 1)
+    h8 += 12 + c.para(X0, top + h8 + 12, T8, "ADR 8, Context, after the table: " + records.plain(ctx8[0]), 14, "ink")
+    dec8 = [ln for ln in sec[8]["Decision"]]
+    records.expect("ADR 8, Decision: its lines", len(dec8), 1)
+    CX = X0 + T8 + G
+    CW = (X1 - CX - G) / 2
+    b1 = stack(c, CX, top, CW, [
+        ("Decision (ADR 8)", [records.plain(dec8[0]),
+                              f"Checked at build time: `LICENSE` begins \"{LICENSE_HEAD[0]}\"; `backend/pyproject.toml` "
+                              f"and `frontend/package.json` both say `{LICENCE}`."], "blue", {"status": "built"}),
+        ("Alternatives (ADR 8)", bullets(sec[8]["Alternatives"]), "grey", {}),
+    ])
+    b2 = stack(c, CX + CW + G, top, CW, [
+        ("Consequences (ADR 8)", bullets(sec[8]["Consequences"]), "blue", {}),
+        ("Sources (ADR 8)", [re.sub(r"\[([^\]]+)\]\(https://([^)]*)\)", r"\1: `\2`", ln[2:])
+                             for ln in sec[8]["Sources"] if ln.startswith("- ")], "grey", {}),
+    ])
+    y = max(top + h8, b1, b2) + 30
+
+    # the declared dependencies against ADR 8's table
+    c.text(X0, y + 15, "The declared dependencies against ADR 8's table: the diagram's own comparison", 15, "faint",
+           bold=True)
+    y += 28
+    drow = []
+    for where, deps in (("backend", DEPS_BACKEND), ("frontend", DEPS_FRONTEND)):
+        for dep, row in deps:
+            cells = [where, f"`{dep}`", row or "[[amber|no row names it]]"]
+            drow.append(cells if row else {"cells": cells, "accent": "amber"})
+    DT = 1180
+    top = y
+    hd8 = c.table(X0, top, [("Declared in", 170, {"bold": True}), ("Dependency", 330),
+                            ("The row of ADR 8's table that names it", DT - 500)], drow, size=S, anchor="dependencies")
+    unnamed_b = [d for d, r in DEPS_BACKEND if not r]
+    unnamed_f = [d for d, r in DEPS_FRONTEND if not r]
+    bd = stack(c, X0 + DT + G, top, X1 - X0 - DT - G, [
+        ("What the comparison shows (the diagram's own, not ADR 8's)", [
+            f"`backend/pyproject.toml` declares {len(DEPS_BACKEND)} dependencies and `frontend/package.json` "
+            f"{len(DEPS_FRONTEND)}. ADR 8's table has a row for {len(DEPS_BACKEND) - len(unnamed_b)} of the "
+            f"backend's and {len(DEPS_FRONTEND) - len(unnamed_f)} of the page's.",
+            "**No row names** " + code_list(unnamed_b) + " (imported by the backend) or " + code_list(unnamed_f)
+            + " (the page's). The diagram does not state their licences: no record does.",
+            "Development tools are in neither column: " + code_list(d.split(">")[0] for d in DEV_BACKEND) + " and "
+            + code_list(DEVDEPS_FRONTEND) + ".",
+            "Stockfish and OPA are programs, not declared dependencies: \"The Stockfish and OPA programs are not "
+            "bundled\" (ADR 8, Decision).",
+            "The diagrams' library is a copy of TOPAK's, and ADR 15 covers it: \"TOPAK's code is Apache-2.0, which "
+            "may be included in this GPL-3.0-or-later project\"; \"The copied files keep their notice.\"",
+        ], "amber", {}),
+    ])
+    quote(F8, "The Stockfish and OPA programs are not bundled.")
+    quote(F15, "TOPAK's code is Apache-2.0, which may be included in this GPL-3.0-or-later project")
+    quote(F15, "The copied files keep their notice.")
+    y = max(top + hd8, bd) + 44
+
+    # ================================================================================================ ADR 7
+    y = band(c, X0, y, "ADR 7, drawn whole: use python-chess for FEN, PGN and game state (`backend/ace/games`)",
+             status="accepted")
+    ctx7 = sec[7]["Context"]
+    records.expect("ADR 7, Context: its lines", len(ctx7), 1)
+    top = y
+    cw3 = (WW - 2 * G) / 3
+    a1 = stack(c, X0, top, cw3, [
+        ("Context (ADR 7)", [records.plain(ctx7[0])], "grey", {}),
+        ("Consequences (ADR 7)", bullets(sec[7]["Consequences"]), "teal", {}),
+        ("Alternatives (ADR 7)", bullets(sec[7]["Alternatives"]), "grey", {}),
+    ])
+    a2 = stack(c, X0 + cw3 + G, top, cw3, [
+        ("Decision (ADR 7): all seven points", bullets(sec[7]["Decision"]), "teal", {"status": "built"}),
+    ])
+    a3 = stack(c, X0 + 2 * (cw3 + G), top, cw3, [
+        ("Where the plan builds and tests it", [
+            "PLAN.md, Requirements, row 8: \"Load and export FEN and PGN\", ADR 7, phase 1.",
+            "PLAN.md, phase 1, ticked: \"Load and export FEN and PGN\". Done when \"a PGN with comments and "
+            "variations survives loading and exporting\".",
+            "PLAN.md, phase 6, ticked: \"Export AI analysis as PGN comments\".",
+            "PLAN.md, Testing, Backend: covers \"PGN round trips and Lichess import\".",
+        ], "teal", {"status": "tested"}),
+        ("The code, read at build time (the diagram's own checks)", [
+            "`backend/ace/games` holds " + code_list(GAMES_FILES) + ". `pgn.py` and `position.py` import `chess`, "
+            "which is python-chess.",
+            "ADR 7 says upload size and the number of games \"need limits\" and gives no numbers. The code sets "
+            + "; ".join(f"`{cst} = {v}` (`{f}`)" for f, cst, v in GAMES_LIMITS) + ". No record states them.",
+            "The page declares no chess library other than Chessground (`frontend/package.json`), as \"does not "
+            "parse files itself\" would need.",
+            "`backend/tests` has `test_games.py` and `test_lichess.py`.",
+        ], "grey", {}),
+    ])
+    quote("PLAN.md", "| 8 | Load and export FEN and PGN | [ADR 7](docs/adr/0007-fen-pgn-and-game-state.md) | 1 |")
+    quote("PLAN.md", "- [x] Load and export FEN and PGN")
+    quote("PLAN.md", "a PGN with comments and variations survives loading and exporting")
+    quote("PLAN.md", "- [x] Export AI analysis as PGN comments")
+    quote("PLAN.md", "PGN round trips and Lichess import")
+    quote(F7, "Upload size and the number of games read from one file need limits.")
+    quote(F7, "does not parse files itself")
+    y = max(a1, a2, a3) + 36
+
+    # ---- pointers
+    y += c.para(X0, y, WW,
+                "**Drawn elsewhere.** README.md's Settings table of environment variables and its table of providers "
+                "and keys: B5. The packages of `backend/ace` and what runs in them: B1. Every record and its "
+                "status: H1. The plan's phases: H2. The policies folder in full: B4.", 14.5, "muted") + 20
+    return c

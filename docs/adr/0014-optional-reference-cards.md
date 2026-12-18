@@ -1,6 +1,6 @@
 # 14. Add three optional cards for openings, tabiyas and endgames
 
-- **Status:** Accepted
+- **Status:** Accepted (2026-12-17)
 - **Date:** 2026-12-17
 
 ## Context
@@ -28,19 +28,19 @@ Add a fourth category, **Reference**, with three cards. All three are off until 
 - Facts: the name and ECO code, the last named position in the game and how many moves ago it was, and which legal moves lead to another named line.
 - Once the last named position is more than 20 half-moves back, the card still shows it but no longer asks the model about it.
 - It says "past the named lines", never "out of theory". Theory goes much deeper than this list: half of its lines are 9 half-moves or shorter.
-- The whole game is needed to find the last named position. Today only the six previous positions are sent, so this limit has to grow.
+- The whole game is needed to find the last named position. The page sends up to 400 earlier positions for this; before this record it sent six.
 
 ### Tabiya
 
 **Known positions** come from the openings list. A position counts as a tabiya if at least 10 named lines continue from it, by at least 3 different moves, and it is at least 6 half-moves into the game. In a quick test this picked out positions such as the Najdorf, with 31 lines and 10 moves.
 
-**Pawn structures** cover the middlegame, where the list has little. The Carlsbad structure, for example, has only 4 named lines beyond it. The app recognises about 12 structures by where the pawns stand, for either colour:
+**Pawn structures** cover the middlegame, where the list has little. The Carlsbad structure, for example, has only 4 named lines beyond it. The app recognises twelve structures by where the pawns stand, for either colour:
 
-> Isolated queen's pawn, hanging pawns, Carlsbad, Maroczy bind, Hedgehog, Scheveningen, Najdorf with …e5, King's Indian chain, Benoni, French chain, Stonewall, Slav/Caro-Kann
+> Isolated queen's pawn, hanging pawns, Carlsbad, Maroczy bind, Hedgehog, Scheveningen, Najdorf with …e5, King's Indian chain, Benoni, French chain, Stonewall, Slav and Caro-Kann
 
 Each has a short entry with typical plans for both sides, in [pawn-structures.md](../pawn-structures.md). The user reviewed them, because they are the one source here that isn't checked by data or an engine.
 
-**Transformations** are read here as changes of pawn structure. The card lists legal pawn moves and captures that turn this structure into another known one, such as "d4–d5 gives up the isolated pawn".
+**Transformations** are read here as changes of pawn structure. The card lists legal pawn moves and captures that change the structure, such as "d4–d5 gives up the isolated pawn". Some lead to another of the twelve, and the entry says so; most only describe what the change leaves.
 
 ### Endgame
 
