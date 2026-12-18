@@ -280,3 +280,8 @@ real people at once and the price check stay as not done. B8 draws the publishin
 `app-v0.3.0`, and the README's new sentence. H2 has phase 17 with 11 of 14 boxes, and H3's strip and its card on the
 workflows follow. The runs are the plan's record: the diagrams read no tag, run, registry or account. The changed
 parts of B9, B8 and H2 were looked at in the dark theme.
+
+**Released 2026.12.18:** `diagrams-v0.7.0`, at commit `13f1822`, release run 50408484562: a minor release, with one new
+diagram, B9, The hosted copy, and eighteen in all. H1 has twenty-one accepted records; H2 has seventeen phases; H3, B1,
+B2, B4 to B8 have what phase 17 added, and `app-v0.3.0` is drawn as published. The release's 20 files were downloaded,
+the checksums matched, each SVG equals the tree's, and the site serves the tag and the same B9.
