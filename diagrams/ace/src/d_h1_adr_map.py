@@ -30,11 +30,14 @@ EXPECTED = (
     (13, "Open Lichess positions in ACE with a bookmark button", "Accepted"),
     (14, "Add three optional cards for openings, tabiyas and endgames", "Accepted"),
     (15, "Generate the diagrams from code, following TOPAK's diagram family", "Accepted"),
+    (16, "Publish the repository on GitHub, with checks on every change", "Accepted"),
 )
-REQUIREMENTS = 14          # rows of PLAN.md's Requirements table
+REQUIREMENTS = 15          # rows of PLAN.md's Requirements table
 # What a record's status line says after its status: a later record that adds to it or replaces part of it.
 STATUS_NOTES = {3: "ADR 14 adds three optional agents and a fourth grouped call",
-                9: "ADR 13 replaces the extension and its pairing with a bookmark"}
+                9: "ADR 13 replaces the extension and its pairing with a bookmark",
+                15: "ADR 16 adds the remote, the workflows and `proof-posters.toml` that this record left until there "
+                    "was one"}
 STATUS_ACCENT = {"Accepted": "blue", "Proposed": "amber", "Superseded": "grey", "Rejected": "red"}
 NUMBERS = ("No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve",
            "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty")
@@ -73,7 +76,7 @@ def build():
                "records its text links to, and the requirement of the plan it answers. A record's title is its "
                "decision. **Accepted means decided, not built**: what is built, tested and tried is in the plan "
                "(PLAN.md, Phases), not here.",
-               W, "docs/adr/0001 to 0015 (each file's title, Status and Date lines, and its links to other records); "
+               W, "docs/adr/0001 to 0016 (each file's title, Status and Date lines, and its links to other records); "
                "PLAN.md, Requirements (the whole table) and the sentence under it")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0

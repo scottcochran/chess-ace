@@ -26,8 +26,8 @@ image.
 | D1 | [Twelve pawn structures](ace/D1-pawn-structures-2026.12.17.svg) | `docs/pawn-structures.md` drawn whole: each structure, how it is recognised, each side's plans, every change | The document and `structures.py`: the same structures, pawns and changes on both sides |
 | D2 | [The Reference cards](ace/D2-reference-cards-2026.12.17.svg) | ADR 14 in full: each card from its source to what it shows, and every threshold | The thresholds in the code against the numbers ADR 14 states; the openings file's counts |
 | H1 | [The ADR map](ace/H1-adr-map-2026.12.17.svg) | Every decision record, its status, the records it links to, and the plan's requirement it answers | Every ADR's title, status and links; the plan's Requirements table |
-| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: eleven phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line |
-| H3 | [The repository](ace/H3-repository-2026.12.17.svg) | What each folder holds, the commands, what git does not keep; ADRs 7 and 8 in full | The tree's top two levels against the plan's layout; `.gitignore`; the declared dependencies |
+| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: twelve phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line; every ADR's status; the jobs of `checks.yml` and `diagrams.yml` |
+| H3 | [The repository](ace/H3-repository-2026.12.17.svg) | What each folder holds, the commands, what git does not keep; ADRs 7, 8 and 16 in full | The tree's top two levels against the plan's layout; `.gitignore`; the declared dependencies; the workflows' jobs and the rulesets' files against ADR 16 |
 
 **Drawn 2026.12.17**, the first five (B1, B3, B4, D1, H1), against ADRs 1 to 15, `PLAN.md` and the code on `main`. H1
 was drawn first, by hand; the other four in parallel by one agent each, then looked at in both themes and their
@@ -40,6 +40,16 @@ record changed, its expectations were moved to what the record now says, and rem
 **Drawn 2026.12.17**, the other nine (A1, B2, B5, C1, C2, C3, D2, H2, H3), in parallel by one agent each against the
 corrected records, then looked at in both themes. Every ADR is now drawn in full on one diagram, except ADR 2, which
 B1 and B3 draw between them, and ADR 15, which is this family.
+
+**Amended 2026.12.17** for [ADR 16](../docs/adr/0016-public-repository-and-ci.md), which publishes the repository on
+GitHub with checks on every change, and for phase 12 of `PLAN.md`. Six diagrams stopped building and were amended.
+H1 has the sixteenth record, requirement 15 and ADR 15's new status line. H2 has phase 12 with its six boxes, the
+new Status line and the Testing section's GitHub line, drawn as built: the diagram reads the workflow files, not a
+run. H3 has `.github/`, `CODEOWNERS`, `SECURITY.md` and `proof-posters.toml`, and draws ADR 16 in full, with each
+ruleset file and each workflow's jobs compared with the record's tables. B1, B2 and B5 hold the plan's new Status
+line or Testing list; of the three, only B2 draws the new line. Every diagram's footer now says ADRs 1 to 16, and
+that is the only change in the ten other than H1, H2, H3 and B2. No diagram reads a setting or a run on GitHub. The
+changed parts of H1, H2, H3 and B2 were looked at in both themes.
 
 Drawing surfaced stale wording in the records and a few differences in the code. What was corrected, and what is
 left, is in [`findings-2026.12.17.md`](findings-2026.12.17.md).
@@ -87,6 +97,8 @@ regenerate, look at it, and add a dated note above.
 
 ## What is left out
 
-The repository has no GitHub remote, so these parts of TOPAK's pattern wait for one (ADR 15): links from a diagram
-to its sources at a pinned commit, the workflow that regenerates on every push, signed releases with checksums, and
-a published site. Until then a diagram cites its sources as text.
+Links from a diagram to its sources at a pinned commit: a diagram cites its sources as text (ADR 15). The
+repository is on GitHub since ADR 16, which adds the rest of TOPAK's pattern: `diagrams.yml` regenerates on every
+push and checks every link with the proof-posters plugin's `check-links.py` (`proof-posters.toml` says where the
+family's parts are), and a tag `diagrams-vMAJOR.MINOR.PATCH` makes a release with checksums and publishes it to the
+Pages site. No release has been cut yet.

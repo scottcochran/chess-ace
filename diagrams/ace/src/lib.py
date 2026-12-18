@@ -20,7 +20,7 @@ link (write it with linked()).
 Links. "ADR 5" in running text opens the diagram that draws that record in full (a module's RECORDS), else the one
 other diagram that anchors it (H1's row). A code-font name opens the card or row it titles on this diagram, else on
 the one other diagram that anchors it. A name with nowhere to go stays text. No link leaves the family: sources are
-cited as text until the repository has a remote to pin them at (ADR 15).
+cited as text, and links from a diagram to its sources at a pinned commit are still left (ADR 16, Still left).
 """
 import functools
 import re
@@ -37,7 +37,7 @@ FAMILY = "ACE"
 DATE = "2026.12.17"
 # The family's cut. A diagram amended later says so in its footer (Canvas note=); one drawn new later states what it
 # was drawn against (Canvas state=). Unamended diagrams regenerate byte for byte.
-STATE = "State of record: ADRs 1 to 15, PLAN.md and the code on main, 2026.12.17"
+STATE = "State of record: ADRs 1 to 16, PLAN.md and the code on main, 2026.12.17"
 
 TOP = "top"
 HALO_PAD = 7

@@ -1,6 +1,6 @@
 # 15. Generate the diagrams from code, following TOPAK's diagram family
 
-- **Status:** Accepted
+- **Status:** Accepted. [ADR 16](0016-public-repository-and-ci.md) adds the remote, the workflows and `proof-posters.toml` that this record left until there was one
 - **Date:** 2026-12-17
 
 ## Context
