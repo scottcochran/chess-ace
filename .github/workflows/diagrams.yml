@@ -45,12 +45,12 @@ jobs:
         run: |
           set -euo pipefail
           python -c 'import sys; assert sys.version_info[:2] == (3, 13), sys.version; print(sys.version)'
-          python -B diagrams/gen-ace-family.py | tee gen.log
-          if grep -E '^\s*(WARNING|ERROR)|^NOTE ' gen.log; then
+          # the log goes outside the tree: H3 reads the tree's top level and fails on a file it does not expect
+          python -B diagrams/gen-ace-family.py | tee "$RUNNER_TEMP/gen.log"
+          if grep -E '^\s*(WARNING|ERROR)|^NOTE ' "$RUNNER_TEMP/gen.log"; then
             echo "::error::diagrams: the generator reported the lines above"
             exit 1
           fi
-          rm gen.log
       - name: The committed diagrams are the ones the tree produces
         run: |
           set -euo pipefail
