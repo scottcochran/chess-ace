@@ -65,7 +65,7 @@ TOPAK's code is Apache-2.0, which may be included in this GPL-3.0-or-later proje
   | *built* | Code that exists on `main` |
   | *tested* | Covered by the automated tests, which use a fake model |
   | *tried* | Run for real at least once, such as the Mammouth calls |
-  | *untested* | Built but never run for real, such as Groq, or the bookmark on lichess.org |
+  | *untested* | Built but never run for real, such as OpenRouter, or the bookmark on lichess.org |
   | *planned* | In a record, not built |
 
 - **Status pills.** An ADR is drawn Accepted or Proposed, as its file says. A feature is drawn built or not built, as the plan says.
