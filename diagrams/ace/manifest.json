@@ -101,39 +101,20 @@
   "file": "B4-policies-2026.12.17.svg",
   "title": "The policies: two check points, one bundle",
   "records": [
-   "ADR-5",
-   "ADR-17",
-   "ADR-19"
+   "ADR-5"
   ],
   "anchors": [
-   "DEBUG",
-   "ERROR",
-   "INFO",
-   "TRACE",
-   "WARNING",
-   "adr17-levels",
-   "adr17-logged",
    "attacks.rego",
-   "bot-chess",
-   "bot-levels",
-   "bot-opponents",
-   "bot-weights",
    "bot.rego",
    "bot_reason_characters",
-   "capture",
    "captures.rego",
-   "castle",
-   "centre",
    "chat.rego",
-   "check",
    "checks",
    "checks.rego",
    "common.rego",
    "consequences",
-   "develop",
    "endgame.rego",
    "folder",
-   "hang",
    "is_true",
    "limits",
    "line_moves",
@@ -141,8 +122,6 @@
    "lines_legal",
    "lookups",
    "marks",
-   "mate",
-   "material",
    "material.rego",
    "model_allowed",
    "moves_known",
@@ -160,9 +139,7 @@
    "position.rego",
    "post_reasons",
    "pre_reasons",
-   "promote",
    "reply_characters",
-   "save",
    "sound",
    "squares",
    "strategies.rego",
@@ -172,8 +149,8 @@
    "time.rego",
    "within_limits"
   ],
-  "links": 76,
-  "links_out": 49,
+  "links": 34,
+  "links_out": 67,
   "links_ext": 0
  },
  "B5": {
@@ -197,7 +174,56 @@
    "presets"
   ],
   "links": 2,
-  "links_out": 18,
+  "links_out": 21,
+  "links_ext": 0
+ },
+ "B6": {
+  "file": "B6-logging-2026.12.17.svg",
+  "title": "Logging: the console log, and the same log in the browser's console",
+  "records": [
+   "ADR-17",
+   "ADR-18"
+  ],
+  "anchors": [
+   "DEBUG",
+   "ERROR",
+   "INFO",
+   "TRACE",
+   "WARNING",
+   "adr17-levels",
+   "adr17-logged",
+   "log-methods",
+   "log-page",
+   "log-stream"
+  ],
+  "links": 59,
+  "links_out": 12,
+  "links_ext": 0
+ },
+ "B7": {
+  "file": "B7-bot-opponent-2026.12.17.svg",
+  "title": "The bot opponent: four opponents, one path, a policy that knows chess",
+  "records": [
+   "ADR-19"
+  ],
+  "anchors": [
+   "bot-chess",
+   "bot-levels",
+   "bot-opponents",
+   "bot-weights",
+   "capture",
+   "castle",
+   "centre",
+   "check",
+   "develop",
+   "hang",
+   "mate",
+   "material",
+   "promote",
+   "save"
+  ],
+  "links": 2,
+  "links_out": 23,
   "links_ext": 0
  },
  "C1": {
@@ -205,29 +231,22 @@
   "title": "The page: panels, layout and the required checklist",
   "records": [
    "ADR-11",
-   "ADR-12",
-   "ADR-18"
+   "ADR-12"
   ],
   "anchors": [
-   "ERROR",
-   "INFO",
-   "WARNING",
    "board-states",
    "card-states",
    "checklist-settings",
    "code-check",
    "colours",
    "hiding",
-   "log-methods",
-   "log-page",
-   "log-stream",
    "page-key",
    "questions",
    "remembered",
    "waits"
   ],
-  "links": 4,
-  "links_out": 35,
+  "links": 0,
+  "links_out": 27,
   "links_ext": 0
  },
  "C2": {
@@ -369,7 +388,7 @@
    "phase-9"
   ],
   "links": 16,
-  "links_out": 40,
+  "links_out": 42,
   "links_ext": 0
  },
  "H3": {

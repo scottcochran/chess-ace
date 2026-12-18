@@ -223,7 +223,7 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 </g>
 <g id="ADR-17" class="rd-row">
 <rect x="56" y="1007.1" width="2288" height="71.9" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="65.0" y="1028.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="B4-policies-2026.12.17.svg#top"><tspan font-weight="bold">ADR 17</tspan></a></text>
+<text x="65.0" y="1028.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="B6-logging-2026.12.17.svg#top"><tspan font-weight="bold">ADR 17</tspan></a></text>
 <text x="175.0" y="1028.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Log to the console at five levels</text>
 <text x="795.0" y="1028.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" fill="#2f5aa8" class="f-blue">Accepted</tspan></text>
 <text x="795.0" y="1047.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-18">ADR 18</a> lets the page show this log in the</text>
@@ -235,7 +235,7 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 </g>
 <g id="ADR-18" class="rd-row">
 <rect x="56" y="1079.0" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
-<text x="65.0" y="1100.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="C1-page-and-checklist-2026.12.17.svg#top"><tspan font-weight="bold">ADR 18</tspan></a></text>
+<text x="65.0" y="1100.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="B6-logging-2026.12.17.svg#top"><tspan font-weight="bold">ADR 18</tspan></a></text>
 <text x="175.0" y="1100.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Show the backend's log in the browser's developer console</text>
 <text x="795.0" y="1100.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" fill="#2f5aa8" class="f-blue">Accepted</tspan></text>
 <text x="1125.0" y="1100.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">2026.12.17</text>
@@ -245,7 +245,7 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 </g>
 <g id="ADR-19" class="rd-row">
 <rect x="56" y="1112.3" width="2288" height="52.6" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="65.0" y="1133.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="B4-policies-2026.12.17.svg#top"><tspan font-weight="bold">ADR 19</tspan></a></text>
+<text x="65.0" y="1133.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="B7-bot-opponent-2026.12.17.svg#top"><tspan font-weight="bold">ADR 19</tspan></a></text>
 <text x="175.0" y="1133.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Play against a bot: by rule, by search, Stockfish at a level, or the chosen AI model</text>
 <text x="795.0" y="1133.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" fill="#2f5aa8" class="f-blue">Accepted</tspan></text>
 <text x="1125.0" y="1133.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">2026.12.17</text>

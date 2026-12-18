@@ -7,7 +7,7 @@ A local web app for studying chess positions with the [ACE checklist](https://sc
 2. Open Policy Agent rules enforced, per agent, pre and post invocation
 3. Diagrams as a second reading and graph verification of the ADR's, policy, and code 
 
-**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all fourteen [diagrams](diagrams/README.md), and phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 logs to the console, and phase 14 shows that log in the browser's console. Phase 15 adds bot opponents. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. Three optional Reference panels cover openings, tabiyas and endgames. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
+**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all sixteen [diagrams](diagrams/README.md), and phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 logs to the console, and phase 14 shows that log in the browser's console. Phase 15 adds bot opponents. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. Three optional Reference panels cover openings, tabiyas and endgames. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
 
 ## Run it
 
@@ -91,7 +91,7 @@ GitHub runs the same checks on every push to `main` and every pull request ([ADR
 
 ## Diagrams
 
-[Fourteen diagrams](diagrams/README.md) show the checklist, the system, the agents, the policies, the page, the Reference cards, the pawn structures and the project's records. They are generated from code and read the records and the app's code when built, so `uv run pytest` fails when one is out of date:
+[Sixteen diagrams](diagrams/README.md) show the checklist, the system, the agents, the policies, logging, the bot opponent, the page, the Reference cards, the pawn structures and the project's records. They are generated from code and read the records and the app's code when built, so `uv run pytest` fails when one is out of date:
 
 ```bash
 uv run --no-project --python 3.13 python diagrams/gen-ace-family.py

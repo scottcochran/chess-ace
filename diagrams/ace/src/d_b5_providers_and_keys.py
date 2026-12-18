@@ -667,8 +667,8 @@ def build():
                    "PLAN.md, Testing: a key never appears in \"API responses\""], "accent": "red"},
         {"cells": ["⑥", "The backend → its log", "Never the key.",
                    "ADR 4, Keys: the same sentence. PLAN.md, Testing: never \"in logs\". ADR 17 (" + a17["status"].lower()
-                   + "), Keys: " + q(A17_KEYS) + " B4 draws its four rules. The page may show this log in the "
-                   "browser's console (ADR 18, Keys and callers): " + q(A18_KEYS) + " C1 draws it."], "accent": "red"},
+                   + "), Keys: " + q(A17_KEYS) + " B6 draws its four rules. The page may show this log in the "
+                   "browser's console (ADR 18, Keys and callers): " + q(A18_KEYS) + " B6 draws that too."], "accent": "red"},
         {"cells": ["⑦", "The backend → the cache", "Never the key.",
                    "ADR 4, Keys: the same sentence. PLAN.md, Testing: never in \"the cache\". ADR 6, Consequences: "
                    "\"The cache contains positions and commentary, never keys.\""], "accent": "red"},
@@ -825,7 +825,7 @@ def build():
                   "in `.env`\".",
                   "A provider `ACE_PROVIDER` names that is not a preset is replaced by `mammouth`, the default.",
                   "A bad `ACE_CUSTOM_URL` is ignored, with a warning in the log.",
-                  "`ACE_LOG_LEVEL` is not read here: `backend/ace/logs.py` reads it (ADR 17; drawn on B4)."],
+                  "`ACE_LOG_LEVEL` is not read here: `backend/ace/logs.py` reads it (ADR 17; drawn on B6)."],
                  accent="teal", status="built", size=S)
     y = y0 + max(ht2, hc2) + 44
 
@@ -853,7 +853,7 @@ def build():
     orow = []
     for i, (qu, by) in enumerate(opens):
         about = ("Groq", "OpenRouter, Gemini, OpenAI, Anthropic", "Groq",
-                 "whichever provider is chosen in Settings: the model as a bot opponent (ADR 19; B4 draws it)",
+                 "whichever provider is chosen in Settings: the model as a bot opponent (ADR 19; B7 draws it)",
                  "not about a provider: the bookmark of ADR 13")[i]
         cells = [qu, by, about]
         orow.append({"cells": cells, "accent": "amber"} if i < 4 else cells)

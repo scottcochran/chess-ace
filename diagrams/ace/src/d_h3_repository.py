@@ -108,7 +108,7 @@ GAMES_LIMITS = (("models.py", "MAX_TEXT_CHARS", "2_000_000"), ("models.py", "MAX
 GAMES_FILES = ("__init__.py", "lichess.py", "models.py", "pgn.py", "position.py")
 
 README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a "
-                 "try on Lichess. Phase 11 has all fourteen [diagrams](diagrams/README.md), and phase 12 has published the "
+                 "try on Lichess. Phase 11 has all sixteen [diagrams](diagrams/README.md), and phase 12 has published the "
                  "repository, its checks and the first release of the diagrams.")
 README_TRIED = "Only Mammouth and Ollama have been tested with real models so far."
 # every fenced block of README.md: (section, language, lines)
@@ -603,7 +603,7 @@ def build():
     ])
     y += c.para(X0, y, WW,
                 "**Accepted means decided.** What is built is as README.md's status line says: \"phases 1 to 8 and "
-                "10 of the plan are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all fourteen "
+                "10 of the plan are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all sixteen "
                 "diagrams, and phase 12 has published the repository, its checks and the first release of the "
                 "diagrams.\" The tests use a fake "
                 "model (PLAN.md, Testing), and \"" + README_TRIED + "\" (README.md, Add an API key). The folders, "
@@ -678,8 +678,8 @@ def build():
                  ["PLAN.md, Project layout names nine packages: " + code_list(children(plan, "backend/ace")) + ".",
                   "The tree has the same nine (compared below). B1 draws what runs in them.",
                   "`bot` holds the search and the rule-found facts of the bot opponents (ADR 19; README.md, Play against "
-                  "a bot: \"" + README_BOT + "\"), which B4 draws.",
-                  "Beside them, `logs.py`, and `api/logged.py` in `api`: the console log of ADR 17, which B4 "
+                  "a bot: \"" + README_BOT + "\"), which B7 draws.",
+                  "Beside them, `logs.py`, and `api/logged.py` in `api`: the console log of ADR 17, which B6 "
                   "draws.",
                   "`pyproject.toml` gives it two commands: " + ", ".join(f"`{k}` (`{v}`)" for k, v in SCRIPTS_BACKEND)
                   + "."], "teal", {"status": "built"}),
@@ -703,9 +703,9 @@ def build():
                    "Develop).",
                    "In `app`, `backendLog.ts` and its test: the backend's log in the browser's console (ADR 18; "
                    "README.md, Read the log: \"turn on **Show the backend's log in the browser console** under "
-                   "**Settings**\"), which C1 draws.",
+                   "**Settings**\"), which B6 draws.",
                    "In `app`, `bot.ts`, its test and `PlayMenu.tsx`: the **Play** menu and the bot opponents of ADR 19, "
-                   "which B4 draws.",
+                   "which B7 draws.",
                    "C1 and C2 draw the page."], "brown", {"status": "built"}),
                  ("`frontend/node_modules`: installed packages",
                   ["No record names it. `.gitignore` has `node_modules/`, and README.md, Run it runs `npm install`.",
@@ -907,7 +907,7 @@ def build():
          "README.md, Change a policy; ADR 5, Packaging", "script `ace-policies` is `ace.policy.bundle:main`"],
         [f"`{trc[0]}`", "Runs the backend with the log at its lowest level: \"`TRACE` adds whole prompts, replies, "
          "policy input and results, and request bodies, so it puts your games and questions on the console\". "
-         "\"No API key is logged at any level.\"", "README.md, Read the log; ADR 17, drawn whole on B4",
+         "\"No API key is logged at any level.\"", "README.md, Read the log; ADR 17, drawn whole on B6",
          "`backend/ace/logs.py` is there; the diagram does not run it"],
         ["`opa test policies/`", "The policies' own tests, \"with allow and deny cases for all fourteen policies\".",
          "PLAN.md, Testing (Policies)", f"{POLICY_FILES[0][1]} files in `policies/agents`; the diagram does not run "
@@ -973,7 +973,7 @@ def build():
         "Backend": f"{len(BACKEND_TESTS)} `test_*.py` files in `backend/tests`",
         "Policies": "`policies/tests/agents_test.rego`, `policies/cases/agents.json` and `chat.json`; "
                     "`backend/tests/test_policy.py`",
-        "The bot's chess": "`backend/tests/test_bot.py` and `policies/cases/bot.json`. B4 draws what they compare",
+        "The bot's chess": "`backend/tests/test_bot.py` and `policies/cases/bot.json`. B7 draws what they compare",
         "Diagrams": "`backend/tests/test_diagrams.py` (diagrams/README.md, Checking)",
         "On GitHub": "`.github/workflows/checks.yml` (jobs " + code_list(WORKFLOWS[0][1]) + ") and `diagrams.yml` (job "
                      + code_list(WORKFLOWS[1][1]) + "). The diagram did not read a run",

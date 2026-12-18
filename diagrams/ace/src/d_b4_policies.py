@@ -1,6 +1,6 @@
 """B4 — The policies: two check points, one bundle. ADR 5 drawn whole, with ADR 14's opening-name rule and ADR 10's
-check on drawings; ADR 19 drawn whole, the bot opponents and the policy that chooses their moves; and ADR 17 drawn
-whole, the console log in which every policy invocation appears.
+check on drawings. The bot opponent's policy (ADR 19) is one of the packages counted here and is drawn on B7; the
+log in which every policy invocation appears (ADR 17) is drawn on B6. Both were bands of this diagram until 2026.12.17.
 
 Reads at build time, strictly (a mismatch raises and the build fails):
   docs/adr/0005-opa-policy-per-agent.md   every section: its paragraphs, bullets, the Checks table, the folder listing,
@@ -13,28 +13,19 @@ Reads at build time, strictly (a mismatch raises and the build fails):
   policies/config/data.json               providers, tools, limits
   policies/cases/*.json, policies/tests/agents_test.rego   the counts of cases and tests
   backend/ace/policy/bundle.py            the three lines that make the entrypoint list
-  docs/adr/0017-console-logging.md        every section: its paragraphs, bullets, both tables and the format line
-  backend/ace/logs.py, api/logged.py, policy/guard.py, graph/analysis.py, graph/chat.py, __main__.py
-                                          the constants and lines ADR 17 describes (LOG_CONSTANTS and the lists after it)
-
-  docs/adr/0019-bot-opponent.md           every section: its paragraphs, bullets, three tables and the fenced sketch
-  policies/agents/bot.rego, policies/lib/chess.rego, policies/config/data.json ("bot"), policies/cases/bot.json,
-  backend/ace/policy/guard.py and wasm.py, engine.py, bot/search.py, graph/bot.py, api/app.py,
-  backend/tests/test_bot.py, frontend/src/app/bot.ts and App.tsx
-                                          the lines, constants and names ADR 19 describes (the literals after ADR19)
+  policies/lib/chess.rego                 that it is there (B7 reads its rules)
 
 The point of the diagram: the entrypoint list the bundle is built with is derived twice (from the Rego files' own
 decisions, and by bundle.py's rule over the file names), the two are compared, and their count is compared with
 ENTRYPOINTS and with the number ADR 5 states."""
-import ast
 import json
 import re
 
 import records
-from lib import Canvas, STATUS, text_width
+from lib import Canvas, STATUS, linked, poster_link, text_width
 
 ID, SLUG = "B4", "policies"
-RECORDS = ("ADR-5", "ADR-17", "ADR-19")
+RECORDS = ("ADR-5",)
 
 W = 2800
 S = 14
@@ -44,10 +35,7 @@ ADR10 = "docs/adr/0010-marks-shared-with-chat.md"
 ADR14 = "docs/adr/0014-optional-reference-cards.md"
 BUNDLE_PY = "backend/ace/policy/bundle.py"
 COMMON = "policies/lib/common.rego"
-ADR17 = "docs/adr/0017-console-logging.md"
-LOGS_PY = "backend/ace/logs.py"
-LOGGED_PY = "backend/ace/api/logged.py"
-GUARD_PY = "backend/ace/policy/guard.py"
+CHESS = "policies/lib/chess.rego"
 
 # ---------------------------------------------------------------------------------------------- what is expected
 # (number, title, status, what follows the status) of the three records drawn, as docs/adr says on 2026.12.17
@@ -195,206 +183,7 @@ GROUPS = (
     ("Chat", ("chat",)),
     ("Bot opponent", ("bot",)),              # its Panels cell is "Play menu"
 )
-PLAN_BOT_PATH = ("   |- LangGraph: facts -> bot/pre -> the policy, Stockfish or the model chooses -> bot/post -> "
-                 "the bot's move")
-PLAN_BOT_ROW = ("Bot opponent", "Play menu", "None for the rules bot, the search bot and Stockfish. 1 per move for the AI "
-                                             "model, or 2 after a reply that cannot be used")
 WORDS = {9: "nine", 12: "twelve", 13: "thirteen", 14: "fourteen"}
-
-# ---- ADR 17 and the logging code
-# ADR 18, "What changes in ADR 17", its last two sentences (the record is drawn whole on C1)
-A18_CHANGES = ("That stays true of the page's own events. The page can now show the backend's log.")
-ADR17_EXPECTED = (17, "Log to the console at five levels", "Accepted",
-                  "2026-12-17). [ADR 18](0018-log-in-the-browser-console.md) lets the page show this log in the "
-                  "browser's console")
-ADR17_SECTIONS = ("Context", "Decision", "Consequences", "Alternatives")
-# each part of ADR 17: (heading, its paragraphs, its bullets); tables and code fences are counted apart
-ADR17_PARTS = (("## Context", 3, 0), ("## Decision", 1, 0), ("### Levels", 2, 0), ("### What is logged", 0, 4),
-               ("### Format", 1, 0), ("### Keys", 2, 4), ("### Not included", 0, 3), ("## Consequences", 0, 7),
-               ("## Alternatives", 0, 5))
-ADR17_LEVELS_HEAD = ["Level", "Meaning", "Shown by default"]
-ADR17_LOGGED_HEAD = ["Event", "`INFO`", "`DEBUG` adds", "`TRACE` adds"]
-ADR17_EVENTS = ("A policy invocation", "A model call", "A request to the backend", "A call to Lichess", "The engine",
-                "Saved results", "Chat", "Settings", "Start")
-ADR17_FORMAT = "21:35:10 INFO    72311c ace.policy.guard: policy material/pre: allow (0.4 ms)"
-# backend/ace/logs.py: its module-level constants, as written (LEVELS: name -> the expression it is given)
-LOG_CONSTANTS = (
-    ("TRACE", "5"),
-    ("DEFAULT_LEVEL", "'INFO'"),
-    ("LEVELS", "{'ERROR': logging.ERROR, 'WARNING': logging.WARNING, 'INFO': logging.INFO, 'DEBUG': logging.DEBUG, "
-               "'TRACE': TRACE}"),
-    ("FORMAT", "'%(asctime)s %(levelname)-7s %(request)s %(name)s: %(message)s'"),
-    ("TIME_FORMAT", "'%H:%M:%S'"),
-    ("MAX_SHOWN", "20000"),
-    ("HIDDEN", "'[key hidden]'"),
-    ("NO_REQUEST", "'-'"),
-    ("KEPT_LINES", "200"), ("READER_LINES", "1000"), ("MAX_READERS", "4"), ("HEARTBEAT_SECONDS", "15"),   # ADR 18's; C1
-)
-LOG_LEVEL_NAMES = ("ERROR", "WARNING", "INFO", "DEBUG", "TRACE")     # ADR 17's Levels table and LEVELS, same order
-LOG_SHOWN_BY_DEFAULT = ("Yes", "Yes", "Yes", "No", "No")             # ADR 17's column; INFO is DEFAULT_LEVEL
-# lines of the code that ADR 17 describes: (file, the line, how many times the file has it)
-LOG_LINES = (
-    (LOGS_PY, 'logging.addLevelName(TRACE, "TRACE")', 1),
-    (LOGS_PY, "    identifier = uuid.uuid4().hex[:6]", 1),
-    (LOGS_PY, "    handler = logging.StreamHandler(sys.stderr)", 1),
-    (LOGS_PY, "    root.setLevel(logging.WARNING)", 1),
-    (LOGS_PY, '    logging.getLogger("ace").setLevel(level)', 1),
-    (LOGS_PY, '    level, complaint = level_from(name if name is not None else os.environ.get("ACE_LOG_LEVEL"))', 1),
-    (LOGGED_PY, 'PRIVATE = "/api/v1/settings"', 1),
-    (LOGGED_PY, 'LOG_STREAM = "/api/v1/logs"', 1),                              # ADR 18's stream: its own request is DEBUG
-    (LOGGED_PY, "        level = logging.INFO if path.startswith(API) and path != LOG_STREAM else logging.DEBUG", 1),
-    (LOGGED_PY, "            if status >= 500:", 1),
-    (LOGGED_PY, "            elif status in (403, 411, 413):", 1),
-    (LOGGED_PY, "        show_body = logs.tracing(log) and path.startswith(API) and not path.startswith(PRIVATE)", 1),
-    ("backend/ace/__main__.py", "    logs.setup()", 1),
-    ("backend/ace/__main__.py", "        access_log=False,", 1),
-)
-# guard.py: the methods that ask a policy, each through `_ask`; and every log call inside `_ask`, in order
-GUARD_ASKS = ("before", "after", "after_chat", "drawing", "before_bot", "after_bot")
-# guard.py, `choose`: the bot's second decision is asked here and not through `_ask` (ADR 19); its log calls, in order
-GUARD_CHOOSE_LOGS = (
-    'log.debug("policy bot/choose asked: %s", logs.outline(request))',
-    'logs.trace(log, "policy bot/choose input: %s", request)',
-    'log.info("policy bot/choose: no answer, not asked: the bundle is not built")',
-    'logs.trace(log, "policy bot/choose output: %s", answer)',
-    'log.exception("policy bot/choose: no answer")',
-    'log.info(',
-)
-GUARD_CHOOSE_INFO = '            "policy bot/choose: %d legal moves, best %s (%.1f ms)",'
-GUARD_ASK_LOGS = (
-    'log.debug("policy %s asked: %s", name, logs.outline(request))',
-    'logs.trace(log, "policy %s input: %s", name, request)',
-    'log.info("policy %s: deny, not asked: the bundle is not built", name)',
-    'logs.trace(log, "policy %s output: %s", name, answer)',
-    'log.exception("policy %s: deny, no decision", name)',
-    'log.info("policy %s: allow (%.1f ms)", name, took)',
-    'log.info("policy %s: deny (%.1f ms): %s", name, took, " ".join(decision.reasons))',
-)
-PLAN_REQ16 = ("| 16 | Console logging at levels from ERROR to TRACE, with every policy invocation and API call | "
-              "[ADR 17](docs/adr/0017-console-logging.md) | 13 |")
-PLAN_PHASE13 = 6                 # boxes of PLAN.md, phase 13, every one ticked
-PLAN_LOGGING = ("- **Logging:** tests of what each level shows, and that a key is hidden at every level, in the console "
-                "and in the stream to the page.")
-LOG_TESTS = ("test_every_policy_invocation_is_logged_with_its_result", "test_a_denial_is_logged_with_its_reasons",
-             "test_no_bundle_is_logged_as_a_denial", "test_policy_input_and_output_are_shown_at_trace_only")
-
-
-# ---------------------------------------------------------------------------------------------- ADR 19, the bot opponents
-ADR19 = "docs/adr/0019-bot-opponent.md"
-ADR19_EXPECTED = (19, "Play against a bot: by rule, by search, Stockfish at a level, or the chosen AI model",
-                  "Accepted", "")
-# (heading, paragraphs, bullets, rows of each table, fenced blocks) of every section, in the file's order
-ADR19_SHAPE = (
-    ("Context", 4, 4, (), 0),
-    ("Decision", 1, 0, (), 0),
-    ("The four opponents", 2, 0, (4,), 0),
-    ("One path for every bot move", 1, 5, (), 1),
-    ("A policy that chooses, and knows the moves", 2, 5, (6,), 0),
-    ("Two definitions of a legal move, compared on every move", 1, 4, (), 0),
-    ("The rules bot", 0, 4, (), 0),
-    ("The search bot", 0, 8, (), 0),
-    ("Stockfish, at a level", 0, 7, (8,), 0),
-    ("The AI model", 0, 8, (), 0),
-    ("On the page", 0, 7, (), 0),
-    ("The API", 1, 0, (), 0),
-    ("Logging", 1, 0, (), 0),
-    ("Not included", 0, 5, (), 0),
-    ("Consequences", 0, 15, (), 0),
-    ("Alternatives", 0, 13, (), 0),
-)
-ADR19_PATH = (
-    "facts -> bot/pre -> choose -> bot/post -> the move is played",
-    "",
-    "choose:  rules bot, search bot   the policy, at bot/choose",
-    "         Stockfish               the engine",
-    "         AI model                the model",
-)
-ADR19_OPPONENTS_HEAD = ["Opponent", "Who picks the move", "From what", "Levels", "Needs"]
-# ADR 19's four opponents, in its order: (its name, its Levels cell, the kind and levels in data.json's bot.opponents,
-# and whether PLAN.md, phase 15 says it was played for real)
-BOT_OPPONENTS = (
-    ("Rules bot", "None", "rules", [0], True),
-    ("Search bot", "Depth 1, 2 or 3 half-moves", "search", [1, 2, 3], True),
-    ("Stockfish", "1 to 8", "stockfish", [1, 2, 3, 4, 5, 6, 7, 8], True),
-    ("AI model", "None", "model", [0], False),
-)
-ADR19_IDEAS = ("Movement is data", "Nothing recurses", "One definition of attack", "Legal means safe afterwards",
-               "Special moves are separate sets", "A forced outcome is a property of the position")
-ADR19_GROWS = (27, 30)                # "so the bundle grows from 27 entrypoints to 30"
-# policies/config/data.json, "bot"
-BOT_DATA_KEYS = ["castling", "centre", "develops", "opponents", "pieces", "topics", "values", "weights"]
-BOT_WEIGHTS = (("mate", 1000000), ("material", 1000), ("capture", 100), ("hang", -100), ("save", 90),
-               ("promote", 100), ("check", 30), ("castle", 40), ("develop", 20), ("centre", 10))
-# what bot.rego's `counted` adds up for a move, in the file's order: the same ten names as the weights
-BOT_COUNTED = ("mate", "material", "capture", "hang", "save", "promote", "check", "castle", "develop", "centre")
-BOT_VALUES = {"p": 1, "n": 3, "b": 3, "r": 5, "q": 9}
-BOT_TOPICS = ["bot", "material", "checks", "captures", "attacks", "tactics"]
-# bot.pieces: (piece, rays, their range, their modes counted)
-BOT_RAYS = (("p", 3, 1, {"move": 1, "capture": 2}), ("n", 8, 1, {"both": 8}), ("b", 4, 7, {"both": 4}),
-            ("r", 4, 7, {"both": 4}), ("q", 8, 7, {"both": 8}), ("k", 8, 1, {"both": 8}))
-# policies/lib/chess.rego: its rules, in the file's order
-CHESS_REGO = "policies/lib/chess.rego"
-BOT_REGO = "policies/agents/bot.rego"
-CHESS_RULES = ("pieces", "castling", "squares", "other", "forward", "home", "owner", "kind", "letter", "names", "file",
-               "rank", "rays", "turned", "directions", "paths", "along", "reach", "stop", "attackers", "attacked",
-               "royal", "king_square", "lands", "placed", "ray_moves", "double_steps", "en_passants", "castles",
-               "pseudo", "keeps", "after", "legal", "uci")
-# Stockfish's levels: ADR 19's table, ELO in backend/ace/engine.py and ELO in frontend/src/app/bot.ts (None: no limit)
-BOT_ELO = ((1, 1320), (2, 1500), (3, 1700), (4, 1900), (5, 2100), (6, 2300), (7, 2600), (8, None))
-ADR19_FULL = "Full strength, with no limit"
-# lines the diagram's sentences about the bot's code rest on: each is in its file exactly once
-BOT_LINES = (
-    (GUARD_PY, "CHOOSE_FUEL = 3_000_000_000"),
-    (GUARD_PY, '        request: dict[str, Any] = {"position": rules.position(board)}'),
-    (GUARD_PY, '            answer = self._policies.decide("ace/agents/bot/choose", request, CHOOSE_FUEL)'),
-    (GUARD_PY, '                "legal": [legal.uci() for legal in board.legal_moves],'),
-    ("backend/ace/policy/wasm.py", "FUEL = 50_000_000"),
-    ("backend/ace/policy/wasm.py", "                self._store.set_fuel(fuel or self._fuel)"),
-    ("backend/ace/engine.py", "BOT_SECONDS = 0.5"),
-    ("backend/ace/engine.py", '        return {"UCI_LimitStrength": True, "UCI_Elo": elo}'),
-    ("backend/ace/engine.py", '            return {"UCI_LimitStrength": False}'),
-    ("backend/ace/bot/search.py", "DEPTHS = (1, 2, 3)"),
-    ("backend/ace/bot/search.py", "CAPTURES = 6"),
-    ("backend/ace/graph/bot.py", "STAND_IN_DEPTH = 2"),
-    ("backend/ace/graph/bot.py", 'TOPICS = ("material", "checks", "captures", "attacks", "tactics")'),
-    ("backend/ace/graph/bot.py", "        for _ in range(2):"),
-    ("backend/ace/api/app.py", '@router.post("/bot/move")'),
-    (CHESS_REGO, "package ace.lib.chess"),
-    (CHESS_REGO, "attacked(board, sq, by) if count(attackers(board, sq, by)) > 0"),
-    (CHESS_REGO, "\tnot attacked(next.board, king_square(next.board, pos.turn), next.turn)"),
-    (BOT_REGO, "options := chess.legal(input.position)"),
-    (BOT_REGO, "\tcount(chess.legal(option.after)) == 0"),
-    (BOT_REGO, "move_legal if input.move in input.legal"),
-    (BOT_REGO, "move_chosen if input.move in input.named"),
-    (BOT_REGO, "reason_short if count(input.reason) <= data.config.limits.bot_reason_characters"),
-    ("frontend/src/app/bot.ts", 'export const KINDS: readonly Kind[] = ["rules", "search", "stockfish", "model"];'),
-    ("frontend/src/app/bot.ts", '  if (kind === "rules") return "ACE rules bot";'),
-    ("frontend/src/app/bot.ts", '  if (kind === "search") return `ACE search bot, depth ${level}`;'),
-    ("frontend/src/app/bot.ts", '  if (kind === "stockfish") return `Stockfish level ${level}`;'),
-    ("frontend/src/app/App.tsx", 'const BOT_KEY = "ace.bot";'),
-)
-# backend/tests/test_bot.py
-BOT_TEST_PY = "backend/tests/test_bot.py"
-BOT_REFERENCE = "REFERENCE = {START: 20, KIWIPETE: 48, POSITION_3: 14, EN_PASSANT_PINNED: 6}"
-BOT_SPECIAL = 9                       # positions that each test one rule
-BOT_MUTANTS = (6, 6)                  # rules broken on purpose: by changing the data, by changing a line of the rules
-BOT_TESTS = ("test_reference_positions_have_the_known_number_of_moves",
-             "test_en_passant_that_exposes_the_king_is_refused", "test_special_moves_agree_with_python_chess",
-             "test_every_position_of_played_games_agrees_with_python_chess",
-             "test_the_policy_is_not_told_the_legal_moves", "test_a_broken_rule_is_caught",
-             "test_a_decision_fits_its_limit_even_with_the_most_moves",
-             "test_a_wrong_choice_by_the_policy_never_reaches_the_board",
-             "test_search_bot_stands_in_after_two_failures", "test_model_plays_with_rule_found_facts_only")
-# PLAN.md
-PLAN_REQ18 = ("| 18 | A selectable bot opponent: by policy rules alone, by a shallow search, Stockfish at a level, or the "
-              "chosen AI model | [ADR 19](docs/adr/0019-bot-opponent.md) | 15 |")
-PLAN_PHASE15 = (True,) * 10 + (False,)          # its boxes: the last, the model with a real provider, is open
-PLAN_PHASE15_TRIED = "Try it in a real browser: Chrome played the rules bot, the search bot and Stockfish"
-PLAN_PHASE15_OPEN = "Try the AI model as an opponent with a real provider"
-PLAN_BOT_TESTING = ("- **The bot's chess:** the policy's legal moves are compared with python-chess's, and each rule is "
-                    "broken on purpose to see that the comparison fails.")
-README_BOT_CHECKED = "Every bot's move is checked by the bot's policy before it is played."
-
 
 # ---------------------------------------------------------------------------------------------- strict reads
 def section(text, rel, heading):
@@ -602,438 +391,14 @@ def read_all():
                    tuple((g, tuple(x.strip().lower() for x in p.split(","))
                           if g not in ("Chat", "Bot opponent") else (g.split()[0].lower(),))
                          for g, p, _ in rows), GROUPS)
-    records.expect("PLAN.md, Architecture: the bot's row", tuple(records.plain(x) for x in rows[-1]), PLAN_BOT_ROW)
-    records.expect("PLAN.md, Architecture: the bot's path",
-                   section(plan, "PLAN.md", "## Architecture").count(PLAN_BOT_PATH), 1)
     records.expect("PLAN.md, Architecture: its panels against the policy files",
                    sorted(a for _, ps in GROUPS for a in ps), [a for a, _ in PACKAGES])
-    r["a17"] = read_adr17(adrs)
-    r["a19"] = read_adr19(adrs, r["packages"])
+    records.expect(f"{CHESS}: its package", re.findall(r"^package (\S+)$", records.read(CHESS), re.M),
+                   ["ace.lib.chess"])
+    for n in (17, 19):                # drawn elsewhere, named here: B6 and B7
+        records.expect(f"docs/adr: ADR {n}, its status", adrs[n]["status"], "Accepted")
+    r["elsewhere"] = [adrs[17], adrs[19]]
     return r
-
-
-def read_adr19(adrs, packages):
-    """ADR 19, every part, and the bot's policy, data, code and tests it describes."""
-    a = adrs[19]
-    records.expect("docs/adr: ADR 19", (a["n"], a["title"], a["status"], a["status_note"]), ADR19_EXPECTED)
-    lines = records.read(ADR19).split("\n")
-    secs, i = [], 0
-    while not lines[i].startswith("## "):
-        i += 1
-    while i < len(lines):
-        ln = lines[i]
-        if re.fullmatch(r"#{2,3} .+", ln):
-            secs.append((ln.lstrip("# "), {"p": [], "li": [], "flow": [], "tables": [], "code": []}))
-        elif ln.startswith("```"):
-            body, i = [], i + 1
-            while lines[i] != "```":
-                body.append(lines[i])
-                i += 1
-            secs[-1][1]["code"].append(tuple(body))
-        elif ln.startswith("- "):
-            secs[-1][1]["li"].append(records.plain(ln[2:]))
-            secs[-1][1]["flow"].append(records.plain(ln[2:]))
-        elif ln.startswith("|"):
-            rows = []
-            while i < len(lines) and lines[i].startswith("|"):
-                rows.append([records.plain(x.strip()) for x in lines[i].strip().strip("|").split("|")])
-                i += 1
-            secs[-1][1]["tables"].append((rows[0], rows[2:]))
-            continue
-        elif ln.strip():
-            if ln[0] in " \t#>":
-                raise records.RecordError(f"{ADR19}: a line this diagram cannot place: {ln!r}")
-            secs[-1][1]["p"].append(records.plain(ln))
-            secs[-1][1]["flow"].append(records.plain(ln))
-        i += 1
-    records.expect(f"{ADR19}: its sections, paragraphs, bullets, table rows and fenced blocks",
-                   tuple((h, len(b["p"]), len(b["li"]), tuple(len(t[1]) for t in b["tables"]), len(b["code"]))
-                         for h, b in secs), ADR19_SHAPE)
-    SEC = dict(secs)
-    out = {"adr": a, "S": SEC}
-    records.expect(f"{ADR19}, One path: the sketch", SEC["One path for every bot move"]["code"][0], ADR19_PATH)
-    numbers("\n".join(lines), ADR19, r"so the bundle grows from (\d+) entrypoints to (\d+)\.", ADR19_GROWS)
-    records.expect("ADR 19's 30 entrypoints against the bundle's", ADR19_GROWS[1], ENTRYPOINTS)
-
-    # ---- the data
-    bot = json.loads(records.read("policies/config/data.json"))["bot"]
-    records.expect("policies/config/data.json, bot: its keys", sorted(bot), BOT_DATA_KEYS)
-    head, opp = SEC["The four opponents"]["tables"][0]
-    records.expect(f"{ADR19}, The four opponents: the columns", head, ADR19_OPPONENTS_HEAD)
-    records.expect(f"{ADR19}, The four opponents: names and levels", tuple((r[0], r[3]) for r in opp),
-                   tuple((n, lv) for n, lv, *_ in BOT_OPPONENTS))
-    records.expect("policies/config/data.json, bot.opponents",
-                   tuple((k, v["levels"]) for k, v in bot["opponents"].items()),
-                   tuple((k, lv) for _, _, k, lv, _ in BOT_OPPONENTS))
-    records.expect("policies/config/data.json, bot.weights", tuple(bot["weights"].items()), BOT_WEIGHTS)
-    records.expect("policies/config/data.json, bot.values", bot["values"], BOT_VALUES)
-    records.expect("policies/config/data.json, bot.topics", bot["topics"], BOT_TOPICS)
-    rays = []
-    for k, piece in bot["pieces"].items():
-        ranges = {ray["range"] for ray in piece["rays"]}
-        if len(ranges) != 1:
-            raise records.RecordError(f"policies/config/data.json, bot.pieces.{k}: rays of more than one range")
-        modes = {}
-        for ray in piece["rays"]:
-            modes[ray["mode"]] = modes.get(ray["mode"], 0) + 1
-        rays.append((k, len(piece["rays"]), ranges.pop(), modes))
-    records.expect("policies/config/data.json, bot.pieces: the rays of each piece", tuple(rays), BOT_RAYS)
-    head, ideas = SEC["A policy that chooses, and knows the moves"]["tables"][0]
-    records.expect(f"{ADR19}, A policy that chooses: the table's columns", head,
-                   ["Idea", "In `../chess`", "In the policy"])
-    records.expect(f"{ADR19}, A policy that chooses: the ideas", tuple(r[0] for r in ideas), ADR19_IDEAS)
-
-    # ---- the Rego and the code, by exact line
-    src = {}
-    for rel, line in BOT_LINES:
-        src.setdefault(rel, records.read(rel).split("\n"))
-        records.expect(f"{rel}: the line {line.strip()!r}", src[rel].count(line), 1)
-    chess_rego = "\n".join(src[CHESS_REGO])
-    rules = []
-    for name in re.findall(r"^([a-z_]+)(?:\([^)]*\))? (?:if\b|:=|contains\b)", chess_rego, re.M):
-        if name not in rules:
-            rules.append(name)
-    records.expect(f"{CHESS_REGO}: its rules", tuple(rules), CHESS_RULES)
-    bot_rego = "\n".join(src[BOT_REGO])
-    records.expect(f"{BOT_REGO}: what `counted` adds up",
-                   tuple(re.findall(r'^\t\t"(\w+)": \w+\(option\),$', bot_rego, re.M)), BOT_COUNTED)
-    records.expect("bot.rego's `counted` against the weights in data.json", sorted(BOT_COUNTED),
-                   sorted(k for k, _ in BOT_WEIGHTS))
-    out["needs"] = next(p["needs"] for p in packages if p["agent"] == "bot")
-
-    # ---- Stockfish's levels, three times
-    head, levels = SEC["Stockfish, at a level"]["tables"][0]
-    records.expect(f"{ADR19}, Stockfish: the table's first column", head[0], "Level")
-    records.expect(f"{ADR19}, Stockfish: the levels",
-                   tuple((int(r[0]), None if r[1] == ADR19_FULL else int(r[1])) for r in levels), BOT_ELO)
-    for rel, opening, none in (("backend/ace/engine.py", "ELO: dict[int, int | None] = {", "None"),
-                               ("frontend/src/app/bot.ts", "export const ELO: Record<number, number | null> = {",
-                                "null")):
-        m = re.search(r"^" + re.escape(opening) + r"\n(.*?)\n\};?$", records.read(rel), re.M | re.S)
-        if not m:
-            raise records.RecordError(f"{rel}: no ELO")
-        records.expect(f"{rel}: ELO",
-                       tuple((int(k), None if v == none else int(v))
-                             for k, v in re.findall(r"^\s+(\d+): (\w+),$", m.group(1), re.M)), BOT_ELO)
-
-    # ---- the tests, by name and by count; nothing is run
-    tests = records.read(BOT_TEST_PY)
-    for name in BOT_TESTS:
-        if not re.search(rf"^(?:async )?def {name}\(", tests, re.M):
-            raise records.RecordError(f"{BOT_TEST_PY}: no {name}")
-    records.expect(f"{BOT_TEST_PY}: REFERENCE", tests.split("\n").count(BOT_REFERENCE), 1)
-    m = re.search(r"^SPECIAL = \[\n(.*?)\n\]$", tests, re.M | re.S)
-    records.expect(f"{BOT_TEST_PY}: SPECIAL", len(re.findall(r'^    "', m.group(1) if m else "", re.M)), BOT_SPECIAL)
-    m = re.search(r"^MUTANTS = \{\n(.*?)\n\}$", tests, re.M | re.S)
-    body = m.group(1) if m else ""
-    records.expect(f"{BOT_TEST_PY}: MUTANTS, by a function that changes the data and by a changed line",
-                   (len(re.findall(r'^    "[^"]+": _\w+,$', body, re.M)),
-                    len(re.findall(r'^    "[^"]+": \(', body, re.M))), BOT_MUTANTS)
-
-    # ---- the plan and the README
-    plan = records.read("PLAN.md")
-    for line in (PLAN_REQ18, PLAN_BOT_TESTING):
-        if line not in plan.split("\n"):
-            raise records.RecordError(f"PLAN.md: no longer has the line {line!r}")
-    out["phase15"] = plan_items(plan, "### 15. Bot opponents")
-    records.expect("PLAN.md, phase 15: its boxes", tuple(t for t, _ in out["phase15"]), PLAN_PHASE15)
-    records.expect("PLAN.md, phase 15: the try in a browser and the open box",
-                   (out["phase15"][-2][1], out["phase15"][-1][1]), (PLAN_PHASE15_TRIED, PLAN_PHASE15_OPEN))
-    done = [ln for ln in section(plan, "PLAN.md", "### 15. Bot opponents") if ln.startswith("**Done when**")]
-    records.expect("PLAN.md, phase 15: Done when", len(done), 1)
-    out["done15"] = records.plain(done[0])
-    if README_BOT_CHECKED not in records.read("README.md"):
-        raise records.RecordError(f"README.md: no longer says {README_BOT_CHECKED!r}")
-    return out
-
-
-def draw_adr19(c, X0, WW, y, a):
-    """ADR 19, section by section, in its own words; the columns and sentences on the code are the diagram's own."""
-    SEC = a["S"]
-    G = 40
-
-    def code_text(line):
-        return "`" + re.sub(r" {2,}", lambda m: "\u00a0" * len(m.group()), line) + "`" if line else ""
-
-    y = band(c, X0, y, "ADR 19, drawn whole: play against a bot, by rule, by search, Stockfish at a level, or the "
-             "chosen AI model", status=a["adr"]["status"].lower())
-    y += c.para(X0, y, WW,
-                "Every section of the record, read from the file, with its three tables and its sketch whole. **The "
-                "columns and sentences marked as the code's, the data's or the tests' are the diagram's own**: what "
-                "`policies/agents/bot.rego`, `policies/lib/chess.rego`, `policies/config/data.json`, the backend and "
-                "`backend/tests/test_bot.py` say, each read when this is built. The diagram runs no policy, no "
-                "engine, no test and no game. `../chess`, which the record follows, is another repository: the "
-                "diagram does not read it.", 14.5, "muted") + 18
-    p15 = a["phase15"]
-    y += row_cards(c, X0, y, WW, G, [
-        ("Context (ADR 19)", SEC["Context"]["flow"], "grey", {}),
-        ("Decision (ADR 19)", SEC["Decision"]["p"] + [
-            "PLAN.md, Requirements, row 18: \"" + PLAN_REQ18.split(" | ")[1] + "\", ADR 19, phase 15."], "violet",
-         {"status": "built"}),
-        (f"PLAN.md, phase 15: Bot opponents ({sum(t for t, _ in p15)} of {len(p15)} boxes ticked)",
-         [("[[blue|ticked]] " if t else "[[red|open]] ") + records.plain(x) for t, x in p15] + [a["done15"]],
-         "amber", {"dash": "7 4"}),
-    ]) + 12
-    y += c.para(X0, y, WW,
-                "**Built**: the boxes for the policy, the search, Stockfish's levels, the model, the two checks and "
-                "the Play menu. **Tested**: \"" + records.plain(p15[2][1]) + "\"; PLAN.md, Testing: \""
-                + PLAN_BOT_TESTING[2:].replace("**", "") + "\" **Tried**: \"" + PLAN_PHASE15_TRIED + "\", a run for "
-                "real of three of the four, for what the box says and no more. **Untested**: the AI model as an "
-                "opponent, whose box \"" + PLAN_PHASE15_OPEN + "\" is open; PLAN.md's Status line says it \"is tested "
-                "with a fake model only\".", 14, "muted") + 30
-
-    # ---- the four opponents
-    c.text(X0, y + 17, "The four opponents (ADR 19's table, whole; the last two columns are the diagram's own)", 17,
-           "violet", bold=True)
-    y += 36
-    head, opp = SEC["The four opponents"]["tables"][0]
-    orows = []
-    for row, (_, _, kind, levels, tried) in zip(opp, BOT_OPPONENTS):
-        own = f"`{kind}`: levels " + ", ".join(str(n) for n in levels)
-        ran = ("[[green|Tried]]: Chrome played it (PLAN.md, phase 15)" if tried else
-               "[[amber|Untested]]: tested with a fake model only (PLAN.md, Status and phase 15)")
-        orows.append(row + [own, ran] if tried else {"cells": row + [own, ran], "accent": "amber"})
-    y += c.table(X0, y, [(head[0], 150, {"bold": True}), (head[1], 170), (head[2], 640), (head[3], 250),
-                         (head[4], 220), ("In `data.json`, `bot.opponents`", 330),
-                         ("Run for real?", WW - 1760)], orows, size=S, anchor="bot-opponents") + 14
-    y += c.para(X0, y, WW, " ".join(SEC["The four opponents"]["p"]) + " (ADR 19, The four opponents, the sentences "
-                "before and after its table.)", 14, "ink") + 34
-
-    # ---- one path
-    c.text(X0, y + 17, "One path for every bot move (ADR 19)", 17, "violet", bold=True)
-    y += 36
-    path = SEC["One path for every bot move"]
-    needs = a["needs"]
-    spec = [
-        ("Facts", [path["li"][0]], "blue"),
-        ("`bot/pre`", [path["li"][1], "`bot.rego`, read at build: `pre_allow` requires " + code_list(needs["pre"])
-                       + "."], "violet"),
-        ("Choose", [path["li"][2],
-                    "`bot.rego`, read at build: `" + BOT_CHOOSE + "`, over `chess.legal(input.position)`. It has no "
-                    "`choose_allow`: it answers with moves, not with yes or no."], "teal"),
-        ("`bot/post`", [path["li"][3], "`bot.rego`, read at build: `post_allow` requires "
-                        + code_list(needs["post"]) + "."], "violet"),
-        ("The move is played", [path["li"][4]], "brown"),
-    ]
-    PG = 84
-    pcw = (WW - 4 * PG) / 5
-    ph = max(c.card(0, 0, pcw, t, b, draw=False, size=S) for t, b, _ in spec)
-    for i, (t, b, acc) in enumerate(spec):
-        c.card(X0 + i * (pcw + PG), y, pcw, t, b, accent=acc, h=ph, size=S)
-        if i:
-            c.arrow([(X0 + i * (pcw + PG) - PG, y + ph / 2), (X0 + i * (pcw + PG), y + ph / 2)], "violet")
-    y += ph + 20
-    y += row_cards(c, X0, y, WW, G, [
-        ("ADR 19's sketch of the path, whole", [code_text(ln) for ln in ADR19_PATH if ln], "grey",
-         {"bullets": False}),
-        ("A fourteenth agent (ADR 19, One path for every bot move)", path["p"] + [
-            f"Counted at build: `bot.rego` defines {code_list(dict(PACKAGES)['bot'])}, and the bundle has "
-            f"{ENTRYPOINTS} entrypoints (above, with ADR 5).",
-            "PLAN.md, Architecture, has the same path, `" + PLAN_BOT_PATH.split("LangGraph: ")[1] + "`, and a row "
-            "for the bot in its table: \"" + PLAN_BOT_ROW[2] + "\"."], "violet", {"status": "built"}),
-    ]) + 34
-
-    # ---- a policy that chooses
-    pol = SEC["A policy that chooses, and knows the moves"]
-    c.text(X0, y + 17, "A policy that chooses, and knows the moves (ADR 19's table, whole; the last column is the "
-           "diagram's own)", 17, "violet", bold=True)
-    y += 36
-    y += c.para(X0, y, WW, " ".join(pol["p"]), 14.5, "ink") + 14
-    rays = {k: (n, rng, modes) for k, n, rng, modes in BOT_RAYS}
-    own = [
-        f"`data.json`, `bot.pieces`: a knight has {rays['n'][0]} rays of range {rays['n'][1]}, a rook "
-        f"{rays['r'][0]} of range {rays['r'][1]}, and a pawn {rays['p'][0]}: {rays['p'][2]['move']} to move and "
-        f"{rays['p'][2]['capture']} to capture.",
-        "`chess.rego`: `paths`, `along`, `reach` and `stop` are there. The diagram did not read their bodies, or "
-        "check that nothing recurses.",
-        "`chess.rego`: one rule, `attacked(board, sq, by)`, over `attackers`.",
-        "`chess.rego`: `legal(pos)` keeps a move when `not attacked(next.board, king_square(next.board, pos.turn), "
-        "next.turn)`.",
-        "`chess.rego`: `ray_moves`, `double_steps`, `en_passants` and `castles`, joined in `pseudo`.",
-        "`bot.rego`: `mates(option)` requires `count(chess.legal(option.after)) == 0`.",
-    ]
-    head, ideas = pol["tables"][0]
-    y += c.table(X0, y, [(head[0], 250, {"bold": True}), (head[1], 760), (head[2], 800),
-                         ("In `policies/`, read at build", WW - 1810)],
-                 [r + [o] for r, o in zip(ideas, own)], size=S, accent="violet", anchor="bot-chess") + 20
-    LW = WW - 700 - G
-    top = y
-    yl = top + c.card(X0, top, LW, "What each move does, the weights, the order, ties (ADR 19)", pol["li"] + [
-        f"`chess.rego` has {len(CHESS_RULES)} rules, read by name at build; `bot.rego`'s `counted` adds up "
-        f"{len(BOT_COUNTED)} things for a move, the same {len(BOT_WEIGHTS)} names as the weights beside."], "violet",
-        size=S, status="built")
-    wx = X0 + LW + G
-    yr = top + c.table(wx, top, [("What a move does (`bot.weights`)", 400, {"mono": True}), ("Weight", 300)],
-                       [[k, f"{v:,}"] for k, v in BOT_WEIGHTS], size=S, accent="violet", anchor="bot-weights") + 12
-    yr += c.para(wx, yr, 700, "`policies/config/data.json`, whole and in the file's order, read at build. "
-                 "`bot.values`: " + ", ".join(f"`{k}` {v}" for k, v in BOT_VALUES.items()) + ". `material` is "
-                 "counted only when a search gave a result.", 13.5, "muted")
-    y = max(yl, yr) + 34
-
-    # ---- two definitions
-    two = SEC["Two definitions of a legal move, compared on every move"]
-    y += row_cards(c, X0, y, WW, G, [
-        ("Two definitions of a legal move, compared on every move (ADR 19)", two["flow"], "red",
-         {"status": "tested"}),
-        ("The tests and the code behind it, read by name at build (the diagram's own; nothing is run)", [
-            f"`{BOT_TEST_PY}`: `{BOT_REFERENCE}`. The three counts the record states, and 6 for the en passant "
-            "position.",
-            f"`SPECIAL` has {BOT_SPECIAL} positions, \"each\" testing \"one rule\". `MUTANTS` has "
-            f"{sum(BOT_MUTANTS)} broken rules: {BOT_MUTANTS[0]} change the data and {BOT_MUTANTS[1]} change a line "
-            "of the rules, as the record says.",
-            "Tests of these names are there: " + code_list(BOT_TESTS[:8]) + ". The diagram did not read what they "
-            "assert, or count the played positions.",
-            "`guard.py`, `choose`: the request is built from `rules.position(board)`, and a search's results if "
-            "there are any; `after_bot` sends `[legal.uci() for legal in board.legal_moves]`, python-chess's list.",
-            "`bot.rego`: `move_legal if input.move in input.legal`; `move_chosen if input.move in input.named`.",
-        ], "teal", {}),
-    ]) + 30
-
-    # ---- the rules bot and the search bot
-    y += row_cards(c, X0, y, WW, G, [
-        ("The rules bot (ADR 19)", SEC["The rules bot"]["li"], "violet", {"status": "tried"}),
-        ("The search bot (ADR 19)", SEC["The search bot"]["li"] + [
-            "The code, read at build time: `DEPTHS = (1, 2, 3)` and `CAPTURES = 6` in `backend/ace/bot/search.py`. "
-            "The diagram did not time a search."], "violet", {"status": "tried"}),
-    ]) + 30
-
-    # ---- Stockfish
-    sf = SEC["Stockfish, at a level"]
-    head, levels = sf["tables"][0]
-    top = y
-    c.text(X0, y + 17, "Stockfish, at a level (ADR 19's table, whole)", 17, "blue", bold=True)
-    tw = 900
-    yl = top + 36 + c.table(X0, top + 36, [(head[0], 110, {"bold": True}), (head[1], 400),
-                                           ("`ELO` in `engine.py` and in `bot.ts`", tw - 510)],
-                            [r + ["no limit: `None`, `null`" if e is None else f"`{e}`"]
-                             for r, (_, e) in zip(levels, BOT_ELO)], size=S, accent="blue", anchor="bot-levels")
-    yr = top + c.card(X0 + tw + G, top, WW - tw - G, "Stockfish, at a level: every line (ADR 19)", sf["li"] + [
-        "The code, read at build time: `backend/ace/engine.py` sets `UCI_LimitStrength` and `UCI_Elo`, and "
-        "`BOT_SECONDS = 0.5`; `bot.opponents.stockfish.levels` in `data.json` is 1 to 8. The diagram ran no "
-        "engine."], "blue", size=S, status="tried")
-    y = max(yl, yr) + 30
-
-    # ---- the model, and the page
-    y += row_cards(c, X0, y, WW, G, [
-        ("The AI model (ADR 19)", SEC["The AI model"]["li"] + [
-            "The code, read at build time: `backend/ace/graph/bot.py` asks the model in `for _ in range(2):`, "
-            "has `STAND_IN_DEPTH = 2`, and gives it the topics " + code_list(BOT_TOPICS[1:]) + "; `data.json` has "
-            "`limits.bot_reason_characters` 200.",
-            "[[amber|Untested]]: PLAN.md, phase 15, leaves \"" + PLAN_PHASE15_OPEN + "\" open, and its Open "
-            "questions ask whether the model plays usable moves."], "amber",
-         {"status": "tested", "status_extra": "with a fake model", "dash": "7 4"}),
-        ("On the page (ADR 19)", SEC["On the page"]["li"] + [
-            "The code, read at build time: `frontend/src/app/bot.ts` lists the kinds as `rules`, `search`, "
-            "`stockfish`, `model`, and names them \"ACE rules bot\", \"ACE search bot, depth …\" and \"Stockfish "
-            "level …\"; `App.tsx` remembers the choice under `ace.bot`, which C1 draws.",
-            "README.md, Play against a bot: \"" + README_BOT_CHECKED + "\""], "brown", {"status": "built"}),
-    ]) + 30
-    y += row_cards(c, X0, y, WW, G, [
-        ("The API (ADR 19)", SEC["The API"]["p"] + [
-            "The code, read at build time: `@router.post(\"/bot/move\")` in `backend/ace/api/app.py`, under the "
-            "prefix `/api/v1`. B1 draws the backend."], "teal", {"status": "built"}),
-        ("Logging (ADR 19)", SEC["Logging"]["p"] + [
-            "The code, read at build time: `before_bot` and `after_bot` go through `_ask`, and `choose` logs its "
-            "own lines. ADR 17, below, draws both."], "teal", {"status": "built"}),
-        ("Not included (ADR 19)", SEC["Not included"]["li"], "grey", {"dash": "6 4"}),
-    ]) + 30
-    y += row_cards(c, X0, y, WW, G, [
-        ("Consequences (ADR 19)", SEC["Consequences"]["li"] + [
-            "The code, read at build time: `FUEL = 50_000_000` in `backend/ace/policy/wasm.py`, and "
-            "`CHOOSE_FUEL = 3_000_000_000` in `guard.py`, passed for `ace/agents/bot/choose` alone. "
-            "`test_a_decision_fits_its_limit_even_with_the_most_moves` is there. The diagram measured nothing."],
-         "violet", {}),
-        ("Alternatives: considered, not chosen (ADR 19)", SEC["Alternatives"]["li"], "grey", {"dash": "2 3"}),
-    ]) + 50
-    return y
-
-
-def read_adr17(adrs):
-    """ADR 17, every part, and the logging code it describes."""
-    a = adrs[17]
-    records.expect("docs/adr: ADR 17", (a["n"], a["title"], a["status"], a["status_note"]), ADR17_EXPECTED)
-    if A18_CHANGES not in records.read("docs/adr/0018-log-in-the-browser-console.md"):
-        raise records.RecordError(f"ADR 18: no longer says {A18_CHANGES!r}")
-    t = records.read(ADR17)
-    records.expect(f"{ADR17}: its headings", tuple(ln for ln in t.split("\n") if ln.startswith("#"))[1:],
-                   tuple(h for h, _, _ in ADR17_PARTS))
-    out = {"adr": a, "paras": {}, "bullets": {}}
-    for heading, n_paras, n_bullets in ADR17_PARTS:
-        paras, bl, fenced = [], [], False
-        for ln in section(t, ADR17, heading):
-            if ln.startswith("```"):
-                fenced = not fenced
-            elif fenced or not ln.strip() or ln.startswith("|"):
-                continue
-            elif ln.startswith("- "):
-                bl.append(records.plain(ln[2:]))
-            else:
-                paras.append(records.plain(ln))
-        records.expect(f"{ADR17}, {heading}: its paragraphs and bullets", (len(paras), len(bl)), (n_paras, n_bullets))
-        out["paras"][heading], out["bullets"][heading] = paras, bl
-    head, levels = records.md_table(ADR17, "### Levels")
-    records.expect(f"{ADR17}, Levels: the table's columns", head, ADR17_LEVELS_HEAD)
-    records.expect(f"{ADR17}, Levels: the levels, in order", tuple(r[0] for r in levels),
-                   tuple(f"`{n}`" for n in LOG_LEVEL_NAMES))
-    records.expect(f"{ADR17}, Levels: shown by default", tuple(r[2] for r in levels), LOG_SHOWN_BY_DEFAULT)
-    head, logged = records.md_table(ADR17, "### What is logged")
-    records.expect(f"{ADR17}, What is logged: the table's columns", head, ADR17_LOGGED_HEAD)
-    records.expect(f"{ADR17}, What is logged: the events", tuple(r[0] for r in logged), ADR17_EVENTS)
-    out["levels"] = [[records.plain(x) for x in r] for r in levels]
-    out["logged"] = [[records.plain(x) for x in r] for r in logged]
-    records.expect(f"{ADR17}, Format: the line", tuple(fence(t, ADR17, "### Format", "text")), (ADR17_FORMAT,))
-    if ADR17_FORMAT not in records.read("README.md").split("\n"):
-        raise records.RecordError("README.md, Read the log: no longer shows ADR 17's line")
-
-    # ---- the code
-    tree = ast.parse(records.read(LOGS_PY))
-    consts = tuple((n.targets[0].id, ast.unparse(n.value)) for n in tree.body
-                   if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and n.targets[0].id.isupper())
-    records.expect(f"{LOGS_PY}: its constants", consts, LOG_CONSTANTS)
-    records.expect(f"{LOGS_PY}: the names in LEVELS",
-                   tuple(ast.literal_eval(k) for k in ast.parse(dict(consts)["LEVELS"], mode="eval").body.keys),
-                   LOG_LEVEL_NAMES)
-    for rel, line, n in LOG_LINES:
-        records.expect(f"{rel}: the line {line.strip()!r}", records.read(rel).split("\n").count(line), n)
-    guard = records.read(GUARD_PY).split("\n")
-    start = guard.index("    def _ask(self, agent: str, check: str, request: dict[str, Any]) -> Decision:")
-    end = next(i for i in range(start + 1, len(guard)) if guard[i] and not guard[i].startswith("    "))
-    records.expect(f"{GUARD_PY}: the log calls of _ask, in order",
-                   tuple(ln.strip() for ln in guard[start:end] if ln.strip().startswith(("log.", "logs.trace("))),
-                   GUARD_ASK_LOGS)
-    records.expect(f"{GUARD_PY}: lines that log a policy decision outside _ask",
-                   [ln.strip() for ln in guard[:start] + guard[end:] if re.search(r"log\w*\.\w+\(.*policy %s", ln)], [])
-    cs = next(i for i, ln in enumerate(guard) if ln.startswith("    def choose("))
-    ce = next(i for i in range(cs + 1, len(guard)) if guard[i].startswith("    def "))
-    records.expect(f"{GUARD_PY}: the log calls of choose, in order",
-                   tuple(ln.strip() for ln in guard[cs:ce] if ln.strip().startswith(("log.", "logs.trace("))),
-                   GUARD_CHOOSE_LOGS)
-    records.expect(f"{GUARD_PY}: the line {GUARD_CHOOSE_INFO.strip()!r}", guard[cs:ce].count(GUARD_CHOOSE_INFO), 1)
-    records.expect(f"{GUARD_PY}: lines outside _ask and choose with a message that starts `policy `",
-                   [ln.strip() for ln in guard[:cs] + guard[ce:start] + guard[end:] if '"policy ' in ln], [])
-    records.expect(f"{GUARD_PY}: the methods that return self._ask(...)",
-                   tuple(m for m in GUARD_ASKS
-                         if re.search(rf"    def {m}\((?:.|\n)*?\n        return self\._ask\(", "\n".join(guard[:start]))),
-                   GUARD_ASKS)
-    records.expect(f"{GUARD_PY}: its calls of self._ask", "\n".join(guard).count("self._ask("), len(GUARD_ASKS))
-    for rel in ("backend/ace/graph/analysis.py", "backend/ace/graph/chat.py"):
-        records.expect(f"{rel}: log lines that say a policy blocked something",
-                       [ln.strip() for ln in records.read(rel).split("\n")
-                        if re.search(r"\blog\.\w+\(", ln) and re.search(r"[Bb]locked|policy", ln)], [])
-    tests = records.read("backend/tests/test_logs.py")
-    for name in LOG_TESTS:
-        if not re.search(rf"^def {name}\(", tests, re.M):
-            raise records.RecordError(f"backend/tests/test_logs.py: no {name}")
-
-    # ---- the plan
-    plan = records.read("PLAN.md")
-    for line in (PLAN_REQ16, PLAN_LOGGING):
-        if line not in plan.split("\n"):
-            raise records.RecordError(f"PLAN.md: no longer has the line {line!r}")
-    out["phase13"] = plan_items(plan, "### 13. Console logging")
-    records.expect("PLAN.md, phase 13: its boxes, every one ticked",
-                   (len(out["phase13"]), all(t for t, _ in out["phase13"])), (PLAN_PHASE13, True))
-    return out
 
 
 # ---------------------------------------------------------------------------------------------- layout helpers
@@ -1107,29 +472,21 @@ def build():
                "evaluates itself: no OPA server runs. **Only an explicit `allow: true` lets anything through**; a "
                "missing bundle blocks AI text and leaves the board and the facts working. The checks catch illegal "
                "moves and uncited claims; **they cannot prove that the advice is good.** Every invocation, allowed or "
-               "not, is a line on the backend's console (ADR 17, drawn whole at the end). **One policy chooses**: the "
-               "bot opponent's (ADR 19, drawn whole before ADR 17).",
+               "not, is a line on the backend's console (ADR 17, drawn on B6). **One policy chooses**: the bot "
+               "opponent's (ADR 19, drawn on B7).",
                W, "ADR 5, every section (Context, Decision, Checks and its table, Packaging with its folder listing "
                "and build command, Evaluation, Consequences, Alternatives, Trial result); ADR 14, AI analysis, "
                "policies and chat; ADR 10, Policy, How chat draws and Consequences; PLAN.md, Architecture, phases 4, "
                "5, 7 and 10, Testing. Read as a check: policies/agents/*.rego, policies/lib/common.rego, "
                "policies/config/data.json, policies/cases/agents.json and chat.json, policies/tests/agents_test.rego, "
-               "backend/ace/policy/bundle.py. ADR 17, every section; PLAN.md, Requirements row 16, phase 13, Testing "
-               "(Logging); README.md, Read the log (its sample line). Read as a check: backend/ace/logs.py, "
-               "api/logged.py, policy/guard.py, graph/analysis.py, graph/chat.py, __main__.py, "
-               "backend/tests/test_logs.py (four test names). ADR 19, every section; PLAN.md, Requirements row 18, "
-               "phase 15, Testing (The bot's chess); README.md, Play against a bot (one sentence). Read as a check: "
-               "policies/agents/bot.rego, policies/lib/chess.rego, policies/config/data.json (bot), "
-               "policies/cases/bot.json, backend/ace/policy/guard.py and wasm.py, engine.py, bot/search.py, "
-               "graph/bot.py, api/app.py, backend/tests/test_bot.py (ten test names), frontend/src/app/bot.ts and "
-               "App.tsx")
+               "policies/cases/bot.json, backend/ace/policy/bundle.py; policies/lib/chess.rego (that it is there). "
+               "ADR 17 and ADR 19: their status lines only")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
 
     # ================================================================================== status strip
-    a17 = r["a17"]
-    items = [(f"ADR {a['n']}", a["status"].lower(), "") for a in r["adrs"] + [a17["adr"], r["a19"]["adr"]]]
+    items = [(f"ADR {a['n']}", a["status"].lower(), "") for a in r["adrs"]]
     items += [
         ("Build script, Wasm adapter, shared library, checks before and after (PLAN.md, phase 4)", "built", ""),
         ("Chat policy (PLAN.md, phase 5)", "built", ""),
@@ -1138,12 +495,6 @@ def build():
         ("Allow and deny cases, with OPA and through the Wasm bundle (PLAN.md, Testing)", "tested", ""),
         ("The three Reference cards with a real key, four analyses through Mammouth (PLAN.md, phase 10)", "tried", ""),
         ("`build/bundle.tar.gz`", ("A build output, not committed · ADR 5", "grey", "2 3"), ""),
-        ("Every policy invocation logged with its result (PLAN.md, phase 13)", "built", ""),
-        ("What each level shows; a key hidden at every level (PLAN.md, Testing)", "tested", ""),
-        ("The bot's policy and its checks before and after a bot move (PLAN.md, phase 15)", "built", ""),
-        ("The policy's legal moves against python-chess's (PLAN.md, Testing)", "tested", ""),
-        ("Rules bot, search bot and Stockfish played in Chrome (PLAN.md, phase 15)", "tried", ""),
-        ("The AI model as an opponent (PLAN.md, phase 15)", "untested", ""),
     ]
     y = status_strip(c, X0, X1, y, items)
     y += c.para(X0, y, WW,
@@ -1151,10 +502,9 @@ def build():
                 "tests, which use a fake model; **tried** means run for real: PLAN.md, phase 10 says of the "
                 "three Reference cards that \"four analyses through Mammouth passed the policies and read correctly\". "
                 "ADR 5's own trial was of a small bundle with one agent policy, not "
-                f"of these {WORDS[n_files]}. No record says the log in the terminal (ADR 17) was read on a real run, so "
-                "it is drawn built and tested, not tried. PLAN.md, phase 14, records a try of the same lines in a "
-                "browser's console (ADR 18), which C1 draws. PLAN.md, phase 15, says \"" + PLAN_PHASE15_TRIED
-                + "\"; the AI model as an opponent has been tested with a fake model only (ADR 19).", 14.5, "muted") + 30
+                f"of these {WORDS[n_files]}. What was tried of the bot opponents is on "
+                + linked(poster_link("B7"), "B7") + " (ADR 19), and of the log on " + linked(poster_link("B6"), "B6")
+                + " (ADR 17).", 14.5, "muted") + 30
 
     # ================================================================================== the record's opening
     y = band(c, X0, y, "The record: context and decision (ADR 5)", status="accepted")
@@ -1166,7 +516,8 @@ def build():
           "each, and two shared libraries, `common.rego` and `chess.rego`.",
           f"ADR 5's Decision counts the same {WORDS[n_files]}: the nine checklist agents, the three optional "
           "reference agents of ADR 14, chat, and the bot opponent of ADR 19.",
-          "The bot's package and `chess.rego` are drawn with ADR 19, below ADR 5."], "grey", {}),
+          "What the bot's package decides, and `chess.rego`, are drawn on " + linked(poster_link("B7"), "B7")
+          + " (ADR 19)."], "grey", {}),
     ]) + 44
 
     # ================================================================================== the picture
@@ -1378,11 +729,11 @@ def build():
     # the folder listing, whole, beside the bullets and the command
     in_folder = [
         f"present: {len(COMMON_RULES)} rules",
-        f"present: {len(CHESS_RULES)} rules, drawn with ADR 19, below",
+        "present: package `ace.lib.chess`; " + linked(poster_link("B7"), "B7") + " draws its rules",
         "present: package `ace.agents.captures`",
         f"{n_files - 1} more files: {WORDS[n_agents]} agents in all, plus `chat.rego` and `bot.rego`",
-        f"present: {len(PROVIDERS)} providers, {len(LIMITS)} limits, the tools of {code_list(TOOLS)}; under `bot`, "
-        f"{len(BOT_WEIGHTS)} weights and the rays of {len(BOT_RAYS)} pieces",
+        f"present: {len(PROVIDERS)} providers, {len(LIMITS)} limits, the tools of {code_list(TOOLS)}; a key `bot`, "
+        "whose weights and rays " + linked(poster_link("B7"), "B7") + " draws",
         f"present: {every} cases run for every agent, {one} for one agent each",
         f"present: {chat} cases",
         f"present: {sum(n for _, n in BOT_CASES)} cases, {dict(BOT_CASES)['choose']} of them moves that `choose` must name",
@@ -1434,7 +785,7 @@ def build():
             "endgame": "ADR 5, Checks; ADR 14: no opening named that the facts do not name",
             "chat": "ADR 5, Checks: its own rules. ADR 10: `marks_allow` requires ",
             "bot": "ADR 19: between the two checks, `choose` names the best moves. It is no guard: it has no "
-                   "`choose_allow`. Drawn with ADR 19, below"}
+                   "`choose_allow`. " + linked(poster_link("B7"), "B7") + " draws it"}
     prows = []
     for p in r["packages"]:
         a = p["agent"]
@@ -1485,7 +836,7 @@ def build():
     yy += c.para(rxx, yy, rww, f"**Providers** ({len(PROVIDERS)}): {', '.join(PROVIDERS)}; each allows every model "
                  "(`*`). **Tools**: `analyze_line` for chat, none for any other agent. **`bot`**: the opponents and "
                  "their levels, the topics, the weights, the values and rays of the pieces, the castling squares "
-                 "(ADR 19, drawn below). **Limits**:", 13.5,
+                 "(ADR 19; " + linked(poster_link("B7"), "B7") + " draws them). **Limits**:", 13.5,
                  "ink") + 10
     drows = [[k, str(v), rec or "—"] for k, v, rec in LIMITS]
     yy += c.table(rxx, yy, [("Limit", 230, {"mono": True}), ("Value", 90), ("The record that states the number",
@@ -1522,94 +873,23 @@ def build():
                        [[str(i), t] for i, t in enumerate(r["## Consequences"], 1)], size=S, anchor="consequences")
     y = max(yl, yr) + 44
 
-    # ================================================================================== ADR 19
-    y = draw_adr19(c, X0, WW, y, r["a19"])
-
-    # ================================================================================== ADR 17
-    P, B = a17["paras"], a17["bullets"]
-    y = band(c, X0, y, "ADR 17, drawn whole: log to the console at five levels", status=a17["adr"]["status"].lower())
-    y += c.para(X0, y, WW,
-                "Every section of the record, read from the file, with its two tables whole. **The last column of the "
-                "Levels table, and the two cards on the code, are the diagram's own**: what `backend/ace/logs.py`, "
-                "`api/logged.py` and `policy/guard.py` say, read when this is built. The diagram runs nothing and "
-                "reads no log.", 14.5, "muted") + 18
-    y += row_cards(c, X0, y, WW, 40, [
-        ("Context (ADR 17)", P["## Context"], "grey", {"bullets": False}),
-        ("Decision (ADR 17)", P["## Decision"] + [
-            "PLAN.md, Requirements, row 16: \"Console logging at levels from ERROR to TRACE, with every policy "
-            "invocation and API call\", ADR 17, phase 13."], "teal", {"status": "built"}),
-        (f"Where the plan builds and tests it (PLAN.md, phase 13: {PLAN_PHASE13} of {PLAN_PHASE13} boxes ticked)",
-         ["✓ " + records.plain(text) for _, text in a17["phase13"]]
-         + ["PLAN.md, Testing: \"" + PLAN_LOGGING[2:].replace("**", "") + "\""], "teal",
-         {"status": "tested", "status_extra": "with a fake model", "bullets": False}),
-    ]) + 30
-
-    # the levels, the format and one invocation
-    top = y
-    TL = 1560
-    levels_of = dict(ast.literal_eval(re.sub(r"(logging\.\w+|TRACE)(?=[,}])", r"'\1'", dict(LOG_CONSTANTS)["LEVELS"])))
-    c.text(X0, top + 15, "Levels (ADR 17's table, whole; the last column is the diagram's own)", 15, "faint", bold=True)
-    lrows = []
-    for row in a17["levels"]:
-        name = row[0].strip("`")
-        own = f"`{levels_of[name]}`" + (", which is `5`" if name == "TRACE" else "") + (
-            "; `DEFAULT_LEVEL`" if f"'{name}'" == dict(LOG_CONSTANTS)["DEFAULT_LEVEL"] else "")
-        cells = row + [own]
-        lrows.append(cells if row[2] == "Yes" else {"cells": cells, "accent": "amber"})
-    hl = 28 + c.table(X0, top + 28, [("Level", 110, {"bold": True}), ("Meaning", TL - 110 - 170 - 330),
-                                     ("Shown by default", 170), ("In `logs.py`, `LEVELS`", 330)], lrows, size=S,
-                      anchor="adr17-levels")
-    hl += 12 + c.para(X0, top + hl + 12, TL, "ADR 17, Levels, before the table: \"" + P["### Levels"][0]
-                      + "\" After it: \"" + P["### Levels"][1] + "\" The tinted rows are the two not shown by "
-                      "default.", 14, "muted")
-    msg = [re.search(r'"([^"]*)"', ln).group(1) for ln in GUARD_ASK_LOGS]
-    yr = stack(c, X0 + TL + 40, top, WW - TL - 40, [
-        # the line's run of spaces is kept with no-break spaces: SVG text would draw it as one
-        ("Format (ADR 17)", ["`" + re.sub(r" {2,}", lambda m: "\u00a0" * len(m.group()), ADR17_FORMAT) + "`",
-                             P["### Format"][0],
-                             "README.md, Read the log, shows the same line.",
-                             "The code, read at build time: `FORMAT` is `" + dict(LOG_CONSTANTS)["FORMAT"].strip("'")
-                             + "`; outside a request the ID is `" + dict(LOG_CONSTANTS)["NO_REQUEST"].strip("'")
-                             + "`; an ID is `uuid.uuid4().hex[:6]`; the handler is `StreamHandler(sys.stderr)`."],
-         "teal", {"bullets": False}),
-        ("One policy invocation in the log: `_ask` in `guard.py` (the diagram's own, read at build time)", [
-            f"`DEBUG`: `{msg[0]}`, with the outline of the input.",
-            f"`TRACE`: `{msg[1]}`, and `{msg[3]}`.",
-            f"`INFO`: `{msg[5]}`, or `{msg[6]}` with the reasons. With no bundle: `{msg[2]}`.",
-            f"`ERROR`, with the traceback: `{msg[4]}`.",
-            "The six methods that ask for a judgement (" + code_list(GUARD_ASKS) + ") each return `self._ask(…)`. "
-            "**Since ADR 19** one more place logs a decision: `choose` asks `bot/choose` itself and logs the same "
-            "way, with `policy bot/choose: %d legal moves, best %s (%.1f ms)` at `INFO`. No other line of "
-            "`guard.py` logs a decision. `graph/analysis.py` and `graph/chat.py` have no log line about a policy (ADR 17, "
-            "Consequences: two were removed).",
-        ], "violet", {"status": "built"}),
+    # ================================================================================== drawn elsewhere
+    y = band(c, X0, y, "Drawn on their own diagrams since 2026.12.17: the bot opponent and the log")
+    a17, a19 = r["elsewhere"]
+    row_cards(c, X0, y, WW, 40, [
+        ("The bot opponent (ADR 19): " + linked(poster_link("B7"), "B7"), [
+            "`bot.rego` is one of the " + WORDS[n_files] + " packages above, and its three decisions are among the "
+            f"{ENTRYPOINTS} entrypoints. Its second decision, `choose`, is no guard: it names the best moves.",
+            "The four opponents, the one path every bot move takes, the rules of chess in `chess.rego`, the "
+            "weights, the levels, the tests against python-chess and the two execution limits are drawn on "
+            + linked(poster_link("B7"), "B7") + ", with ADR 19 in full.",
+        ], "violet", {"status": a19["status"].lower()}),
+        ("Every policy invocation in the log (ADR 17): " + linked(poster_link("B6"), "B6"), [
+            "Every decision drawn here is a line on the backend's console, allowed or not: the lines `_ask` and "
+            "`choose` write in `guard.py`, at which level, and with what at `DEBUG` and `TRACE`.",
+            "The five levels, what else is logged, the four rules that keep a key off every line, and the same "
+            "log in the browser's console (ADR 18) are drawn on " + linked(poster_link("B6"), "B6") + ", with ADR "
+            "17 and ADR 18 in full.",
+        ], "teal", {"status": a17["status"].lower()}),
     ])
-    y = max(top + hl, yr) + 30
-
-    c.text(X0, y + 15, "What is logged (ADR 17's table, whole)", 15, "faint", bold=True)
-    y += 28
-    y += c.table(X0, y, [("Event", 230, {"bold": True}), ("INFO", 780), ("DEBUG adds", 780),
-                         ("TRACE adds", WW - 1790)], a17["logged"], size=S, anchor="adr17-logged") + 30
-
-    y += row_cards(c, X0, y, WW, 40, [
-        ("What is logged: the four points after the table (ADR 17)", B["### What is logged"] + [
-            f"The diagram's own count: {WORDS[9]} panels, each with a check before and a check after, are "
-            f"{9 * 2} decisions, as the first point says. `api/logged.py` has the statuses 403, 411 and 413, and 500 "
-            "or more, as the third point says (read at build time)."], "teal", {}),
-        ("Keys (ADR 17): four things enforce it", [P["### Keys"][0]] + B["### Keys"] + [
-            P["### Keys"][1],
-            "The code, read at build time: `PRIVATE` is `/api/v1/settings`; `HIDDEN` is `"
-            + dict(LOG_CONSTANTS)["HIDDEN"].strip("'") + "`; the root logger is set to `WARNING` and only `ace` to the "
-            "level chosen. B5 draws where a key goes and never goes."], "red", {}),
-        ("Not included (ADR 17)", B["### Not included"] + [
-            "**Since ADR 18:** ADR 17's status line says \"ADR 18 lets the page show this log in the browser's "
-            "console\". ADR 18, What changes in ADR 17: \"" + A18_CHANGES + "\" C1 draws ADR 18 whole."],
-         "grey", {"dash": "6 4"}),
-    ]) + 30
-    y += row_cards(c, X0, y, WW, 40, [
-        ("Consequences (ADR 17)", B["## Consequences"] + [
-            "The code, read at build time: `MAX_SHOWN` is `" + dict(LOG_CONSTANTS)["MAX_SHOWN"] + "`; `__main__.py` "
-            "starts uvicorn with `access_log=False`."], "teal", {}),
-        ("Alternatives (ADR 17)", B["## Alternatives"], "grey", {}),
-    ]) + 30
     return c

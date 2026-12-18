@@ -38,11 +38,11 @@ PLAN_BACKEND = ("api", "graph", "agents", "facts", "providers", "policy", "games
 PLAN_POLICIES = ("lib", "agents", "cases", "config", "tests")
 PLAN_FRONTEND = ("board", "ace-panels", "app")
 PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 "
-               "has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository, "
+               "has all sixteen diagrams, with some findings still to settle. Phase 12 has published the repository, "
                "its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the "
                "log in the browser's console. Phase 15 adds four bot opponents; the AI model as an opponent is tested "
                "with a fake model only. All nineteen ADRs are accepted. See the [README](README.md) to run the app.")
-# ADR 19 (drawn whole on B4): the sentences quoted here, each in the record word for word
+# ADR 19 (drawn whole on B7): the sentences quoted here, each in the record word for word
 A5_COUNT = ("There are fourteen: the nine checklist agents, the three optional reference agents of ADR 14, chat, and "
             "the bot opponent of ADR 19.")
 A19_SAID = ("**The bot has its own Stockfish process.**",
@@ -270,7 +270,7 @@ def build():
         "`/api/v1` and takes a FEN or PGN (ADR 9). \"The backend offers its log as a stream\" at "
         "`GET /api/v1/logs`, which the page prints in the browser's console when a setting is on (ADR 18; C1 "
         "draws it). `POST /api/v1/bot/move` asks for a bot opponent's move; \"the backend holds no game: each call "
-        "stands alone\" (ADR 19; B4 draws it).",
+        "stands alone\" (ADR 19; B7 draws it).",
         "Rejects requests whose `Host` or `Origin` header is not on its allowed list (ADR 1). The lists are "
         "`ACE_ALLOWED_HOSTS` and `ACE_ALLOWED_ORIGINS`; by default the backend answers only this machine's own "
         "page (README, Settings).",
@@ -615,7 +615,7 @@ def build():
                  size=S, anchor="plan-architecture")
     c.para(TX, top + ht + 10, TW, "PLAN.md, Architecture: its table, whole. The Reference row is ADR 14's: 4 "
            "requests per position instead of 3, and only while a Reference card is shown. The Bot opponent row is "
-           "ADR 19's, which B4 draws.", 13, "muted")
+           "ADR 19's, which B7 draws.", 13, "muted")
     y = top + max(hl, ht + 54) + 44
 
     # =================================================================================== ADR 5
