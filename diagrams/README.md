@@ -125,3 +125,6 @@ record the first release and the other twelve are unchanged. The same checks pas
 
 **Amended 2026.12.17:** H2 and H3, for ADR 16's First release sentence, which now says the site serves the latest
 release and no longer names which.
+
+**Released 2026.12.17:** `diagrams-v0.1.2`, at commit `7ba8b3d`, release run 50205233596: a patch, with that amendment
+to H2 and H3 and the other twelve unchanged. The same checks pass, and the site now serves this tag.
