@@ -10,3 +10,12 @@ build/
 *.tsbuildinfo
 .DS_Store
 backend/data/
+
+# OpenTofu (ADR 21): the values, where the state is, the downloaded providers and any state or plan file.
+# deploy/.terraform.lock.hcl is committed.
+deploy/**/.terraform/
+deploy/**/*.tfvars
+deploy/**/backend.hcl
+deploy/**/*.tfstate
+deploy/**/*.tfstate.*
+deploy/**/*.tfplan

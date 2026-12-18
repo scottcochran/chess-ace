@@ -3,6 +3,7 @@ import { type Group, readEvents, type Results } from "../ace-panels/commentary";
 import type { Mark } from "../ace-panels/marks";
 import type { Extras, FactSheet } from "../ace-panels/facts";
 import type { BotMove, Opponent } from "./bot";
+import { readVisitor, type Visitor } from "./session";
 import type { Game, PlayedMove } from "./tree";
 
 export interface Position {
@@ -57,6 +58,14 @@ export interface Settings {
   providers: Provider[];
 }
 
+const signedOut = new Set<() => void>();
+
+/** Be told when the backend refuses a request because nobody is signed in (ADR 21). */
+export function onSignedOut(listener: () => void): () => void {
+  signedOut.add(listener);
+  return () => void signedOut.delete(listener);
+}
+
 async function request(path: string, body?: unknown, signal?: AbortSignal): Promise<Response> {
   let response: Response;
   try {
@@ -71,6 +80,7 @@ async function request(path: string, body?: unknown, signal?: AbortSignal): Prom
     throw new Error("The backend isn't responding. Check that it is running.");
   }
   if (!response.ok) {
+    if (response.status === 401) signedOut.forEach((listener) => listener());
     const data = await response.json().catch(() => null);
     throw new Error(
       typeof data?.detail === "string"
@@ -113,6 +123,16 @@ export const api = {
   botMove: (fen: string, history: string[], { kind, level }: Opponent, signal: AbortSignal) =>
     post<BotMove>("/bot/move", { fen, history, opponent: kind, level }, signal),
   health: async (): Promise<Health> => (await request("/health")).json(),
+  /** Whether this is the local app or a hosted copy, and who is signed in. */
+  visitor: async (): Promise<Visitor> => readVisitor(await (await request("/session")).json()),
+  /** End the session on a hosted copy. Returns where to go next. */
+  signOut: async (): Promise<string> => {
+    const response = await fetch("/auth/logout", { method: "POST" });
+    const data = await response.json().catch(() => null);
+    const next = typeof data?.next === "string" ? data.next : "/";
+    // Only this site, or an https page such as the provider's own sign-out.
+    return next.startsWith("/") || next.startsWith("https://") ? next : "/";
+  },
   settings: async (): Promise<Settings> => (await request("/settings")).json(),
   /** An empty key keeps the current one. */
   choose: (provider: string, model: string, url: string, key: string) =>

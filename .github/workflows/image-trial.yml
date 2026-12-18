@@ -83,6 +83,32 @@ jobs:
           docker stop -t 10 ace >/dev/null
           code=$(docker inspect ace --format '{{.State.ExitCode}}')
           [ "$code" = 0 ] || { echo "::error::image: the backend left with status $code when stopped"; exit 1; }
+      - name: As a hosted copy, the image lets nobody in without a sign-in, and does not start without its settings
+        run: |
+          set -euo pipefail
+          docker rm -f -v ace >/dev/null
+          # ADR 21. The sign-in service named here does not exist: this checks only what is refused before one is asked.
+          docker run -d --name ace --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+            -p 127.0.0.1:8000:8000 -e ACE_MODE=hosted -e ACE_OIDC_ISSUER=https://idp.invalid -e ACE_OIDC_CLIENT_ID=trial \
+            -e ACE_OIDC_CLIENT_SECRET=not-a-real-secret -e ACE_PUBLIC_URL=http://127.0.0.1:8000 ace:trial
+          for _ in $(seq 60); do
+            curl -fsS -o /dev/null http://127.0.0.1:8000/api/v1/health && break
+            sleep 1
+          done
+          session=$(curl -fsS http://127.0.0.1:8000/api/v1/session)
+          echo "$session"
+          echo "$session" | grep -q '"mode":"hosted"' || { echo "::error::image: not in hosted mode"; exit 1; }
+          echo "$session" | grep -q '"signed_in":false' || { echo "::error::image: someone is signed in"; exit 1; }
+          echo "$session" | grep -q "/tree/$GITHUB_SHA\"" || { echo "::error::image: the source link is not at this commit"; exit 1; }
+          for path in settings logs; do
+            status=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8000/api/v1/$path")
+            [ "$status" = 401 ] || { echo "::error::image: /api/v1/$path answered $status without a sign-in"; exit 1; }
+          done
+          status=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:8000/api/v1/facts)
+          [ "$status" = 401 ] || { echo "::error::image: facts answered $status without a sign-in"; exit 1; }
+          if docker run --rm -e ACE_MODE=hosted ace:trial >/dev/null 2>&1; then
+            echo "::error::image: a hosted copy started without its sign-in settings"; exit 1
+          fi
       - name: The backend's log, if anything failed
         if: ${{ failure() }}
         run: docker logs ace || true

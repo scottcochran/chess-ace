@@ -35,7 +35,7 @@ EXPECTED = (
     (18, "Show the backend's log in the browser's developer console", "Accepted"),
     (19, "Play against a bot: by rule, by search, Stockfish at a level, or the chosen AI model", "Accepted"),
     (20, "Offer the app as a Docker image", "Accepted"),
-    (21, "Host a copy for invited users, described with OpenTofu", "Proposed"),
+    (21, "Host a copy for invited users, described with OpenTofu", "Accepted"),
 )
 REQUIREMENTS = 20          # rows of PLAN.md's Requirements table
 # What a record's status line says after its status: a later record that adds to it or replaces part of it.

@@ -1,5 +1,6 @@
 import logging
 import os
+from collections.abc import Collection
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
@@ -116,6 +117,17 @@ PRESETS = {
 }
 
 
+# What a hosted copy offers: no model on the server's own machine, and no address a user
+# gives, which the server would then call from inside its own network (ADR 21). The policies
+# hold the same list and have the last word; a test keeps the two the same.
+HOSTED_PROVIDERS = frozenset(PRESETS) - {"ollama", "custom"}
+
+
+def provider_keys(env: dict[str, str]) -> list[str]:
+    """The names of the provider keys this environment holds. A hosted copy uses none of them."""
+    return sorted(p.key_name for p in PRESETS.values() if p.key_name and env.get(p.key_name))
+
+
 def is_local(url: str) -> bool:
     return urlsplit(url).hostname in ("localhost", "127.0.0.1", "::1")
 
@@ -194,7 +206,11 @@ class Settings:
     held here only, so they are gone after a restart.
     """
 
-    def __init__(self, env: dict[str, str] | None = None) -> None:
+    def __init__(
+        self, env: dict[str, str] | None = None, offered: Collection[str] | None = None
+    ) -> None:
+        # A hosted copy offers fewer providers (ADR 21). None means all of them.
+        self._offered = set(PRESETS if offered is None else offered) & set(PRESETS)
         if env is None:
             stored = {k: v for k, v in dotenv_values(ENV_FILE).items() if v}
             env = {**stored, **os.environ}
@@ -218,7 +234,7 @@ class Settings:
             except AceError as error:
                 log.warning("ACE_OLLAMA_URL was ignored. %s", error.message)
         wanted = env.get("ACE_PROVIDER", "mammouth")
-        self._provider = wanted if wanted in PRESETS else "mammouth"
+        self._provider = wanted if wanted in self._offered else "mammouth"
         self._model = env.get("ACE_MODEL") or PRESETS[self._provider].model
 
     def choose(
@@ -297,6 +313,7 @@ class Settings:
                     key_from=self._key_from(p.id),
                 )
                 for p in PRESETS.values()
+                if p.id in self._offered
             ],
         )
 
@@ -316,9 +333,8 @@ class Settings:
             return self._entered[provider]
         return SecretStr(self._env[provider]) if source == "env" else None
 
-    @staticmethod
-    def _preset(provider: str) -> Preset:
-        if provider not in PRESETS:
+    def _preset(self, provider: str) -> Preset:
+        if provider not in self._offered:
             raise AceError("That provider is not available.")
         return PRESETS[provider]
 

@@ -29,22 +29,29 @@ from lib import Canvas, STATUS, text_width
 ID, SLUG = "H3", "repository"
 RECORDS = ("ADR-7", "ADR-8", "ADR-16")      # drawn in full here: every section of each
 
-W = 3400
+W = 3800
 S = 14
 
 # ------------------------------------------------------------------------------------------- what the diagram expects
 ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"), (16, "Accepted"),
-              (17, "Accepted"), (18, "Accepted"), (19, "Accepted"), (20, "Accepted"))
+              (17, "Accepted"), (18, "Accepted"), (19, "Accepted"), (20, "Accepted"), (21, "Accepted"))
 ADR_COUNT = 21
 
 GITIGNORE = (".env", "*.key", ".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/", "node_modules/", "dist/",
-             "build/", "*.tsbuildinfo", ".DS_Store", "backend/data/")
+             "build/", "*.tsbuildinfo", ".DS_Store", "backend/data/", "deploy/**/.terraform/", "deploy/**/*.tfvars",
+             "deploy/**/backend.hcl", "deploy/**/*.tfstate", "deploy/**/*.tfstate.*", "deploy/**/*.tfplan")
+# its comment lines, which stand before the six lines for deploy/
+GITIGNORE_COMMENTS = ("# OpenTofu (ADR 21): the values, where the state is, the downloaded providers and any state "
+                      "or plan file.", "# deploy/.terraform.lock.hcl is committed.")
+A21_PRIVATE = ("The name, the operator's email address and the account's identifiers are in `terraform.tfvars` and "
+               "`backend.hcl`, which git ignores. Examples of both are committed.")
 ROOT_FILES = (".dockerignore", ".gitignore", "CODEOWNERS", "Dockerfile", "LICENSE", "PLAN.md", "README.md",
               "SECURITY.md", "compose.yaml")
 # the folders of the top two levels, ignored names left out
 TREE = (
     (".github", ("rulesets", "workflows")),
     ("backend", ("ace", "tests")),
+    ("deploy", ("bootstrap",)),
     ("diagrams", ("ace",)),
     ("docker", ()),
     ("docs", ("adr",)),
@@ -53,7 +60,7 @@ TREE = (
 )
 # one level more, under the folders PLAN.md's layout opens
 THIRD = (
-    ("backend/ace", ("agents", "api", "bot", "facts", "games", "graph", "policy", "providers", "reference")),
+    ("backend/ace", ("agents", "api", "bot", "facts", "games", "graph", "hosted", "policy", "providers", "reference")),
     ("diagrams/ace", ("src",)),
     ("frontend/src", ("ace-panels", "app", "board")),
 )
@@ -61,14 +68,14 @@ THIRD = (
 PLAN_PATHS = (
     ".github", ".github/rulesets", ".github/workflows",
     "backend", "backend/ace", "backend/ace/agents", "backend/ace/api", "backend/ace/bot", "backend/ace/facts", "backend/ace/games",
-    "backend/ace/graph", "backend/ace/policy", "backend/ace/providers", "backend/ace/reference", "backend/tests",
-    "diagrams", "diagrams/ace", "diagrams/ace/src", "docker", "docs", "docs/adr", "frontend", "frontend/src",
+    "backend/ace/graph", "backend/ace/hosted", "backend/ace/policy", "backend/ace/providers", "backend/ace/reference", "backend/tests",
+    "deploy", "deploy/bootstrap", "diagrams", "diagrams/ace", "diagrams/ace/src", "docker", "docs", "docs/adr", "frontend", "frontend/src",
     "frontend/src/ace-panels", "frontend/src/app", "frontend/src/board", "policies", "policies/agents",
     "policies/cases", "policies/config", "policies/lib", "policies/tests",
 )
 PLAN_ROOT_LINE = "Dockerfile, compose.yaml, docker/"      # the one line of the layout that names files
 BACKEND_TESTS = ("test_analysis.py", "test_api.py", "test_bot.py", "test_chat.py", "test_diagrams.py", "test_engine.py",
-                 "test_facts.py", "test_games.py", "test_lichess.py", "test_logs.py", "test_marks.py", "test_policy.py",
+                 "test_facts.py", "test_games.py", "test_hosted.py", "test_lichess.py", "test_logs.py", "test_marks.py", "test_policy.py",
                  "test_reference.py", "test_settings.py", "test_start.py")
 # README.md, Play against a bot, its first words; and the files of ADR 19's bot the cards name (existence read)
 README_BOT = "**Play**, under the board, starts a game against one of four opponents"
@@ -78,7 +85,7 @@ BOT_FILES = ("backend/ace/bot/rules.py", "backend/ace/bot/search.py", "backend/a
              "policies/cases/bot.json")
 LOG_FILES = ("backend/ace/logs.py", "backend/ace/api/logged.py", "backend/tests/test_logs.py",     # ADR 17's
              "frontend/src/app/backendLog.ts", "frontend/src/app/backendLog.test.ts")              # ADR 18's
-FRONTEND_TESTS = 12              # *.test.ts* under frontend/src
+FRONTEND_TESTS = 13              # *.test.ts* under frontend/src
 DOCS_NOTES = ("Assess Calculate Evaluate(ACE).md", "Lichess ACE Tutor.md", "pawn-structures.md")
 POLICY_FILES = (("agents", 14), ("cases", ("agents.json", "bot.json", "chat.json")), ("config", ("data.json",)),
                 ("lib", ("chess.rego", "common.rego")), ("tests", ("agents_test.rego",)))
@@ -108,10 +115,26 @@ DEPS_FRONTEND = (("@lichess-org/chessground", "Chessground"), ("react", ""), ("r
 DEVDEPS_FRONTEND = ("@types/react", "@types/react-dom", "@vitejs/plugin-react", "typescript", "vite", "vitest")
 GAMES_LIMITS = (("models.py", "MAX_TEXT_CHARS", "2_000_000"), ("models.py", "MAX_NODES", "20_000"),
                 ("pgn.py", "MAX_GAMES", "500"))
+# deploy/ and deploy/bootstrap: their files, ignored names left out (ADR 21); and docker/ (ADR 20)
+DEPLOY_FILES = (".terraform.lock.hcl", "README.md", "backend.hcl.example", "network.tf", "outputs.tf", "server.tf",
+                "signin.tf", "start.sh.tftpl", "terraform.tfvars.example", "variables.tf", "versions.tf", "watch.tf")
+BOOTSTRAP_FILES = (".terraform.lock.hcl", "main.tf")
+DOCKER_FILES = ("fetch_opa.py", "healthcheck.py", "try_image.py")
+HOSTED_FILES = ("__init__.py", "config.py", "gate.py", "limits.py", "signin.py")      # backend/ace/hosted
+A21_DEPLOY = "Everything above, in [`deploy/`](../../deploy/README.md):"
+A21_BOOTSTRAP = ("**The bucket and that key are made once** by a small configuration of their own, "
+                 "`deploy/bootstrap`, because the main one needs them to start.")
+A21_JOB = ("**GitHub checks the description** on every push, in a fourth job, `deploy`: formatting, `tofu validate`, "
+           "that no private file is committed, and a scan by Trivy that fails on a finding rated HIGH or CRITICAL.")
+A21_NOT_RUN = ("Nothing has been applied to an AWS account, and no real person has signed in through Cognito.")
+PHASE17_BOXES = ("- [x] `deploy/`: the server, sign-in, name, log, alarm and budget in OpenTofu, with the state "
+                 "encrypted; formatted and valid",
+                 "- [ ] The `deploy` job passes on GitHub. Trivy has never been run on the description",
+                 "- [ ] Apply the description to an AWS account, and sign in through Cognito in a real browser")
 GAMES_FILES = ("__init__.py", "lichess.py", "models.py", "pgn.py", "position.py")
 
 README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a "
-                 "try on Lichess. Phase 11 has all seventeen [diagrams](diagrams/README.md), and phase 12 has published the "
+                 "try on Lichess. Phase 11 has all eighteen [diagrams](diagrams/README.md), and phase 12 has published the "
                  "repository, its checks and the first release of the diagrams.")
 README_TRIED = "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far."
 # every fenced block of README.md: (section, language, lines)
@@ -131,9 +154,9 @@ README_BLOCKS = (
     ("Read the log", "text", ("21:35:10 INFO    72311c ace.policy.guard: policy material/pre: allow (0.4 ms)",)),
     ("Read the log", "bash", ("cd backend && ACE_LOG_LEVEL=TRACE uv run ace",)),
 )
-README_SECTIONS = ("Run it", "Run with Docker", "Play against a bot", "Add an API key", "Use the board and panels", "Develop", "Diagrams", "Change a policy",
+README_SECTIONS = ("Run it", "Run with Docker", "Host a copy for others", "Play against a bot", "Add an API key", "Use the board and panels", "Develop", "Diagrams", "Change a policy",
                    "Settings", "Read the log", "Licence")
-PLAN_TESTING = ("Backend", "Policies", "The bot's chess", "Diagrams", "On GitHub", "The image", "Keys", "Logging", "Live check", "Browser")
+PLAN_TESTING = ("Backend", "Policies", "The bot's chess", "Diagrams", "On GitHub", "The hosted mode", "The image", "Keys", "Logging", "Live check", "Browser")
 ADR_SECTIONS = {7: ("Context", "Decision", "Consequences", "Alternatives"),
                 8: ("Context", "Decision", "Consequences", "Alternatives", "Sources"),
                 16: ("Context", "Decision", "Consequences", "Alternatives")}
@@ -146,14 +169,14 @@ ADR16_PARTS = (
     ("", None, 0, 1),
     ("Settings", ["Setting", "Value"], 8, 1),
     ("Rulesets", ["Ruleset", "Rules", "Enforcement"], 5, 2),
-    ("Workflows", ["Workflow", "Runs on", "Does"], 4, 6),
+    ("Workflows", ["Workflow", "Runs on", "Does"], 4, 7),
     ("First release", None, 0, 1),
     ("Still left", None, 0, 1),
 )
 ADR16_SETTINGS = ("Visibility", "Issues, wiki, projects, discussions", "Merging", "Actions",
                   "Private vulnerability reporting", "Dependabot alerts", "Pages", "Code owner")
 # .github/workflows: each file and its jobs, in the file's order
-WORKFLOWS = (("checks.yml", ("backend", "frontend", "image")), ("diagrams.yml", ("regenerate",)),
+WORKFLOWS = (("checks.yml", ("backend", "frontend", "image", "deploy")), ("diagrams.yml", ("regenerate",)),
              ("image-trial.yml", ("trial",)), ("image.yml", ("tag", "amd64", "arm64", "publish")),
              ("pages.yml", ("build", "deploy")), ("release.yml", ("tag", "check", "release", "pages")))
 # the four ADR 16's table names; ADR 20 names the other two (ADR 16's amendment names image.yml too)
@@ -162,7 +185,7 @@ ADR20_WORKFLOWS = ("image-trial.yml", "image.yml")
 UNNAMED_WORKFLOWS = ()
 A20_TRIAL = "which `checks.yml` and `image.yml` both call."
 A20_DEPENDABOT = "Dependabot proposes each base image's new digest once a month"
-NOT_REQUIRED = ("image",)          # a job of checks.yml that ruleset 03 does not list
+NOT_REQUIRED = ("image", "deploy")  # the jobs of checks.yml that ruleset 03 does not list
 # .github/rulesets: each JSON file, its "enforcement", and whether it names a bypass actor
 RULESETS = (("01-main-integrity.json", "active", True), ("02-main-custodian-review.json", "active", True),
             ("03-main-required-checks.json", "disabled", False), ("04-tags-immutable.json", "active", False),
@@ -178,6 +201,8 @@ PHASE16_BOXES = ("- [x] Built and tried here on `linux/arm64`: 544 MB, Stockfish
                  "verified, and the published image pulled and tried here on `linux/arm64`")
 ADR16_AMENDED = ("**Amended by [ADR 20](0020-docker-image.md):** the app is now released too, as a Docker image, under tags prefixed "
                  "`app-`. `checks.yml` gained a third job, `image`, and `image.yml` publishes on such a tag.")
+ADR16_AMENDED_21 = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** `checks.yml` gained a fourth job, "
+                    "`deploy`, which checks the OpenTofu description of the hosted copy without touching an AWS account.")
 ADR16_RELEASED = ("The first release, `diagrams-v0.1.0`, was cut on 2026-12-17. The "
                   "[Pages site](https://scottcochran.github.io/chess-ace/) serves the latest release.")
 ADR16_FIRST_RUN = "On the first run all 801 tests passed with none skipped."
@@ -193,7 +218,8 @@ ADR5_LISTING = (
     "  lib/chess.rego              the rules of chess, for the bot (ADR 19)",
     "  agents/captures.rego        package ace.agents.captures",
     "  agents/...                  eleven more agents, plus chat and the bot",
-    "  config/data.json            allowed providers and models, length limits, the bot's weights and rays",
+    "  config/data.json            allowed providers and models, the providers each mode offers, length limits, the "
+    "bot's weights and rays",
     "  cases/agents.json           allow and deny cases, shared by both test runs",
     "  cases/chat.json             the same for chat",
     "  cases/bot.json              the same for the bot, and the moves it must choose",
@@ -238,7 +264,8 @@ def ignored(name, rel, is_dir):
             if not is_dir:
                 continue
             pat = pat[:-1]
-        if fnmatch.fnmatchcase(rel if "/" in pat else name, pat):
+        if fnmatch.fnmatchcase(rel if "/" in pat else name, pat) or (
+                "/**/" in pat and fnmatch.fnmatchcase(rel, pat.replace("/**/", "/"))):
             return True
     return False
 
@@ -398,9 +425,14 @@ def not_committed(c, x, y, w):
 CP, CG, CTOP, CBOT = 18, 14, 34, 20     # a folder's region: side padding, gap between cards, top and bottom room
 
 
+def measured(k):
+    """The arguments of a card that change its height."""
+    return {a: v for a, v in k.items() if a in ("status", "status_extra", "bullets")}
+
+
 def col_height(c, w, intro, specs):
     h = CTOP + c.para(0, 0, w - 2 * CP, intro, 13.5, draw=False) + 14
-    h += sum(c.card(0, 0, w - 2 * CP, t, b, draw=False, size=S) for t, b, _, _ in specs)
+    h += sum(c.card(0, 0, w - 2 * CP, t, b, draw=False, size=S, **measured(k)) for t, b, _, k in specs)
     return h + CG * (len(specs) - 1) + CBOT
 
 
@@ -414,7 +446,7 @@ def col_draw(c, x, y, w, H, label, accent, intro, specs):
     for t, b, acc, k in specs:
         k = dict(k)
         gone = k.pop("ignored", False)
-        hh = c.card(0, 0, w - 2 * CP, t, b, draw=False, size=S) + extra
+        hh = c.card(0, 0, w - 2 * CP, t, b, draw=False, size=S, **measured(k)) + extra
         c.card(x + CP, yy, w - 2 * CP, t, b, accent=acc, h=hh, size=S, **k)
         if gone:
             not_committed(c, x + CP, yy, w - 2 * CP)
@@ -438,7 +470,10 @@ def build():
                    tuple(ln[3:] for ln in records.read("README.md").split("\n") if ln.startswith("## ")),
                    README_SECTIONS)
     records.expect("README.md: its fenced blocks", fenced("README.md"), README_BLOCKS)
-    records.expect(".gitignore", tuple(ln for ln in records.read(".gitignore").split("\n") if ln.strip()), GITIGNORE)
+    gi = [ln for ln in records.read(".gitignore").split("\n") if ln.strip()]
+    records.expect(".gitignore: its lines that are not comments", tuple(ln for ln in gi if not ln.startswith("#")),
+                   GITIGNORE)
+    records.expect(".gitignore: its comments", tuple(ln for ln in gi if ln.startswith("#")), GITIGNORE_COMMENTS)
 
     # ---- the tree
     records.expect("the repository root: its files", files(""), ROOT_FILES)
@@ -472,6 +507,19 @@ def build():
     records.expect("diagrams: its files", files("diagrams"), DIAGRAM_FILES)
     records.read("diagrams/ace/manifest.json")
     records.expect("backend/ace/games: its files", files("backend/ace/games"), GAMES_FILES)
+    records.expect("deploy: its files", files("deploy"), DEPLOY_FILES)
+    records.expect("deploy/bootstrap: its files", files("deploy/bootstrap"), BOOTSTRAP_FILES)
+    records.expect("docker: its files", files("docker"), DOCKER_FILES)
+    records.expect("backend/ace/hosted: its files", files("backend/ace/hosted"), HOSTED_FILES)
+    F21 = "docs/adr/0021-multi-user-cloud-deployment.md"
+    for s in (A21_DEPLOY, A21_BOOTSTRAP, A21_JOB, A21_NOT_RUN):
+        quote(F21, s)
+    for box in PHASE17_BOXES:
+        if box not in records.read("PLAN.md").split("\n"):
+            raise records.RecordError(f"PLAN.md, phase 17: no longer has the line {box!r}")
+    for rel in ("frontend/src/app/Gate.tsx", "frontend/src/app/session.ts", "frontend/src/app/session.test.ts",
+                "backend/tests/test_hosted.py"):
+        records.read(rel)
     records.expect("ADR 5: the Packaging listing", block_in(F5, "Packaging", "policies/"),
                    ADR5_LISTING)
     records.expect("ADR 15: the Layout block", block_in(F15, "Layout", "diagrams/"), ADR15_LAYOUT)
@@ -557,6 +605,7 @@ def build():
                     tuple(f for f, _ in WORKFLOWS if f not in ADR16_WORKFLOWS and not named(f))),
                    (ADR20_WORKFLOWS, UNNAMED_WORKFLOWS))
     quote(F16, ADR16_AMENDED)
+    quote(F16, ADR16_AMENDED_21)
     records.read(".github/dependabot.yml")
     p16 = [ln for ln in records.read("PLAN.md").split("\n")]
     for box in PHASE16_BOXES:
@@ -621,10 +670,11 @@ def build():
                W, "the working tree's top two levels (folders; files at the root); `.gitignore` (whole); README.md "
                "(Status, Run it, Add an API key, Develop, Diagrams, Change a policy, Settings, Licence; every "
                "fenced block; Develop, the sentence on GitHub); PLAN.md (Project layout, Testing, Requirements rows 7, 8 "
-               "and 15 and the sentence under the table, phases 1 and 12); ADR 1 (Decision); ADR 5 (Packaging); ADR 7 "
+               "and 15 and the sentence under the table, phases 1, 12 and 17); ADR 1 (Decision); ADR 5 (Packaging); ADR 7 "
                "(whole); ADR 8 (whole); ADR 15 (Context, Layout, What is taken from TOPAK); ADR 16 (whole); "
                "ADR 20 (the workflows it names; Consequences, the sentence on Dependabot); PLAN.md, phase 16 (three "
-               "boxes); "
+               "boxes); ADR 21 (four sentences on `deploy/`, its job and what has not been run; the sentence on "
+               "private values); `deploy/`, `deploy/bootstrap`, `docker/` and `backend/ace/hosted` (file names); "
                "diagrams/README.md; `.github/workflows` (each file's jobs); `.github/rulesets` (each JSON file's "
                "enforcement, bypass and required checks); `CODEOWNERS`; `backend/pyproject.toml`; "
                "`frontend/package.json`; `LICENSE` (its first two lines); `backend/ace/api/app.py` and "
@@ -643,6 +693,8 @@ def build():
         ("The checks on main and the first release (PLAN.md, phase 12; diagrams/README.md)", "tried", ""),
         ("The Docker image, built and tried on one computer (PLAN.md, phase 16)", "tried", ""),
         ("The `image` job on GitHub; the image published as `app-v0.2.0` (PLAN.md, phase 16)", "tried", ""),
+        ("The hosted mode and `deploy/` (PLAN.md, phase 17)", "built", ""),
+        ("`deploy/` applied to an AWS account; the `deploy` job on GitHub (PLAN.md, phase 17)", "untested", ""),
         ("Links to sources at a pinned commit (ADR 16, Still left)", "planned", ""),
     ])
     y += c.para(X0, y, WW,
@@ -654,7 +706,7 @@ def build():
                 "amended.", 14.5, "muted") + 34
 
     # ================================================================================================ the tree
-    y = band(c, X0, y, "The tree: the root, its six folders, and what the records say each place holds")
+    y = band(c, X0, y, "The tree: the root, its eight folders, and what the records say each place holds")
     RP = 28                       # the root region's padding
     top = y + 8
     ix, iw = X0 + RP, WW - 2 * RP
@@ -674,7 +726,7 @@ def build():
           f"The file begins \"{LICENSE_HEAD[0]}\", \"{LICENSE_HEAD[1]}\" (read at build time)."], "blue",
          {"status": "built"}),
         ("`.gitignore`: what git does not keep",
-         [f"{len(GITIGNORE)} lines, drawn whole below. No record describes the file; README.md says of `.env` "
+         [f"{len(GITIGNORE)} lines and two comments, drawn whole below. No record describes the file; README.md says of `.env` "
           "\"which git ignores\", and ADR 5 that the bundle \"is not committed to git\"."], "grey", {}),
         ("`CODEOWNERS`: who reviews",
          [f"ADR 16, Settings: \"{setting['Code owner']}\".",
@@ -704,9 +756,9 @@ def build():
         not_committed(c, xs[i], yy, cw)
     yy += hr + 44
 
-    # the six folders
+    # the eight folders
     CGAP = 28
-    colw = (iw - 4 * CGAP) / 5
+    colw = (iw - 5 * CGAP) / 6
     quote("README.md", "The default is `backend/data`, which is safe to delete")
     quote("PLAN.md", "- **Backend:** `uv run pytest` with a fake model, so tests cost nothing.")
     quote("README.md", "The policies are in `policies/`.")
@@ -717,8 +769,9 @@ def build():
                f"ADR 1, Decision, Backend: \"{adr1_backend}\" `backend/.python-version` and `pyproject.toml` both "
                f"say {PYTHON}.",
                [("`backend/ace`: the app's package",
-                 ["PLAN.md, Project layout names nine packages: " + code_list(children(plan, "backend/ace")) + ".",
-                  "The tree has the same nine (compared below). B1 draws what runs in them.",
+                 ["PLAN.md, Project layout names ten packages: " + code_list(children(plan, "backend/ace")) + ".",
+                  "The tree has the same ten (compared below). B1 draws what runs in them.",
+                  "`hosted` holds the hosted mode of ADR 21: " + code_list(HOSTED_FILES[1:]) + ". B9 draws it.",
                   "`bot` holds the search and the rule-found facts of the bot opponents (ADR 19; README.md, Play against "
                   "a bot: \"" + README_BOT + "\"), which B7 draws.",
                   "Beside them, `logs.py`, and `api/logged.py` in `api`: the console log of ADR 17, which B6 "
@@ -748,6 +801,8 @@ def build():
                    "**Settings**\"), which B6 draws.",
                    "In `app`, `bot.ts`, its test and `PlayMenu.tsx`: the **Play** menu and the bot opponents of ADR 19, "
                    "which B7 draws.",
+                   "In `app`, `Gate.tsx`, `session.ts` and its test: the sign-in page of a hosted copy (ADR 21), "
+                   "which B9 draws.",
                    "C1 and C2 draw the page."], "brown", {"status": "built"}),
                  ("`frontend/node_modules`: installed packages",
                   ["No record names it. `.gitignore` has `node_modules/`, and README.md, Run it runs `npm install`.",
@@ -768,8 +823,8 @@ def build():
                    f"agents, plus chat and the bot\". The tree: {POLICY_FILES[0][1]} files, one of them `bot.rego`, the "
                    "bot opponent's (ADR 19)."], "violet", {}),
                  ("`policies/config`: providers, models, limits",
-                  ["ADR 5, Packaging: `config/data.json`, \"allowed providers and models, length limits, the bot's "
-                   "weights and rays\"."], "violet", {}),
+                  ["ADR 5, Packaging: `config/data.json`, \"allowed providers and models, the providers each mode "
+                   "offers, length limits, the bot's weights and rays\"."], "violet", {}),
                  ("`policies/cases`: allow and deny cases",
                   ["ADR 5, Packaging: `cases/agents.json`, \"allow and deny cases, shared by both test runs\"; "
                    "`cases/chat.json`, \"the same for chat\"; `cases/bot.json`, \"the same for the bot, and the moves it "
@@ -795,7 +850,7 @@ def build():
                    "diagrams/README.md also links `findings-2026.12.17.md`, which ADR 15's layout does not name."],
                   "grey", {}),
                  ("`proof-posters.toml`: for the link check",
-                  ["ADR 16, Workflows: " + other16["Workflows"][5][2:],
+                  ["ADR 16, Workflows: " + other16["Workflows"][6][2:],
                    "ADR 15's layout does not name it; ADR 15's status line says ADR 16 adds it."], "grey", {}),
                  ("`diagrams/ace`: the diagrams and their source",
                   ["`<ID>-<slug>-<date>.svg`; `manifest.json`: \"each diagram's file, title, anchors and link "
@@ -808,7 +863,7 @@ def build():
     records.expect("the records that link each note of docs/", links, NOTE_LINKS)
     if any(w in "\n".join(ADR15_LAYOUT) for w in ("records.py", "findings", "proof-posters")):
         raise records.RecordError("ADR 15's layout now names records.py, the findings file or proof-posters.toml")
-    if "proof-posters.toml" not in other16["Workflows"][5] or "proof-posters.toml" not in adrs[15]["status_note"]:
+    if "proof-posters.toml" not in other16["Workflows"][6] or "proof-posters.toml" not in adrs[15]["status_note"]:
         raise records.RecordError("ADR 16's last Workflows bullet or ADR 15's status line no longer names "
                                   "proof-posters.toml")
     github = ("`.github/`", "pink",
@@ -821,6 +876,8 @@ def build():
                  + code_list(ADR20_WORKFLOWS) + ". `image.yml` publishes the app's image on an `app-v` tag, and "
                  "`image-trial.yml` is the one \"" + quote("docs/adr/0020-docker-image.md", A20_TRIAL)[:-1]
                  + "\". B8 draws both.",
+                 "`checks.yml`'s fourth job, `deploy`, is ADR 21's: \"" + records.plain(A21_JOB) + "\" The plan "
+                 "leaves unticked \"" + records.plain(PHASE17_BOXES[1][6:]) + "\".",
                  "`.github/dependabot.yml` is there too: \"" + quote("docs/adr/0020-docker-image.md", A20_DEPENDABOT)
                  + "\" (ADR 20, Consequences).",
                  "Their jobs, read from the files: " + "; ".join(
@@ -833,20 +890,46 @@ def build():
                  "Each file's enforcement and bypass are compared with ADR 16's table when this is built. The "
                  "rulesets in force are on GitHub, which the diagram does not read."], "pink", {"status": "built"})])
 
+    deploy = ("`deploy/`", "amber",
+              "ADR 21, What OpenTofu describes: \"Everything above, in `deploy/`\". PLAN.md, phase 17, ticked: \""
+              + records.plain(PHASE17_BOXES[0][6:]) + "\". B9 draws ADR 21 whole.",
+              [("`deploy/`: the description of one AWS server",
+                [f"{len(DEPLOY_FILES)} files (read at build time): " + code_list(DEPLOY_FILES) + ".",
+                 "ADR 21, Decision: \"" + A21_NOT_RUN + "\" PLAN.md, phase 17, unticked: \""
+                 + records.plain(PHASE17_BOXES[2][6:]) + "\".",
+                 "The diagram reads the file names only, and runs no `tofu`."], "amber", {"status": "untested"}),
+               ("`deploy/bootstrap`: the state's bucket and key",
+                ["ADR 21: \"" + records.plain(A21_BOOTSTRAP) + "\"",
+                 "The tree: " + code_list(BOOTSTRAP_FILES) + "."], "amber", {"status": "untested"}),
+               ("Private values and downloads",
+                ["`terraform.tfvars`, `backend.hcl` and `.terraform/`. ADR 21: \"" + A21_PRIVATE + "\"",
+                 "`.gitignore` has six lines for `deploy/`, drawn below. The diagram never lists or reads these."],
+                "amber", {"dash": "6 4", "ignored": True})])
+    docker = ("`docker/`", "teal",
+              "ADR 20: the scripts the image's build, its health check and its trial use. B8 draws ADR 20 whole.",
+              [("`docker/`: three scripts",
+                ["The tree: " + code_list(DOCKER_FILES) + ".",
+                 "README.md, Develop runs `python3 docker/try_image.py http://127.0.0.1:8000`."], "teal",
+                {"status": "built"})])
     hb = col_height(c, colw, backend[2], backend[3])
     hf = col_height(c, colw, frontend[2], frontend[3])
     hp = col_height(c, colw, policies[2], policies[3])
     hd = col_height(c, colw, docs[2], docs[3])
     hg = col_height(c, colw, diagrams[2], diagrams[3])
     hgh = col_height(c, colw, github[2], github[3])
+    hdp, hdk = col_height(c, colw, deploy[2], deploy[3]), col_height(c, colw, docker[2], docker[3])
     VG = 34
-    H = max(hb, hf, hp, hgh, hd + VG + hg)
+    H = max(hb, hf, hp, hgh, hd + VG + hg, hdp + VG + hdk)
     spare = H - (hd + VG + hg)
+    spare2 = H - (hdp + VG + hdk)
     for i, (label, accent, intro, specs) in enumerate((github, backend, frontend, policies)):
         col_draw(c, ix + i * (colw + CGAP), yy, colw, H, label, accent, intro, specs)
     x4 = ix + 4 * (colw + CGAP)
     col_draw(c, x4, yy, colw, hd + spare / 2, *docs)
     col_draw(c, x4, yy + hd + spare / 2 + VG, colw, hg + spare / 2, *diagrams)
+    x5 = ix + 5 * (colw + CGAP)
+    col_draw(c, x5, yy, colw, hdp + spare2, *deploy)
+    col_draw(c, x5, yy + hdp + spare2 + VG, colw, hdk, *docker)
     yy += H + RP
     c.region(X0, top, WW, yy - top, "The repository root", "grey", dash=None)
     y = yy + 22
@@ -860,11 +943,12 @@ def build():
     y = band(c, X0, y, "The tree against PLAN.md, Project layout: the diagram's own comparison")
     DECIDES = {
         "": "ADR 1, Decision: \"a Python backend and a React page\". ADR 5: policies. ADR 15: `diagrams/`. ADR 16: "
-            "`.github/`. ADR 20: `docker/`. PLAN.md, Requirements, row 7: `docs/adr`",
+            "`.github/`. ADR 20: `docker/`. ADR 21: `deploy/`. PLAN.md, Requirements, row 7: `docs/adr`",
         ".github": "ADR 16, Rulesets and Workflows",
         "backend": "ADR 1, Decision, Backend",
         "backend/ace": "By the folders' names, the diagram's own reading: `facts` ADR 2; `graph`, `agents` ADR 3; "
-                       "`providers` ADR 4; `policy` ADR 5; `games` ADR 7 and ADR 9; `reference` ADR 14; `api` ADR 1",
+                       "`providers` ADR 4; `policy` ADR 5; `games` ADR 7 and ADR 9; `reference` ADR 14; `api` ADR 1; `bot` ADR 19; `hosted` ADR 21",
+        "deploy": "ADR 21, What OpenTofu describes",
         "diagrams": "ADR 15, Layout",
         "diagrams/ace": "ADR 15, Layout",
         "docker": "ADR 20: the three scripts the image's build, its health check and its trial use",
@@ -1024,7 +1108,19 @@ def build():
         ".DS_Store": "No record names it.",
         "backend/data/": "README.md, Settings: \"The default is `backend/data`, which is safe to delete\". ADR 6: "
                          "\"The cache contains positions and commentary, never keys.\"",
+        "deploy/**/.terraform/": "No record names it. The file's comment: \"the downloaded providers\".",
+        "deploy/**/*.tfvars": f"ADR 21, What OpenTofu describes: \"{A21_PRIVATE}\"",
+        "deploy/**/backend.hcl": "ADR 21, the same sentence. `deploy/backend.hcl.example` is committed.",
+        "deploy/**/*.tfstate": "No record names it. ADR 21 keeps the state in an S3 bucket, encrypted, not in a file here.",
+        "deploy/**/*.tfstate.*": "No record names it.",
+        "deploy/**/*.tfplan": "No record names it. The `deploy` job of `checks.yml` fails if a file of these "
+                              "four kinds is committed.",
     }
+    quote("docs/adr/0021-multi-user-cloud-deployment.md", A21_PRIVATE)
+    for name in ("deploy/terraform.tfvars.example", "deploy/backend.hcl.example", "deploy/.terraform.lock.hcl",
+                 "deploy/bootstrap/.terraform.lock.hcl"):
+        if not (records.ROOT / name).is_file():
+            raise records.RecordError(f"{name}: no such file")
     quote("docs/adr/0004-model-providers-and-keys.md", "Keys come from `.env` or the settings screen.")
     quote("docs/adr/0006-analysis-trigger-and-cache.md", "The cache contains positions and commentary, never keys.")
     records.expect("the diagram's notes on .gitignore", tuple(said), GITIGNORE)
@@ -1033,7 +1129,11 @@ def build():
                  [{"cells": [f"`{g}`", said[g]], "accent": "amber"} if not said[g].startswith("No record")
                   else [f"`{g}`", said[g]] for g in GITIGNORE], size=S, anchor="gitignore")
     hl += 12 + c.para(X0, top + hl + 12, LW,
-                      f"All {len(GITIGNORE)} lines, in the file's order. Tinted rows are the four a record speaks of. "
+                      f"All {len(GITIGNORE)} lines that are not comments, in the file's order. Tinted rows are the "
+                      f"{sum(1 for g in GITIGNORE if not said[g].startswith('No record'))} a record speaks of. Before "
+                      "the six lines for `deploy/` the file has two comment lines: \""
+                      + "\" \"".join(g.lstrip("# ") for g in GITIGNORE_COMMENTS) + "\" Both lock files and both "
+                      "examples exist (read at build time). "
                       "The diagram holds the lines and uses them to leave ignored names out of the tree; it does "
                       "not check which ignored places exist on this machine.", 13.5, "muted")
     in_tree = {
@@ -1042,6 +1142,7 @@ def build():
                     "`backend/tests/test_policy.py`",
         "The bot's chess": "`backend/tests/test_bot.py` and `policies/cases/bot.json`. B7 draws what they compare",
         "Diagrams": "`backend/tests/test_diagrams.py` (diagrams/README.md, Checking)",
+        "The hosted mode": "`backend/tests/test_hosted.py`. No file under `deploy/` is a test. B9 draws ADR 21 whole",
         "The image": "`.github/workflows/checks.yml`, job `image`, and `docker/try_image.py`. PLAN.md, phase 16: \"" + records.plain(PHASE16_BOXES[1][6:])
                      + "\". B8 draws what it checks",
         "On GitHub": "`.github/workflows/checks.yml` (jobs " + code_list(WORKFLOWS[0][1]) + ") and `diagrams.yml` (job "
@@ -1058,7 +1159,7 @@ def build():
                             ("In the tree: the diagram's own look", RW - 890)],
                   [[k, records.plain(t), in_tree[k]] for k, t in testing], size=S, anchor="testing")
     hr2 += 12 + c.para(RX, top + hr2 + 12, RW,
-                       "The plan's nine lines, whole, read from the file. The right column is the diagram's own: "
+                       f"The plan's {len(testing)} lines, whole, read from the file. The right column is the diagram's own: "
                        "file names and counts from the tree, held as literals. PLAN.md, Testing names neither "
                        "`npm test` nor `ruff`; README.md, Develop runs both.", 13.5, "muted")
     for word in ("npm test", "ruff", "vitest"):
@@ -1231,7 +1332,9 @@ def build():
     hrs += 12 + c.para(RX16, top + hrs + 12, RW16, "ADR 16, Rulesets: \"" + other16["Rulesets"][0] + "\" After the "
                        "table: \"" + other16["Rulesets"][1] + "\" The tinted row is the one that is disabled. Ruleset "
                        "03's file names the checks " + code_list(REQUIRED_CHECKS) + ", which are the jobs of "
-                       "`checks.yml` and `diagrams.yml` (compared at build time).", 14, "muted")
+                       "`checks.yml` and `diagrams.yml` (compared at build time). `checks.yml` also has the jobs "
+                       + code_list(NOT_REQUIRED) + ", which ruleset 03's file does not list: ADR 16's two amendments "
+                       "name `image` and `deploy`, and neither says the job is required.", 14, "muted")
     y = top + max(hs, hrs) + 30
 
     c.text(X0, y + 15, "Decision, Workflows (ADR 16's table, whole; the last column is the diagram's own)", 15,
@@ -1244,7 +1347,7 @@ def build():
                  anchor="adr16-workflows") + 30
 
     hr16, _, _ = row_cards(c, X0, y, WW, G, [
-        ("Decision, Workflows: the six points after the table (ADR 16)", [x[2:] for x in other16["Workflows"]],
+        ("Decision, Workflows: the seven points after the table (ADR 16)", [x[2:] for x in other16["Workflows"]],
          "pink", {}),
         ("Consequences (ADR 16)", bullets(sec[16]["Consequences"]), "pink", {}),
         ("Alternatives (ADR 16)", bullets(sec[16]["Alternatives"]), "grey", {}),
@@ -1256,5 +1359,6 @@ def build():
                 "**Drawn elsewhere.** README.md's Settings table of environment variables and its table of providers "
                 "and keys: B5. The packages of `backend/ace` and what runs in them: B1. Every record and its "
                 "status: H1. The plan's phases, with every box of phase 12: H2. The policies folder in full: B4. The Docker "
-                "image, its build and the workflows that try and publish it: B8.", 14.5, "muted") + 20
+                "image, its build and the workflows that try and publish it: B8. The hosted mode and what `deploy/` "
+                "describes: B9.", 14.5, "muted") + 20
     return c

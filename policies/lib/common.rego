@@ -6,9 +6,14 @@ package ace.lib.common
 
 # Before the call
 
+# A provider must also be one that the mode offers. A hosted copy offers
+# fewer than the local app: no model on the server's own machine, and no
+# address a user gives (ADR 21). An input that states no mode, or one that
+# the config does not define, is denied.
 model_allowed if {
 	some model in data.config.providers[input.provider].models
 	model in {"*", input.model}
+	input.provider in data.config.modes[input.mode].providers
 }
 
 only_own_facts(agent) if {

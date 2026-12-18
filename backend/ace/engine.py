@@ -298,3 +298,89 @@ class BotEngine:
                 except (TimeoutError, chess.engine.EngineError):
                     pass
             self._stop()
+
+
+def pool_size(setting: str, default: int, env: dict[str, str] | None = None) -> int:
+    """How many Stockfish processes a pool holds: the setting, or the default. At least one."""
+    text = (os.environ if env is None else env).get(setting, "").strip()
+    if text.isdigit() and int(text) >= 1:
+        return min(int(text), 64)
+    if text:
+        log.warning("%s was ignored: it is not a whole number above zero", setting)
+    return max(1, default)
+
+
+def spare_processors() -> int:
+    """The processors left for analysis once one is kept for the backend and the bot."""
+    return max(1, (os.cpu_count() or 2) - 1)
+
+
+class _Pool[E: (Engine, BotEngine)]:
+    """Several Stockfish processes, lent out one request at a time (ADR 21).
+
+    One process serves one search, so one user's long search holds up only the
+    users waiting for that process. A request waits for a free one, and gives
+    it back however it ends.
+    """
+
+    def __init__(self, engines: list[E]) -> None:
+        if not engines:
+            raise ValueError("A pool needs at least one engine.")
+        self._engines = engines
+        self._free: asyncio.Queue[E] = asyncio.Queue()
+        for engine in engines:
+            self._free.put_nowait(engine)
+
+    @property
+    def size(self) -> int:
+        return len(self._engines)
+
+    @property
+    def free(self) -> int:
+        return self._free.qsize()
+
+    @property
+    def available(self) -> bool:
+        return self._engines[0].available
+
+    async def _borrow(self) -> E:
+        return await self._free.get()
+
+    def _give_back(self, engine: E) -> None:
+        self._free.put_nowait(engine)
+
+    async def close(self) -> None:
+        for engine in self._engines:
+            await engine.close()
+
+
+class EnginePool(_Pool[Engine]):
+    """The analysis engines. They share the cache, so a result found by one serves all."""
+
+    @classmethod
+    def of(cls, cache: Cache, size: int) -> "EnginePool":
+        return cls([Engine(cache) for _ in range(size)])
+
+    async def lines(
+        self, board: chess.Board, count: int, moves: list[chess.Move] | None = None
+    ) -> list[Line]:
+        engine = await self._borrow()
+        try:
+            return await engine.lines(board, count, moves)
+        finally:
+            self._give_back(engine)
+
+
+class BotPool(_Pool[BotEngine]):
+    """The bot's engines. A level is set for each move, so any of them can play any level."""
+
+    @classmethod
+    def of(cls, size: int) -> "BotPool":
+        return cls([BotEngine() for _ in range(size)])
+
+    async def move(self, board: chess.Board, level: int) -> chess.Move:
+        engine = await self._borrow()
+        try:
+            return await engine.move(board, level)
+        finally:
+            self._give_back(engine)

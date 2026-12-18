@@ -52,6 +52,8 @@ HEARTBEAT_SECONDS = 15
 logging.addLevelName(TRACE, "TRACE")
 
 _request: contextvars.ContextVar[str] = contextvars.ContextVar("ace_request", default=NO_REQUEST)
+# On a hosted copy, a short hash of the signed-in user (ADR 21). Never an email address.
+_user: contextvars.ContextVar[str] = contextvars.ContextVar("ace_user", default="")
 _secrets: set[str] = set()
 
 
@@ -112,10 +114,17 @@ def request_id() -> Iterator[str]:
     """Give the lines logged while handling one request the same short ID."""
     identifier = uuid.uuid4().hex[:6]
     token = _request.set(identifier)
+    nobody = _user.set("")
     try:
         yield identifier
     finally:
         _request.reset(token)
+        _user.reset(nobody)
+
+
+def user(tag: str) -> None:
+    """Name the signed-in user on the rest of this request's lines, by a short hash."""
+    _user.set(tag)
 
 
 def level_from(name: str | None) -> tuple[int, str | None]:
@@ -144,6 +153,12 @@ def setup(name: str | None = None) -> int:
     checked for keys. Uvicorn's start and stop messages are shown.
     """
     level, complaint = level_from(name if name is not None else os.environ.get("ACE_LOG_LEVEL"))
+    hosted = os.environ.get("ACE_MODE", "").strip().lower() == "hosted"
+    if hosted and level == TRACE:
+        # TRACE prints whole prompts, questions and games, which on a hosted copy are other
+        # people's (ADR 21).
+        level = logging.DEBUG
+        complaint = "ACE_LOG_LEVEL=TRACE is refused on a hosted copy. Using DEBUG."
     handler = logging.StreamHandler(sys.stderr)
     handler.setFormatter(_Formatter(FORMAT, TIME_FORMAT))
     root = logging.getLogger()
@@ -167,7 +182,8 @@ _make_record = logging.getLogRecordFactory()
 
 def _record(*args: Any, **kwargs: Any) -> logging.LogRecord:
     record = _make_record(*args, **kwargs)
-    record.request = _request.get()
+    who = _user.get()
+    record.request = f"{_request.get()} u:{who}" if who else _request.get()
     if _secrets:
         try:
             text = record.getMessage()

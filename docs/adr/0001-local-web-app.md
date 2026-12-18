@@ -18,6 +18,8 @@ Build a local web app with a Python backend and a React page.
 
 **Amended by [ADR 20](0020-docker-image.md):** `127.0.0.1` is now the default, not the only address. `ACE_HOST` can change it, which the Docker image needs, and the backend warns when it is set outside a container. The check of the two headers is unchanged.
 
+**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** the app can also run as a hosted copy, `ACE_MODE=hosted`, where every request to the API needs a signed-in user as well as an allowed `Host` and `Origin`. The local app is unchanged.
+
 ## Consequences
 
 - No accounts, hosting or multi-user storage are needed.

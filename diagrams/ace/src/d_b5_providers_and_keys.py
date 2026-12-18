@@ -64,7 +64,7 @@ README_PROVIDERS = (
 
 # README.md, "Settings": the table, whole
 SETTINGS_HEAD = ["Variable", "Meaning"]
-SETTINGS_ROWS = 9
+SETTINGS_ROWS = 11
 SETTINGS_OF_PROVIDERS = "`ACE_PROVIDER`, `ACE_MODEL`"      # the one row that is about providers
 
 # backend/ace/providers/settings.py: the fields of `Preset`, and every `Preset(...)` of `PRESETS`, in the file's order
@@ -111,6 +111,38 @@ CLIENT_LINES = (
 # policies/config/data.json: the providers the policy allows, and the models of each
 POLICY_PROVIDERS = ("anthropic", "custom", "gemini", "groq", "mammouth", "ollama", "openai", "openrouter")
 POLICY_MODELS = ["*"]
+# ADR 4, Decision: its last paragraph, after the bullets of Replies and limits
+A4_AMENDED = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** on a hosted copy each signed-in user has "
+              "their own provider, model and keys, held in memory under that user. Keys from the environment are not "
+              "read there, and Ollama and the custom address are not offered.")
+# ADR 21 (drawn whole on B9), Hosted mode: three rows of its table, each a line of the file
+A21 = "docs/adr/0021-multi-user-cloud-deployment.md"
+A21_ROWS = (
+    "| Settings | Provider and model are kept for each user |",
+    "| Keys | Each user types their own. A key is held in memory, under that user, and is gone when the backend "
+    "restarts or the user's last session ends, by signing out or by running out. A session that runs out is noticed "
+    "within a minute |",
+    "| The operator's keys | Not read. If the environment holds a provider key, the backend logs a warning that "
+    "names it and ignores it |",
+    "| Custom address, Ollama | Not offered, and refused if asked for |",
+)
+A21_NOT_RUN = "Nothing has been applied to an AWS account, and no real person has signed in through Cognito."
+# data.json, modes: the providers of each (ADR 21); and the lines of the code that hold the same
+MODES = (("local", ("mammouth", "groq", "ollama", "openrouter", "gemini", "openai", "anthropic", "custom")),
+         ("hosted", ("mammouth", "groq", "openrouter", "gemini", "openai", "anthropic")))
+HOSTED_LINES = (
+    (SETTINGS_PY, 'HOSTED_PROVIDERS = frozenset(PRESETS) - {"ollama", "custom"}'),
+    (SETTINGS_PY, "        self._offered = set(PRESETS if offered is None else offered) & set(PRESETS)"),
+    (SETTINGS_PY, '        self._provider = wanted if wanted in self._offered else "mammouth"'),
+    (SETTINGS_PY, "                if p.id in self._offered"),
+    ("backend/ace/api/app.py", "        state.users[user.id] = Settings({}, HOSTED_PROVIDERS)"),
+    ("backend/ace/api/app.py", "        found = provider_keys(dict(os.environ))"),
+)
+HOSTED_TESTS = ("test_two_users_never_see_each_others_provider_model_or_key", "test_a_key_is_never_sent_back",
+                "test_the_operators_keys_are_not_used", "test_signing_out_forgets_the_users_keys",
+                "test_a_hosted_copy_offers_six_providers", "test_the_offered_providers_are_the_ones_the_policies_allow",
+                "test_the_server_is_never_told_where_to_call")
+PLAN_17 = "- [x] Each user's own provider, model and keys, in memory; the operator's keys are not read"
 GITIGNORE = (".env", "*.key")
 
 # the tests whose names say what this diagram draws (file, test)
@@ -143,7 +175,7 @@ SOURCES = 3
 # PLAN.md
 PHASE3 = ("### 3. Agents", 4)                    # heading, number of items; every one ticked
 PHASE6 = ("### 6. Settings and polish", 4)
-TESTING = ("Backend", "Policies", "The bot's chess", "Diagrams", "On GitHub", "The image", "Keys", "Logging", "Live check", "Browser")
+TESTING = ("Backend", "Policies", "The bot's chess", "Diagrams", "On GitHub", "The hosted mode", "The image", "Keys", "Logging", "Live check", "Browser")
 OPEN_HEAD = ["Question", "Settle by"]
 OPEN_QUESTIONS = (
     ("Do OpenRouter, Gemini and OpenAI work? They have been tested only with pretend replies. Groq, Anthropic and "
@@ -267,7 +299,8 @@ def read_adr4():
     conseq, rest_c = bullets(sec["## Consequences"])
     alts, rest_a = bullets(sec["## Alternatives"])
     srcs, rest_s = bullets(sec["## Sources"])
-    if rest_k or rest_l or rest_c or rest_a or rest_s:
+    records.expect(f"{ADR4}, Decision: what follows the bullets of Replies and limits", rest_l, [A4_AMENDED])
+    if rest_k or rest_c or rest_a or rest_s:
         raise records.RecordError(f"{ADR4}: a section holds more than its bullets")
     records.expect(f"{ADR4}: bullets under Keys, Replies and limits, Consequences, Alternatives, Sources",
                    (len(keys), len(limits), len(conseq), len(alts), len(srcs)),
@@ -282,6 +315,7 @@ def read_adr4():
             raise records.RecordError(f"{ADR4}: an alternative is not '**name:** reason'")
         alt.append((m.group(1), m.group(2)))
     return {"context": context[0], "lead": lead[0], "keys": keys, "limits": limits, "conseq": conseq,
+            "amended": records.plain(A4_AMENDED),
             "alts": alt, "sources": [records.plain(s) for s in srcs]}
 
 
@@ -508,6 +542,22 @@ def build():
     said("docs/adr/0005-opa-policy-per-agent.md", A5_ROW)
     said("docs/adr/0006-analysis-trigger-and-cache.md", A6_CACHE)
 
+    for row in A21_ROWS:
+        if row not in records.read(A21).split("\n"):
+            raise records.RecordError(f"{A21}, Hosted mode: no longer has the row {row!r}")
+    said(A21, A21_NOT_RUN)
+    said("PLAN.md", PLAN_17)
+    for rel, line in HOSTED_LINES:
+        records.expect(f"{rel}: the line {line.strip()!r}", records.read(rel).split("\n").count(line), 1)
+    modes = json.loads(records.read(DATA_JSON))["modes"]
+    records.expect(f"{DATA_JSON}: modes", tuple((m, tuple(v["providers"])) for m, v in modes.items()), MODES)
+    records.expect("settings.py's HOSTED_PROVIDERS (PRESETS without ollama and custom) against the policy's hosted mode",
+                   tuple(p[0] for p in CODE_PRESETS if p[0] not in ("ollama", "custom")), MODES[1][1])
+    hosted_tests = records.read("backend/tests/test_hosted.py")
+    for name in HOSTED_TESTS:
+        if not re.search(rf"^def {name}\(", hosted_tests, re.M):
+            raise records.RecordError(f"backend/tests/test_hosted.py: no {name}")
+    a21row = [records.plain(x.strip("| ").split(" | ", 1)[1]) for x in A21_ROWS]
     n_presets = len(CODE_PRESETS)
     tried = [p[1] for p in CODE_PRESETS if RUN[p[0]][0] == "tried"]
     records.expect("the providers run with a real model", tried, ["Mammouth", "Groq", "Ollama", "Anthropic"])
@@ -523,13 +573,15 @@ def build():
                "is sent only to its own provider's URL: it is **never logged, cached, sent to OPA or returned to "
                "the browser**. There is no request queue and no quota tracking: at a limit the panels say so. "
                "**Only Mammouth, Ollama, Groq and Anthropic have been run with a real model** (README.md); OpenRouter, "
-               "Gemini and OpenAI have been tested only with pretend replies (PLAN.md, Open questions).",
+               "Gemini and OpenAI have been tested only with pretend replies (PLAN.md, Open questions). On a "
+               "hosted copy each signed-in user has their own provider, model and keys, and six of the eight providers "
+               "are offered (ADR 4, amended by ADR 21, which B9 draws whole).",
                W, "ADR 4, every section (Context, Decision and its presets table, Keys, Replies and limits, "
                "Consequences, Alternatives, Sources); ADR 3, Decision (the sentence on the chat completions API); ADR 5, "
                "Checks (the row on provider and model); ADR 6, Consequences (the sentence on "
                "keys); README.md, Add an API key (its table and every paragraph) and Settings (its "
                "table); PLAN.md, the status line, phases 3 and 6, phase 10's last item, Testing (Keys, Live check), "
-               "Open questions (the whole table); ADR 17, Keys (its first sentence); ADR 20, Ollama and tablebases (its first two bullets). Read as a check: backend/ace/logs.py (the "
+               "Open questions (the whole table); ADR 17, Keys (its first sentence); ADR 20, Ollama and tablebases (its first two bullets); ADR 21, Hosted mode (four rows of its table) and Decision (the sentence on what has not been run); PLAN.md, phase 17 (one box). Read as a check: backend/ace/api/app.py (two lines), backend/tests/test_hosted.py (test names), backend/ace/logs.py (the "
                "line that reads `ACE_LOG_LEVEL`), backend/ace/providers/settings.py and client.py, "
                "backend/tests/test_analysis.py and test_settings.py (test names), policies/config/data.json, "
                ".gitignore")
@@ -550,6 +602,9 @@ def build():
         ("Custom address (README.md)", "untested", ""),
         ("A full run on Groq, with a PGN and an export (PLAN.md, Testing, Live check)", "planned", ""),
         ("Request queue, quota tracking (ADR 4)", "notbuilt", ""),
+        ("Each user's own provider, model and keys on a hosted copy (ADR 21; PLAN.md, phase 17)", "tested",
+         "a pretend sign-in"),
+        ("A hosted copy with real users", "untested", ""),
     ])
     y += c.para(X0, y, WW,
                 f"**Accepted means decided.** **Built** is what PLAN.md ticks: it says {q(P_STATUS)}. **Tested** "
@@ -836,6 +891,35 @@ def build():
           "own key.\" (ADR 4, Consequences)"], "pink", {}),
     ]) + 44
 
+    # ================================================================================== the amendment by ADR 21
+    y = band(c, X0, y, "On a hosted copy: each user's own provider, model and keys (ADR 4, amended by ADR 21)",
+             status="tested", extra="a pretend sign-in")
+    y += row_cards(c, X0, y, WW, 30, [
+        ("The amendment (ADR 4, Decision, its last paragraph)",
+         [r["amended"],
+          "The local app is as the rest of this diagram draws it. " + linked(poster_link("B9"), "B9")
+          + " draws ADR 21 whole."], "teal", {"bullets": False}),
+        ("What ADR 21 says of settings and keys (Hosted mode, four rows of its table)",
+         [f"**Settings:** {a21row[0]}.", f"**Keys:** {a21row[1]}.", f"**The operator's keys:** {a21row[2]}.",
+          f"**Custom address, Ollama:** {a21row[3]}."], "teal", {}),
+        ("Providers by mode (`data.json` and `settings.py`, read at build)",
+         [f"`policies/config/data.json`, `modes`: " + "; ".join(f"`{m}` offers {len(ps)}" for m, ps in MODES)
+          + ". The hosted mode offers " + ", ".join(MODES[1][1]) + ": not "
+          + " or ".join(p for p in MODES[0][1] if p not in MODES[1][1]) + ".",
+          "`settings.py`: `HOSTED_PROVIDERS = frozenset(PRESETS) - {\"ollama\", \"custom\"}`, the same six. A "
+          "provider that is not offered is not listed for the page, and choosing it is refused.",
+          "`app.py` makes each signed-in user a `Settings({}, HOSTED_PROVIDERS)`: an empty environment, so no key "
+          "from `.env` or the shell.",
+          "The policy denies a provider outside the mode's list (ADR 5, amended; " + linked(poster_link("B4"), "B4")
+          + ")."], "violet", {"status": "built"}),
+        ("Tested, not tried (PLAN.md, phase 17; ADR 21)",
+         ["PLAN.md, phase 17, ticked: \"" + records.plain(PLAN_17[6:]) + "\".",
+          "Tests of these names exist in `backend/tests/test_hosted.py` (checked at build, not what they assert): "
+          + ", ".join(f"`{t}`" for t in HOSTED_TESTS) + ".",
+          "ADR 21, Decision: \"" + A21_NOT_RUN + "\" So no real user has typed a key into a hosted copy."],
+         "amber", {"status": "untested"}),
+    ]) + 44
+
     # ================================================================================== environment variables
     y = band(c, X0, y, "The environment variables (README.md, Settings)")
     y += c.para(X0, y, WW, q(R_SETTINGS) + " (README.md, Settings). The table is whole; two rows are about "
@@ -928,6 +1012,10 @@ def build():
          "provider supplies one\""],
         ["`policies/config/data.json`", f"`providers` has {len(POLICY_PROVIDERS)} ids, the same set as `PRESETS`, "
          "and each allows `\"*\"`: every model.", "ADR 5, Checks: \"Is this provider and model allowed?\""],
+        ["`policies/config/data.json`", "`modes`: `local` lists all eight providers, `hosted` six. `settings.py`'s "
+         "`HOSTED_PROVIDERS` is the same six (compared at build).", "ADR 4 and ADR 5, each amended by ADR 21"],
+        ["`backend/tests/test_hosted.py`", ", ".join(f"`{t}`" for t in HOSTED_TESTS)
+         + ". Checked: that tests of these names exist.", "ADR 21, Tests; PLAN.md, Testing, The hosted mode"],
         ["`backend/tests/test_analysis.py`", ", ".join(f"`{t}`" for f, t in TESTS if f.endswith("analysis.py"))
          + ". Checked: that tests of these names exist.", "PLAN.md, Testing, Keys"],
         ["`backend/tests/test_settings.py`", ", ".join(f"`{t}`" for f, t in TESTS if f.endswith("settings.py"))

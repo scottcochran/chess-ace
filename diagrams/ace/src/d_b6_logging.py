@@ -53,7 +53,7 @@ ADR17_EXPECTED = (17, "Log to the console at five levels", "Accepted",
 ADR17_SECTIONS = ("Context", "Decision", "Consequences", "Alternatives")
 # each part of ADR 17: (heading, its paragraphs, its bullets); tables and code fences are counted apart
 ADR17_PARTS = (("## Context", 3, 0), ("## Decision", 1, 0), ("### Levels", 2, 0), ("### What is logged", 0, 4),
-               ("### Format", 1, 0), ("### Keys", 2, 4), ("### Not included", 0, 3), ("## Consequences", 0, 7),
+               ("### Format", 1, 0), ("### Keys", 2, 4), ("### Not included", 1, 3), ("## Consequences", 0, 7),
                ("## Alternatives", 0, 5))
 ADR17_LEVELS_HEAD = ["Level", "Meaning", "Shown by default"]
 ADR17_LOGGED_HEAD = ["Event", "`INFO`", "`DEBUG` adds", "`TRACE` adds"]
@@ -85,7 +85,15 @@ LOG_LINES = (
     (LOGS_PY, '    level, complaint = level_from(name if name is not None else os.environ.get("ACE_LOG_LEVEL"))', 1),
     (LOGGED_PY, 'PRIVATE = "/api/v1/settings"', 1),
     (LOGGED_PY, 'LOG_STREAM = "/api/v1/logs"', 1),                              # ADR 18's stream: its own request is DEBUG
-    (LOGGED_PY, "        level = logging.INFO if path.startswith(API) and path != LOG_STREAM else logging.DEBUG", 1),
+    (LOGGED_PY, "        level = logging.INFO if path.startswith(API) and path not in self.quiet else logging.DEBUG", 1),
+    (LOGGED_PY, "        self.quiet = (LOG_STREAM, *quiet)", 1),
+    # ADR 21's amendment of ADR 17, in the code
+    (LOGGED_PY, 'HEALTH = "/api/v1/health"', 1),
+    (LOGS_PY, '    hosted = os.environ.get("ACE_MODE", "").strip().lower() == "hosted"', 1),
+    (LOGS_PY, "    if hosted and level == TRACE:", 1),
+    (LOGS_PY, '        complaint = "ACE_LOG_LEVEL=TRACE is refused on a hosted copy. Using DEBUG."', 1),
+    (LOGS_PY, '    record.request = f"{_request.get()} u:{who}" if who else _request.get()', 1),
+    (APP_PY, "    app.add_middleware(Logged, quiet=(HEALTH,) if hosted else ())", 1),
     (LOGGED_PY, "            if status >= 500:", 1),
     (LOGGED_PY, "            elif status in (403, 411, 413):", 1),
     (LOGGED_PY, "        show_body = logs.tracing(log) and path.startswith(API) and not path.startswith(PRIVATE)", 1),
@@ -113,6 +121,14 @@ GUARD_ASK_LOGS = (
     'log.info("policy %s: allow (%.1f ms)", name, took)',
     'log.info("policy %s: deny (%.1f ms): %s", name, took, " ".join(decision.reasons))',
 )
+# ADR 17 and ADR 18, each amended by ADR 21: the last paragraph before Consequences, a line of the file
+A17_AMENDED = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** a hosted copy refuses `TRACE` and uses "
+               "`DEBUG`, adds `u:` and a short hash of the signed-in user to the request's ID, and logs the health "
+               "address at `DEBUG`.")
+A18_AMENDED = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** a hosted copy refuses the stream and "
+               "does not show the setting, because the log holds every user's requests.")
+HOSTED_LOG_TESTS = ("test_the_log_stream_and_the_clear_button_are_refused", "test_trace_is_refused_on_a_hosted_copy",
+                    "test_trace_still_works_locally", "test_log_lines_name_the_user_by_a_hash_and_never_by_email")
 PLAN_REQ16 = ("| 16 | Console logging at levels from ERROR to TRACE, with every policy invocation and API call | "
               "[ADR 17](docs/adr/0017-console-logging.md) | 13 |")
 PLAN_PHASE13 = 6                 # boxes of PLAN.md, phase 13, every one ticked
@@ -129,7 +145,7 @@ SHAPE_18 = (
     ("The page", 0, 5, (4,)),
     ("Keys and callers", 2, 2, ()),
     ("The stream's own request", 1, 0, ()),
-    ("What changes in ADR 17", 1, 0, ()),
+    ("What changes in ADR 17", 2, 0, ()),
     ("Consequences", 0, 6, ()),
     ("Alternatives", 0, 6, ()),
 )
@@ -175,15 +191,21 @@ LOG_CODE = (
     (LOGS_PY, "    source: Stream, after: int = 0, heartbeat: float = HEARTBEAT_SECONDS"),
     (APP_PY, 'router = APIRouter(prefix="/api/v1")'),
     (APP_PY, '@router.get("/logs")'),
-    (APP_PY, "async def log_stream(last_event_id: str | None = Header(default=None)) -> StreamingResponse:"),
+    (APP_PY, "async def log_stream("),
+    (APP_PY, "    request: Request, last_event_id: str | None = Header(default=None)"),
+    (APP_PY, "    _local_only(request)", 2),            # the log stream and the clear button: refused when hosted
+    (APP_PY, "    if request.app.state.mode != LOCAL:"),
+    (APP_PY, "        raise AceError(NOT_HOSTED, 403)"),
+    (APP_PY, 'NOT_HOSTED = "This is not offered on a hosted copy."'),
     (APP_PY, '            "Too many pages are reading the log. Close one and try again.", 429'),
     (APP_PY, '        log.warning("A log reader was refused: %d are already reading", logs.MAX_READERS)'),
     (APP_PY, '    log.debug("A log reader joined: %d reading", logs.stream().readers)'),
     (APP_PY, '            log.debug("A log reader left: %d reading", logs.stream().readers)'),
-    # twice: the analysis stream and the log stream ("the mechanism the analysis stream already uses", ADR 18)
-    (APP_PY, '        stream(), media_type="text/event-stream", headers={"Cache-Control": "no-store"}', 2),
+    # once, for the log stream; the analysis stream sets the same type and header, on lines of their own
+    (APP_PY, '        media_type="text/event-stream",'),
+    (APP_PY, '        stream(), media_type="text/event-stream", headers={"Cache-Control": "no-store"}'),
     (LOGGED_PY, 'LOG_STREAM = "/api/v1/logs"'),
-    (LOGGED_PY, "        level = logging.INFO if path.startswith(API) and path != LOG_STREAM else logging.DEBUG"),
+    (LOGGED_PY, "        level = logging.INFO if path.startswith(API) and path not in self.quiet else logging.DEBUG"),
     (MAIN_PY, "class Server(uvicorn.Server):"),
     (MAIN_PY, "        logs.stream().end()"),
     (MAIN_PY, "        timeout_graceful_shutdown=2,"),
@@ -196,9 +218,11 @@ LOG_CODE = (
     (BACKENDLOG_TS, "    out[methodFor(line.level)](textOf(line));"),
     (APP, 'const LOG_KEY = "ace.log";'),
     (APP, '  const [showLog, setShowLog] = useRemembered(LOG_KEY, (saved) => saved === "true");'),
-    (APP, "    if (!showLog) return;"),
+    (APP, "    if (!showLog || hosted) return;"),       # a hosted copy does not follow the stream (ADR 21)
+    (APP, '  const hosted = visitor.mode === "hosted";'),
+    (SETTINGS_TSX, "        {!hosted && (", 1),
     (APP, "    return follow(() => new EventSource(LOG_ADDRESS), console);"),
-    (SETTINGS_TSX, "          Show the backend&apos;s log in the browser console"),
+    (SETTINGS_TSX, "              Show the backend&apos;s log in the browser console"),
 )
 # the tests of the stream (backend/tests/test_logs.py, those named for the stream or its readers) and of the page's
 # part (frontend/src/app/backendLog.test.ts, all of its tests)
@@ -420,6 +444,15 @@ def read_adr17(adrs):
     for name in LOG_TESTS:
         if not re.search(rf"^def {name}\(", tests, re.M):
             raise records.RecordError(f"backend/tests/test_logs.py: no {name}")
+
+    for rel, line in ((ADR17, A17_AMENDED), (ADR18, A18_AMENDED)):
+        ls = [ln for ln in records.read(rel).split("\n") if ln.strip()]
+        if line not in ls or ls[ls.index(line) + 1] != "## Consequences":
+            raise records.RecordError(f"{rel}: its last paragraph before Consequences is no longer ADR 21's amendment")
+    hosted_tests = records.read("backend/tests/test_hosted.py")
+    for name in HOSTED_LOG_TESTS:
+        if not re.search(rf"^def {name}\(", hosted_tests, re.M):
+            raise records.RecordError(f"backend/tests/test_hosted.py: no {name}")
 
     # ---- the plan
     plan = records.read("PLAN.md")
@@ -693,6 +726,8 @@ def build():
          f"{sum(t for t, _ in p14)} of {len(p14)} items ticked"),
         ("The stream never carries a key (PLAN.md, phase 14; Testing, Logging)", "tested", ""),
         ("In Chrome: the start-up lines and each new request (PLAN.md, phase 14)", "tried", ""),
+        ("On a hosted copy: `TRACE` and the stream refused, the user's hash on a line (ADR 21; PLAN.md, phase 17)",
+         "tested", "a pretend sign-in"),
     ])
     y += c.para(X0, y, WW,
                 "**Accepted means decided; built is what PLAN.md ticks; tested means the automated tests, which use "
@@ -793,7 +828,14 @@ def build():
             "level chosen. B5 draws where a key goes and never goes."], "red", {}),
         ("Not included (ADR 17)", B["### Not included"] + [
             "**Since ADR 18:** ADR 17's status line says \"ADR 18 lets the page show this log in the browser's "
-            "console\". ADR 18, What changes in ADR 17: \"" + A18_CHANGES + "\" ADR 18 is drawn whole below."],
+            "console\". ADR 18, What changes in ADR 17: \"" + A18_CHANGES + "\" ADR 18 is drawn whole below.",
+            P["### Not included"][0],
+            "The code, read at build time: `logs.py` turns `TRACE` into `DEBUG` when `ACE_MODE` is `hosted`, and "
+            "says \"ACE_LOG_LEVEL=TRACE is refused on a hosted copy. Using DEBUG.\"; it writes the request's ID as "
+            "the ID, then `u:` and the user's tag, when there is one; `api/logged.py` has `HEALTH`, which `app.py` "
+            "passes as `quiet` on a hosted copy. Tests of these names exist in `test_hosted.py`: "
+            + code_list(HOSTED_LOG_TESTS[1:]) + ". **Tested, with a pretend sign-in; no hosted copy has run** "
+            "(ADR 21, which B9 draws whole)."],
          "grey", {"dash": "6 4"}),
     ]) + 30
     y += row_cards(c, X0, y, WW, 40, [
@@ -905,7 +947,12 @@ def build():
             "at `DEBUG`, and \"A log reader was refused\" at `WARNING`."], "teal", {"status": "built"}),
         ("Decision: What changes in ADR 17", a18.p("What changes in ADR 17") + [
             "ADR 17's status line now ends: \"" + records.plain(adrs[17]["status_note"]).split("). ", 1)[-1]
-            + "\". ADR 17 is drawn whole above, with this beside its Not included."], "grey", {}),
+            + "\". ADR 17 is drawn whole above, with this beside its Not included.",
+            "The second paragraph is ADR 21's amendment. A test named `" + HOSTED_LOG_TESTS[0] + "` exists in "
+            "`test_hosted.py` (checked at build, not what it asserts). The code, read at build time: `app.py` answers "
+            "the stream with 403 and \"This is not offered on a hosted copy.\" when the mode is not local; "
+            "`App.tsx` does not follow the stream when the visitor's mode is `hosted`, and `SettingsDialog.tsx` "
+            "leaves the setting out. B9 draws ADR 21 whole."], "grey", {}),
     ]) + 30
     y += row_cards(c, X0, y, WW, G, [
         ("Consequences", a18.li("Consequences") + [

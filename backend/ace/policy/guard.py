@@ -58,7 +58,10 @@ class Guard:
     odd answer all count as a no.
     """
 
-    def __init__(self, path: Path = bundle.BUNDLE) -> None:
+    def __init__(self, path: Path = bundle.BUNDLE, mode: str = "local") -> None:
+        # Told to every check made before a model call: the mode decides which providers
+        # are offered (ADR 21).
+        self.mode = mode
         self._policies: PolicyBundle | None = None
         agents = [agent for group in GROUPS.values() for agent in group] + [CHAT, BOT]
         required = [f"ace/agents/{a}/{c}" for a in agents for c in bundle.checks(a)]
@@ -96,6 +99,7 @@ class Guard:
             {
                 "provider": connection.preset.id,
                 "model": connection.model,
+                "mode": self.mode,
                 "fact_ids": [fact.id for fact in facts],
                 "tools": tools or [],
             },
@@ -155,6 +159,7 @@ class Guard:
                 "level": level,
                 "provider": connection.preset.id if connection else "",
                 "model": connection.model if connection else "",
+                "mode": self.mode,
                 "fact_ids": [fact.id for fact in facts],
                 "tools": [],
             },

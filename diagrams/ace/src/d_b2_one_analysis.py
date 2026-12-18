@@ -74,7 +74,7 @@ ADR6_CACHE = (
     ("AI text", "The group's facts, provider, model, prompt version, policy version"),
     ("Tablebase results from Lichess (ADR 14)", "FEN"),
 )
-ADR6_AFTER_TABLE = 3          # the paragraphs under the table
+ADR6_AFTER_TABLE = 4          # the paragraphs under the table; the last is the amendment by ADR 21
 
 # ADR 11: the table under "Hiding also affects the analysis:", whole
 ADR11_HIDING = (
@@ -97,7 +97,7 @@ PLAN_GROUPS = (
 )
 # PLAN.md: the phases drawn, how many items each has (every one ticked), and Testing's bullets
 PLAN_PHASES = (("### 3. Agents", 4), ("### 4. Policies", 4), ("### 5. Chat", 3), ("### 6. Settings and polish", 4))
-PLAN_TESTING = 10
+PLAN_TESTING = 11
 
 # backend/ace/agents/schema.py
 GROUPS = {

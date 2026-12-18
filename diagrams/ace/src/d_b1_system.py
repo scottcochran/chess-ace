@@ -28,25 +28,42 @@ SP = 13.5         # body size inside the picture
 # ---------------------------------------------------------------------------------------------- expectations
 # The status each record's own file states, 2026.12.17.
 ADR_STATUS = ((1, "Accepted"), (2, "Accepted"), (3, "Accepted"), (4, "Accepted"), (5, "Accepted"), (6, "Accepted"),
-              (9, "Accepted"), (14, "Accepted"), (20, "Accepted"))
+              (9, "Accepted"), (14, "Accepted"), (20, "Accepted"), (21, "Accepted"))
 # The folders in the working tree (directories only, `__pycache__` ignored), sorted.
-BACKEND_PACKAGES = ("agents", "api", "bot", "facts", "games", "graph", "policy", "providers", "reference")
+BACKEND_PACKAGES = ("agents", "api", "bot", "facts", "games", "graph", "hosted", "policy", "providers", "reference")
 FRONTEND_FOLDERS = ("ace-panels", "app", "board")
 POLICY_FOLDERS = ("agents", "cases", "config", "lib", "tests")
 # The folders PLAN.md's Project layout names, in its order.
-PLAN_BACKEND = ("api", "graph", "agents", "facts", "providers", "policy", "games", "reference", "bot")
+PLAN_BACKEND = ("api", "graph", "agents", "facts", "providers", "policy", "games", "reference", "bot", "hosted")
 PLAN_POLICIES = ("lib", "agents", "cases", "config", "tests")
 PLAN_FRONTEND = ("board", "ace-panels", "app")
 PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 "
-               "has all seventeen diagrams, with some findings still to settle. Phase 12 has published the repository, "
+               "has all eighteen diagrams, with some findings still to settle. Phase 12 has published the repository, "
                "its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the "
                "log in the browser's console. Phase 15 adds four bot opponents, each tried in a real "
-               "game. Phase 16 adds a Docker image, published as `app-v0.2.0`. ADRs 1 to 20 are accepted, "
-               "and ADR 21, a hosted copy for invited users, is proposed. See the [README](README.md) to run the app.")
+               "game. Phase 16 adds a Docker image, published as `app-v0.2.0`. Phase 17 adds a hosted mode for "
+               "invited users and its description for AWS, built and tested here but never deployed. All twenty-one "
+               "ADRs are accepted. See the [README](README.md) to run the app.")
 # ADR 1, Decision: the paragraph after its Network bullet, a line of the file
 A1_AMENDED = ("**Amended by [ADR 20](0020-docker-image.md):** `127.0.0.1` is now the default, not the only address. "
               "`ACE_HOST` can change it, which the Docker image needs, and the backend warns when it is set outside a "
               "container. The check of the two headers is unchanged.")
+A1_AMENDED_21 = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** the app can also run as a hosted copy, "
+                 "`ACE_MODE=hosted`, where every request to the API needs a signed-in user as well as an allowed "
+                 "`Host` and `Origin`. The local app is unchanged.")
+# ADR 6, Decision: its last paragraph, a line of the file
+A6_AMENDED = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** on a hosted copy the cache is shared by "
+              "all users and records nobody's name, and the button to clear it is not offered.")
+# ADR 21 (drawn whole on B9): the sentences quoted here, each in the record word for word
+A21_SAID = ("**Built, not yet run.** The hosted mode is tested with a pretend sign-in provider.",
+            "Nothing has been applied to an AWS account, and no real person has signed in through Cognito.",
+            "| Stockfish | A pool of processes for analysis and a pool for the bot. A request waits for a free one "
+            "and gives it back however it ends |",
+            "| Keys | Each user types their own. A key is held in memory, under that user, and is gone when the "
+            "backend restarts or the user's last session ends, by signing out or by running out. A session that runs "
+            "out is noticed within a minute |",
+            "[ADR 1](0001-local-web-app.md) built the app for one person on one machine and said: \"Hosting the app "
+            "later would need new decisions on accounts, key storage and cost.\" This record makes them.")
 A1_NETWORK = ("- **Network:** the backend listens on `127.0.0.1` only and rejects requests whose `Host` or `Origin` "
               "header is not on its allowed list.")
 # ADR 20 (drawn whole on B8): the sentences quoted here, each in the record word for word
@@ -209,8 +226,17 @@ def build():
     if A5_COUNT not in records.plain(records.read("docs/adr/0005-opa-policy-per-agent.md")):
         raise records.RecordError(f"ADR 5: no longer says {A5_COUNT!r}")
     a1 = records.read("docs/adr/0001-local-web-app.md").split("\n")
-    if A1_NETWORK not in a1 or [ln for ln in a1[a1.index(A1_NETWORK) + 1:] if ln.strip()][0] != A1_AMENDED:
-        raise records.RecordError("ADR 1, Decision: the Network bullet is no longer followed by ADR 20's amendment")
+    if A1_NETWORK not in a1 or [ln for ln in a1[a1.index(A1_NETWORK) + 1:] if ln.strip()][:3] != [
+            A1_AMENDED, A1_AMENDED_21, "## Consequences"]:
+        raise records.RecordError("ADR 1, Decision: the Network bullet is no longer followed by ADR 20's amendment, "
+                                  "ADR 21's, and then Consequences")
+    a6 = [ln for ln in records.read("docs/adr/0006-analysis-trigger-and-cache.md").split("\n") if ln.strip()]
+    if A6_AMENDED not in a6 or a6[a6.index(A6_AMENDED) + 1] != "## Consequences":
+        raise records.RecordError("ADR 6, Decision: its last paragraph is no longer ADR 21's amendment")
+    a21 = records.read("docs/adr/0021-multi-user-cloud-deployment.md")
+    for said in A21_SAID:
+        if said not in a21:
+            raise records.RecordError(f"ADR 21: no longer says {said!r}")
     a20 = records.read("docs/adr/0020-docker-image.md")
     for said in A20_SAID:
         if said not in a20:
@@ -238,7 +264,8 @@ def build():
     c = Canvas(ID, "The system: a page, a backend, an engine, policies and a cache",
                "The parts of the running app, where each runs, and what moves between them. A React page in the "
                "browser talks to one Python backend that listens on `127.0.0.1` unless `ACE_HOST` says otherwise "
-               "(ADR 1, ADR 20). The backend computes the "
+               "(ADR 1, ADR 20). ADR 21 adds a third way to run the same code, a hosted copy for invited users, which "
+               "B9 draws; this picture is the local app. The backend computes the "
                "facts with python-chess and Stockfish, runs the agents with LangGraph, checks every agent with a "
                "policy bundle evaluated inside its own process, and keeps a SQLite cache. **The records name three kinds "
                "of request that leave the machine**: model calls to the chosen provider, a game import from Lichess, and "
@@ -246,7 +273,7 @@ def build():
                "built, tested and tried is in the status strip, as the plan and the README state it.",
                W, "ADR 1, ADR 2, ADR 3, ADR 5 and ADR 6 (whole; ADR 1 and ADR 6 drawn in full, with the tables of "
                "ADR 2, ADR 5 Checks and ADR 6); ADR 4 (its presets table, Keys, Replies and limits); ADR 9 (Import "
-               "by link; the API's version); ADR 20 (Decision, its first sentence; How it runs, its first bullet); ADR 14 (Endgame: the two sources and their table; AI analysis, "
+               "by link; the API's version); ADR 20 (Decision, its first sentence; How it runs, its first bullet); ADR 21 (Context, its first paragraph; Decision, “Built, not yet run”; Hosted mode, the rows Keys and Stockfish); ADR 14 (Endgame: the two sources and their table; AI analysis, "
                "policies and chat; Consequences); PLAN.md (Status line, Architecture with its sketch and table, "
                "Project layout, phases 1 to 10, Testing, Open questions); README.md (Run it, Add an API key, "
                "Develop, Change a policy, Settings); the folders of backend/ace, frontend/src and policies in the "
@@ -261,6 +288,7 @@ def build():
         ("Facts, graph, cache, Lichess import (PLAN.md, Testing)", "tested", "with a fake model"),
         ("Mammouth, Ollama, Groq, Anthropic (README)", "tried", "real models"),
         ("OpenRouter, Gemini, OpenAI (PLAN.md, Open questions)", "untested", "only pretend replies"),
+        ("A hosted copy (ADR 21; PLAN.md, phase 17)", "untested", "never deployed"),
     ])
     y += c.para(X0, y, WW,
                 "Every part in the picture is **built**: PLAN.md ticks every item of phases 1 to 8 and 10, which "
@@ -268,7 +296,8 @@ def build():
                 "model. **Tried** and **untested** are said only of the model providers, where the README and the "
                 "plan's Open questions say which were run with real models. The records do not say whether the "
                 "Lichess game import or the tablebase lookup was run from the app against Lichess, so neither is "
-                "drawn tried.", 14.5, "muted") + 34
+                "drawn tried. **The hosted copy** of ADR 21 is built and tested with a pretend sign-in provider, and "
+                "\"" + A21_SAID[1] + "\" (ADR 21, Decision); " + on("B9") + " draws it.", 14.5, "muted") + 34
 
     # =================================================================================== the picture
     y = band(c, X0, y, "The mechanism: what runs where, and what moves (PLAN.md, Architecture; ADRs 1 to 6, 9, 14)")
@@ -297,6 +326,9 @@ def build():
         "`uv run ace` (README, Run it).",
         "**A second way to run the same code** is one image that holds \"the backend, the built page, the policy "
         "bundle and Stockfish\" (ADR 20; " + on("B8") + " draws it). \"" + A20_SAID[1][2:].replace("**", "") + "\"",
+        "**A third way** is a hosted copy, `ACE_MODE=hosted`, \"where every request to the API needs a signed-in "
+        "user as well as an allowed `Host` and `Origin`. The local app is unchanged.\" (ADR 1, amended by ADR 21; "
+        + on("B9") + " draws it). [[amber|Built, never deployed.]]",
     ], "teal", size=SP)
 
     # row 1 of the backend, and the two Lichess cards beside it
@@ -313,6 +345,8 @@ def build():
             "are lost on restart.",
             "Keys are never logged, cached, sent to OPA or returned to the browser.",
             "Each key is tied to its provider and is sent only to that provider's URL.",
+            "On a hosted copy: \"Each user types their own. A key is held in memory, under that user\" (ADR 21; B5 "
+            "and B9).",
         ], "teal"),
         ("SQLite cache (ADR 6)", [
             "Three kinds of result in one cache: engine results, AI text, and tablebase results from Lichess.",
@@ -361,6 +395,7 @@ def build():
             "Only the engine's results are stored for facts (ADR 6).",
             "\"The bot has its own Stockfish process.\" \"The engine that works out the facts keeps its full "
             "strength, its fixed search and its saved results.\" (ADR 19, Stockfish, at a level).",
+            "On a hosted copy: \"A pool of processes for analysis and a pool for the bot.\" (ADR 21, Hosted mode).",
         ], "blue"),
         ("Policy bundle, evaluated as Wasm (ADR 5)", [
             "Loaded at startup with the `wasmtime` Python package and a small adapter for OPA's Wasm interface. "
@@ -554,6 +589,7 @@ def build():
             "**Network:** the backend listens on `127.0.0.1` only and rejects requests whose `Host` or `Origin` "
             "header is not on its allowed list.",
             records.plain(A1_AMENDED),
+            records.plain(A1_AMENDED_21),
         ], "teal", {}),
         ("Consequences (ADR 1)", [
             "No accounts, hosting or multi-user storage are needed.",
@@ -561,6 +597,8 @@ def build():
             "is missing.",
             "OPA is needed to build and test policies, but not while the app runs.",
             "Hosting the app later would need new decisions on accounts, key storage and cost.",
+            "[[muted|Not ADR 1's words: ADR 21 quotes that sentence and says \"This record makes them.\" B9 draws "
+            "it.]]",
         ], "teal", {}),
         ("Alternatives (ADR 1)", [
             "**Lichess browser extension first:** depends on Lichess's page structure and still needs this "
@@ -721,6 +759,7 @@ def build():
         "The provider's address is part of the AI key too, so two custom services never share results.",
         "The AI key uses the facts rather than only the FEN, because the score trend depends on the game as well "
         "as the position.",
+        records.plain(A6_AMENDED),
     ], "teal", size=S)
     y = top + max(hl, ht) + 44
 

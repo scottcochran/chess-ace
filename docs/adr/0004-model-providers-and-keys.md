@@ -35,6 +35,8 @@ The original requirement was a free model API by default, plus support for other
 - A model on this computer gets one call at a time and a longer time limit, because three at once can use up its memory.
 - There is no request queue or quota tracking. When a limit is reached, the panels say so and give the wait time if the provider supplies one.
 
+**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** on a hosted copy each signed-in user has their own provider, model and keys, held in memory under that user. Keys from the environment are not read there, and Ollama and the custom address are not offered.
+
 ## Consequences
 
 - A new user needs a key before AI text works. Setup offers Groq to anyone who doesn't want to pay.

@@ -9,7 +9,10 @@ images, versions, environment, user and labels), `.dockerignore` (whole), `compo
 PLAN.md (phase 16, requirement 19, Testing, the Status line) and README.md say.
 
 The diagram builds no image, runs no container and reads nothing on GitHub or in a registry. What is tried is what
-PLAN.md's phase 16 says was tried; its open box is drawn as not done."""
+PLAN.md's phase 16 says was tried; its open box is drawn as not done.
+
+Amended 2026.12.18 for ADR 21 (phase 17): the tree's version is 0.3.0, which is not published (PUBLISHED is still
+0.2.0, the version of ADR 20's command and of the one run of image.yml); `ACE_REVISION`; the trial's hosted step."""
 import json
 import re
 
@@ -29,12 +32,16 @@ ADR20_EXPECTED = (20, "Offer the app as a Docker image", "Accepted", "2026-12-18
 ADR20_SHAPE = (
     ("Context", 4, 3, ()), ("Decision", 1, 0, ()), ("What is in the image", 1, 5, (4,)), ("How it runs", 0, 10, ()),
     ("Keys", 0, 2, ()), ("Ollama and tablebases", 0, 3, ()), ("Stockfish", 0, 4, ()), ("Publishing", 0, 9, ()),
-    ("Checks on GitHub", 0, 6, ()), ("Consequences", 0, 9, ()), ("Alternatives", 0, 9, ()), ("Sources", 0, 4, ()),
+    ("Checks on GitHub", 1, 6, ()), ("Consequences", 0, 9, ()), ("Alternatives", 0, 9, ()), ("Sources", 0, 4, ()),
 )
 ADR20_STAGES_HEAD = ["Stage", "Starts from", "Does", "Kept in the image"]
 ADR20_RUN = ("docker run --rm -p 127.0.0.1:8000:8000 -v ace-data:/data ghcr.io/scottcochran/chess-ace:0.2.0",)
-ADR21_STATUS = "Proposed"             # ADR 20's Context names it; it has no diagram of its own
-VERSION = "0.2.0"                     # backend/pyproject.toml, frontend/package.json, compose.yaml, ADR 20's command
+ADR21_STATUS = "Accepted"             # ADR 20's Context names it; B9 draws it
+PUBLISHED = "0.2.0"                   # ADR 20's command, and the release PLAN.md's phase 16 records
+VERSION = "0.3.0"                     # backend/pyproject.toml, frontend/package.json, compose.yaml: not published
+PLAN_NOT_PUBLISHED = "- [ ] Publish `app-v0.3.0`, the first image with the hosted mode"       # PLAN.md, phase 17
+A21_NEEDS = "Hosted mode needs 0.3.0 or later."                                                # ADR 21, A deploy
+REVISION_LINES = ("ARG REVISION=unknown", "ENV ACE_REVISION=${REVISION}")                      # Dockerfile
 IMAGE_NAME = "ghcr.io/scottcochran/chess-ace"
 
 # the Dockerfile
@@ -74,7 +81,7 @@ DOCKERIGNORE = (
     "**/__pycache__", "**/*.pyc", "**/.env", "**/.env.*", "**/*.key", "**/.DS_Store", "**/node_modules",
 )
 COMPOSE_LINES = (
-    "    image: ghcr.io/scottcochran/chess-ace:0.2.0",
+    "    image: ghcr.io/scottcochran/chess-ace:0.3.0",
     "    build: .",
     '      - "127.0.0.1:8000:8000"',
     "      - path: .env",
@@ -125,11 +132,23 @@ TRIAL_BOTS = ('    for opponent, level in (("rules", 0), ("search", 2), ("stockf
               '    for opponent, level in (("rules", 0), ("search", 1), ("stockfish", 8)):')
 # the workflows: jobs in the file's order, the steps of the trial, and every action or workflow they use
 WF = ".github/workflows/"
-JOBS = (("checks.yml", ("backend", "frontend", "image")), ("image-trial.yml", ("trial",)),
+JOBS = (("checks.yml", ("backend", "frontend", "image", "deploy")), ("image-trial.yml", ("trial",)),
         ("image.yml", ("tag", "amd64", "arm64", "publish")))
 TRIAL_STEPS = ("Build the image", "No key and no build tool is in the image",
                "Start a container as compose.yaml does, and try it", "The container is healthy, and stops when asked",
+               "As a hosted copy, the image lets nobody in without a sign-in, and does not start without its settings",
                "The backend's log, if anything failed", "Push the image that passed")
+# image-trial.yml: the line that starts a container, twice: as compose.yaml does, and as a hosted copy
+TRIAL_RUN = ("          docker run -d --name ace --read-only --tmpfs /tmp --cap-drop ALL --security-opt "
+             "no-new-privileges:true \\")
+# image-trial.yml, the hosted step (ADR 21): lines of the file
+HOSTED_STEP = (
+    "            -p 127.0.0.1:8000:8000 -e ACE_MODE=hosted -e ACE_OIDC_ISSUER=https://idp.invalid -e ACE_OIDC_CLIENT_ID=trial \\",
+    """          echo "$session" | grep -q '"mode":"hosted"' || { echo "::error::image: not in hosted mode"; exit 1; }""",
+    """          echo "$session" | grep -q '"signed_in":false' || { echo "::error::image: someone is signed in"; exit 1; }""",
+    "          for path in settings logs; do",
+    "          if docker run --rm -e ACE_MODE=hosted ace:trial >/dev/null 2>&1; then",
+)
 IMAGE_STEPS = ("The tag is the custodian's, annotated, on main, and the version the app states",
                "Join the two images under the version and the commit", "State what built it",
                "Sign out of the registry")
@@ -147,8 +166,7 @@ WORKFLOW_LINES = (
                   'published twice"'),
     ("image.yml", '          docker buildx imagetools create -t "$IMAGE:$VERSION" -t "$IMAGE:sha-$GITHUB_SHA" \\'),
     ("image-trial.yml", "          for tool in uv opa node npm; do"),
-    ("image-trial.yml", "          docker run -d --name ace --read-only --tmpfs /tmp --cap-drop ALL --security-opt "
-                        "no-new-privileges:true \\"),
+    ("image-trial.yml", "            -p 127.0.0.1:8000:8000 -v ace-data:/data ace:trial"),
     ("image-trial.yml", "          python3 -I docker/try_image.py http://127.0.0.1:8000"),
     ("image-trial.yml", '          [ "$code" = 0 ] || { echo "::error::image: the backend left with status $code when '
                         'stopped"; exit 1; }'),
@@ -173,8 +191,8 @@ README_SAID = (
     "With Docker, nothing else needs installing",
     "One image holds the backend, the page, the policy bundle and Stockfish:",
     "The port is published on this computer alone.",
-    "Without it, `docker compose up` fetches the published image, `ghcr.io/scottcochran/chess-ace:0.2.0`, and then "
-    "needs only `compose.yaml` from this repository.",
+    "Without it, `docker compose up` fetches the image `compose.yaml` names, `ghcr.io/scottcochran/chess-ace:0.3.0`. "
+    "That version is not published yet; the latest published is 0.2.0, so use `--build` for now.",
     "`--env-file` keeps any quotes around a value as part of it, so write `MAMMOUTH_API_KEY=your-key` without "
     "quotes, or leave the option out and type the key into Settings.",
 )
@@ -353,8 +371,14 @@ def read():
     records.expect("ADR 20, What is in the image: the stages", tuple(r[0].strip("`") for r in stages),
                    tuple(n for n, _ in STAGES))
     records.expect("ADR 20: its command", rec.blocks(), (("How it runs", "sh", ADR20_RUN),))
-    if not ADR20_RUN[0].endswith(f"{IMAGE_NAME}:{VERSION}"):
-        raise records.RecordError("ADR 20's command no longer names the image at the app's version")
+    if not ADR20_RUN[0].endswith(f"{IMAGE_NAME}:{PUBLISHED}"):
+        raise records.RecordError("ADR 20's command no longer names the image at the published version")
+    if PLAN_NOT_PUBLISHED not in records.read("PLAN.md").split("\n"):
+        raise records.RecordError(f"PLAN.md, phase 17: no longer has the line {PLAN_NOT_PUBLISHED!r}")
+    if A21_NEEDS not in records.read("docs/adr/0021-multi-user-cloud-deployment.md"):
+        raise records.RecordError(f"ADR 21: no longer says {A21_NEEDS!r}")
+    if f"`app-v{PUBLISHED}`" not in PLAN_PUBLISHED or f"`app-v{VERSION}`" not in PLAN_NOT_PUBLISHED:
+        raise records.RecordError("B8: the published and the unpublished version are not the plan's")
     raw20 = records.read(ADR20)
     for said in ADR20_MEASURED:
         if said not in raw20:
@@ -380,8 +404,12 @@ def read():
                    IMAGE_ENV)
     m = re.search(r"^LABEL (?:.*\n?)+", df, re.M)
     records.expect("Dockerfile: its labels", tuple(re.findall(r'([\w.]+)="', m.group(0) if m else "")), IMAGE_LABELS)
-    for line in DOCKERFILE_LINES:
+    for line in DOCKERFILE_LINES + REVISION_LINES:
         once("Dockerfile", line)
+    for line in HOSTED_STEP:
+        once(WF + "image-trial.yml", line)
+    records.expect(f"{WF}image-trial.yml: the lines that start a container read-only, with no capabilities",
+                   records.read(WF + "image-trial.yml").split("\n").count(TRIAL_RUN), 2)
     records.expect(".dockerignore: its rules, whole",
                    tuple(ln for ln in records.read(".dockerignore").split("\n") if ln.strip() and ln[0] != "#"),
                    DOCKERIGNORE)
@@ -491,9 +519,11 @@ def build():
         ("The start, the callers, Ollama's address and Stockfish's places (test_start.py)", "tested", ""),
         ("Built and tried on one computer, `linux/arm64` (PLAN.md, phase 16)", "tried", ""),
         ("The `image` job on GitHub (PLAN.md, phase 16)", "tried", "2026.12.18"),
-        ("Published as `app-v" + VERSION + "`, both processor kinds (PLAN.md, phase 16)", "tried", "2026.12.18"),
+        ("Published as `app-v" + PUBLISHED + "`, both processor kinds (PLAN.md, phase 16)", "tried", "2026.12.18"),
+        ("Version " + VERSION + " in the tree, the first with the hosted mode (PLAN.md, phase 17)", "untested",
+         "not published"),
         ("AI analysis and Ollama from inside a container (PLAN.md, phase 16)", "untested", ""),
-        ("ADR 21, a hosted copy", ADR21_STATUS.lower(), "not built"),
+        ("ADR 21, a hosted copy", ADR21_STATUS.lower(), ""),
     ])
     y += c.para(X0, y, WW,
                 "**Accepted means decided.** What is built is what PLAN.md ticks in phase 16. **Tested** is the "
@@ -534,7 +564,10 @@ def build():
         "The `Dockerfile`, read at build: it sets " + ", ".join(f"`{k}={v}`" for k, v in IMAGE_ENV[:5])
         + "; `USER 10001:10001`; `VOLUME /data`; `EXPOSE 8000`; `ENTRYPOINT [\"ace\"]`; and "
         f"{len(IMAGE_LABELS)} labels, among them `org.opencontainers.image.licenses=\"GPL-3.0-or-later\"` and "
-        "`ace.stockfish.source`."], accent=acc, size=S, status="built", anchor="stage-run")
+        "`ace.stockfish.source`.",
+        "Before the labels, `ENV ACE_REVISION=${REVISION}`: the commit the image was built from, so that the page of "
+        "a hosted copy can link to the source at it (the `Dockerfile`'s comment; ADR 21, which " + on("B9")
+        + " draws)."], accent=acc, size=S, status="built", anchor="stage-run")
     kept = ("`frontend/dist`", "`backend/ace`, `backend/.venv`", "`build/bundle.tar.gz`")
     for x, lab, (n, _) in zip(xs, kept, STAGES):
         c.arrow([(x + cw / 2, top + h1), (x + cw / 2, ry)], accents[n], label=lab)
@@ -604,7 +637,7 @@ def build():
     ]) + 40
 
     # ================================================================================== picture 3: publishing
-    y = band(c, X0, y, "From a tag to a published image (ADR 20, Publishing): run once, for `app-v" + VERSION + "`",
+    y = band(c, X0, y, "From a tag to a published image (ADR 20, Publishing): run once, for `app-v" + PUBLISHED + "`",
              status="tried", extra="2026.12.18")
     y += c.para(X0, y, WW, "The jobs and steps are read from `.github/workflows/image.yml` and `image-trial.yml` "
                 "when this is built. **It has run once**, as the plan says: PLAN.md, phase 16, ticks " + q(PLAN_PUBLISHED)
@@ -621,7 +654,7 @@ def build():
             "`deletion`, 05 limits `creation`."], "violet", {"status": "tried"}),
         ("3 · `amd64`, `arm64`: built and tried", [pub[3],
             "Read at build: both jobs call `image-trial.yml`, on `ubuntu-24.04` and `ubuntu-24.04-arm`, with "
-            "`push: true`. Its last step is \"" + TRIAL_STEPS[5] + "\".", pub[2]], "teal", {"status": "tried"}),
+            "`push: true`. Its last step is \"" + TRIAL_STEPS[-1] + "\".", pub[2]], "teal", {"status": "tried"}),
         ("4 · `publish`: one name, and a statement", [pub[4], pub[6],
             "Read at build: the steps \"" + IMAGE_STEPS[1] + "\" and \"" + IMAGE_STEPS[2] + "\"; the names are "
             "`$IMAGE:$VERSION` and `$IMAGE:sha-$GITHUB_SHA`."], "blue", {"status": "tried"}),
@@ -637,7 +670,10 @@ def build():
     y += ph + 16
     y += c.para(X0, y, WW, pub[5] + " (ADR 20, Publishing: This is the app's first release.) ADR 16 and its "
                 "amendment are drawn whole on " + on("H3") + ". Read at build: `backend/pyproject.toml` and "
-                f"`frontend/package.json` both say `{VERSION}`, and `compose.yaml` names `{IMAGE_NAME}:{VERSION}`.",
+                f"`frontend/package.json` both say `{VERSION}`, and `compose.yaml` names `{IMAGE_NAME}:{VERSION}`. "
+                f"[[amber|`{VERSION}` is not published.]] PLAN.md, phase 17, leaves unticked "
+                + q(records.plain(PLAN_NOT_PUBLISHED[6:])) + "; README.md: " + q(README_SAID[3]) + " ADR 21, A deploy: "
+                + q(A21_NEEDS) + f" ADR 20's own command names `{PUBLISHED}`, the one release that has run.",
                 14.5, "ink") + 40
 
     # ================================================================================== the checks
@@ -645,7 +681,7 @@ def build():
              extra="here and on GitHub")
     chk = rec.li("Checks on GitHub")
     y += row_cards(c, X0, y, WW, G, [
-        ("Checks on GitHub (ADR 20)", chk + ["PLAN.md, Testing: " + q(PLAN_TESTING[2:])], "violet",
+        ("Checks on GitHub (ADR 20), and its amendment", chk + rec.p("Checks on GitHub") + ["PLAN.md, Testing: " + q(PLAN_TESTING[2:])], "violet",
          {"status": "tried", "status_extra": "on GitHub, 2026.12.18"}),
         ("The `trial` job's steps (image-trial.yml, read at build)",
          [f"{i}. {s}" for i, s in enumerate(TRIAL_STEPS, 1)] + [
@@ -654,6 +690,11 @@ def build():
              "The second step looks for `uv`, `opa`, `node` and `npm`; the third starts the container with "
              "`--read-only`, `--cap-drop ALL` and `no-new-privileges`; the fourth stops unless the backend left "
              "with status 0.",
+             "The fifth is ADR 21's: it starts the image with `ACE_MODE=hosted` and a sign-in service that does not "
+             "exist. `/api/v1/session` must say hosted, signed out, and the source at this commit; `settings`, "
+             "`logs` and `facts` must answer 401; and a hosted copy with no sign-in settings must not start. "
+             "[[amber|No record says the trial has run with this step]]: the plan's two boxes are of 2026.12.18, "
+             "before it.",
              "They use " + code_list(USES) + " and no other action: GitHub's own, or this repository's."],
          "teal", {"status": "built", "bullets": False}),
         ("`docker/try_image.py`: what it asks, in order (read at build)",
@@ -674,8 +715,8 @@ def build():
              extra=a["date"].replace("-", "."))
     y += row_cards(c, X0, y, WW, G, [
         ("Context (ADR 20)", body(rec, "Context") + [
-            "ADR 21 is **" + ADR21_STATUS + "**: nothing of it is built, and it has no diagram of its own. "
-            + on("H1") + " lists it."], "grey", {}),
+            "ADR 21 is now **" + ADR21_STATUS + "**, and built but never deployed: " + on("B9") + " draws it. Its "
+            "hosted copy runs this image, \"named by digest\" (ADR 21, The server)."], "grey", {}),
         ("Consequences (ADR 20)", rec.li("Consequences"), "blue", {}),
         ("Alternatives (ADR 20)", rec.li("Alternatives"), "grey", {"dash": "4 3"}),
     ]) + 30
@@ -686,7 +727,7 @@ def build():
          {"dash": "7 4"}),
         ("What the plan and the README say (PLAN.md; README.md, Run with Docker)",
          ["PLAN.md, Requirements, row 19: \"" + PLAN_REQ19.split(" | ")[1] + "\", ADR 20, phase 16."]
-         + [q(s) for s in README_SAID] + [on("B1") + " draws the system and both ways to run it; " + on("H2")
+         + [q(s) for s in README_SAID] + [on("B1") + " draws the system and the ways to run it; " + on("H2")
                                           + " draws the plan."], "brown", {}),
         ("Measured, as ADR 20 states it", [q(s) for s in ADR20_MEASURED] + [
             "Each is the record's own sentence. The diagram measured nothing."], "green",

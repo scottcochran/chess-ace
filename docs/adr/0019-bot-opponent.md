@@ -160,6 +160,8 @@ Each bot move logs its policy decisions like any other ([ADR 17](0017-console-lo
 - **A rating for the player, or a record of results.**
 - **A rating for the rules bot and the search bot.** Their strength is not measured.
 
+**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** on a hosted copy the bot's Stockfish is a pool of processes, one by default, lent to one move at a time. A level is set for each move, so any of them plays any level.
+
 ## Consequences
 
 - A policy now makes a choice, not only a judgement. ADR 5's rule that only an explicit yes allows anything still holds: `bot/post` judges the choice.

@@ -1,5 +1,6 @@
 # The app's own checks, on every push to main and every pull request: what the README's "Run the tests" runs by hand
-# (ADR 16), and the image (ADR 20). Three jobs, `backend`, `frontend` and `image`; ruleset 03 names the first two.
+# (ADR 16), the image (ADR 20) and the hosted copy's description (ADR 21). Four jobs, `backend`, `frontend`, `image`
+# and `deploy`; ruleset 03 names the first two.
 #
 # backend: the policies are checked, tested and compiled by the pinned OPA (`uv run ace-policies`), then the tests,
 # the linter and the format check. The tests use a pretend model and refuse the network (tests/conftest.py), so the
@@ -15,6 +16,10 @@
 # no capabilities, not root) and tries it with docker/try_image.py: the page, the facts, a policy that allows and one
 # that denies, and a move from each bot that needs no model. No key is given and no model is called. Nothing is
 # pushed; image.yml publishes, on a tag. It is a workflow others call, so that image.yml tries exactly this.
+#
+# deploy: the OpenTofu description in deploy/ is formatted, valid, and free of the mistakes Trivy knows at HIGH or
+# CRITICAL. None of it touches an AWS account: there is no credential here, and nothing is planned or applied.
+# OpenTofu and Trivy come from their release pages, each checked against the sha256 below.
 name: checks
 
 on:
@@ -34,6 +39,10 @@ env:
   UV_VERSION: "0.9.5"
   OPA_VERSION: "1.10.1"
   OPA_SHA256: 43b1efa7e81425456dbb8d82c0256b6dbe69c934e5c4a1cb71dc65715ac4b35d # opa_linux_amd64_static
+  TOFU_VERSION: "1.13.12"
+  TOFU_SHA256: 8b3aaaedb04ee0744419d9af85b19f86f7c2e9573c1624bb6cadd3d7ed4634db # tofu_1.13.12_linux_amd64.zip
+  TRIVY_VERSION: "0.77.0"
+  TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6 # trivy_0.77.0_Linux-64bit.tar.gz
 
 jobs:
   backend:
@@ -106,3 +115,44 @@ jobs:
 
   image:
     uses: ./.github/workflows/image-trial.yml
+
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install OpenTofu and Trivy
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin" "$RUNNER_TEMP/get"
+          cd "$RUNNER_TEMP/get"
+          curl -fsSL -o tofu.zip "https://github.com/opentofu/opentofu/releases/download/v$TOFU_VERSION/tofu_${TOFU_VERSION}_linux_amd64.zip"
+          echo "$TOFU_SHA256  tofu.zip" | sha256sum --strict -c
+          unzip -q tofu.zip tofu -d "$RUNNER_TEMP/bin"
+          curl -fsSL -o trivy.tar.gz "https://github.com/aquasecurity/trivy/releases/download/v$TRIVY_VERSION/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "$TRIVY_SHA256  trivy.tar.gz" | sha256sum --strict -c
+          tar -xzf trivy.tar.gz -C "$RUNNER_TEMP/bin" trivy
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: The description is formatted
+        run: tofu fmt -check -recursive -diff deploy
+      - name: The description is valid
+        env:
+          # validate reads no account. The two values the state's encryption names must only be there.
+          TF_VAR_region: eu-west-1
+          TF_VAR_state_key: arn:aws:kms:eu-west-1:111122223333:key/00000000-0000-0000-0000-000000000000
+        run: |
+          set -euo pipefail
+          for folder in deploy/bootstrap deploy; do
+            tofu -chdir="$folder" init -backend=false -input=false -lockfile=readonly
+            tofu -chdir="$folder" validate
+          done
+      - name: No private value is committed
+        run: |
+          set -euo pipefail
+          found=$(git ls-files deploy | grep -E '\.tfvars$|backend\.hcl$|\.tfstate|\.tfplan$' || true)
+          [ -z "$found" ] || { echo "::error::deploy: files that hold private values are committed: $found"; exit 1; }
+      - name: Trivy finds no HIGH or CRITICAL mistake
+        if: ${{ !cancelled() }}
+        run: trivy config --exit-code 1 --severity HIGH,CRITICAL --skip-dirs '**/.terraform' deploy

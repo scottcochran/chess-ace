@@ -15,7 +15,7 @@ Three things were fixed to that machine:
 
 [ADR 8](0008-licensing.md) said: "The Stockfish and OPA programs are not bundled." An image that holds Stockfish changes that.
 
-A hosted copy ([ADR 21](0021-multi-user-cloud-deployment.md), proposed) needs one thing to deploy. This image is that thing.
+A hosted copy ([ADR 21](0021-multi-user-cloud-deployment.md)) needs one thing to deploy. This image is that thing.
 
 ## Decision
 
@@ -94,6 +94,8 @@ The [`Dockerfile`](../../Dockerfile) has four stages. Only the last is the image
 - **The trial runs with no key** and makes no model call.
 - **Nothing is pushed** except by `image.yml`, on a tag.
 - **GitHub-owned actions only,** as the repository requires. Docker is driven by its own commands.
+
+**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** the image is told the commit it was built from, `ACE_REVISION`, so a hosted copy's page can link to its source. The trial on GitHub also starts the image as a hosted copy and checks that nobody gets in without a sign-in, and that it does not start without its sign-in settings.
 
 ## Consequences
 

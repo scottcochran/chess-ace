@@ -12,6 +12,9 @@ API = "/api/"
 PRIVATE = "/api/v1/settings"
 # The log stream is one long request. Its own line is not worth a reader's attention (ADR 18).
 LOG_STREAM = "/api/v1/logs"
+# On a hosted copy the alarm's checkers ask the health address many times a minute (ADR 21). Its
+# lines would bury the others, so there it is logged at DEBUG too.
+HEALTH = "/api/v1/health"
 
 
 class Logged:
@@ -21,15 +24,16 @@ class Logged:
     Requests for the page's own files are logged at DEBUG.
     """
 
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(self, app: ASGIApp, quiet: tuple[str, ...] = ()) -> None:
         self.app = app
+        self.quiet = (LOG_STREAM, *quiet)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
         method, path = scope["method"], scope["path"]
-        level = logging.INFO if path.startswith(API) and path != LOG_STREAM else logging.DEBUG
+        level = logging.INFO if path.startswith(API) and path not in self.quiet else logging.DEBUG
         status = 0
         body = bytearray()
         show_body = logs.tracing(log) and path.startswith(API) and not path.startswith(PRIVATE)

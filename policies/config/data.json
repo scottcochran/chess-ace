@@ -9,6 +9,10 @@
     "anthropic": {"models": ["*"]},
     "custom": {"models": ["*"]}
   },
+  "modes": {
+    "local": {"providers": ["mammouth", "groq", "ollama", "openrouter", "gemini", "openai", "anthropic", "custom"]},
+    "hosted": {"providers": ["mammouth", "groq", "openrouter", "gemini", "openai", "anthropic"]}
+  },
   "tools": {"chat": ["analyze_line"]},
   "limits": {
     "summary_characters": 400,
