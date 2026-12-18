@@ -204,3 +204,7 @@ questions. B5 draws Groq and Anthropic tried and OpenRouter, Gemini and OpenAI u
 and H3 follow in their status strips and quotations. The tries are the plan's record: the diagrams ran nothing. The
 ten amended diagrams keep their file names and say "amended 2026.12.18" in their footers. The changed parts of B7,
 H2, B5, B1, B2, A1, B3, C2 and H3 were looked at in the dark theme, and B7's phase 15 card was rendered in light.
+
+**Released 2026.12.18:** `diagrams-v0.5.1`, at commit `82d968d`, release run 50230853539: a patch release, in which B7
+draws the AI model opponent as tried and A1, B1, B2, B3, B5, C2, D2, H2 and H3 follow the plan and the README. The same
+checks pass, and the site now serves this tag.
