@@ -1,6 +1,6 @@
 # ACE Chess Tutor
 
-A local web app for studying chess positions with the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md): Assess, Calculate, Evaluate.
+A local web app for studying chess positions with the [ACE checklist](https://scottcochran.github.io/chess-ace/diagrams/ace/A1-ace-checklist-2026.12.17.svg): Assess, Calculate, Evaluate.
 
 **About this repo** This repo is a demo of the following:
 1. LangGraph Agents scoped by role and policy
