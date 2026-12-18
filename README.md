@@ -79,7 +79,7 @@ GitHub runs the same checks on every push to `main` and every pull request ([ADR
 uv run --no-project --python 3.13 python diagrams/gen-ace-family.py
 ```
 
-Open them in a browser for their links and dark theme.
+Open them in a browser for their links and dark theme, or read the latest release on the [diagrams site](https://scottcochran.github.io/chess-ace/).
 
 ## Change a policy
 

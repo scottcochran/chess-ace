@@ -330,7 +330,7 @@
    "phase-9"
   ],
   "links": 12,
-  "links_out": 26,
+  "links_out": 27,
   "links_ext": 0
  },
  "H3": {
@@ -356,7 +356,7 @@
    "release.yml",
    "testing"
   ],
-  "links": 19,
+  "links": 15,
   "links_out": 57,
   "links_ext": 0
  }

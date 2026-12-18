@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository and its checks; the first release of the diagrams is left. All sixteen ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. All sixteen ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -175,7 +175,7 @@ This replaces the Lichess extension planned earlier.
 - [x] `CODEOWNERS`, `SECURITY.md` and the five rulesets as files
 - [x] The repository on GitHub, public, with TOPAK's settings and rulesets ([ADR 16](docs/adr/0016-public-repository-and-ci.md))
 - [x] `checks` and `diagrams` green on `main`
-- [ ] The first release of the diagrams, `diagrams-v0.1.0`, and the Pages site
+- [x] The first release of the diagrams, `diagrams-v0.1.0`, and the [Pages site](https://scottcochran.github.io/chess-ace/)
 
 **Done when** a push to `main` runs the tests and the diagram checks on GitHub, and a release tag publishes the diagrams.
 

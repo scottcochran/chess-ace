@@ -51,6 +51,13 @@ line or Testing list; of the three, only B2 draws the new line. Every diagram's 
 that is the only change in the ten other than H1, H2, H3 and B2. No diagram reads a setting or a run on GitHub. The
 changed parts of H1, H2, H3 and B2 were looked at in both themes.
 
+**Amended 2026.12.17** for the first release, `diagrams-v0.1.0`, once `PLAN.md` ticked phase 12's last box and ADR 16
+recorded the release and the first run. B1, H2 and H3 stopped building and were amended; B1 changed in what it
+expects only, so its file is the same. H2 draws phase 12 with all six boxes ticked and the plan's own word,
+published, not built, and its GitHub line as built and tried. H3 draws the release and the checks on `main` as
+tried, and only the links to pinned sources as still left. Both cite the records for the runs: no diagram reads
+GitHub. The changed parts of H2 and H3 were looked at in both themes.
+
 Drawing surfaced stale wording in the records and a few differences in the code. What was corrected, and what is
 left, is in [`findings-2026.12.17.md`](findings-2026.12.17.md).
 
@@ -101,4 +108,8 @@ Links from a diagram to its sources at a pinned commit: a diagram cites its sour
 repository is on GitHub since ADR 16, which adds the rest of TOPAK's pattern: `diagrams.yml` regenerates on every
 push and checks every link with the proof-posters plugin's `check-links.py` (`proof-posters.toml` says where the
 family's parts are), and a tag `diagrams-vMAJOR.MINOR.PATCH` makes a release with checksums and publishes it to the
-Pages site. No release has been cut yet.
+[Pages site](https://scottcochran.github.io/chess-ace/).
+
+**Released 2026.12.17:** `diagrams-v0.1.0`, at commit `2661a12`, release run 50200178781: the fourteen SVGs, `pins.json`
+and `SHA256SUMS`. The assets' checksums verify, each SVG is byte for byte the one in the tree at the tag, and the
+site's `pins.json` names the tag.

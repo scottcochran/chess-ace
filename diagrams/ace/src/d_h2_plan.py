@@ -34,29 +34,35 @@ PHASES = (
     (9, "Open in ACE", 2, 1),
     (10, "Reference cards", 6, 0),
     (11, "Diagrams", 7, 1),
-    (12, "Public repository and CI", 5, 1),
+    (12, "Public repository and CI", 6, 0),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
-UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 12: "First release not cut"}
+UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled"}
+# The pill of a phase whose boxes are all ticked and which the Status line does not call built: the Status line's
+# own verb for it (the diagram's wording), in the accent of *tried*, since the records state runs on GitHub.
+PUBLISHED_PILL = {12: "Published and released"}
 # A line of a phase that is neither a box nor its "Done when".
 PHASE_NOTES = {9: "This replaces the Lichess extension planned earlier."}
 SECTIONS = ("Requirements", "Architecture", "Project layout", "Phases", "Testing", "Not in the first version",
             "Open questions")
 STATUS_LINE = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 "
-               "has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository "
-               "and its checks; the first release of the diagrams is left. All sixteen ADRs are accepted. See the "
+               "has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository, "
+               "its checks and the first release of the diagrams. All sixteen ADRs are accepted. See the "
                "[README](README.md) to run the app.")
 # What the Status line says of the phases, sentence by sentence (each must be in STATUS_LINE).
 STATUS_BUILT = re.compile(r"phases (\d+) to (\d+) and (\d+) are built\.")
 STATUS_ALSO_BUILT = re.compile(r"Phase (\d+) is built but not yet tried on Lichess\.")
-STATUS_OTHER = (re.compile(r"Phase (\d+) has all fourteen diagrams, with some findings still to settle\."),
-                re.compile(r"Phase (\d+) has published the repository and its checks; the first release of the "
-                           r"diagrams is left\."))
+STATUS_OTHER = re.compile(r"Phase (\d+) has all fourteen diagrams, with some findings still to settle\.")
+STATUS_PUBLISHED = re.compile(r"Phase (\d+) has published the repository, its checks and the first release of the "
+                              r"diagrams\.")
 STATUS_ADRS = "All sixteen ADRs are accepted."      # checked against the status each of the ADRS records states
 ADRS = 16
 # What the records say of the first release (phase 12's unticked box), each a sentence of the file named.
-ADR16_LEFT = "- The first release, and with it the Pages site."
-DIAGRAMS_README_RELEASE = "No release has been cut yet."
+# What the records say of the first release and of the first run on GitHub, each a sentence of the file named.
+ADR16_RELEASED = ("The first release, `diagrams-v0.1.0`, was cut on 2026-12-17, and the "
+                  "[Pages site](https://scottcochran.github.io/chess-ace/) serves it.")
+ADR16_FIRST_RUN = "On the first run all 801 tests passed with none skipped."
+DIAGRAMS_README_RELEASE = "**Released 2026.12.17:** `diagrams-v0.1.0`, at commit `2661a12`, release run 50200178781"
 ADR16_NOT_BLOCKED = "Nothing blocks it while ruleset 03 is disabled."
 # The jobs of the two workflows that run on every push and pull request (ADR 16, Workflows; Rulesets, row 03).
 WORKFLOW_JOBS = ((".github/workflows/checks.yml", ("backend", "frontend")),
@@ -81,8 +87,9 @@ TESTING = (
      "**Tested**: `opa test`, and the same cases through the bundle. No model is involved."),
     ("Diagrams", ("tested",),
      "**Tested**: a backend test, with no model."),
-    ("On GitHub", ("built",),
-     "**Built**: the workflows are files in the tree. The diagram runs nothing and reads no run on GitHub."),
+    ("On GitHub", ("built", "tried"),
+     "**Built**: the workflows are files in the tree. **Tried**: the records state runs on GitHub, quoted below. "
+     "The diagram runs nothing and reads no run on GitHub."),
     ("Keys", ("tested",),
      "**Tested**: one automated test, with a fake model."),
     ("Live check", (("Mammouth: tried", "green", None), ("Groq: untested", "amber", "4 3")),
@@ -332,8 +339,9 @@ def build():
 
     # what the Status line says of each phase
     sl = plan["status"]
-    mb, ma, mo = STATUS_BUILT.search(sl), STATUS_ALSO_BUILT.search(sl), [r.search(sl) for r in STATUS_OTHER]
-    if not (mb and ma and all(mo)):
+    mb, ma, mo = STATUS_BUILT.search(sl), STATUS_ALSO_BUILT.search(sl), STATUS_OTHER.search(sl)
+    mp = STATUS_PUBLISHED.search(sl)
+    if not (mb and ma and mo and mp):
         raise records.RecordError("PLAN.md: its Status line no longer has the four sentences on the phases")
     if STATUS_ADRS not in sl:
         raise records.RecordError(f"PLAN.md: its Status line no longer says {STATUS_ADRS!r}")
@@ -341,8 +349,9 @@ def build():
                    tuple(a["status"] for a in adrs.values()), ("Accepted",) * ADRS)
     if ADR16_NOT_BLOCKED not in records.read(adrs[16]["file"]):
         raise records.RecordError(f"{adrs[16]['file']}: no longer says {ADR16_NOT_BLOCKED!r}")
-    if ADR16_LEFT not in records.read(adrs[16]["file"]).split("\n"):
-        raise records.RecordError(f"{adrs[16]['file']}: Still left no longer has the line {ADR16_LEFT!r}")
+    for sentence in (ADR16_RELEASED, ADR16_FIRST_RUN):
+        if sentence not in records.read(adrs[16]["file"]):
+            raise records.RecordError(f"{adrs[16]['file']}: no longer says {sentence!r}")
     if DIAGRAMS_README_RELEASE not in records.read("diagrams/README.md"):
         raise records.RecordError(f"diagrams/README.md: no longer says {DIAGRAMS_README_RELEASE!r}")
     for rel, jobs in WORKFLOW_JOBS:
@@ -353,11 +362,14 @@ def build():
         records.expect(f"{rel}: its jobs", tuple(re.findall(r"^  ([\w-]+):\s*$", m.group(1), re.M)), jobs)
     said_built = set(range(int(mb.group(1)), int(mb.group(2)) + 1)) | {int(mb.group(3))}
     said_untried = {int(ma.group(1))}
-    said_other = {int(m.group(1)) for m in mo}
+    said_other = {int(mo.group(1))}
+    said_published = {int(mp.group(1))}
+    records.expect("PLAN.md, Status: the phases it says have published", tuple(sorted(said_published)),
+                   tuple(sorted(PUBLISHED_PILL)))
     all_ticked = {p["n"] for p in phases if all(t for t, _ in p["boxes"])}
     not_ticked = {p["n"] for p in phases} - all_ticked
-    unmentioned = {p["n"] for p in phases} - said_built - said_untried - said_other
-    agree = said_built == all_ticked and (said_untried | said_other) == not_ticked and not unmentioned
+    unmentioned = {p["n"] for p in phases} - said_built - said_untried - said_other - said_published
+    agree = (said_built | said_published) == all_ticked and (said_untried | said_other) == not_ticked and not unmentioned
 
     # README
     readme = records.read("README.md")
@@ -427,8 +439,8 @@ def build():
                "table whole is on H1), Architecture, Project layout, Phases 1 to 12, Testing, Not in the first "
                "version, Open questions); README.md (the Status line's first sentence; Add an API key, “Only "
                "Mammouth and Ollama …”); docs/adr/0001 to 0016 (each file's Status line); docs/adr/0015 (First diagrams, the "
-               "row count); docs/adr/0016 (Workflows; Rulesets, row 03; Still left); diagrams/README.md (What is left "
-               "out, “No release has been cut yet.”); the tree (the folders "
+               "row count); docs/adr/0016 (Workflows; Rulesets, row 03; Still left; Consequences); diagrams/README.md (the note "
+               "“Released 2026.12.17”); the tree (the folders "
                "Project layout names, `policies/agents/*.rego`, `backend/tests/test_analysis.py`, "
                "`test_policy.py`, `test_diagrams.py`, `diagrams/ace/src/d_*.py`, the jobs of `.github/workflows/checks.yml` "
                "and `diagrams.yml`); diagrams/findings-2026.12.17.md "
@@ -445,6 +457,7 @@ def build():
         (f"Phase {phase_list(said_untried)}", "built", ""),
         ("on lichess.org", "untested", ""),
         *[(f"Phase {n}", (UNTICKED_PILL[n], "amber", "4 3"), "") for n in sorted(said_other)],
+        *[(f"Phase {n}", (PUBLISHED_PILL[n], "green", None), "") for n in sorted(said_published)],
         ("Boxes", (f"{ticked} of {boxes} ticked", "teal", None), ""),
         ("Automated tests", "tested", "a fake model"),
         ("Mammouth, Ollama", "tried", ""),
@@ -459,8 +472,9 @@ def build():
     y += 26
     y += c.para(X0, y, WW, "“" + records.plain(README_STATUS) + "”   …   “" + README_REAL + "”", 15) + 14
     verdict = ("[[teal|They agree.]]" if agree else "[[red|They disagree.]]")
-    own = (f"**The diagram's own comparison.** The Status line calls phases {phase_list(said_built)} built; the "
-           f"phases whose boxes are all ticked are {phase_list(all_ticked)}. It sets phases "
+    own = (f"**The diagram's own comparison.** The Status line calls phases {phase_list(said_built)} built, and says "
+           f"phase {phase_list(said_published)} “has published the repository, its checks and the first release of "
+           f"the diagrams”, without the word built; the phases whose boxes are all ticked are {phase_list(all_ticked)}. It sets phases "
            f"{phase_list(said_untried | said_other)} apart; the phases with an unticked box are "
            f"{phase_list(not_ticked)}. {verdict}")
     if unmentioned:
@@ -477,7 +491,7 @@ def build():
     # ---- band 1: the timeline
     y = band(c, X0, y, "The twelve phases, in the plan's order (PLAN.md, Phases)")
     y += c.para(X0, y, WW, f"“{PHASES_INTRO}” Each card: the phase's number and title; **Built** where the Status "
-                "line says so; the count of its boxes; an unticked box, as written; its “Done when”, whole. The "
+                "line says so, and its own word where it uses another; the count of its boxes; an unticked box, as written; its “Done when”, whole. The "
                 "arrows are the plan's numbering and nothing more: the plan states no other dependency between "
                 "phases.", 14.5, "muted") + 18
     n = len(phases)
@@ -491,6 +505,8 @@ def build():
             pills.append("built")
         if p["n"] in UNTICKED_PILL:
             pills.append((UNTICKED_PILL[p["n"]], "amber", "4 3"))
+        if p["n"] in PUBLISHED_PILL:
+            pills.append((PUBLISHED_PILL[p["n"]], "green", None))
         body = [f"**{nt} of {len(p['boxes'])}** boxes ticked"]
         for t, line in p["boxes"]:
             if not t:
@@ -574,11 +590,12 @@ def build():
            + (" (the diagram's own count)." if len(drawn) == len(listed_ids) else
               f" [[amber|(the diagram's own count; without one: {', '.join(i for i in listed_ids if i not in have)})]]."))
     y += c.para(X0, y, WW, p11, 14.5, "muted") + 10
-    p12 = ("**Phase 12's unticked box** is the first release. ADR 16, Still left: “"
-           + ADR16_LEFT[2:] + f"” `diagrams/README.md`, What is left out: “{DIAGRAMS_README_RELEASE}” Its ticked "
-           "boxes on GitHub (“" + records.plain(by_n[12]["boxes"][3][1]) + "”; “"
-           + records.plain(by_n[12]["boxes"][4][1]) + "”) are the plan's statement: the diagram reads the files in "
-           "the tree, and no setting or run on GitHub.")
+    p12 = ("**Phase 12's last box** is the first release, now ticked. ADR 16, Still left: “"
+           + records.plain(ADR16_RELEASED) + "” `diagrams/README.md`: “" + DIAGRAMS_README_RELEASE.replace("*", "")
+           + "”. Its three boxes on GitHub (“" + records.plain(by_n[12]["boxes"][3][1]) + "”; “"
+           + records.plain(by_n[12]["boxes"][4][1]) + "”; “" + records.plain(by_n[12]["boxes"][5][1])
+           + "”) are the records' statements of what was done and run there: the diagram reads the files in the "
+           "tree, and no setting, run or release on GitHub.")
     y += c.para(X0, y, WW, p12, 14.5, "muted") + 44
 
     # ---- band 3: testing
@@ -601,8 +618,9 @@ def build():
         "On GitHub": ["**Checked when this is built:** `.github/workflows/checks.yml` has the jobs `backend` and "
                       "`frontend`, and `diagrams.yml` has `regenerate`, as ADR 16 names them (Workflows; Rulesets, "
                       "row 03). The diagram did not read what the jobs run.",
-                      "PLAN.md, phase 12, ticks “" + records.plain(by_n[12]["boxes"][4][1]) + "”. That is the "
-                      "plan's statement of a run; the diagram did not see one.",
+                      "**Tried**, as the records say: PLAN.md, phase 12, ticks “"
+                      + records.plain(by_n[12]["boxes"][4][1]) + f"”. ADR 16, Consequences: “{ADR16_FIRST_RUN}” "
+                      "The diagram did not see a run.",
                       f"ADR 16, Consequences, of a push that breaks a check: “{ADR16_NOT_BLOCKED}”"],
         "Keys": ["**Checked when this is built:** `test_key_never_leaks` exists in "
                  "`backend/tests/test_analysis.py`. The diagram did not read what it asserts."],
@@ -621,7 +639,7 @@ def build():
     }
     tspecs = []
     for (label, text), (_, pills, why) in zip(plan["tests"], TESTING):
-        acc = ("teal" if pills in (("tested",), ("built",)) else "amber" if label == "Live check" else "grey")
+        acc = ("teal" if pills in (("tested",), ("built", "tried")) else "amber" if label == "Live check" else "grey")
         tspecs.append((label, pills, [f"“{records.plain(text)}”", why] + notes[label], acc))
     TGAP = 26
     tcw = (WW - (len(tspecs) - 1) * TGAP) / len(tspecs)

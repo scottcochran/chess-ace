@@ -141,7 +141,11 @@ RULESETS = (("01-main-integrity.json", "active", True), ("02-main-custodian-revi
 RULESET_OTHER_FILES = ("README.md",)
 REQUIRED_CHECKS = ("backend", "frontend", "regenerate")     # ruleset 03's contexts; the jobs of the two workflows
 CODEOWNERS = (("*", "@scottcochran"),)                      # its lines that are not comments, split on spaces
-PHASE12 = (5, 1)                                            # PLAN.md, phase 12: ticked and unticked boxes
+PHASE12 = (6, 0)                                            # PLAN.md, phase 12: ticked and unticked boxes
+ADR16_RELEASED = ("The first release, `diagrams-v0.1.0`, was cut on 2026-12-17, and the "
+                  "[Pages site](https://scottcochran.github.io/chess-ace/) serves it.")
+ADR16_FIRST_RUN = "On the first run all 801 tests passed with none skipped."
+DIAGRAMS_README_RELEASE = "**Released 2026.12.17:** `diagrams-v0.1.0`, at commit `2661a12`, release run 50200178781"
 README_GITHUB = ("GitHub runs the same checks on every push to `main` and every pull request "
                  "([ADR 16](docs/adr/0016-public-repository-and-ci.md)).")
 ADR8_HEAD = ["Component", "Licence", "How it is used"]
@@ -578,7 +582,8 @@ def build():
         (f"{len(BACKEND_TESTS)} backend test files, with a fake model (PLAN.md, Testing)", "tested", ""),
         ("Mammouth and Ollama only (README.md, Add an API key)", "tried", ""),
         ("The workflows and rulesets, as files (PLAN.md, phase 12)", "built", ""),
-        ("The first release and the Pages site (ADR 16, Still left)", "planned", ""),
+        ("The checks on main and the first release (PLAN.md, phase 12; diagrams/README.md)", "tried", ""),
+        ("Links to sources at a pinned commit (ADR 16, Still left)", "planned", ""),
     ])
     y += c.para(X0, y, WW,
                 "**Accepted means decided.** What is built is as README.md's status line says: \"phases 1 to 8 and "
@@ -1058,22 +1063,31 @@ def build():
                 "Every section of the record, read from the file, with its three tables whole. **The last column of "
                 "the Rulesets and Workflows tables is the diagram's own**: what the files in `.github` say, read when "
                 "this is built. The diagram reads no setting, no ruleset in force and no run on GitHub, so nothing "
-                "here says that a setting is as the record states it or that a check ran.", 14.5, "muted") + 18
+                "here says that a setting is as the record states it; what is said of a run or a release is the "
+                "records' statement (PLAN.md, phase 12; ADR 16; diagrams/README.md), not something the diagram saw.",
+                14.5, "muted") + 18
     hr16, _, _ = row_cards(c, X0, y, WW, G, [
         ("Context (ADR 16)", ctx16, "grey", {"bullets": False}),
         ("Decision (ADR 16)", [other16[""][0],
                                "PLAN.md, Requirements, row 15: \"A public repository with settings like TOPAK's, and "
                                "CI/CD including the diagram checks\", ADR 16, phase 12.",
-                               f"PLAN.md, phase 12: {PHASE12[0]} boxes ticked, {PHASE12[1]} not. Ticked: "
-                               + "; ".join(f"\"{t}\"" for k, t in boxes12 if k) + "."], "pink", {}),
-        ("Still left (ADR 16, Decision)", [x[2:] for x in other16["Still left"]] + [
-            "PLAN.md, phase 12, not ticked: \"" + next(t for k, t in boxes12 if not k) + "\".",
-            "diagrams/README.md, What is left out: \"No release has been cut yet.\""], "violet",
+                               f"PLAN.md, phase 12: all {PHASE12[0]} boxes ticked. H2 draws each."], "pink", {}),
+        ("Still left (ADR 16, Decision)", [other16["Still left"][0][2:]], "violet",
          {"status": "planned", "dash": "6 4"}),
+        ("The first release (ADR 16, Still left, after the list)", [
+            other16["Still left"][1],
+            "PLAN.md, phase 12, ticked: \"" + boxes12[5][1] + "\"; and \"" + boxes12[4][1] + "\".",
+            "diagrams/README.md: \"" + DIAGRAMS_README_RELEASE.replace("*", "") + "\".",
+            f"ADR 16, Consequences: \"{ADR16_FIRST_RUN}\"",
+            "These are the records' statements of runs on GitHub. The diagram did not see them."], "green",
+         {"status": "tried"}),
     ])
+    records.expect("ADR 16, Still left: its bullet and its sentence",
+                   (other16["Still left"][0][:2], other16["Still left"][1]), ("- ", records.plain(ADR16_RELEASED)))
+    quote(F16, ADR16_FIRST_RUN)
     quote("PLAN.md", "| 15 | A public repository with settings like TOPAK's, and CI/CD including the diagram checks | "
           "[ADR 16](docs/adr/0016-public-repository-and-ci.md) | 12 |")
-    quote("diagrams/README.md", "No release has been cut yet.")
+    quote("diagrams/README.md", DIAGRAMS_README_RELEASE)
     y += hr16 + 30
 
     top = y

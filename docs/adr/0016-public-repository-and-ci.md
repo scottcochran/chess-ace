@@ -62,14 +62,15 @@ The admin bypass on 01 and 02 lets the custodian go on merging on their own comp
 ### Still left
 
 - Links from a diagram to its sources at a pinned commit. Every link still stays inside the family.
-- The first release, and with it the Pages site.
+
+The first release, `diagrams-v0.1.0`, was cut on 2026-12-17, and the [Pages site](https://scottcochran.github.io/chess-ace/) serves it.
 
 ## Consequences
 
 - The history is public, with the author's name and email address on each commit.
 - A push that breaks a test, the build or a diagram shows a red mark on GitHub. Nothing blocks it while ruleset 03 is disabled.
 - The `backend` job runs the diagram test too, so a stale diagram fails two jobs.
-- CI's Stockfish is older than the one installed here by Homebrew. A test that depends on the engine's exact output could pass here and fail there.
+- CI's Stockfish is older than the one installed here by Homebrew. A test that depends on the engine's exact output could pass here and fail there. On the first run all 801 tests passed with none skipped.
 - `diagrams.yml` fetches `check-links.py` from the `riemann-diagrams` repository at a pinned commit, checked by SHA-256. If that repository goes away, the step fails.
 - The pinned versions of the actions, uv and OPA need moving by hand.
 - Anyone can read, fork and open pull requests. Issues are off, so a report comes as a pull request or a private vulnerability report.

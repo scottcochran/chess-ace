@@ -38,9 +38,9 @@ PLAN_BACKEND = ("api", "graph", "agents", "facts", "providers", "policy", "games
 PLAN_POLICIES = ("lib", "agents", "cases", "config", "tests")
 PLAN_FRONTEND = ("board", "ace-panels", "app")
 PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 "
-               "has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository "
-               "and its checks; the first release of the diagrams is left. All sixteen ADRs are accepted. See "
-               "the [README](README.md) to run the app.")
+               "has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository, "
+               "its checks and the first release of the diagrams. All sixteen ADRs are accepted. See the "
+               "[README](README.md) to run the app.")
 PLAN_SKETCH = (
     "React page (board, move list, 9 panels and 3 optional ones, chat, files, settings)",
     "   | REST + server-sent events, 127.0.0.1 only",
