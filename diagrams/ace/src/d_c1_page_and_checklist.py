@@ -1,4 +1,4 @@
-"""C1 — The page: panels, layout and the required checklist (ADR 11 and ADR 12, both in full).
+"""C1 — The page: panels, layout and the required checklist (ADR 11, ADR 12 and ADR 18, all three in full).
 
 Reads at build time, strictly:
 - docs/adr/0011 and 0012: every section, paragraph, bullet and table, drawn from the file's own words. SHAPE_11 and
@@ -9,21 +9,33 @@ Reads at build time, strictly:
 - frontend/src (TypeScript and CSS, by regex; nothing is run): the keys kept in localStorage, the names
   `checklist.ts` exports and its nine questions, the panel groups of `facts.ts`, the fields of the saved layout and
   checklist, the labels of the page's buttons, and the colours of facts and AI text.
-Each is compared with a module-level literal, and the questions and colours with ADR 12's and ADR 11's tables."""
+Each is compared with a module-level literal, and the questions and colours with ADR 12's and ADR 11's tables.
+- docs/adr/0018 (the backend's log in the browser's console): every section, bullet, table and fenced block
+  (SHAPE_18, A18_BLOCKS); PLAN.md, phase 14 and requirement 17; README.md, Read the log. As a check on it, by exact
+  line: backend/ace/logs.py, api/app.py, api/logged.py and __main__.py, and frontend/src/app/backendLog.ts, App.tsx
+  and SettingsDialog.tsx (LOG_CODE, METHOD_FOR, LINE_FIELDS, LOG_TESTS_PY, LOG_TESTS_TS)."""
+import json
 import re
 
 import records
 from lib import Canvas, STATUS, text_width
 
 ID, SLUG = "C1", "page-and-checklist"
-RECORDS = ("ADR-11", "ADR-12")     # drawn in full here: every section, table and bullet
+RECORDS = ("ADR-11", "ADR-12", "ADR-18")     # drawn in full here: every section, table and bullet
 
 W = 3000
 S = 14
 
 ADR11 = "docs/adr/0011-page-layout-and-colours.md"
 ADR12 = "docs/adr/0012-required-checklist.md"
+ADR18 = "docs/adr/0018-log-in-the-browser-console.md"
 TUTOR = "docs/Lichess ACE Tutor.md"
+LOGS_PY = "backend/ace/logs.py"
+APP_PY = "backend/ace/api/app.py"
+LOGGED_PY = "backend/ace/api/logged.py"
+MAIN_PY = "backend/ace/__main__.py"
+BACKENDLOG_TS = "frontend/src/app/backendLog.ts"
+SETTINGS_TSX = "frontend/src/app/SettingsDialog.tsx"
 APP = "frontend/src/app/App.tsx"
 PANELS_TSX = "frontend/src/ace-panels/AcePanels.tsx"
 CHECKLIST_TS = "frontend/src/ace-panels/checklist.ts"
@@ -53,7 +65,96 @@ SHAPE_12 = (
     ("Consequences", 0, 7, ()),
     ("Alternatives", 0, 5, ()),
 )
-STATUSES = {11: "Accepted", 12: "Accepted"}
+SHAPE_18 = (
+    ("Context", 3, 0, ()),
+    ("Decision", 1, 0, ()),
+    ("The stream", 0, 9, ()),
+    ("The page", 0, 5, (4,)),
+    ("Keys and callers", 2, 2, ()),
+    ("The stream's own request", 1, 0, ()),
+    ("What changes in ADR 17", 1, 0, ()),
+    ("Consequences", 0, 6, ()),
+    ("Alternatives", 0, 6, ()),
+)
+# ADR 18's fenced blocks: (section, language, lines)
+A18_BLOCKS = (
+    ("The stream", "json", ('{"id": 41, "time": "21:35:10", "level": "INFO", "request": "72311c", "logger": '
+                            '"ace.policy.guard", "message": "policy material/pre: allow (0.4 ms)"}',)),
+    ("The page", "text", ("ace 21:35:10 INFO    72311c ace.policy.guard: policy material/pre: allow (0.4 ms)",)),
+)
+A18_SETTING = "Show the backend's log in the browser console"      # ADR 18, The page; README.md; SettingsDialog.tsx
+A18_METHODS_HEAD = ["Level", "Console method"]
+# PLAN.md, phase 14: (ticked, how the item starts); and its row of the Requirements table
+PHASE_14 = ((True, "The log as a stream at `/api/v1/logs`"), (True, "A reader that falls behind loses lines"),
+            (True, "A setting, off by default"), (True, "Readers let go when the backend stops"),
+            (True, "Tests that the stream never carries a key"),
+            (True, "Try it in a real browser: Chrome printed the start-up lines and each new request"))
+PLAN_REQ17 = ["17", "The backend's log shown in the browser's developer console", "ADR 18", "14"]
+README_LOG = ("To read the same lines in the browser, turn on **Show the backend's log in the browser console** under "
+              "**Settings** and open the developer console")
+# the fields of one line: the keys of ADR 18's JSON, of the line `Stream.emit` builds in logs.py, and of `LogLine`
+# in backendLog.ts, which also has `earlier`
+LINE_FIELDS = ("id", "time", "level", "request", "logger", "message")
+# `methodFor` in backendLog.ts, whole; and what it maps (None: every other level)
+METHOD_FOR_SRC = ("export function methodFor(level: string): Method {\n"
+                  '  if (level === "ERROR" || level === "CRITICAL") return "error";\n'
+                  '  if (level === "WARNING") return "warn";\n'
+                  '  if (level === "INFO") return "info";\n'
+                  '  return "debug";\n}')
+METHOD_FOR = (("ERROR", "error"), ("CRITICAL", "error"), ("WARNING", "warn"), ("INFO", "info"), (None, "debug"))
+# lines the diagram's sentences about the code rest on: each must be in its file exactly once, or as often as given
+LOG_CODE = (
+    (LOGS_PY, "KEPT_LINES = 200"), (LOGS_PY, "READER_LINES = 1000"), (LOGS_PY, "MAX_READERS = 4"),
+    (LOGS_PY, "HEARTBEAT_SECONDS = 15"),
+    (LOGS_PY, "class Stream(logging.Handler):"),
+    (LOGS_PY, "        self._kept: deque[dict[str, Any]] = deque(maxlen=KEPT_LINES)"),
+    (LOGS_PY, "        root.addHandler(_stream)"),
+    (LOGS_PY, "        if len(self._lines) >= READER_LINES:"),
+    (LOGS_PY, "            if self.ended or len(self._readers) >= MAX_READERS:"),
+    (LOGS_PY, '            return reader, [line for line in self._kept if line["id"] > after]'),
+    (LOGS_PY, '    data = json.dumps({**line, "earlier": True} if earlier else line, ensure_ascii=False)'),
+    (LOGS_PY, '                yield f"event: dropped\\ndata: {dropped}\\n\\n"'),
+    (LOGS_PY, '                yield ": still here\\n\\n"'),
+    (LOGS_PY, "    source: Stream, after: int = 0, heartbeat: float = HEARTBEAT_SECONDS"),
+    (APP_PY, 'router = APIRouter(prefix="/api/v1")'),
+    (APP_PY, '@router.get("/logs")'),
+    (APP_PY, "async def log_stream(last_event_id: str | None = Header(default=None)) -> StreamingResponse:"),
+    (APP_PY, '            "Too many pages are reading the log. Close one and try again.", 429'),
+    (APP_PY, '        log.warning("A log reader was refused: %d are already reading", logs.MAX_READERS)'),
+    (APP_PY, '    log.debug("A log reader joined: %d reading", logs.stream().readers)'),
+    (APP_PY, '            log.debug("A log reader left: %d reading", logs.stream().readers)'),
+    # twice: the analysis stream and the log stream ("the mechanism the analysis stream already uses", ADR 18)
+    (APP_PY, '        stream(), media_type="text/event-stream", headers={"Cache-Control": "no-store"}', 2),
+    (LOGGED_PY, 'LOG_STREAM = "/api/v1/logs"'),
+    (LOGGED_PY, "        level = logging.INFO if path.startswith(API) and path != LOG_STREAM else logging.DEBUG"),
+    (MAIN_PY, "class Server(uvicorn.Server):"),
+    (MAIN_PY, "        logs.stream().end()"),
+    (MAIN_PY, "        timeout_graceful_shutdown=2,"),
+    (BACKENDLOG_TS, 'export const LOG_ADDRESS = "/api/v1/logs";'),
+    (BACKENDLOG_TS, "  return `ace ${line.time} ${line.level.padEnd(7)} ${line.request} ${line.logger}: ${line.message}`;"),
+    (BACKENDLOG_TS, '        ? "ace: reading the backend\'s log again."'),
+    (BACKENDLOG_TS, '        : "ace: showing the backend\'s log. Turn it off under Settings.",'),
+    (BACKENDLOG_TS, '    if (!broken) out.warn("ace: the backend\'s log can\'t be read. Trying again.");'),
+    (BACKENDLOG_TS, "    out.warn(`ace: ${event.data} log lines were left out, because they came too fast to read.`);"),
+    (BACKENDLOG_TS, "    out[methodFor(line.level)](textOf(line));"),
+    (APP, 'const LOG_KEY = "ace.log";'),
+    (APP, '  const [showLog, setShowLog] = useRemembered(LOG_KEY, (saved) => saved === "true");'),
+    (APP, "    if (!showLog) return;"),
+    (APP, "    return follow(() => new EventSource(LOG_ADDRESS), console);"),
+    (SETTINGS_TSX, "          Show the backend&apos;s log in the browser console"),
+)
+# the tests of the stream (backend/tests/test_logs.py, those named for the stream or its readers) and of the page's
+# part (frontend/src/app/backendLog.test.ts, all of its tests)
+LOG_TESTS_PY = ("test_stream_sends_kept_lines_first_then_new_ones",
+                "test_stream_keeps_only_the_latest_lines_and_resumes_after_an_id",
+                "test_a_slow_reader_loses_the_oldest_lines_and_is_told_how_many",
+                "test_a_quiet_stream_shows_it_is_still_there", "test_a_fifth_reader_is_refused",
+                "test_the_stream_never_carries_a_key", "test_ending_the_stream_lets_every_reader_go")
+LOG_TESTS_TS = ("writes a line as the terminal shows it, after the word ace",
+                "prints each line by its level and stops when asked",
+                "says once that the log can't be read, and when it can again",
+                "says how many lines were left out")
+STATUSES = {11: "Accepted", 12: "Accepted", 18: "Accepted"}
 # The diagram's own titles for the nine bullets of ADR 11, "Panels that resize and hide", in the file's order
 PANEL_TITLES = ("Width", "Height", "Keys and reset", "Hide", "Maximize", "A category with nothing on show",
                 "Show again", "Narrow screens", "Remembered")
@@ -76,6 +177,7 @@ STORAGE_CALLS = ((APP, "getItem", "key"), (APP, "setItem", "key"))
 # the keys, sorted, with the constant that names each and the function that reads it back
 STORAGE_KEYS = (("ace.checklist", "CHECKLIST_KEY", "readChecklist"),
                 ("ace.layout", "LAYOUT_KEY", "readLayout"),
+                ("ace.log", "LOG_KEY", None),             # read back in place: `(saved) => saved === "true"`
                 ("ace.tablebase", "TABLEBASE_KEY", "readLookups"))
 CHECKLIST_EXPORTS = (("interface", "Checklist"), ("interface", "Progress"), ("const", "ENTRIES"), ("const", "OFF"),
                      ("const", "NOT_STARTED"), ("const", "QUESTIONS"), ("const", "inUse"), ("const", "requiredFor"),
@@ -123,9 +225,15 @@ def sections(rel):
             out.append((ln.lstrip("# "), []))
         elif ln.startswith("- "):
             out[-1][1].append(("li", records.plain(ln[2:])))
-        elif ln.startswith("|"):
+        elif ln.lstrip().startswith("```"):
+            body, i = [], i + 1
+            while not lines[i].lstrip().startswith("```"):
+                body.append(lines[i].strip())
+                i += 1
+            out[-1][1].append(("code", ln.strip()[3:], tuple(body)))
+        elif ln.lstrip().startswith("|"):
             rows = []
-            while i < len(lines) and lines[i].startswith("|"):
+            while i < len(lines) and lines[i].lstrip().startswith("|"):
                 rows.append([records.plain(x.strip()) for x in lines[i].strip().strip("|").split("|")])
                 i += 1
             if len(rows) < 3 or not set("".join(rows[1])) <= set("-: "):
@@ -161,6 +269,9 @@ class Record:
     def table(self, heading, n=0):
         t = [b for b in self.by[heading] if b[0] == "table"][n]
         return t[1], t[2]
+
+    def blocks(self):
+        return tuple((h, b[1], b[2]) for h, bl in self.secs for b in bl if b[0] == "code")
 
 
 def phase(n, title):
@@ -316,6 +427,78 @@ def read_code():
               for t in ("fact", "ai") for i, th in enumerate(("light", "dark")) for bg in ("card", "page")}
     records.expect("the contrast ratios computed from styles.css", ratios, CONTRASTS)
     return questions
+
+
+def read_log(a18):
+    """ADR 18 against the code: every line of LOG_CODE, `methodFor`, the fields of a line, the tests' names."""
+    records.expect(f"{ADR18}: its fenced blocks", a18.blocks(), A18_BLOCKS)
+    src = {}
+    for rel, line, *times in LOG_CODE:
+        src.setdefault(rel, records.read(rel))
+        n = len(re.findall(r"^" + re.escape(line) + r"$", src[rel], re.M))
+        if n != (times[0] if times else 1):
+            raise records.RecordError(f"{rel}: the line {line!r} is there {n} times, which the diagram does not expect")
+    ts = src[BACKENDLOG_TS]
+    if METHOD_FOR_SRC not in ts:
+        raise records.RecordError(f"{BACKENDLOG_TS}: `methodFor` is no longer as the diagram holds it")
+    found = []
+    for ln in METHOD_FOR_SRC.split("\n")[1:-1]:
+        method = re.search(r'return "(\w+)";', ln).group(1)
+        found += [(lv, method) for lv in re.findall(r'level === "(\w+)"', ln)] or [(None, method)]
+    records.expect(f"{BACKENDLOG_TS}: what `methodFor` maps", tuple(found), METHOD_FOR)
+    by_level = dict(found)
+    mhead, mrows = a18.table("The page")
+    records.expect("ADR 18, The page: the table's columns", mhead, A18_METHODS_HEAD)
+    own = []
+    for level_cell, method_cell in mrows:
+        levels = re.findall(r"`(\w+)`", level_cell)
+        methods = {by_level.get(lv, by_level[None]) for lv in levels}
+        if not levels or methods != {method_cell.strip("`").removeprefix("console.")}:
+            raise records.RecordError(f"ADR 18, The page: the row {level_cell!r} does not match `methodFor`")
+        own.append(" and ".join(f"`{lv}`" for lv in levels) + " → `" + methods.pop() + "`"
+                   + ("" if all(lv in by_level for lv in levels) else ", by its last line: every other level"))
+    named = {lv for cell, _ in mrows for lv in re.findall(r"`(\w+)`", cell)}
+    extra = tuple(lv for lv, _ in found if lv and lv not in named)
+    records.expect("levels `methodFor` names that ADR 18's table does not", extra, ("CRITICAL",))
+
+    sample = json.loads(A18_BLOCKS[0][2][0])
+    records.expect("ADR 18's JSON line: its keys", tuple(sample), LINE_FIELDS)
+    emit = re.search(r"                line = \{\n(.*?)\n                \}", src[LOGS_PY], re.S)
+    if not emit:
+        raise records.RecordError(f"{LOGS_PY}: no `line = {{...}}` in Stream.emit")
+    records.expect(f"{LOGS_PY}: the keys of a line", tuple(re.findall(r'^ +"(\w+)": ', emit.group(1), re.M)),
+                   LINE_FIELDS)
+    records.expect(f"{BACKENDLOG_TS}: LogLine", interface(ts, BACKENDLOG_TS, "LogLine"), LINE_FIELDS + ("earlier",))
+    text = A18_BLOCKS[1][2][0]
+    want = (f"ace {sample['time']} {sample['level'].ljust(7)} {sample['request']} {sample['logger']}: "
+            f"{sample['message']}")
+    records.expect("ADR 18's text line against its JSON line, joined as `textOf` joins them", text, want)
+    if text.removeprefix("ace ") not in records.read("docs/adr/0017-console-logging.md"):
+        raise records.RecordError("ADR 17 no longer shows the line ADR 18 shows after the word ace")
+    if "`CRITICAL` is not used" not in records.read("docs/adr/0017-console-logging.md"):
+        raise records.RecordError("ADR 17 no longer says '`CRITICAL` is not used'")
+    if f"**{A18_SETTING}**" not in records.read(ADR18):
+        raise records.RecordError(f"{ADR18}: no setting named {A18_SETTING!r}")
+    if " ".join(README_LOG.split()) not in " ".join(records.read("README.md").split()):
+        raise records.RecordError(f"README.md: no longer says {README_LOG!r}")
+    # the page prints only through `follow`: no other use of the console under frontend/src
+    for p in sorted((records.ROOT / "frontend/src").rglob("*.ts*")):
+        if p.name.endswith((".test.ts", ".test.tsx")):
+            continue
+        rel = p.relative_to(records.ROOT).as_posix()
+        uses = len(re.findall(r"\bconsole(?:\.\w|\)|\[)", p.read_text(encoding="utf-8")))
+        if uses != (1 if rel == APP else 0):
+            raise records.RecordError(f"{rel}: it uses the console {uses} times, which this diagram does not expect")
+    tests = records.read("backend/tests/test_logs.py")
+    records.expect("backend/tests/test_logs.py: its tests of the stream",
+                   tuple(t for t in re.findall(r"^def (test_\w+)\(", tests, re.M)
+                         if re.search(r"stream|reader", t)), LOG_TESTS_PY)
+    records.expect("frontend/src/app/backendLog.test.ts: its tests",
+                   tuple(re.findall(r'^it\("([^"]+)"', records.read("frontend/src/app/backendLog.test.ts"), re.M)),
+                   LOG_TESTS_TS)
+    head, reqs = records.md_table("PLAN.md", "## Requirements")
+    records.expect("PLAN.md, Requirements: row 17", [records.plain(x) for x in reqs[16]], PLAN_REQ17)
+    return own
 
 
 # ---------------------------------------------------------------------------------------------- layout helpers
@@ -539,7 +722,8 @@ def wireframe(c, X0, y, WW, a11, a12, questions):
          "accent": "red"},
         [NUM[7], "**Settings**",
          "Another provider is chosen under **Settings** (README.md, Add an API key). **No record says where "
-         "the button is**: it is drawn where `App.tsx` puts it, as is the move list. The diagram's own reading."],
+         "the button is**: it is drawn where `App.tsx` puts it, as is the move list. The diagram's own reading. "
+         f"Under it is the setting **{A18_SETTING}**, off by default (ADR 18, The page)."],
         [NUM[8], "**Analyze every position**",
          "Does nothing with every category hidden (ADR 11, Consequences). Waits until every required entry is done "
          "(ADR 12, What waits for it). Off whenever the page is opened (README.md, Add an API key)."],
@@ -672,7 +856,11 @@ def build():
     adrs = {a["n"]: a for a in records.adrs()}
     for n, st in STATUSES.items():
         records.expect(f"{adrs[n]['file']}: its status", adrs[n]["status"], st)
-    a11, a12 = Record(ADR11, SHAPE_11), Record(ADR12, SHAPE_12)
+    a11, a12, a18 = Record(ADR11, SHAPE_11), Record(ADR12, SHAPE_12), Record(ADR18, SHAPE_18)
+    p14, done14 = phase(14, "The log in the browser's console")
+    records.expect("PLAN.md, phase 14",
+                   tuple((t, next((s for _, s in PHASE_14 if x.startswith(s)), x)) for t, x in p14), PHASE_14)
+    methods_own = read_log(a18)
     p7, done7 = phase(7, "Board marks and page layout")
     p8, done8 = phase(8, "Required checklist")
     records.expect("PLAN.md, phase 7", tuple((t, next((s for _, s in PHASE_7 if x.startswith(s)), x)) for t, x in p7),
@@ -716,13 +904,19 @@ def build():
                "coloured by its source, and what the browser remembers (ADR 11); and how the required checklist "
                "covers a card until **Done** and holds the board until every required entry is done (ADR 12). Both "
                "records are drawn in full, in their own words. **The checklist is off until the player turns it on, "
-               "and a covered card is the player's own study aid: the app doesn't judge the answer.**",
-               W, "docs/adr/0011-page-layout-and-colours.md and docs/adr/0012-required-checklist.md (every section, "
+               "and a covered card is the player's own study aid: the app doesn't judge the answer.** A setting, off "
+               "by default, prints the backend's log in the browser's developer console (ADR 18, drawn in full after "
+               "ADR 12).",
+               W, "docs/adr/0011-page-layout-and-colours.md, docs/adr/0012-required-checklist.md and "
+               "docs/adr/0018-log-in-the-browser-console.md (every section, "
                "bullet and table); ADR 14, Decision and Endgame (the Reference category; the remembered answer); "
-               "PLAN.md, phases 7 and 8; README.md, Add an API key and Use the board and panels; "
+               "PLAN.md, phases 7, 8 and 14 and requirement 17; README.md, Add an API key, Use the board and panels and "
+               "Read the log; "
                "docs/Lichess ACE Tutor.md, Checklist Settings; read as a check: frontend/src/app/App.tsx and "
                "styles.css, frontend/src/ace-panels/checklist.ts, facts.ts, layout.ts, panels.css, AcePanels.tsx, "
-               "ChecklistMenu.tsx and PanelsMenu.tsx")
+               "ChecklistMenu.tsx and PanelsMenu.tsx; for ADR 18, backend/ace/logs.py, api/app.py, api/logged.py and "
+               "__main__.py, frontend/src/app/backendLog.ts and SettingsDialog.tsx, and the names of the tests in "
+               "backend/tests/test_logs.py and backendLog.test.ts")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
@@ -734,13 +928,21 @@ def build():
         ("PLAN.md, phase 7: the page layout", "built", f"{sum(t for t, _ in p7)} of {len(p7)} items ticked"),
         ("PLAN.md, phase 8: the required checklist", "built", f"{sum(t for t, _ in p8)} of {len(p8)} items ticked"),
         ("Reference category (ADR 14)", "optional", "off until chosen"),
+        ("ADR 18", adrs[18]["status"].lower(), adrs[18]["date"].replace("-", ".")),
+        ("PLAN.md, phase 14: the log as a stream, and the setting", "built",
+         f"{sum(t for t, _ in p14)} of {len(p14)} items ticked"),
+        ("The stream never carries a key (PLAN.md, phase 14; Testing, Logging)", "tested", ""),
+        ("In Chrome: the start-up lines and each new request (PLAN.md, phase 14)", "tried", ""),
     ])
     y += c.para(X0, y, WW,
                 "**Accepted means decided; built is what PLAN.md ticks.** Neither record needs a model: ADR 12 "
                 "\"all happens in the page\", with no new model requests, policies or backend changes. No record "
                 "says the page's layout or checklist were tested or tried, apart from PLAN.md's Testing line "
                 "\"Browser: panels, highlights, chat and the automatic toggle\"; the rules have test files beside "
-                "them (`layout.test.ts`, `checklist.test.ts`), which is the diagram's own reading of the folder.",
+                "them (`layout.test.ts`, `checklist.test.ts`), which is the diagram's own reading of the folder. "
+                "**The log in the browser's console (ADR 18) is built, tested and tried**: PLAN.md, phase 14, ticks "
+                f"its tests and \"{p14[-1][1]}\". That last box is the only run for real the records state, and the "
+                "diagram draws as tried only what it says. The diagram ran no browser and no backend.",
                 14.5, "muted") + 30
 
     # ---- picture 1
@@ -860,6 +1062,117 @@ def build():
         ("Alternatives: considered, not chosen", a12.li("Alternatives"), "grey", {"dash": "2 3"}),
     ]) + 50
 
+    # ================================================================================== ADR 18, section by section
+    y = band(c, X0, y, "ADR 18. Show the backend's log in the browser's developer console",
+             status=adrs[18]["status"].lower(), extra=adrs[18]["date"].replace("-", "."))
+    y += c.para(X0, y, WW,
+                "Every section of the record, in its own words, with its table and its two fenced lines. **The columns "
+                "and sentences marked as the code's are the diagram's own**: what `backend/ace/logs.py`, `api/app.py`, "
+                "`api/logged.py`, `__main__.py` and the page's `backendLog.ts`, `App.tsx` and `SettingsDialog.tsx` say, "
+                "each an exact line read when this is built. Nothing is run. ADR 17, which this record adds to, is "
+                "drawn whole on B4.", 14.5, "muted") + 18
+    y += row_cards(c, X0, y, WW, G, [
+        ("Context", a18.p("Context"), "grey", {}),
+        ("Decision", a18.p("Decision") + [
+            "PLAN.md, Requirements, row 17: \"" + PLAN_REQ17[1] + "\", ADR 18, phase 14."], "teal",
+         {"status": "built"}),
+        ("PLAN.md, phase 14: The log in the browser's console",
+         [("[[blue|ticked]] " if t else "[[red|open]] ") + x for t, x in p14] + [done14], "teal",
+         {"status": "tried"}),
+    ], widths=[(WW - 2 * G) * 0.36, (WW - 2 * G) * 0.26, (WW - 2 * G) * 0.38]) + 12
+    y += c.para(X0, y, WW,
+                "**Built**: the first four boxes. **Tested**: the fifth; the diagram finds "
+                f"{len(LOG_TESTS_PY)} tests of the stream by name in `backend/tests/test_logs.py`, among them "
+                f"`test_the_stream_never_carries_a_key`, and {len(LOG_TESTS_TS)} in `backendLog.test.ts`, and did not "
+                "read what they assert. **Tried**: the last box, a run in a real browser, for what it says: Chrome, "
+                "the start-up lines, each new request. No record says a reader was seen to reconnect, fall behind or "
+                "be refused in a real run, or names the backend's level on that run.", 14, "muted") + 30
+
+    def code_text(line):
+        return "`" + re.sub(r" {2,}", lambda m: "\u00a0" * len(m.group()), line) + "`"
+
+    sw_ = 1360
+    y = sub(c, X0, y, "Decision: The stream (ADR 18's nine points, whole; the right column is the diagram's own)", "teal")
+    st = a18.li("The stream")
+    st_code = [
+        "`api/app.py`: the router's prefix is `/api/v1` and the route is `@router.get(\"/logs\")`, sent as "
+        "`text/event-stream`. `LOG_STREAM` in `api/logged.py` and `LOG_ADDRESS` in `backendLog.ts` are both "
+        "`/api/v1/logs`.",
+        "`logs.py`: `Stream` is a `logging.Handler`, added to the root logger by `logs.stream()`. The diagram did "
+        "not check which levels reach it.",
+        "`logs.py`: a line has the keys " + ", ".join(f"`{k}`" for k in LINE_FIELDS) + ", the same as the record's "
+        "JSON and as `LogLine` in `backendLog.ts`, which also has `earlier`. Each event carries `id:` and `data:`.",
+        "`logs.py`: `KEPT_LINES = 200`, the length of the kept lines; a kept line is sent with `\"earlier\": true`.",
+        "`api/app.py`: `log_stream` reads the header `Last-Event-ID`; `logs.py` sends the kept lines whose `id` is "
+        "above it.",
+        "`logs.py`: `HEARTBEAT_SECONDS = 15`; the comment sent is `: still here`.",
+        "`logs.py`: `READER_LINES = 1000`; a full reader drops its oldest line and counts it, and the count is sent "
+        "as an event named `dropped`.",
+        "`logs.py`: `MAX_READERS = 4`. `api/app.py` answers 429, \"Too many pages are reading the log. Close one "
+        "and try again.\"",
+        "`__main__.py`: `Server.handle_exit` calls `logs.stream().end()` before uvicorn's own; "
+        "`timeout_graceful_shutdown=2`, \"in case a reader does not let go\" (its comment).",
+    ]
+    records.expect("ADR 18, The stream: one sentence on the code for each point", len(st), len(st_code))
+    st[2] += "\n" + code_text(A18_BLOCKS[0][2][0])
+    y += c.table(X0, y, [("ADR 18, The stream", sw_), ("The code, read at build time", WW - sw_)],
+                 [[a, b] for a, b in zip(st, st_code)], size=S, accent="teal", anchor="log-stream") + 34
+
+    y = sub(c, X0, y, "Decision: The page (ADR 18's five points and its table, whole; the right columns are the "
+            "diagram's own)", "brown")
+    pg = a18.li("The page")
+    pg_code = [
+        f"`SettingsDialog.tsx`: a checkbox labelled \"{A18_SETTING}\". `App.tsx` remembers it under `ace.log` and "
+        "reads anything but `\"true\"` as off; while it is off the effect returns before it opens an `EventSource`.",
+        "`backendLog.ts`: `methodFor`, compared with the record's table on the right.",
+        "`backendLog.ts`: `textOf` joins `ace`, the time, the level padded to 7, the request and the logger. The "
+        "record's line is its own JSON line joined that way, and is ADR 17's line after the word `ace` (both "
+        "compared at build time).",
+        "`backendLog.ts`: \"ace: the backend's log can't be read. Trying again.\", once until the stream opens "
+        "again; then \"ace: reading the backend's log again.\"",
+        "`App.tsx` passes the console to `follow`, and no other file under `frontend/src` uses it. "
+        "[[amber|The diagram's own observation]]: `follow` prints four lines of its own, each starting `ace:`: "
+        "the two above, \"ace: showing the backend's log. Turn it off under Settings.\" when the stream opens, and "
+        "how many lines were left out. All four are about the stream, none about what the player did.",
+    ]
+    records.expect("ADR 18, The page: one sentence on the code for each point", len(pg), len(pg_code))
+    pg[2] += "\n" + code_text(A18_BLOCKS[1][2][0])
+    pw_ = WW - 760 - 50
+    yl = y + c.table(X0, y, [("ADR 18, The page", pw_ * 0.5), ("The code, read at build time", pw_ * 0.5)],
+                     [{"cells": [a, b], "accent": "brown"} if i == 0 else [a, b]
+                      for i, (a, b) in enumerate(zip(pg, pg_code))], size=S, accent="brown", anchor="log-page")
+    mhead, mrows = a18.table("The page")
+    mx = X0 + pw_ + 50
+    yr = y + c.table(mx, y, [(mhead[0], 220, {"bold": True}), (mhead[1], 200), ("`methodFor` in `backendLog.ts`", 340)],
+                     [r + [o] for r, o in zip(mrows, methods_own)], size=S, accent="brown", anchor="log-methods") + 14
+    yr += c.para(mx, yr, 760,
+                 "The first two columns are ADR 18's table, whole. [[amber|The diagram's own observation]]: "
+                 "`methodFor` also sends `CRITICAL` to `console.error`, a level the table does not list; ADR 17 says "
+                 "\"`CRITICAL` is not used\".", 13.5, "muted")
+    y = max(yl, yr) + 34
+
+    kc = a18.p("Keys and callers")
+    y += row_cards(c, X0, y, WW, G, [
+        ("Decision: Keys and callers", [kc[0]] + a18.li("Keys and callers") + [
+            kc[1],
+            "The diagram's own reading: `test_the_stream_never_carries_a_key` is in `backend/tests/test_logs.py`. "
+            "It did not read what the test asserts, or the check on callers, which B1 draws from ADR 1. B5 draws "
+            "where a key goes and never goes."], "red", {"status": "tested"}),
+        ("Decision: The stream's own request", a18.p("The stream's own request") + [
+            "The code, read at build time: `api/logged.py` logs a request under `/api/v1` at `INFO` unless its path "
+            "is `LOG_STREAM`, which is `DEBUG`. `api/app.py` logs \"A log reader joined\" and \"A log reader left\" "
+            "at `DEBUG`, and \"A log reader was refused\" at `WARNING`."], "teal", {"status": "built"}),
+        ("Decision: What changes in ADR 17", a18.p("What changes in ADR 17") + [
+            "ADR 17's status line now ends: \"" + records.plain(adrs[17]["status_note"]).split("). ", 1)[-1]
+            + "\". B4 draws ADR 17 whole, with this beside its Not included."], "grey", {}),
+    ]) + 30
+    y += row_cards(c, X0, y, WW, G, [
+        ("Consequences", a18.li("Consequences") + [
+            "The code, read at build time: `KEPT_LINES = 200` in `logs.py`; `frontend/vite.config.ts` was not "
+            "read."], "brown", {}),
+        ("Alternatives: considered, not chosen", a18.li("Alternatives"), "grey", {"dash": "2 3"}),
+    ]) + 50
+
     # ================================================================================== what is remembered
     y = band(c, X0, y, "What the browser remembers between visits, and what it does not")
     keys = {k: (const, reader) for k, const, reader in STORAGE_KEYS}
@@ -879,6 +1192,9 @@ def build():
                    "\"The first lookup asks for permission, and the answer is remembered.\" (ADR 14, Endgame). "
                    "**Neither ADR 11 nor ADR 12 lists it**: it came with the optional cards.",
                    "`ace.tablebase`", "`\"allow\"`, `\"refuse\"` or nothing yet"], "accent": "amber"},
+        {"cells": ["Whether the backend's log is shown in the browser's console", "[[brown|Remembered]]",
+                   f"\"{records.plain(a18.li('The page')[0]).split('. ', 1)[1]}\" (ADR 18, The page).",
+                   "`ace.log`", "`true` or `false`; anything else, or nothing yet, is off"], "accent": "brown"},
         ["Which card is maximized", "[[red|Not remembered]]",
          "\"This isn't remembered between visits, and doesn't change what is analyzed.\" (ADR 11, Maximize).",
          "—", "—"],
@@ -939,9 +1255,11 @@ def build():
          "**Require on every ply** includes the first setting; **Next** goes to the next unfinished card (ADR 12).",
          "[[blue|Agrees]]"],
         ["What is remembered", "`App.tsx`: `useRemembered`",
-         "; ".join(f"`{k}` (`{const}`, read back by `{reader}`)" for k, const, reader in STORAGE_KEYS),
-         "The layout (ADR 11); the checklist's settings (ADR 12).",
-         "[[amber|One more key than the two records name]]: `ace.tablebase`, which ADR 14 states."],
+         "; ".join(f"`{k}` (`{const}`, read back " + (f"by `{reader}`)" if reader else "in place)")
+                   for k, const, reader in STORAGE_KEYS),
+         "The layout (ADR 11); the checklist's settings (ADR 12); the log setting (ADR 18).",
+         "[[blue|Agrees]], with [[amber|one more key than these three records name]]: `ace.tablebase`, which "
+         "ADR 14 states."],
         ["Colours", "`styles.css`: `--fact`, `--ai`; `panels.css`",
          f"`--fact`: `{COLOURS['fact'][0]}` light, `{COLOURS['fact'][1]}` dark. `--ai`: `{COLOURS['ai'][0]}` light, "
          f"`{COLOURS['ai'][1]}` dark. `panels.css` gives `--fact` to `.ace-facts`, a panel's own `.ace-label` and "

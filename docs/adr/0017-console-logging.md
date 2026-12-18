@@ -1,6 +1,6 @@
 # 17. Log to the console at five levels
 
-- **Status:** Accepted (2026-12-17)
+- **Status:** Accepted (2026-12-17). [ADR 18](0018-log-in-the-browser-console.md) lets the page show this log in the browser's console
 - **Date:** 2026-12-17
 
 ## Context

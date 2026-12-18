@@ -20,13 +20,13 @@ image.
 | B3 | [The agents](ace/B3-agents-2026.12.17.svg) | Twelve agents in four grouped requests, the facts each receives, the three optional ones, and chat | The agent groups in the backend and the frontend, the prompt files, the facts builders, the plan's phases |
 | B4 | [The policies](ace/B4-policies-2026.12.17.svg) | ADRs 5 and 17 in full: the two check points, the bundle, every policy package and its entrypoints; the console log, its levels and what is logged | The Rego files, the build script's entrypoints (27), the shared library's rules, the limits, the cases; the log's constants and the lines of `guard.py` that log a decision |
 | B5 | [Providers and keys](ace/B5-providers-and-keys-2026.12.17.svg) | ADR 4 in full: where a key lives, where it goes and where it never goes; the presets and which were tried | The presets in `settings.py`, the providers the policy allows, the `.gitignore` lines for keys |
-| C1 | [The page and the checklist](ace/C1-page-and-checklist-2026.12.17.svg) | ADRs 11 and 12 in full: the page as a schematic, and the required checklist as states | The browser's saved keys, the checklist's questions, the text colours and their contrast |
+| C1 | [The page and the checklist](ace/C1-page-and-checklist-2026.12.17.svg) | ADRs 11, 12 and 18 in full: the page as a schematic, the required checklist as states, and the backend's log in the browser's console | The browser's saved keys, the checklist's questions, the text colours and their contrast; the log stream's limits, address and fields, the console method for each level, and the setting's label |
 | C2 | [Marks on the board](ace/C2-marks-2026.12.17.svg) | ADR 10 in full: the round trip of a mark through chat, and the policy's third decision | The `marks` decision and its limit, the backend's and the page's mark sources and colours |
 | C3 | [From Lichess](ace/C3-lichess-2026.12.17.svg) | ADRs 9 and 13 in full: import by link, and the Open in ACE bookmark | The host, game ID pattern and refusals in the backend; the pages the bookmark recognises |
 | D1 | [Twelve pawn structures](ace/D1-pawn-structures-2026.12.17.svg) | `docs/pawn-structures.md` drawn whole: each structure, how it is recognised, each side's plans, every change | The document and `structures.py`: the same structures, pawns and changes on both sides |
 | D2 | [The Reference cards](ace/D2-reference-cards-2026.12.17.svg) | ADR 14 in full: each card from its source to what it shows, and every threshold | The thresholds in the code against the numbers ADR 14 states; the openings file's counts |
 | H1 | [The ADR map](ace/H1-adr-map-2026.12.17.svg) | Every decision record, its status, the records it links to, and the plan's requirement it answers | Every ADR's title, status and links; the plan's Requirements table |
-| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: thirteen phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line; every ADR's status; the jobs of `checks.yml` and `diagrams.yml`; the log's tests |
+| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: fourteen phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line; every ADR's status; the jobs of `checks.yml` and `diagrams.yml`; the log's tests |
 | H3 | [The repository](ace/H3-repository-2026.12.17.svg) | What each folder holds, the commands, what git does not keep; ADRs 7, 8 and 16 in full | The tree's top two levels against the plan's layout; `.gitignore`; the declared dependencies; the workflows' jobs and the rulesets' files against ADR 16 |
 
 **Drawn 2026.12.17**, the first five (B1, B3, B4, D1, H1), against ADRs 1 to 15, `PLAN.md` and the code on `main`. H1
@@ -141,3 +141,15 @@ parts of B2, B4, B5, H1, H2 and H3 were looked at in both themes.
 
 **Released 2026.12.17:** `diagrams-v0.2.0`, at commit `7e6cceb`, release run 50212304983: a minor release, in which B4 draws
 ADR 17 and H1, H2, H3, B2 and B5 follow it. The same checks pass, and the site now serves this tag.
+
+**Amended 2026.12.17** for [ADR 18](../docs/adr/0018-log-in-the-browser-console.md), the backend's log in the
+browser's developer console, and phase 14 of `PLAN.md`. C1 draws ADR 18 in full, with its table and its two fenced
+lines, and compares the stream's limits, its address, the fields of a line, the console method for each level, the
+setting's label and the key `ace.log` with the code; its table of what the browser remembers has a fourth remembered
+thing. H1 has the eighteenth record, requirement 17 and ADR 17's new status note. H2 has phase 14, the new Status
+line, the Testing section's longer Logging line and `README.md`'s Status sentence, which now names every phase. H3
+has the new files and `README.md`'s paragraph on the setting. B4 notes ADR 18 beside ADR 17's Not included, B5 where
+a key never reaches the log, B1 on its FastAPI card, and B2 draws the longer Logging line. The log in the browser is
+drawn built, tested and tried: tried only for what phase 14's last box says, that Chrome printed the start-up lines
+and each new request. Every footer now says ADRs 1 to 18. The changed parts of B1, B2, B4, B5, C1, H1, H2 and H3
+were looked at in both themes.

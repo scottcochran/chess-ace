@@ -10,6 +10,8 @@ log = logging.getLogger(__name__)
 API = "/api/"
 # A request to change the settings can hold an API key, so its body is never shown.
 PRIVATE = "/api/v1/settings"
+# The log stream is one long request. Its own line is not worth a reader's attention (ADR 18).
+LOG_STREAM = "/api/v1/logs"
 
 
 class Logged:
@@ -27,7 +29,7 @@ class Logged:
             await self.app(scope, receive, send)
             return
         method, path = scope["method"], scope["path"]
-        level = logging.INFO if path.startswith(API) else logging.DEBUG
+        level = logging.INFO if path.startswith(API) and path != LOG_STREAM else logging.DEBUG
         status = 0
         body = bytearray()
         show_body = logs.tracing(log) and path.startswith(API) and not path.startswith(PRIVATE)

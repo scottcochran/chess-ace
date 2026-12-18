@@ -6,6 +6,9 @@ interface Props {
   /** Whether endgames may be looked up on Lichess. */
   lookups: boolean;
   onLookups: (allowed: boolean) => void;
+  /** Whether the backend's log is printed in the browser's console. */
+  log: boolean;
+  onLog: (shown: boolean) => void;
   onChange: (settings: Settings) => void;
   /** Saved commentary and engine results were deleted. */
   onCleared: () => void;
@@ -157,6 +160,18 @@ export function SettingsDialog(props: Props) {
         <p className="hint">
           Used by the Endgame panel. Sends positions with 7 or fewer pieces to Lichess&apos;s
           tablebase.
+        </p>
+        <label className="option">
+          <input
+            type="checkbox"
+            checked={props.log}
+            onChange={(event) => props.onLog(event.target.checked)}
+          />
+          Show the backend&apos;s log in the browser console
+        </label>
+        <p className="hint">
+          Prints each policy decision, model call and request in the developer console. If the
+          backend logs at <code>TRACE</code>, that includes your games and questions.
         </p>
         <div className="row">
           <button type="submit" className="primary" disabled={busy}>

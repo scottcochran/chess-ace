@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging. All seventeen ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. All eighteen ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -24,6 +24,7 @@ A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evalu
 | 14 | Diagrams, following the pattern in TOPAK | [ADR 15](docs/adr/0015-generated-diagrams.md) | 11 |
 | 15 | A public repository with settings like TOPAK's, and CI/CD including the diagram checks | [ADR 16](docs/adr/0016-public-repository-and-ci.md) | 12 |
 | 16 | Console logging at levels from ERROR to TRACE, with every policy invocation and API call | [ADR 17](docs/adr/0017-console-logging.md) | 13 |
+| 17 | The backend's log shown in the browser's developer console | [ADR 18](docs/adr/0018-log-in-the-browser-console.md) | 14 |
 
 The app's form and licence are covered by [ADR 1](docs/adr/0001-local-web-app.md) and [ADR 8](docs/adr/0008-licensing.md).
 
@@ -191,6 +192,17 @@ This replaces the Lichess extension planned earlier.
 
 **Done when** an analysis at `INFO` shows each policy decision and model call, and at `TRACE` shows what each was given and answered, with no key on any line.
 
+### 14. The log in the browser's console
+
+- [x] The log as a stream at `/api/v1/logs`: the last 200 lines first, then each new one
+- [x] A reader that falls behind loses lines and is told; one that reconnects gets only what it missed; at most four readers
+- [x] A setting, off by default, that prints each line in the developer console by its level
+- [x] Readers let go when the backend stops
+- [x] Tests that the stream never carries a key
+- [x] Try it in a real browser: Chrome printed the start-up lines and each new request
+
+**Done when** turning the setting on shows the backend's lines in the browser's console, and turning it off closes the stream.
+
 ## Testing
 
 - **Backend:** `uv run pytest` with a fake model, so tests cost nothing. Covers facts, graph, cache, invalid JSON, limit errors, PGN round trips and Lichess import.
@@ -198,7 +210,7 @@ This replaces the Lichess extension planned earlier.
 - **Diagrams:** `uv run pytest` regenerates the diagrams and fails if a committed one is out of date.
 - **On GitHub:** every push to `main` and every pull request runs the backend, policy, page and diagram checks, and fails if a test is skipped.
 - **Keys:** a test that a key never appears in logs, the cache, API responses or OPA input.
-- **Logging:** tests of what each level shows, and that a key is hidden at every level.
+- **Logging:** tests of what each level shows, and that a key is hidden at every level, in the console and in the stream to the page.
 - **Live check:** one full run each on Mammouth and Groq: load a PGN, analyze, ask a question, export.
 - **Browser:** panels, highlights, chat and the automatic toggle.
 

@@ -22,6 +22,7 @@ import { detect, download, readText } from "./files";
 import { type Choice, FilesPage } from "./FilesPage";
 import { MoveList } from "./MoveList";
 import { SettingsDialog } from "./SettingsDialog";
+import { follow, LOG_ADDRESS } from "./backendLog";
 import { addMove, childByMove, emptyGame, type Game, header, history, lineEnd, place } from "./tree";
 
 interface Session {
@@ -41,6 +42,7 @@ const PAUSE_MS = 1500;
 const LAYOUT_KEY = "ace.layout";
 const CHECKLIST_KEY = "ace.checklist";
 const TABLEBASE_KEY = "ace.tablebase";
+const LOG_KEY = "ace.log";
 
 /** Whether endgames may be looked up on Lichess. Null until the user has answered. */
 type Lookups = "allow" | "refuse" | null;
@@ -104,6 +106,12 @@ export function App() {
   const [chosenLayout, setLayout] = useRemembered(LAYOUT_KEY, readLayout);
   const [checklist, setChecklist] = useRemembered(CHECKLIST_KEY, readChecklist);
   const [lookups, setLookups] = useRemembered(TABLEBASE_KEY, readLookups);
+  /** Whether the backend's log is printed in the browser's console. */
+  const [showLog, setShowLog] = useRemembered(LOG_KEY, (saved) => saved === "true");
+  useEffect(() => {
+    if (!showLog) return;
+    return follow(() => new EventSource(LOG_ADDRESS), console);
+  }, [showLog]);
   /** The checklist by position. Cleared when another game is loaded. */
   const [progress, setProgress] = useState<Record<string, Progress>>({});
   /** The position the player tried to leave before finishing its checklist. */
@@ -672,6 +680,8 @@ export function App() {
           settings={settings}
           lookups={lookups === "allow"}
           onLookups={(allowed) => setLookups(allowed ? "allow" : "refuse")}
+          log={showLog}
+          onLog={setShowLog}
           onCleared={() => {
             setAutomatic(false);
             commentator.clear();

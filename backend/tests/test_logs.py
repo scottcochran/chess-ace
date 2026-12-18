@@ -301,3 +301,166 @@ def test_settings_changes_never_log_a_refused_value(caplog):
     with pytest.raises(Exception, match="not available"):
         settings.choose("misplaced-key-112233", "", key=SecretStr("k"))
     assert "misplaced-key-112233" not in caplog.text
+
+
+# The log as a stream, for the browser's console (ADR 18).
+
+
+async def read(events, count: int) -> list[str]:
+    return [await anext(events) for _ in range(count)]
+
+
+def data(event: str) -> dict:
+    return json.loads(event.split("data: ", 1)[1])
+
+
+def test_stream_sends_kept_lines_first_then_new_ones(caplog):
+    caplog.set_level(logging.INFO)
+    source = logs.Stream()
+    log = logging.getLogger("ace.example.stream")
+    log.addHandler(source)
+
+    async def run() -> list[str]:
+        log.info("before the reader joined")
+        events = logs.follow(source)
+        seen = await read(events, 2)
+        log.warning("after the reader joined")
+        seen += await read(events, 1)
+        assert source.readers == 1
+        await events.aclose()
+        return seen
+
+    try:
+        connected, earlier, new = asyncio.run(run())
+    finally:
+        log.removeHandler(source)
+    assert connected == ": connected\n\n"
+    assert earlier.startswith("id: 1\ndata: ")
+    assert data(earlier) == {
+        "id": 1,
+        "time": data(earlier)["time"],
+        "level": "INFO",
+        "request": logs.NO_REQUEST,
+        "logger": "ace.example.stream",
+        "message": "before the reader joined",
+        "earlier": True,
+    }
+    assert data(new)["level"] == "WARNING" and "earlier" not in data(new)
+    assert source.readers == 0
+
+
+def test_stream_keeps_only_the_latest_lines_and_resumes_after_an_id():
+    source = logs.Stream()
+    log = logging.getLogger("ace.example.kept")
+    log.setLevel(logging.INFO)
+    log.addHandler(source)
+    try:
+        for number in range(logs.KEPT_LINES + 5):
+            log.info("line %d", number)
+
+        async def run(after: int) -> list[dict]:
+            _, kept = source.join(after)
+            return kept
+
+        kept = asyncio.run(run(0))
+        resumed = asyncio.run(run(logs.KEPT_LINES + 3))
+    finally:
+        log.removeHandler(source)
+    assert len(kept) == logs.KEPT_LINES and kept[0]["message"] == "line 5"
+    assert [line["message"] for line in resumed] == [
+        f"line {logs.KEPT_LINES + 3}",
+        f"line {logs.KEPT_LINES + 4}",
+    ]
+
+
+def test_a_slow_reader_loses_the_oldest_lines_and_is_told_how_many():
+    source = logs.Stream()
+    log = logging.getLogger("ace.example.slow")
+    log.setLevel(logging.INFO)
+    log.addHandler(source)
+
+    async def run() -> list[str]:
+        events = logs.follow(source)
+        await read(events, 1)
+        for number in range(logs.READER_LINES + 7):
+            log.info("line %d", number)
+        seen = await read(events, 2)
+        await events.aclose()
+        return seen
+
+    try:
+        dropped, first = asyncio.run(run())
+    finally:
+        log.removeHandler(source)
+    assert dropped == "event: dropped\ndata: 7\n\n"
+    assert data(first)["message"] == "line 7"
+
+
+def test_a_quiet_stream_shows_it_is_still_there():
+    async def run() -> list[str]:
+        events = logs.follow(logs.Stream(), heartbeat=0.01)
+        seen = await read(events, 2)
+        await events.aclose()
+        return seen
+
+    assert asyncio.run(run()) == [": connected\n\n", ": still here\n\n"]
+
+
+def test_a_fifth_reader_is_refused(app, caplog):
+    caplog.set_level(logging.DEBUG)
+    source = logs.stream()
+
+    async def fill() -> None:
+        for _ in range(logs.MAX_READERS):
+            source.join()
+
+    asyncio.run(fill())
+    try:
+        with TestClient(app, base_url=BASE) as api:
+            refused = api.get("/api/v1/logs")
+    finally:
+        source._readers.clear()
+    assert refused.status_code == 429
+    assert "Too many pages are reading the log" in refused.json()["detail"]
+    assert any("A log reader was refused" in line for line in lines(caplog, logging.WARNING))
+    # The stream's own request is not worth an INFO line.
+    assert not any("/api/v1/logs" in line for line in lines(caplog, logging.INFO))
+    assert any("GET /api/v1/logs 429" in line for line in lines(caplog, logging.DEBUG))
+
+
+def test_the_stream_never_carries_a_key(app, caplog):
+    caplog.set_level(logs.TRACE)
+    source = logs.stream()
+
+    async def kept() -> list[dict]:
+        reader, earlier = source.join()
+        source.leave(reader)
+        return earlier
+
+    start = asyncio.run(kept())[-1]["id"] if asyncio.run(kept()) else 0
+    with TestClient(app, base_url=BASE) as api:
+        api.post("/api/v1/settings", json={"provider": "groq", "key": "stream-key-97531"})
+        api.post("/api/v1/settings", json={"provider": "stream-key-86420", "key": 3})
+        api.post("/api/v1/analysis", json={"fen": chess.STARTING_FEN})
+    logging.getLogger("ace.example").error("sent %s and %s", KEY, "stream-key-97531")
+    carried = [line for line in asyncio.run(kept()) if line["id"] > start]
+    text = json.dumps(carried)
+    assert any(line["message"].startswith("policy material/pre input: ") for line in carried)
+    assert logs.HIDDEN in text
+    assert KEY not in text and "stream-key" not in text
+
+
+def test_ending_the_stream_lets_every_reader_go():
+    source = logs.Stream()
+
+    async def run() -> list[str]:
+        events = logs.follow(source, heartbeat=30)
+        seen = await read(events, 1)
+        source.end()
+        seen += [event async for event in events]
+        return seen
+
+    assert asyncio.run(run()) == [": connected\n\n"]
+    assert source.readers == 0
+    with pytest.raises(logs.TooManyReaders):
+        asyncio.run(run())

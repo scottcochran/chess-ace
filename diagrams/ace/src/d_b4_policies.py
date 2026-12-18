@@ -180,7 +180,11 @@ GROUPS = (
 WORDS = {9: "nine", 12: "twelve", 13: "thirteen"}
 
 # ---- ADR 17 and the logging code
-ADR17_EXPECTED = (17, "Log to the console at five levels", "Accepted", "2026-12-17")
+# ADR 18, "What changes in ADR 17", its last two sentences (the record is drawn whole on C1)
+A18_CHANGES = ("That stays true of the page's own events. The page can now show the backend's log.")
+ADR17_EXPECTED = (17, "Log to the console at five levels", "Accepted",
+                  "2026-12-17). [ADR 18](0018-log-in-the-browser-console.md) lets the page show this log in the "
+                  "browser's console")
 ADR17_SECTIONS = ("Context", "Decision", "Consequences", "Alternatives")
 # each part of ADR 17: (heading, its paragraphs, its bullets); tables and code fences are counted apart
 ADR17_PARTS = (("## Context", 3, 0), ("## Decision", 1, 0), ("### Levels", 2, 0), ("### What is logged", 0, 4),
@@ -202,6 +206,7 @@ LOG_CONSTANTS = (
     ("MAX_SHOWN", "20000"),
     ("HIDDEN", "'[key hidden]'"),
     ("NO_REQUEST", "'-'"),
+    ("KEPT_LINES", "200"), ("READER_LINES", "1000"), ("MAX_READERS", "4"), ("HEARTBEAT_SECONDS", "15"),   # ADR 18's; C1
 )
 LOG_LEVEL_NAMES = ("ERROR", "WARNING", "INFO", "DEBUG", "TRACE")     # ADR 17's Levels table and LEVELS, same order
 LOG_SHOWN_BY_DEFAULT = ("Yes", "Yes", "Yes", "No", "No")             # ADR 17's column; INFO is DEFAULT_LEVEL
@@ -214,7 +219,8 @@ LOG_LINES = (
     (LOGS_PY, '    logging.getLogger("ace").setLevel(level)', 1),
     (LOGS_PY, '    level, complaint = level_from(name if name is not None else os.environ.get("ACE_LOG_LEVEL"))', 1),
     (LOGGED_PY, 'PRIVATE = "/api/v1/settings"', 1),
-    (LOGGED_PY, "        level = logging.INFO if path.startswith(API) else logging.DEBUG", 1),
+    (LOGGED_PY, 'LOG_STREAM = "/api/v1/logs"', 1),                              # ADR 18's stream: its own request is DEBUG
+    (LOGGED_PY, "        level = logging.INFO if path.startswith(API) and path != LOG_STREAM else logging.DEBUG", 1),
     (LOGGED_PY, "            if status >= 500:", 1),
     (LOGGED_PY, "            elif status in (403, 411, 413):", 1),
     (LOGGED_PY, "        show_body = logs.tracing(log) and path.startswith(API) and not path.startswith(PRIVATE)", 1),
@@ -235,7 +241,8 @@ GUARD_ASK_LOGS = (
 PLAN_REQ16 = ("| 16 | Console logging at levels from ERROR to TRACE, with every policy invocation and API call | "
               "[ADR 17](docs/adr/0017-console-logging.md) | 13 |")
 PLAN_PHASE13 = 6                 # boxes of PLAN.md, phase 13, every one ticked
-PLAN_LOGGING = "- **Logging:** tests of what each level shows, and that a key is hidden at every level."
+PLAN_LOGGING = ("- **Logging:** tests of what each level shows, and that a key is hidden at every level, in the console "
+                "and in the stream to the page.")
 LOG_TESTS = ("test_every_policy_invocation_is_logged_with_its_result", "test_a_denial_is_logged_with_its_reasons",
              "test_no_bundle_is_logged_as_a_denial", "test_policy_input_and_output_are_shown_at_trace_only")
 
@@ -444,6 +451,8 @@ def read_adr17(adrs):
     """ADR 17, every part, and the logging code it describes."""
     a = adrs[17]
     records.expect("docs/adr: ADR 17", (a["n"], a["title"], a["status"], a["status_note"]), ADR17_EXPECTED)
+    if A18_CHANGES not in records.read("docs/adr/0018-log-in-the-browser-console.md"):
+        raise records.RecordError(f"ADR 18: no longer says {A18_CHANGES!r}")
     t = records.read(ADR17)
     records.expect(f"{ADR17}: its headings", tuple(ln for ln in t.split("\n") if ln.startswith("#"))[1:],
                    tuple(h for h, _, _ in ADR17_PARTS))
@@ -622,8 +631,9 @@ def build():
                 "tests, which use a fake model; **tried** means run for real: PLAN.md, phase 10 says of the "
                 "three Reference cards that \"four analyses through Mammouth passed the policies and read correctly\". "
                 "ADR 5's own trial was of a small bundle with one agent policy, not "
-                f"of these {WORDS[n_files]}. No record says the console log of ADR 17 was read on a real run, so the "
-                "logging is drawn built and tested, not tried.", 14.5, "muted") + 30
+                f"of these {WORDS[n_files]}. No record says the log in the terminal (ADR 17) was read on a real run, so "
+                "it is drawn built and tested, not tried. PLAN.md, phase 14, records a try of the same lines in a "
+                "browser's console (ADR 18), which C1 draws.", 14.5, "muted") + 30
 
     # ================================================================================== the record's opening
     y = band(c, X0, y, "The record: context and decision (ADR 5)", status="accepted")
@@ -1051,7 +1061,10 @@ def build():
             "The code, read at build time: `PRIVATE` is `/api/v1/settings`; `HIDDEN` is `"
             + dict(LOG_CONSTANTS)["HIDDEN"].strip("'") + "`; the root logger is set to `WARNING` and only `ace` to the "
             "level chosen. B5 draws where a key goes and never goes."], "red", {}),
-        ("Not included (ADR 17)", B["### Not included"], "grey", {"dash": "6 4"}),
+        ("Not included (ADR 17)", B["### Not included"] + [
+            "**Since ADR 18:** ADR 17's status line says \"ADR 18 lets the page show this log in the browser's "
+            "console\". ADR 18, What changes in ADR 17: \"" + A18_CHANGES + "\" C1 draws ADR 18 whole."],
+         "grey", {"dash": "6 4"}),
     ]) + 30
     y += row_cards(c, X0, y, WW, 40, [
         ("Consequences (ADR 17)", B["## Consequences"] + [

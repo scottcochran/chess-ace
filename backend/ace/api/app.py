@@ -5,12 +5,13 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, FastAPI, Request
+from fastapi import APIRouter, FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, SecretStr
 
+from ace import logs
 from ace.api.logged import Logged
 from ace.api.security import LocalOnly
 from ace.cache import Cache
@@ -199,6 +200,37 @@ async def chat(body: ChatRequest, request: Request) -> ChatReply:
     )
 
 
+@router.get("/logs")
+async def log_stream(last_event_id: str | None = Header(default=None)) -> StreamingResponse:
+    """The backend's log, for the page to print in the browser's console (ADR 18).
+
+    A reader that reconnects names the last line it saw, and is sent only later ones.
+    """
+    after = int(last_event_id) if last_event_id and last_event_id.isdigit() else 0
+    events = logs.follow(logs.stream(), after)
+    try:
+        first = await anext(events)
+    except logs.TooManyReaders:
+        log.warning("A log reader was refused: %d are already reading", logs.MAX_READERS)
+        raise AceError(
+            "Too many pages are reading the log. Close one and try again.", 429
+        ) from None
+    log.debug("A log reader joined: %d reading", logs.stream().readers)
+
+    async def stream() -> AsyncIterator[str]:
+        try:
+            yield first
+            async for event in events:
+                yield event
+        finally:
+            await events.aclose()
+            log.debug("A log reader left: %d reading", logs.stream().readers)
+
+    return StreamingResponse(
+        stream(), media_type="text/event-stream", headers={"Cache-Control": "no-store"}
+    )
+
+
 @router.get("/settings")
 def settings(request: Request) -> SettingsView:
     return request.app.state.settings.view()
@@ -282,6 +314,7 @@ def create_app(
     tables = app.state.tablebase = tablebase or Tablebase(cache)
     app.state.analysis = Analysis(app.state.engine, cache, app.state.guard, model_for, tables)
     app.state.chat = Chat(app.state.engine, app.state.guard, app.state.analysis, model_for, tables)
+    logs.stream()
     app.add_exception_handler(AceError, _show_error)
     app.add_exception_handler(RequestValidationError, _refuse_request)
     app.add_middleware(LocalOnly)
