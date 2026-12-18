@@ -1,4 +1,49 @@
 {
+ "A1": {
+  "file": "A1-ace-checklist-2026.12.17.svg",
+  "title": "The ACE checklist: Assess, Calculate, Evaluate",
+  "records": [],
+  "anchors": [
+   "entries",
+   "entry-attacks",
+   "entry-captures",
+   "entry-checks",
+   "entry-material",
+   "entry-plans",
+   "entry-position",
+   "entry-strategies",
+   "entry-tactics",
+   "entry-time",
+   "notes-assess-game-state",
+   "notes-assess-king",
+   "notes-assess-pawns",
+   "notes-assess-piece-coordination",
+   "notes-assess-pieces",
+   "notes-assess-position",
+   "notes-assess-time",
+   "notes-calculate-calculation-order",
+   "notes-calculate-exchanges",
+   "notes-calculate-forcing-moves",
+   "notes-calculate-move-selection",
+   "notes-calculate-responses-to-attacks",
+   "notes-evaluate-defense",
+   "notes-evaluate-plans",
+   "notes-evaluate-strategies",
+   "notes-evaluate-superseding-concepts",
+   "notes-evaluate-tactics",
+   "notes-game-phases-endgame",
+   "notes-game-phases-middle-game",
+   "notes-game-phases-opening",
+   "notes-mating-patterns",
+   "notes-tutor-board-hints",
+   "notes-tutor-checklist-settings",
+   "notes-tutor-panels",
+   "plan-architecture"
+  ],
+  "links": 9,
+  "links_out": 34,
+  "links_ext": 0
+ },
  "B1": {
   "file": "B1-system-2026.12.17.svg",
   "title": "The system: a page, a backend, an engine, policies and a cache",
@@ -19,7 +64,24 @@
    "plan-architecture"
   ],
   "links": 36,
-  "links_out": 94,
+  "links_out": 106,
+  "links_ext": 0
+ },
+ "B2": {
+  "file": "B2-one-analysis-2026.12.17.svg",
+  "title": "One analysis, from the click to the panels",
+  "records": [
+   "ADR-3"
+  ],
+  "anchors": [
+   "analysis-key",
+   "cache-keys",
+   "costs",
+   "groups",
+   "hiding"
+  ],
+  "links": 0,
+  "links_out": 103,
   "links_ext": 0
  },
  "B3": {
@@ -32,7 +94,7 @@
    "reference-cards"
   ],
   "links": 0,
-  "links_out": 92,
+  "links_out": 95,
   "links_ext": 0
  },
  "B4": {
@@ -86,7 +148,95 @@
    "within_limits"
   ],
   "links": 31,
-  "links_out": 33,
+  "links_out": 34,
+  "links_ext": 0
+ },
+ "B5": {
+  "file": "B5-providers-and-keys-2026.12.17.svg",
+  "title": "Providers and keys: where a model call goes, and what a key never touches",
+  "records": [
+   "ADR-4"
+  ],
+  "anchors": [
+   "ACE_ALLOWED_HOSTS",
+   "ACE_ALLOWED_ORIGINS",
+   "ACE_DATA_DIR",
+   "ACE_STOCKFISH",
+   "ACE_SYZYGY",
+   "adr4-presets",
+   "code-checks",
+   "environment",
+   "key-paths",
+   "open-questions",
+   "presets"
+  ],
+  "links": 0,
+  "links_out": 11,
+  "links_ext": 0
+ },
+ "C1": {
+  "file": "C1-page-and-checklist-2026.12.17.svg",
+  "title": "The page: panels, layout and the required checklist",
+  "records": [
+   "ADR-11",
+   "ADR-12"
+  ],
+  "anchors": [
+   "board-states",
+   "card-states",
+   "checklist-settings",
+   "code-check",
+   "colours",
+   "hiding",
+   "page-key",
+   "questions",
+   "remembered",
+   "waits"
+  ],
+  "links": 0,
+  "links_out": 10,
+  "links_ext": 0
+ },
+ "C2": {
+  "file": "C2-marks-2026.12.17.svg",
+  "title": "Marks on the board: what the player draws, what the tutor sees and draws",
+  "records": [
+   "ADR-10"
+  ],
+  "anchors": [
+   "ADR-12",
+   "consequences",
+   "round-trip",
+   "sources",
+   "three-sides"
+  ],
+  "links": 1,
+  "links_out": 31,
+  "links_ext": 0
+ },
+ "C3": {
+  "file": "C3-lichess-2026.12.17.svg",
+  "title": "Opening a position from Lichess: import by link, and the Open in ACE bookmark",
+  "records": [
+   "ADR-9",
+   "ADR-13"
+  ],
+  "anchors": [
+   "ADR-13",
+   "ADR-9",
+   "board-independent",
+   "bookmark-decision",
+   "check-before",
+   "code-check",
+   "how-it-works",
+   "import-by-link",
+   "key",
+   "phase-1",
+   "phase-9",
+   "what-it-sends"
+  ],
+  "links": 57,
+  "links_out": 15,
   "links_ext": 0
  },
  "D1": {
@@ -113,6 +263,23 @@
   "links_out": 6,
   "links_ext": 0
  },
+ "D2": {
+  "file": "D2-reference-cards-2026.12.17.svg",
+  "title": "The Reference cards: Opening, Tabiya, Endgame",
+  "records": [
+   "ADR-14"
+  ],
+  "anchors": [
+   "cards",
+   "idle",
+   "pieces",
+   "sources",
+   "thresholds"
+  ],
+  "links": 0,
+  "links_out": 23,
+  "links_ext": 0
+ },
  "H1": {
   "file": "H1-adr-map-2026.12.17.svg",
   "title": "Fifteen decisions: the ADR map",
@@ -136,8 +303,51 @@
    "records",
    "requirements"
   ],
-  "links": 54,
-  "links_out": 3,
+  "links": 58,
+  "links_out": 13,
+  "links_ext": 0
+ },
+ "H2": {
+  "file": "H2-plan-2026.12.17.svg",
+  "title": "The plan: eleven phases, what is built, what is untested",
+  "records": [],
+  "anchors": [
+   "boxes",
+   "groups",
+   "open-questions",
+   "phase-1",
+   "phase-10",
+   "phase-11",
+   "phase-2",
+   "phase-3",
+   "phase-4",
+   "phase-5",
+   "phase-6",
+   "phase-7",
+   "phase-8",
+   "phase-9"
+  ],
+  "links": 11,
+  "links_out": 14,
+  "links_ext": 0
+ },
+ "H3": {
+  "file": "H3-repository-2026.12.17.svg",
+  "title": "The repository: what each folder holds",
+  "records": [
+   "ADR-7",
+   "ADR-8"
+  ],
+  "anchors": [
+   "adr8-components",
+   "commands",
+   "compared",
+   "dependencies",
+   "gitignore",
+   "testing"
+  ],
+  "links": 0,
+  "links_out": 55,
   "links_ext": 0
  }
 }

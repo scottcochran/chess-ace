@@ -366,8 +366,9 @@ def build():
         "python-chess supplies legal moves, checks, captures, attacks, pins and material.",
         "Stockfish supplies scores and best lines. It runs with one thread and a fixed node limit, so the same "
         "position gives repeatable results.",
-        "Each of the nine agents has a facts builder. Every fact has an ID, such as `captures.3`, so that "
-        "commentary can cite it (ADR 2).",
+        "Each agent has a facts builder: the nine of ADR 2's table, and the three optional reference agents of "
+        "ADR 14, whose facts come from the sources that record names. Every fact has an ID, such as `captures.3`, "
+        "so that commentary can cite it (ADR 2).",
         "Three new agents, each with a facts builder, prompt and policy (ADR 14).",
         "The score trend needs the game's earlier moves. A position loaded from a FEN has no trend (ADR 2).",
     ], "blue", h=H, size=S, status="built", status_extra="PLAN.md, phases 2 and 10")
@@ -474,8 +475,8 @@ def build():
                 f"`{PROMPTS}/` holds one `.md` file per agent, and `chat.md` and `common.md` beside them. "
                 f"`BUILDERS` in `{SERVICE}` has the nine, and `REFERENCE` the three optional ones. ADR 2's table "
                 "and PLAN.md's Architecture table name the same groups and agents. The **Model requests** column "
-                "is PLAN.md's, word for word. ADR 2's table has no row for the three optional agents: ADR 14 "
-                "states their sources, drawn below.", 14, "muted") + 44
+                "is PLAN.md's, word for word. ADR 2's table has no row for the three optional agents: its Decision "
+                "names them and leaves their facts to the sources ADR 14 names, drawn below.", 14, "muted") + 44
 
     # =================================================================== the optional cards
     y = band(c, X0, y, "The optional Reference cards: when one is in the request, and when none is made (ADR 14)",

@@ -1,0 +1,628 @@
+"""H2 — The plan: eleven phases, what is built, what is untested.
+
+Draws PLAN.md whole: its Status line, the phases as a timeline with every checkbox line and every "Done when", the
+Architecture and Project layout sections, Testing, Not in the first version and the Open questions table. The
+Requirements table is drawn whole on H1; here only its count and its Phase column are used.
+
+Read at build time, strictly: PLAN.md (its sections, the phase headings, every checkbox, each "Done when", the
+Testing bullets, the tables), README.md's Status sentence and its sentence on real models, the folders the Project
+layout names, the policy files, two tests the Testing section describes, and ADR 15's list of diagrams. PHASES holds
+what the diagram expects each phase's title and its counts of ticked and unticked boxes to be: ticking a box or
+adding a phase fails the build until this diagram is amended."""
+import re
+
+import records
+from lib import Canvas, STATUS, linked, poster_link, text_width, wrap
+
+ID, SLUG = "H2", "plan"
+
+W = 3200
+S = 14
+
+# ------------------------------------------------------------------------------------------------ expectations
+# (number, title, ticked boxes, unticked boxes) of every phase, as PLAN.md says on 2026.12.17
+PHASES = (
+    (1, "Board and files", 4, 0),
+    (2, "Facts", 4, 0),
+    (3, "Agents", 4, 0),
+    (4, "Policies", 4, 0),
+    (5, "Chat", 3, 0),
+    (6, "Settings and polish", 4, 0),
+    (7, "Board marks and page layout", 5, 0),
+    (8, "Required checklist", 3, 0),
+    (9, "Open in ACE", 2, 1),
+    (10, "Reference cards", 6, 0),
+    (11, "Diagrams", 7, 1),
+)
+# The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
+UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled"}
+# A line of a phase that is neither a box nor its "Done when".
+PHASE_NOTES = {9: "This replaces the Lichess extension planned earlier."}
+SECTIONS = ("Requirements", "Architecture", "Project layout", "Phases", "Testing", "Not in the first version",
+            "Open questions")
+STATUS_LINE = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 "
+               "has all fourteen diagrams, with some findings still to settle. All fifteen ADRs are accepted. See "
+               "the [README](README.md) to run the app.")
+# What the Status line says of the phases, sentence by sentence (each must be in STATUS_LINE).
+STATUS_BUILT = re.compile(r"phases (\d+) to (\d+) and (\d+) are built\.")
+STATUS_ALSO_BUILT = re.compile(r"Phase (\d+) is built but not yet tried on Lichess\.")
+STATUS_OTHER = re.compile(r"Phase (\d+) has all fourteen diagrams, with some findings still to settle\.")
+PHASES_INTRO = "Each phase ends with something that works and can be tried."
+README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a "
+                 "try on Lichess.")
+README_REAL = "Only Mammouth and Ollama have been tested with real models so far."
+REQUIREMENTS = 14                      # rows of PLAN.md's Requirements table
+REQ_NOT_A_PHASE = (("7", "Done"),)     # rows whose Phase cell is not a list of phase numbers
+OPEN_QUESTIONS = 4                     # rows of PLAN.md's Open questions table
+NOT_IN_FIRST = 3                       # bullets of "Not in the first version"
+GROUP_ROWS = 5                         # rows of the Architecture section's table
+MISSING_FOLDERS = ()                   # folders the Project layout names that the tree does not have
+POLICY_FILES = 13                      # policies/agents/*.rego; Testing says "all thirteen policies"
+ADR15_DIAGRAMS = 14                    # rows of ADR 15's "First diagrams" table; the Status line says "fourteen"
+# The Testing bullets, in order: label, the pills the diagram gives it, and what the pill rests on.
+TESTING = (
+    ("Backend", ("tested",),
+     "**Tested**: the bullet is the automated tests themselves, and it says they use a fake model."),
+    ("Policies", ("tested",),
+     "**Tested**: `opa test`, and the same cases through the bundle. No model is involved."),
+    ("Diagrams", ("tested",),
+     "**Tested**: a backend test, with no model."),
+    ("Keys", ("tested",),
+     "**Tested**: one automated test, with a fake model."),
+    ("Live check", (("Mammouth: tried", "green", None), ("Groq: untested", "amber", "4 3")),
+     "A run with real models, so **tried** or **untested**, never tested."),
+    ("Browser", (("No record of a run", "grey", "2 3"),),
+     "The plan does not say how this is checked, or that it was."),
+)
+GROUP_OF_STATUS = {"tested": "teal"}
+
+
+# ---------------------------------------------------------------------------------------------- layout helpers
+def band(c, x, y, title, accent="ink", status=None, extra=""):
+    """A section heading with an optional status pill. Returns the y where content starts."""
+    c.text(x, y + 22, title, 22, accent, bold=True)
+    if status:
+        c.status(x + text_width(title, 22, True) + 20, y + 4, status, extra)
+    return y + 54
+
+
+def status_strip(c, x0, x1, y, items):
+    """items: (label, key, extra). key is a lib STATUS key, or ("Custom label", accent, dash). Wraps at x1."""
+    c.text(x0, y + 15, "Status", 15, "faint", bold=True)
+    px0 = x0 + 80
+    px = px0
+    for lab, key, extra in items:
+        lw = text_width(lab, 13.5, True) + 8
+        if isinstance(key, tuple):
+            plab, acc, dash = key
+            pw = text_width(plab, 11.5, True) + 18
+        else:
+            pw = text_width(STATUS[key][0] + (f" · {extra}" if extra else ""), 11.5, True) + 18
+        if px + lw + pw > x1:
+            px = px0
+            y += 34
+        c.text(px, y + 15, lab, 13.5, "ink", bold=True)
+        px += lw
+        if isinstance(key, tuple):
+            px += c.pill(px, y, plab, acc, 11.5, dash=dash) + 26
+        else:
+            px += c.status(px, y, key, extra) + 26
+    return y + 42
+
+
+def pill_w(p):
+    label = STATUS[p][0] if isinstance(p, str) else p[0]
+    return text_width(label, 11.5, True) + 18
+
+
+def pcard(c, x, y, w, title, pills, body, accent, h=None, draw=True, size=S, tsize=16, anchor=None, dash=None,
+          pad=16):
+    """A card with a row (or rows) of pills under its title: pills are STATUS keys or (label, accent, dash).
+    body: rich paragraphs, not bulleted. Measures exactly what it draws; returns the height."""
+    inner = w - 2 * pad
+    lead = round(size * 1.42, 1)
+    tl = len(wrap(title, inner, tsize, bold=True))
+    hh = pad + tl * (tsize + 6)
+    # pills, wrapped
+    rows, px = 1 if pills else 0, 0
+    places = []
+    for p in pills:
+        pw = pill_w(p)
+        if px and px + pw > inner:
+            rows += 1
+            px = 0
+        places.append((px, rows - 1))
+        px += pw + 8
+    pills_y = hh + 2
+    hh += rows * 28 + (4 if rows else 0)
+    body_y = hh + 4
+    hh = body_y
+    for item in body:
+        hh += len(wrap(item, inner, size)) * lead + 5
+    hh += pad - 6
+    if h is not None:
+        hh = max(h, hh)
+    if not draw:
+        return hh
+    mark = c.open_anchor(anchor, explicit=True) if anchor else None
+    c.blocks.append((x, y, x + w, y + hh, "card " + title[:40]))
+    c.rect(x, y, w, hh, accent, dash=dash)
+    c.para(x + pad, y + pad - 2, inner, title, tsize, accent, lead=tsize + 6, bold=True)
+    for p, (px, row) in zip(pills, places):
+        if isinstance(p, str):
+            c.status(x + pad + px, y + pills_y + row * 28, p)
+        else:
+            c.pill(x + pad + px, y + pills_y + row * 28, p[0], p[1], 11.5, dash=p[2])
+    cy = y + body_y
+    for item in body:
+        n = len(wrap(item, inner, size))
+        c.para(x + pad, cy, inner, item, size, "ink", lead=lead)
+        cy += n * lead + 5
+    c.close_anchor(mark, x, y, w, hh, accent)
+    return hh
+
+
+def mono_card(c, x, y, w, title, lines, cite, accent="grey", h=None, draw=True):
+    """A record's text block, line for line, in code font."""
+    hh = 16 + 22 + 6 + len(lines) * 21 + 10 + 20 + 12
+    if h is not None:
+        hh = max(h, hh)
+    if not draw:
+        return hh
+    c.blocks.append((x, y, x + w, y + hh, "card " + title[:40]))
+    c.rect(x, y, w, hh, accent)
+    c.text(x + 16, y + 16 + 14, title, 16, accent, bold=True)
+    cy = y + 16 + 22 + 6
+    for ln in lines:
+        if ln.strip():
+            # the code font keeps a line's leading spaces only as an offset
+            lead_sp = len(ln) - len(ln.lstrip(" "))
+            c.text(x + 16 + lead_sp * 8.1, cy + 14, f"`{ln.strip()}`", 14)
+        cy += 21
+    c.text(x + 16, cy + 10 + 12, cite, 12.5, "muted")
+    return hh
+
+
+# ------------------------------------------------------------------------------------------------- the reads
+_PHASE = re.compile(r"### (\d+)\. (.+)")
+_BOX = re.compile(r"- \[([ x])\] (.+)")
+_DONE = re.compile(r"\*\*Done when\*\* (.+)")
+_TEST = re.compile(r"- \*\*([^*:]+):\*\* (.+)")
+
+
+def read_plan():
+    text = records.read("PLAN.md")
+    lines = text.split("\n")
+    records.expect("PLAN.md: its sections", tuple(ln[3:] for ln in lines if ln.startswith("## ")), SECTIONS)
+    status = [ln for ln in lines if ln.startswith("**Status:**")]
+    records.expect("PLAN.md: its Status line", tuple(status), (STATUS_LINE,))
+
+    def section(name):
+        i = lines.index("## " + name)
+        out = []
+        for ln in lines[i + 1:]:
+            if ln.startswith("## "):
+                break
+            out.append(ln)
+        return out
+
+    # the phases
+    body = section("Phases")
+    first = [ln for ln in body if ln.strip()][0]
+    records.expect("PLAN.md, Phases: its first line", first, PHASES_INTRO)
+    phases, cur = [], None
+    for ln in body[body.index(first) + 1:]:
+        if not ln.strip():
+            continue
+        m = _PHASE.fullmatch(ln)
+        if m:
+            cur = {"n": int(m.group(1)), "title": m.group(2), "boxes": [], "done": [], "notes": []}
+            phases.append(cur)
+            continue
+        if cur is None:
+            raise records.RecordError(f"PLAN.md, Phases: a line before the first phase: {ln!r}")
+        b, d = _BOX.fullmatch(ln), _DONE.fullmatch(ln)
+        if b:
+            if cur["done"]:
+                raise records.RecordError(f"PLAN.md, phase {cur['n']}: a box after its Done when")
+            cur["boxes"].append((b.group(1) == "x", b.group(2)))
+        elif d:
+            cur["done"].append(d.group(1))
+        else:
+            cur["notes"].append(ln)
+    for p in phases:
+        if len(p["done"]) != 1:
+            raise records.RecordError(f"PLAN.md, phase {p['n']}: {len(p['done'])} 'Done when' lines, not one")
+        records.expect(f"PLAN.md, phase {p['n']}: its other lines", tuple(p["notes"]),
+                       (PHASE_NOTES[p["n"]],) if p["n"] in PHASE_NOTES else ())
+    records.expect("PLAN.md: the phases, with their ticked and unticked boxes",
+                   tuple((p["n"], p["title"], sum(1 for t, _ in p["boxes"] if t),
+                          sum(1 for t, _ in p["boxes"] if not t)) for p in phases), PHASES)
+    records.expect("PLAN.md: the phases with an unticked box",
+                   tuple(p["n"] for p in phases if not all(t for t, _ in p["boxes"])), tuple(sorted(UNTICKED_PILL)))
+
+    # Testing and Not in the first version
+    tests = []
+    for ln in section("Testing"):
+        if ln.strip():
+            m = _TEST.fullmatch(ln)
+            if not m:
+                raise records.RecordError(f"PLAN.md, Testing: not a '- **Label:** text' bullet: {ln!r}")
+            tests.append((m.group(1), m.group(2)))
+    records.expect("PLAN.md, Testing: its bullets", tuple(t[0] for t in tests), tuple(t[0] for t in TESTING))
+    nots = []
+    for ln in section("Not in the first version"):
+        if ln.strip():
+            if not ln.startswith("- "):
+                raise records.RecordError(f"PLAN.md, Not in the first version: not a bullet: {ln!r}")
+            nots.append(ln[2:])
+    records.expect("PLAN.md, Not in the first version: its bullets", len(nots), NOT_IN_FIRST)
+
+    # the two text blocks
+    def block(name):
+        b = section(name)
+        marks = [i for i, ln in enumerate(b) if ln.startswith("```")]
+        if len(marks) != 2 or b[marks[0]] != "```text":
+            raise records.RecordError(f"PLAN.md, {name}: not one ```text block")
+        return b[marks[0] + 1:marks[1]]
+
+    intro = [ln for ln in lines[1:lines.index("**Status:**" + STATUS_LINE[len("**Status:**"):])] if ln.strip()]
+    if len(intro) != 1:
+        raise records.RecordError("PLAN.md: not one paragraph between its title and its Status line")
+    return {"phases": phases, "tests": tests, "nots": nots, "arch": block("Architecture"),
+            "layout": block("Project layout"), "intro": intro[0], "status": status[0]}
+
+
+def layout_folders(block):
+    """The folders a Project layout block names, braces expanded, nested by indentation."""
+    out, stack = [], []
+    for ln in block:
+        depth = (len(ln) - len(ln.lstrip(" "))) // 2
+        name = ln.strip().rstrip("/")
+        m = re.fullmatch(r"([\w./-]*)\{([\w,-]+)\}", name)
+        stack = stack[:depth]
+        base = "/".join(stack)
+        if m:
+            head = m.group(1).rstrip("/")
+            for leaf in m.group(2).split(","):
+                out.append("/".join(x for x in (base, head, leaf) if x))
+            stack.append(head)
+        elif re.fullmatch(r"[\w./-]+", name):
+            out.append("/".join(x for x in (base, name) if x))
+            stack.append(name)
+        else:
+            raise records.RecordError(f"PLAN.md, Project layout: cannot read {ln!r}")
+    return out
+
+
+def phase_list(ns):
+    """1, 2, 3, 10 -> '1 to 3 and 10' (the diagram's own wording of a set of phases)."""
+    ns = sorted(ns)
+    runs, i = [], 0
+    while i < len(ns):
+        j = i
+        while j + 1 < len(ns) and ns[j + 1] == ns[j] + 1:
+            j += 1
+        runs.append(str(ns[i]) if i == j else (f"{ns[i]} to {ns[j]}" if j > i + 1 else f"{ns[i]}, {ns[j]}"))
+        i = j + 1
+    return runs[0] if len(runs) == 1 else ", ".join(runs[:-1]) + " and " + runs[-1]
+
+
+# ---------------------------------------------------------------------------------------------- the diagram
+def build():
+    plan = read_plan()
+    phases = plan["phases"]
+    adrs = {a["n"]: a for a in records.adrs()}
+
+    # what the Status line says of each phase
+    sl = plan["status"]
+    mb, ma, mo = STATUS_BUILT.search(sl), STATUS_ALSO_BUILT.search(sl), STATUS_OTHER.search(sl)
+    if not (mb and ma and mo):
+        raise records.RecordError("PLAN.md: its Status line no longer has the three sentences on the phases")
+    said_built = set(range(int(mb.group(1)), int(mb.group(2)) + 1)) | {int(mb.group(3))}
+    said_untried = {int(ma.group(1))}
+    said_other = {int(mo.group(1))}
+    all_ticked = {p["n"] for p in phases if all(t for t, _ in p["boxes"])}
+    not_ticked = {p["n"] for p in phases} - all_ticked
+    unmentioned = {p["n"] for p in phases} - said_built - said_untried - said_other
+    agree = said_built == all_ticked and (said_untried | said_other) == not_ticked and not unmentioned
+
+    # README
+    readme = records.read("README.md")
+    rstatus = [ln for ln in readme.split("\n") if ln.startswith("**Status:**")]
+    if len(rstatus) != 1 or not rstatus[0].startswith(README_STATUS + " "):
+        raise records.RecordError("README.md: its Status line no longer starts as the diagram expects")
+    if README_REAL not in readme:
+        raise records.RecordError(f"README.md: no longer says {README_REAL!r}")
+    readme_phases = {int(x) for x in re.findall(r"\d+", README_STATUS)}
+    readme_named = set(range(1, 9)) | {10, 9}
+    records.expect("README.md, Status: the phase numbers it writes", readme_phases, {1, 8, 10, 9})
+    readme_silent = sorted({p["n"] for p in phases} - readme_named)
+
+    # the Requirements table: count, and the Phase column
+    head, reqs = records.md_table("PLAN.md", "## Requirements")
+    records.expect("PLAN.md: the Requirements table's columns", head, ["#", "Requirement", "Decision", "Phase"])
+    records.expect("PLAN.md: the Requirements table's rows", len(reqs), REQUIREMENTS)
+    answers = {p["n"]: [] for p in phases}
+    odd = []
+    for r in reqs:
+        if re.fullmatch(r"\d+(, \d+)*", r[3]):
+            for n in r[3].split(", "):
+                if int(n) not in answers:
+                    raise records.RecordError(f"PLAN.md, Requirements: row {r[0]} names phase {n}, which is not one")
+                answers[int(n)].append(r[0])
+        else:
+            odd.append((r[0], r[3]))
+    records.expect("PLAN.md, Requirements: rows whose Phase is not a list of phases", tuple(odd), REQ_NOT_A_PHASE)
+    no_req = [n for n, v in answers.items() if not v]
+
+    ghead, groups = records.md_table("PLAN.md", "## Architecture")
+    records.expect("PLAN.md: the Architecture table's columns", ghead, ["Group", "Panels", "Model requests"])
+    records.expect("PLAN.md: the Architecture table's rows", len(groups), GROUP_ROWS)
+    qhead, questions = records.md_table("PLAN.md", "## Open questions")
+    records.expect("PLAN.md: the Open questions table's columns", qhead, ["Question", "Settle by"])
+    records.expect("PLAN.md: the Open questions table's rows", len(questions), OPEN_QUESTIONS)
+
+    # the tree and the code, as checks on what the plan says
+    folders = layout_folders(plan["layout"])
+    records.expect("PLAN.md, Project layout: folders the tree does not have",
+                   tuple(f for f in folders if not (records.ROOT / f).is_dir()), MISSING_FOLDERS)
+    policy_files = sorted(p.name for p in (records.ROOT / "policies/agents").glob("*.rego"))
+    records.expect("policies/agents: its .rego files", len(policy_files), POLICY_FILES)
+    if not re.search(r"^def test_key_never_leaks\(", records.read("backend/tests/test_analysis.py"), re.M):
+        raise records.RecordError("backend/tests/test_analysis.py: no test_key_never_leaks")
+    if not re.search(r"^def test_cases_in_wasm\(", records.read("backend/tests/test_policy.py"), re.M):
+        raise records.RecordError("backend/tests/test_policy.py: no test_cases_in_wasm")
+    records.read("backend/tests/test_diagrams.py")
+    records.read("diagrams/findings-2026.12.17.md")
+    _, listed = records.md_table("docs/adr/0015-generated-diagrams.md", "### First diagrams")
+    listed_ids = [re.sub(r"\W|first", "", r[0]) for r in listed]
+    records.expect("ADR 15: the diagrams it lists", len(listed_ids), ADR15_DIAGRAMS)
+    have = {m.group(1).upper() for m in (re.fullmatch(r"d_([a-z]\d+)_\w+\.py", p.name)
+                                         for p in sorted((records.ROOT / "diagrams/ace/src").glob("d_*.py"))) if m}
+    drawn = [i for i in listed_ids if i in have]
+
+    ticked = sum(1 for p in phases for t, _ in p["boxes"] if t)
+    boxes = sum(len(p["boxes"]) for p in phases)
+
+    c = Canvas(ID, "The plan: eleven phases, what is built, what is untested",
+               "PLAN.md drawn whole. Each phase with its state, every checkbox line as the plan ticks it, and its "
+               "“Done when”; the requirements each phase answers; then how the plan says the app is tested, what "
+               "is left out of the first version, and the questions still open. **A ticked box is the plan's own "
+               "statement that something is built or was done; this diagram runs nothing.** The ticks and the "
+               "counts are read from PLAN.md when the diagram is built.",
+               W, "PLAN.md (every section: the opening paragraph, Status, Requirements (the # and Phase columns; the "
+               "table whole is on H1), Architecture, Project layout, Phases 1 to 11, Testing, Not in the first "
+               "version, Open questions); README.md (the Status line's first sentence; Add an API key, “Only "
+               "Mammouth and Ollama …”); docs/adr/0015 (Status; First diagrams, the row count); the tree (the folders "
+               "Project layout names, `policies/agents/*.rego`, `backend/tests/test_analysis.py`, "
+               "`test_policy.py`, `test_diagrams.py`, `diagrams/ace/src/d_*.py`); diagrams/findings-2026.12.17.md "
+               "(only as what phase 11's unticked box points at)")
+    X0, X1 = c.x0, c.x1
+    WW = X1 - X0
+    y = c.y
+
+    # ---- status strip
+    y = status_strip(c, X0, X1, y, [
+        ("ADR 15", adrs[15]["status"].lower(), ""),
+        (f"Phases {phase_list(said_built)}", "built", ""),
+        (f"Phase {phase_list(said_untried)}", "built", ""),
+        ("on lichess.org", "untested", ""),
+        (f"Phase {phase_list(said_other)}", (UNTICKED_PILL[11], "amber", "4 3"), ""),
+        ("Boxes", (f"{ticked} of {boxes} ticked", "teal", None), ""),
+        ("Automated tests", "tested", "a fake model"),
+        ("Mammouth, Ollama", "tried", ""),
+        ("Groq, OpenRouter, Gemini, OpenAI, Anthropic", "untested", ""),
+        ("Open questions", "open", str(len(questions))),
+    ])
+    c.text(X0, y + 14, "PLAN.md, its opening and its Status line, whole", 13, "faint", bold=True)
+    y += 26
+    y += c.para(X0, y, WW, "“" + records.plain(plan["intro"]) + "”", 15) + 8
+    y += c.para(X0, y, WW, "“" + records.plain(plan["status"]) + "”", 15) + 14
+    c.text(X0, y + 14, "README.md, the first sentence of its Status line, and Add an API key", 13, "faint", bold=True)
+    y += 26
+    y += c.para(X0, y, WW, "“" + records.plain(README_STATUS) + "”   …   “" + README_REAL + "”", 15) + 14
+    verdict = ("[[teal|They agree.]]" if agree else "[[red|They disagree.]]")
+    own = (f"**The diagram's own comparison.** The Status line calls phases {phase_list(said_built)} built; the "
+           f"phases whose boxes are all ticked are {phase_list(all_ticked)}. It sets phases "
+           f"{phase_list(said_untried | said_other)} apart; the phases with an unticked box are "
+           f"{phase_list(not_ticked)}. {verdict}")
+    if unmentioned:
+        own += f" [[red|The Status line does not mention phase {phase_list(unmentioned)}.]]"
+    own += (f" The README's Status sentence names phases {phase_list(readme_named)}"
+            + (f" and [[amber|says nothing of phase {phase_list(readme_silent)}]], which the plan's Status line "
+               "does." if readme_silent else "."))
+    own += (" The README's “tested with real models” is this family's word **tried**: here *tested* means the "
+            "automated tests, which use a fake model (ADR 15, Vocabulary).")
+    y += c.para(X0, y, WW, own, 14.5, "muted") + 40
+
+    # ---- band 1: the timeline
+    y = band(c, X0, y, "The eleven phases, in the plan's order (PLAN.md, Phases)")
+    y += c.para(X0, y, WW, f"“{PHASES_INTRO}” Each card: the phase's number and title; **Built** where the Status "
+                "line says so; the count of its boxes; an unticked box, as written; its “Done when”, whole. The "
+                "arrows are the plan's numbering and nothing more: the plan states no other dependency between "
+                "phases.", 14.5, "muted") + 18
+    n = len(phases)
+    GAP = 34
+    cw = (WW - (n - 1) * GAP) / n
+    specs = []
+    for p in phases:
+        nt = sum(1 for t, _ in p["boxes"] if t)
+        pills = []
+        if p["n"] in said_built | said_untried:
+            pills.append("built")
+        if p["n"] in UNTICKED_PILL:
+            pills.append((UNTICKED_PILL[p["n"]], "amber", "4 3"))
+        body = [f"**{nt} of {len(p['boxes'])}** boxes ticked"]
+        for t, line in p["boxes"]:
+            if not t:
+                body.append(f"[[amber|Not ticked:]] “{records.plain(line)}”")
+        if p["n"] in PHASE_NOTES:
+            body.append(f"“{PHASE_NOTES[p['n']]}”")
+        body.append(f"**Done when** {records.plain(p['done'][0])}")
+        specs.append((f"{p['n']} · {p['title']}", pills, body, "teal" if p["n"] in all_ticked else "amber"))
+    ch = max(pcard(c, 0, 0, cw, t, pl, b, a, draw=False, size=13.5) for t, pl, b, a in specs)
+    for i, (t, pl, b, a) in enumerate(specs):
+        x = X0 + i * (cw + GAP)
+        pcard(c, x, y, cw, t, pl, b, a, h=ch, size=13.5, anchor=f"phase-{phases[i]['n']}",
+              dash=None if a == "teal" else "7 4")
+        if i:
+            c.arrow([(x - GAP + 4, y + 28), (x - 5, y + 28)], "grey")
+    y += ch
+    # the lane: requirements each phase answers
+    LANE_TOP = y + 30
+    h1req = poster_link("H1", "requirements")
+    lane_h = 0
+    cells = []
+    for p in phases:
+        rows, px = 1, 0
+        places = []
+        for r in answers[p["n"]]:
+            pw = text_width(f"Requirement {r}", 11.5, True) + 18
+            if px and px + pw > cw - 24:
+                rows, px = rows + 1, 0
+            places.append((px, rows - 1, r))
+            px += pw + 8
+        cells.append(places)
+        lane_h = max(lane_h, rows * 28 + 20)
+    for i, places in enumerate(cells):
+        x = X0 + i * (cw + GAP)
+        c.line(x + cw / 2, y, x + cw / 2, LANE_TOP, "line", 1.6)
+        c.rect(x, LANE_TOP, cw, lane_h, "grey", tint=False)
+        for px, row, r in places:
+            c.pill(x + 12 + px, LANE_TOP + 11 + row * 28, f"Requirement {r}", "blue", 11.5)
+    y = LANE_TOP + lane_h + 16
+    lane = ("**Under each phase, the requirements it answers** (PLAN.md, Requirements: the # and Phase columns, "
+            f"read when this is built). **{len(reqs)} requirements.** The table itself, with each requirement's words and its decision, is "
+            f"drawn whole on {linked(h1req, 'H1')}. ")
+    lane += " ".join(f"Requirement {num}'s Phase cell is “{cell}”, not a phase number." for num, cell in odd)
+    lane += (" Every phase is named by at least one requirement." if not no_req else
+             f" [[amber|No requirement names phase {phase_list(no_req)}.]]")
+    y += c.para(X0, y, WW, lane, 14.5, "muted") + 44
+
+    # ---- band 2: every checkbox line
+    y = band(c, X0, y, f"Every checkbox line of every phase: {boxes} lines, {ticked} ticked, {boxes - ticked} not "
+             "(PLAN.md, Phases)")
+    y += c.para(X0, y, WW, "Each line as the plan writes it, with its tick as PLAN.md has it when this is built. "
+                "**A real run** is the diagram's own column: it marks the lines that have the word “real”, the "
+                "plan's way of saying something was run with a real key or on the real site. A ticked one is "
+                "**tried**; an unticked one is **untested**.", 14.5, "muted") + 16
+    TG = 48
+    tw = (WW - TG) / 2
+    cols = [("Phase", 250, {"bold": True}), ("The line, as written", tw - 250 - 130 - 170), ("Ticked", 130),
+            ("A real run", 170)]
+
+    def rows_of(ps):
+        out = []
+        for p in ps:
+            for k, (t, line) in enumerate(p["boxes"]):
+                real = re.search(r"\breal\b", line)
+                cells_ = [linked(f"#phase-{p['n']}", f"{p['n']} · {p['title']}") if k == 0 else "",
+                          records.plain(line),
+                          "[[teal|ticked]]" if t else "[[amber|not ticked]]",
+                          ("[[green|tried]]" if t else "[[amber|untested]]") if real else ""]
+                out.append(cells_ if t else {"cells": cells_, "accent": "amber"})
+        return out
+
+    half = next(i for i in range(1, n) if sum(len(p["boxes"]) for p in phases[:i]) >= boxes / 2 - 2)
+    hl = c.table(X0, y, cols, rows_of(phases[:half]), size=S, anchor="boxes")
+    hr = c.table(X0 + tw + TG, y, cols, rows_of(phases[half:]), size=S)
+    y += max(hl, hr) + 16
+    p11 = (f"**Phase 11's unticked box** points at `diagrams/findings-2026.12.17.md`, which lists what drawing the "
+           f"first five diagrams found. Its last ticked box says “{records.plain(phases[-1]['boxes'][-2][1])}”: "
+           f"ADR 15 lists {len(listed_ids)} diagrams, and {len(drawn)} of them have a module in "
+           "`diagrams/ace/src` as this one is built"
+           + (" (the diagram's own count)." if len(drawn) == len(listed_ids) else
+              f" [[amber|(the diagram's own count; without one: {', '.join(i for i in listed_ids if i not in have)})]]."))
+    y += c.para(X0, y, WW, p11, 14.5, "muted") + 44
+
+    # ---- band 3: testing
+    y = band(c, X0, y, "How the plan says the app is tested (PLAN.md, Testing)")
+    y += c.para(X0, y, WW, "One card for each bullet, quoted whole. The pill is the diagram's reading of the bullet "
+                "in ADR 15's words: **tested** is the automated tests, which use a fake model; **tried** is a run "
+                "for real, and only where the plan or the README says one happened; **untested** is built and "
+                "never run for real.", 14.5, "muted") + 16
+    wasm = "`test_cases_in_wasm` in `backend/tests/test_policy.py`"
+    notes = {
+        "Backend": ["The diagram did not match the list of what is covered against the test files."],
+        "Policies": [f"**Checked when this is built:** `policies/agents` holds {len(policy_files)} `.rego` files, and "
+                     f"{wasm} exists.",
+                     "**The diagram's own observation.** The phases' boxes name fewer: “"
+                     + records.plain(next(l for _, l in phases[3]["boxes"] if "agent policies" in l))
+                     + "” (phase 4) and “" + records.plain(next(l for _, l in phases[4]["boxes"] if "policy" in l))
+                     + "” (phase 5). No box names the three Reference policies."],
+        "Diagrams": ["**Checked when this is built:** `backend/tests/test_diagrams.py` exists."],
+        "Keys": ["**Checked when this is built:** `test_key_never_leaks` exists in "
+                 "`backend/tests/test_analysis.py`. The diagram did not read what it asserts."],
+        "Live check": [
+            "[[amber|The diagram's own observation: the plan says elsewhere that the Groq half did not happen.]] "
+            f"Open questions: “{records.plain(questions[0][0])}”. README.md: “{README_REAL}”",
+            "**Mammouth: tried.** Phase 3's ticked box, “"
+            + records.plain(phases[2]["boxes"][0][1]) + "”, and phase 10's, “"
+            + records.plain(phases[9]["boxes"][-1][1]) + "”. No line says the full run this bullet lists (load a "
+            "PGN, analyze, ask a question, export) was made in one go.",
+            "**Ollama** was also run for real (README.md), and phase 6 is done when “"
+            + records.plain(phases[5]["done"][0]) + "” This bullet does not name it."],
+        "Browser": ["No box, and no other line of the plan or the README, says these four were looked at in a "
+                    "browser, by a person or by a test.",
+                    "README.md, Develop, also runs `npm test` and `ruff check .`; this section names neither."],
+    }
+    tspecs = []
+    for (label, text), (_, pills, why) in zip(plan["tests"], TESTING):
+        acc = ("teal" if pills == ("tested",) else "amber" if label == "Live check" else "grey")
+        tspecs.append((label, pills, [f"“{records.plain(text)}”", why] + notes[label], acc))
+    TGAP = 26
+    tcw = (WW - (len(tspecs) - 1) * TGAP) / len(tspecs)
+    th = max(pcard(c, 0, 0, tcw, t, pl, b, a, draw=False) for t, pl, b, a in tspecs)
+    for i, (t, pl, b, a) in enumerate(tspecs):
+        pcard(c, X0 + i * (tcw + TGAP), y, tcw, t, pl, b, a, h=th, dash="7 4" if a == "amber" else None)
+    y += th + 44
+
+    # ---- band 4: not in the first version, and the open questions
+    LW = 760
+    RX = X0 + LW + 60
+    RW = X1 - RX
+    y0 = band(c, X0, y, "Not in the first version (PLAN.md)")
+    band(c, RX, y, f"Open questions: {len(questions)} (PLAN.md, Open questions, the table whole)", status="open")
+    yl = y0
+    for item in plan["nots"]:
+        yl += pcard(c, X0, yl, LW, records.plain(item), (("Not in the first version", "red", "2 3"),), [], "red",
+                    dash="2 3") + 14
+    yl += c.para(X0, yl, LW, "The plan gives no reason or date for any of the three. On the third use: README.md "
+                 "says of the bookmark, “Never use it for a game that is still being played, including "
+                 "correspondence games.”", 14, "muted")
+    qcols = [("Question", RW - 420), ("Settle by", 420, {"bold": True})]
+    yr = y0 + c.table(RX, y0, qcols, [[records.plain(q), records.plain(s)] for q, s in questions], size=14.5,
+                      accent="red", anchor="open-questions") + 14
+    yr += c.para(RX, yr, RW, "**The diagram's own grouping.** Rows 1 to 3 wait for keys: they are why Groq and the "
+                 "other four providers are drawn **untested**. Row 4 stands before phase 9's unticked box, the try "
+                 "on Lichess.", 14, "muted")
+    y = max(yl, yr) + 44
+
+    # ---- band 5: architecture and layout, as the plan states them
+    y = band(c, X0, y, "The architecture and the folders, as the plan states them (PLAN.md, Architecture; Project "
+             "layout)")
+    b1a, b1f = poster_link("B1", "plan-architecture"), poster_link("B1", "folders")
+    y += c.para(X0, y, WW, f"The plan's two text blocks, line for line, and its table of groups, whole. The picture "
+                f"of the system is {linked(b1a, 'B1')}; the folders against the tree are on "
+                f"{linked(b1f, 'B1')}. **Checked when this is built:** each of the {len(folders)} folders the Project "
+                "layout names, with its braces expanded, exists in the tree"
+                + ("." if not MISSING_FOLDERS else f", except {', '.join(MISSING_FOLDERS)}."), 14.5, "muted") + 16
+    AW, PW = 1010, 640
+    GX = X0 + AW + 36
+    GW = WW - AW - PW - 72
+    PX = GX + GW + 36
+    gcols = [("Group", 250, {"bold": True}), ("Panels", 400), ("Model requests", GW - 650)]
+    grows = [[records.plain(x) for x in r] for r in groups]
+    gh = c.table(0, 0, gcols, grows, size=S, draw=False)
+    hh = max(mono_card(c, 0, 0, AW, "", plan["arch"], "", draw=False),
+             mono_card(c, 0, 0, PW, "", plan["layout"], "", draw=False), gh)
+    mono_card(c, X0, y, AW, "Architecture", plan["arch"], "PLAN.md, Architecture: the block, as written", "teal",
+              h=hh)
+    c.table(GX, y, gcols, grows, size=S, anchor="groups")
+    c.para(GX, y + gh + 12, GW, "PLAN.md, Architecture: the table, whole. The agents and their groups are drawn on "
+           "B3.", 13, "muted")
+    mono_card(c, PX, y, PW, "Project layout", plan["layout"], "PLAN.md, Project layout: the block, as written",
+              "grey", h=hh)
+    y += hh + 30
+    return c

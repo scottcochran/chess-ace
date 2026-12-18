@@ -13,7 +13,7 @@ Code computes the facts, and the model only explains them.
 
 - python-chess supplies legal moves, checks, captures, attacks, pins and material.
 - Stockfish supplies scores and best lines.
-- Each of the nine agents has a facts builder. Every fact has an ID, such as `captures.3`, so that commentary can cite it.
+- Each agent has a facts builder: the nine below, and the three optional reference agents of [ADR 14](0014-optional-reference-cards.md), whose facts come from the sources that record names. Every fact has an ID, such as `captures.3`, so that commentary can cite it.
 - Stockfish runs with one thread and a fixed node limit, so the same position gives repeatable results.
 - Facts appear in the panels without waiting for a model call.
 
@@ -25,7 +25,7 @@ Code computes the facts, and the model only explains them.
 | CCA | Checks | Every legal check, with engine score |
 | CCA | Captures | Every legal capture, with exchange result |
 | CCA | Attacks | Attacked, undefended and overloaded pieces; threats |
-| TPS | Tactics | Pins, forks, skewers, discoveries, engine lines |
+| TPS | Tactics | Pins, forks, skewers, discoveries; the engine's line when it is a mate or one move stands out |
 | TPS | Plans | Top engine lines, weak squares, piece activity |
 | TPS | Strategies | Game phase, long-term imbalances, score trend |
 

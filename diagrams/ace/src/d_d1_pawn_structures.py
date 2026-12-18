@@ -135,9 +135,9 @@ TABIYA_TESTS = (
     "test_tabiya_is_a_known_position_with_many_branches",
     "test_tabiya_agent_may_name_only_what_its_facts_name",
 )
-# ADR 14's own list of the structures (its quoted line), which words the last one differently.
+# ADR 14's own list of the structures (its quoted line): the document's twelve headings, in the document's order.
 ADR14_LIST = ("Isolated queen's pawn, hanging pawns, Carlsbad, Maroczy bind, Hedgehog, Scheveningen, Najdorf with "
-              "…e5, King's Indian chain, Benoni, French chain, Stonewall, Slav/Caro-Kann")
+              "…e5, King's Indian chain, Benoni, French chain, Stonewall, Slav and Caro-Kann")
 
 
 # ------------------------------------------------------------------------------------------ build-time reads
@@ -585,9 +585,9 @@ def build():
                 "capture is a pawn's move from one square to another; `capture_on` is any capture on that square "
                 "by the side named, which the app counts only as an exchange (How to read an entry, below). "
                 f"**{len(EDGES)} of the {n_rows} rows name another of the twelve**, and one more says only “an "
-                "isolated pawn”; ADR 14 says the card lists "
-                "changes “that turn this structure into another known one”, and the document says “lead to "
-                "another structure”. That count is the diagram's own.", 14, "muted") + 40
+                "isolated pawn”. ADR 14 says of the changes: “Some lead to another of the twelve, and the entry "
+                "says so; most only describe what the change leaves”; the document says “lead to another "
+                "structure”. The count is the diagram's own.", 14, "muted") + 40
 
     # ---- band 3: each structure, whole
     y = band(c, X0, y, "Each structure: how it is recognised and each side's plans "
@@ -602,8 +602,8 @@ def build():
     y += c.table(X0, y, cols, rows, size=S, anchor="structures") + 16
     y += c.para(X0, y, WW, "Every cell but the second is the document's, whole. The second is the code's name, "
                 "which the Tabiya card's sentences use: eight of the twelve are worded differently from the "
-                f"document's headings. ADR 14 lists the twelve as: “{ADR14_LIST}”, and says the app recognises "
-                "“about 12 structures”.", 14, "muted") + 40
+                f"document's headings. ADR 14 names the same twelve in the same order: “{ADR14_LIST}”, and says the "
+                "app recognises “twelve structures”.", 14, "muted") + 40
 
     # ---- band 4: how to read an entry
     y = band(c, X0, y, "How to read an entry (docs/pawn-structures.md, How to read an entry)")

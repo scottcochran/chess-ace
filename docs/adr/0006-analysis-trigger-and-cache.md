@@ -5,21 +5,22 @@
 
 ## Context
 
-Every full analysis uses three model requests. Stepping through a game could trigger dozens of analyses the user never reads.
+Every full analysis uses three model requests, or four with a Reference card ([ADR 14](0014-optional-reference-cards.md)). Stepping through a game could trigger dozens of analyses the user never reads.
 
 ## Decision
 
 - Facts update on every position change. They use no model requests.
-- AI analysis runs when the user presses **Analyze**.
+- AI analysis runs when the user presses **Analyze position**.
 - Only categories with a panel on show are analyzed ([ADR 11](0011-page-layout-and-colours.md)).
 - An **Analyze every position** toggle is available and off by default. It warns about usage when turned on, waits for a pause in navigation, and runs one analysis at a time. It skips positions already analyzed, finished games and positions where an analysis failed. The setting is not remembered between visits.
 - Results for a position the user has left are kept, because they are already paid for.
-- SQLite stores two caches:
+- SQLite stores three kinds of result in one cache:
 
 | Cache | Key |
 |---|---|
 | Engine results | FEN, Stockfish version, node limit, number of lines, moves searched |
 | AI text | The group's facts, provider, model, prompt version, policy version |
+| Tablebase results from Lichess ([ADR 14](0014-optional-reference-cards.md)) | FEN |
 
 Only the engine's results are stored for facts. The rules take a few milliseconds, so those facts are worked out fresh and never go out of date when a rule changes.
 

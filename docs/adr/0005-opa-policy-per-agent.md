@@ -9,7 +9,7 @@ Each agent needs explicit rules about what it may use and what it may say. Keepi
 
 ## Decision
 
-Write one Rego package per agent (nine plus chat) and a shared library. Compile them into a single OPA bundle containing a Wasm module, and evaluate it inside the backend. No OPA server runs.
+Write one Rego package per agent and a shared library. There are thirteen: the nine checklist agents, the three optional reference agents of [ADR 14](0014-optional-reference-cards.md), and chat. Compile them into a single OPA bundle containing a Wasm module, and evaluate it inside the backend. No OPA server runs.
 
 ### Checks
 
@@ -24,6 +24,7 @@ Each policy makes a decision at two points.
 | After the call | Does each key point cite one of this agent's fact IDs? |
 | After the call | Is the text within its length limits? |
 | After the call, Checks and Captures only | Does every cited line start with a check, or with a capture? |
+| After the call, Opening, Tabiya and Endgame only | Is every opening named in the text also named in the facts? |
 
 - Python works out the inputs, such as whether a line is legal. Rego makes the decision.
 - Each decision returns `allow` and a list of reasons.
@@ -37,7 +38,7 @@ Each policy makes a decision at two points.
 policies/
   lib/common.rego             shared checks
   agents/captures.rego        package ace.agents.captures
-  agents/...                  eight more agents, plus chat
+  agents/...                  eleven more agents, plus chat
   config/data.json            allowed providers and models, length limits
   cases/agents.json           allow and deny cases, shared by both test runs
   cases/chat.json             the same for chat
@@ -46,7 +47,7 @@ policies/
 
 - `opa build` compiles the folder into one `bundle.tar.gz` holding `policy.wasm`, `data.json`, the Rego source and a manifest. The `cases` and `tests` folders are left out.
 - `uv run ace-policies` checks and tests the policies, then builds the bundle. It stops if a test fails.
-- Each agent has two entrypoints, `pre` and `post`. Chat has a third, `marks`, for its drawings ([ADR 10](0010-marks-shared-with-chat.md)), so the bundle has 21.
+- Each agent has two entrypoints, `pre` and `post`. Chat has a third, `marks`, for its drawings ([ADR 10](0010-marks-shared-with-chat.md)), so the bundle has 27: twelve agents with two each, and chat's three.
 - The build sets the bundle's revision to a hash of the policy and data files. That revision is the policy version in the [cache key](0006-analysis-trigger-and-cache.md).
 - The bundle is a build output and is not committed to git.
 
@@ -57,7 +58,7 @@ opa build -t wasm \
   -o build/bundle.tar.gz policies
 ```
 
-The real build script lists every entrypoint: 27 since [ADR 14](0014-optional-reference-cards.md) added three agents.
+The real build script lists all 27 entrypoints. There were 21 before [ADR 14](0014-optional-reference-cards.md) added three agents.
 
 ### Evaluation
 
