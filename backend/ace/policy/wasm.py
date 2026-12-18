@@ -44,11 +44,14 @@ class PolicyBundle:
         if missing:
             raise PolicyError(f"The policy bundle has no decision for {min(missing)}.")
 
-    def decide(self, entrypoint: str, request: Any) -> Any:
-        """The policy's result, or PolicyError if it has none."""
+    def decide(self, entrypoint: str, request: Any, fuel: int | None = None) -> Any:
+        """The policy's result, or PolicyError if it has none.
+
+        ``fuel`` replaces the usual limit for this one decision.
+        """
         with self._lock:
             try:
-                self._store.set_fuel(self._fuel)
+                self._store.set_fuel(fuel or self._fuel)
                 results = self._evaluate(self._entrypoints[entrypoint], request)
             except (wasmtime.WasmtimeError, wasmtime.Trap, KeyError, ValueError) as error:
                 # Memory may be half-written after a failure, so begin again.

@@ -23,6 +23,18 @@ import { type Choice, FilesPage } from "./FilesPage";
 import { MoveList } from "./MoveList";
 import { SettingsDialog } from "./SettingsDialog";
 import { follow, LOG_ADDRESS } from "./backendLog";
+import {
+  against,
+  type BotMove,
+  botToMove,
+  nameOf,
+  noteKey,
+  pickSide,
+  type Playing,
+  problem,
+  readBot,
+} from "./bot";
+import { PlayMenu } from "./PlayMenu";
 import { addMove, childByMove, emptyGame, type Game, header, history, lineEnd, place } from "./tree";
 
 interface Session {
@@ -43,6 +55,7 @@ const LAYOUT_KEY = "ace.layout";
 const CHECKLIST_KEY = "ace.checklist";
 const TABLEBASE_KEY = "ace.tablebase";
 const LOG_KEY = "ace.log";
+const BOT_KEY = "ace.bot";
 
 /** Whether endgames may be looked up on Lichess. Null until the user has answered. */
 type Lookups = "allow" | "refuse" | null;
@@ -112,6 +125,13 @@ export function App() {
     if (!showLog) return;
     return follow(() => new EventSource(LOG_ADDRESS), console);
   }, [showLog]);
+  /** The opponent, level and side last chosen. A game in progress is not remembered. */
+  const [botChoice, setBotChoice] = useRemembered(BOT_KEY, readBot);
+  const [playing, setPlaying] = useState<Playing | null>(null);
+  const [thinking, setThinking] = useState(false);
+  /** What each bot move came with, by where it was played. Cleared with the game. */
+  const [botNotes, setBotNotes] = useState<Record<string, BotMove>>({});
+  const [stockfish, setStockfish] = useState(false);
   /** The checklist by position. Cleared when another game is loaded. */
   const [progress, setProgress] = useState<Record<string, Progress>>({});
   /** The position the player tried to leave before finishing its checklist. */
@@ -195,7 +215,66 @@ export function App() {
     api.settings().then(setSettings, () => {
       // The facts request reports a backend that isn't running.
     });
+    api.health().then(
+      (health) => setStockfish(health.bot_stockfish),
+      () => undefined,
+    );
   }, []);
+
+  // The bot answers at the end of a line, when it is its turn (ADR 19).
+  const botTurn = botToMove(playing, session.key, turn, ready?.outcome, node.children.length);
+  useEffect(() => {
+    if (!botTurn || !playing) return;
+    const controller = new AbortController();
+    const from = latest.current;
+    const stop = (lines: string[]) => {
+      setPlaying(null);
+      setNotice({ kind: "error", lines });
+    };
+    setThinking(true);
+    api
+      .botMove(node.fen, before ? before.split("|") : [], playing.opponent, controller.signal)
+      .then((found) => {
+        if (controller.signal.aborted) return;
+        const { move } = found;
+        if (!move) return stop(problem(found, playing.name));
+        setBotNotes((all) => ({ ...all, [noteKey(from.current, move.uci)]: found }));
+        setSession((now) => {
+          if (now.key !== from.key) return now;
+          const added = addMove(now.game, from.current, move);
+          const stayed = now.current === from.current;
+          return {
+            ...now,
+            game: added.game,
+            current: stayed ? added.id : now.current,
+            unsaved: true,
+          };
+        });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) stop(problem({ error: message(error) } as BotMove, playing.name));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setThinking(false);
+      });
+    return () => {
+      controller.abort();
+      setThinking(false);
+    };
+  }, [botTurn, playing, node.fen, before]);
+  const botNote = botNotes[noteKey(node.parent, node.uci)];
+
+  const startGame = (fresh: boolean) => {
+    if (fresh && !mayReplace()) return;
+    const side = pickSide(botChoice.side);
+    const opponent = { kind: botChoice.kind, level: botChoice.level };
+    const started = { side, opponent, name: nameOf(opponent, settings?.model ?? "") };
+    // "open" ends any game in progress, so the new one is set after it.
+    if (fresh) open(against(emptyGame(), started), []);
+    else setSession((now) => ({ ...now, game: against(now.game, started) }));
+    setPlaying({ ...started, key: latest.current.key + (fresh ? 1 : 0) });
+    setOrientation(side);
+  };
 
   const earlier = before ? before.split("|") : [];
   const provider = settings?.providers.find((item) => item.id === settings.provider);
@@ -333,6 +412,8 @@ export function App() {
     setSession((now) => ({ key: now.key + 1, game: next, current, unsaved: false }));
     setKept({});
     setProgress({});
+    setPlaying(null);
+    setBotNotes({});
     setRefused(null);
     setChoice(null);
     setInput("");
@@ -503,7 +584,7 @@ export function App() {
             orientation={orientation}
             turn={turn}
             check={ready?.check ?? false}
-            dests={ready?.dests ?? null}
+            dests={thinking ? null : (ready?.dests ?? null)}
             promotions={ready?.promotions ?? []}
             lastMove={node.uci}
             drawn={here.player}
@@ -544,9 +625,55 @@ export function App() {
               Flip board
             </button>
           </div>
+          <div className="row play">
+            <PlayMenu
+              choice={botChoice}
+              onChange={setBotChoice}
+              model={settings?.ready ? settings.model : ""}
+              paid={provider?.cost === "paid"}
+              stockfish={stockfish}
+              canPlayOn={ready !== null && ready.outcome === null}
+              onStart={startGame}
+            />
+            {playing && playing.key === session.key && (
+              <>
+                <span className="hint" role="status">
+                  You play {playing.side === "white" ? "White" : "Black"} against {playing.name}
+                  {thinking && ". It is thinking…"}
+                </span>
+                <button type="button" onClick={() => setPlaying(null)}>
+                  Stop playing
+                </button>
+              </>
+            )}
+          </div>
           <p className="status" role="status">
             {ready?.outcome ?? `${turn === "black" ? "Black" : "White"} to move${ready?.check ? ", in check" : ""}`}
           </p>
+          {botNote && (
+            <div className="bot-said" role="status">
+              <p>
+                <strong>{botNote.by}</strong> played {node.san}
+                {botNote.stand_in && ", standing in for the opponent you chose"}.
+              </p>
+              {botNote.why.length > 0 && (
+                <ul className="ace-facts">
+                  {botNote.why.map((item) => (
+                    <li key={item.name}>{item.text}</li>
+                  ))}
+                </ul>
+              )}
+              {botNote.reason && <p className="ace-ai">{botNote.reason}</p>}
+              {botNote.facts.length > 0 && (
+                <ul className="ace-facts">
+                  {botNote.facts.map((fact) => (
+                    <li key={fact.id}>{fact.text}</li>
+                  ))}
+                </ul>
+              )}
+              {botNote.denied && <p className="hint">Not used: {botNote.denied.join(" ")}</p>}
+            </div>
+          )}
           {locked.length > 0 && (
             <ChecklistProgress
               required={required}

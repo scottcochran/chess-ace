@@ -154,6 +154,10 @@ LOG_TESTS_TS = ("writes a line as the terminal shows it, after the word ace",
                 "prints each line by its level and stops when asked",
                 "says once that the log can't be read, and when it can again",
                 "says how many lines were left out")
+# ADR 19, On the page (the record is drawn whole on B4): what is and is not remembered of a bot game
+A19_REMEMBERED = ("The opponent, level and side are remembered in the browser. A game in progress is not: the page "
+                  "reloads to the same moves with nobody playing.")
+BOT_FIELDS = (("Opponent", ("kind", "level")), ("BotChoice", ("side",)))     # frontend/src/app/bot.ts
 STATUSES = {11: "Accepted", 12: "Accepted", 18: "Accepted"}
 # The diagram's own titles for the nine bullets of ADR 11, "Panels that resize and hide", in the file's order
 PANEL_TITLES = ("Width", "Height", "Keys and reset", "Hide", "Maximize", "A category with nothing on show",
@@ -175,7 +179,8 @@ TUTOR_SETTINGS = ("Toggle: require checklist before turn", "Toggle: require chec
 # every call on localStorage under frontend/src (tests left out): (file, method, argument)
 STORAGE_CALLS = ((APP, "getItem", "key"), (APP, "setItem", "key"))
 # the keys, sorted, with the constant that names each and the function that reads it back
-STORAGE_KEYS = (("ace.checklist", "CHECKLIST_KEY", "readChecklist"),
+STORAGE_KEYS = (("ace.bot", "BOT_KEY", "readBot"),        # the bot opponent of ADR 19, drawn on B4
+                ("ace.checklist", "CHECKLIST_KEY", "readChecklist"),
                 ("ace.layout", "LAYOUT_KEY", "readLayout"),
                 ("ace.log", "LOG_KEY", None),             # read back in place: `(saved) => saved === "true"`
                 ("ace.tablebase", "TABLEBASE_KEY", "readLookups"))
@@ -861,6 +866,16 @@ def build():
     records.expect("PLAN.md, phase 14",
                    tuple((t, next((s for _, s in PHASE_14 if x.startswith(s)), x)) for t, x in p14), PHASE_14)
     methods_own = read_log(a18)
+    if A19_REMEMBERED not in records.read("docs/adr/0019-bot-opponent.md"):
+        raise records.RecordError(f"ADR 19: no longer says {A19_REMEMBERED!r}")
+    bot_ts = records.read("frontend/src/app/bot.ts")
+    records.expect("frontend/src/app/bot.ts: Opponent", interface(bot_ts, "frontend/src/app/bot.ts", "Opponent"),
+                   BOT_FIELDS[0][1])
+    m = re.search(r"^export interface BotChoice extends Opponent \{\n(.*?)\n\}$", bot_ts, re.S | re.M)
+    if not m:
+        raise records.RecordError("frontend/src/app/bot.ts: no `BotChoice extends Opponent`")
+    records.expect("frontend/src/app/bot.ts: BotChoice", tuple(re.findall(r"^  (\w+)\??:", m.group(1), re.M)),
+                   BOT_FIELDS[1][1])
     p7, done7 = phase(7, "Board marks and page layout")
     p8, done8 = phase(8, "Required checklist")
     records.expect("PLAN.md, phase 7", tuple((t, next((s for _, s in PHASE_7 if x.startswith(s)), x)) for t, x in p7),
@@ -1195,6 +1210,12 @@ def build():
         {"cells": ["Whether the backend's log is shown in the browser's console", "[[brown|Remembered]]",
                    f"\"{records.plain(a18.li('The page')[0]).split('. ', 1)[1]}\" (ADR 18, The page).",
                    "`ace.log`", "`true` or `false`; anything else, or nothing yet, is off"], "accent": "brown"},
+        {"cells": ["The bot opponent, its level and the side taken", "[[amber|Remembered]]",
+                   f"\"{A19_REMEMBERED}\" (ADR 19, On the page). **ADRs 11, 12 and 18 do not list it**: it came "
+                   "with the bot opponents, which B4 draws.",
+                   "`ace.bot`", "`BotChoice`: " + ", ".join(f"`{f}`" for _, fs in BOT_FIELDS for f in fs)],
+         "accent": "amber"},
+        ["A bot game in progress", "[[red|Not remembered]]", "The same sentence of ADR 19, On the page.", "—", "—"],
         ["Which card is maximized", "[[red|Not remembered]]",
          "\"This isn't remembered between visits, and doesn't change what is analyzed.\" (ADR 11, Maximize).",
          "—", "—"],
@@ -1258,8 +1279,8 @@ def build():
          "; ".join(f"`{k}` (`{const}`, read back " + (f"by `{reader}`)" if reader else "in place)")
                    for k, const, reader in STORAGE_KEYS),
          "The layout (ADR 11); the checklist's settings (ADR 12); the log setting (ADR 18).",
-         "[[blue|Agrees]], with [[amber|one more key than these three records name]]: `ace.tablebase`, which "
-         "ADR 14 states."],
+         "[[blue|Agrees]], with [[amber|two more keys than these three records name]]: `ace.tablebase`, which "
+         "ADR 14 states, and `ace.bot`, which ADR 19 states."],
         ["Colours", "`styles.css`: `--fact`, `--ai`; `panels.css`",
          f"`--fact`: `{COLOURS['fact'][0]}` light, `{COLOURS['fact'][1]}` dark. `--ai`: `{COLOURS['ai'][0]}` light, "
          f"`{COLOURS['ai'][1]}` dark. `panels.css` gives `--fact` to `.ace-facts`, a panel's own `.ace-label` and "

@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. All eighteen ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents; the AI model as an opponent is tested with a fake model only. All nineteen ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -25,6 +25,7 @@ A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evalu
 | 15 | A public repository with settings like TOPAK's, and CI/CD including the diagram checks | [ADR 16](docs/adr/0016-public-repository-and-ci.md) | 12 |
 | 16 | Console logging at levels from ERROR to TRACE, with every policy invocation and API call | [ADR 17](docs/adr/0017-console-logging.md) | 13 |
 | 17 | The backend's log shown in the browser's developer console | [ADR 18](docs/adr/0018-log-in-the-browser-console.md) | 14 |
+| 18 | A selectable bot opponent: by policy rules alone, by a shallow search, Stockfish at a level, or the chosen AI model | [ADR 19](docs/adr/0019-bot-opponent.md) | 15 |
 
 The app's form and licence are covered by [ADR 1](docs/adr/0001-local-web-app.md) and [ADR 8](docs/adr/0008-licensing.md).
 
@@ -52,7 +53,7 @@ FastAPI
 
 ```text
 backend/
-  ace/{api,graph,agents,facts,providers,policy,games,reference}/
+  ace/{api,graph,agents,facts,providers,policy,games,reference,bot}/
   tests/
 policies/{lib,agents,cases,config,tests}/
 frontend/src/{board,ace-panels,app}/
@@ -203,10 +204,27 @@ This replaces the Lichess extension planned earlier.
 
 **Done when** turning the setting on shows the backend's lines in the browser's console, and turning it off closes the stream.
 
+### 15. Bot opponents
+
+- [x] The rules of chess as policy data and Rego rules, following `../chess`: rays as data, one rule for attack, legal means the king is safe afterwards
+- [x] `bot/choose` finds the legal moves, counts what each does and names the best; mate in one is found in the policy
+- [x] Its moves compared with python-chess's in the reference positions and over 200 played positions, and twelve rules broken on purpose, each caught
+- [x] Measured: a decision takes 16 to 97 ms, and has its own execution limit
+- [x] The search bot: a minimax over material in Python, at depth 1, 2 or 3, that follows captures; the policy still chooses
+- [x] Stockfish at levels 1 to 8, in its own process
+- [x] The AI model as an opponent: rule-found facts only, one retry, then the search bot stands in
+- [x] `bot/pre` and `bot/post` around every bot move; `POST /api/v1/bot/move`
+- [x] The Play menu, the bot's reasons under the board, the bot named in the PGN
+- [x] Try it in a real browser: Chrome played the rules bot, the search bot and Stockfish
+- [ ] Try the AI model as an opponent with a real provider
+
+**Done when** a game can be played against each of the four opponents, and no move reaches the board without `bot/post` allowing it.
+
 ## Testing
 
 - **Backend:** `uv run pytest` with a fake model, so tests cost nothing. Covers facts, graph, cache, invalid JSON, limit errors, PGN round trips and Lichess import.
-- **Policies:** `opa test policies/`, with allow and deny cases for all thirteen policies. The same cases also run through the built Wasm bundle.
+- **Policies:** `opa test policies/`, with allow and deny cases for all fourteen policies. The same cases also run through the built Wasm bundle.
+- **The bot's chess:** the policy's legal moves are compared with python-chess's, and each rule is broken on purpose to see that the comparison fails.
 - **Diagrams:** `uv run pytest` regenerates the diagrams and fails if a committed one is out of date.
 - **On GitHub:** every push to `main` and every pull request runs the backend, policy, page and diagram checks, and fails if a test is skipped.
 - **Keys:** a test that a key never appears in logs, the cache, API responses or OPA input.
@@ -227,4 +245,5 @@ This replaces the Lichess extension planned earlier.
 | Does Groq work as well? It has been tested only with a pretend reply, for lack of a key | When a key is available |
 | Do OpenRouter, Gemini, OpenAI and Anthropic work? They have been tested only with pretend replies | When keys are available |
 | What are Groq's real free limits? Check the account's limits page | When a key is available |
+| Does the AI model play usable moves as an opponent? It has been tested only with pretend replies | When tried with a real provider |
 | What does Lichess's fair play page say about tools like the bookmark? Someone has to read it in a browser | Before using the bookmark |

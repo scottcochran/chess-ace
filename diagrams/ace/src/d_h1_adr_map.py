@@ -33,8 +33,9 @@ EXPECTED = (
     (16, "Publish the repository on GitHub, with checks on every change", "Accepted"),
     (17, "Log to the console at five levels", "Accepted"),
     (18, "Show the backend's log in the browser's developer console", "Accepted"),
+    (19, "Play against a bot: by rule, by search, Stockfish at a level, or the chosen AI model", "Accepted"),
 )
-REQUIREMENTS = 17          # rows of PLAN.md's Requirements table
+REQUIREMENTS = 18          # rows of PLAN.md's Requirements table
 # What a record's status line says after its status: a later record that adds to it or replaces part of it.
 STATUS_NOTES = {17: "ADR 18 lets the page show this log in the browser's console",
                 3: "ADR 14 adds three optional agents and a fourth grouped call",
@@ -79,7 +80,7 @@ def build():
                "records its text links to, and the requirement of the plan it answers. A record's title is its "
                "decision. **Accepted means decided, not built**: what is built, tested and tried is in the plan "
                "(PLAN.md, Phases), not here.",
-               W, "docs/adr/0001 to 0018 (each file's title, Status and Date lines, and its links to other records); "
+               W, "docs/adr/0001 to 0019 (each file's title, Status and Date lines, and its links to other records); "
                "PLAN.md, Requirements (the whole table) and the sentence under it")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0

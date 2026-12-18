@@ -7,7 +7,7 @@ A local web app for studying chess positions with the [ACE checklist](https://sc
 2. Open Policy Agent rules enforced, per agent, pre and post invocation
 3. Diagrams as a second reading and graph verification of the ADR's, policy, and code 
 
-**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all fourteen [diagrams](diagrams/README.md), and phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 logs to the console, and phase 14 shows that log in the browser's console. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. Three optional Reference panels cover openings, tabiyas and endgames. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
+**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all fourteen [diagrams](diagrams/README.md), and phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 logs to the console, and phase 14 shows that log in the browser's console. Phase 15 adds bot opponents. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. Three optional Reference panels cover openings, tabiyas and endgames. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
 
 ## Run it
 
@@ -19,6 +19,19 @@ cd ../backend && uv run ace-policies && uv run ace
 ```
 
 Open <http://127.0.0.1:8000>.
+
+## Play against a bot
+
+**Play**, under the board, starts a game against one of four opponents ([ADR 19](docs/adr/0019-bot-opponent.md)), weakest first:
+
+| Opponent | How it chooses | Needs |
+|---|---|---|
+| Rules bot | An OPA policy finds the legal moves itself and ranks them by what each does. No search | Nothing more |
+| Search bot, depth 1 to 3 | A small search adds what each move wins or loses. The same policy ranks them | Nothing more |
+| Stockfish, level 1 to 8 | Stockfish's own strength setting, from about 1320 to full strength | Stockfish |
+| AI model | The model chosen in Settings, given the facts found by rule and no engine's answer | A provider and key |
+
+The rules bot and the search bot say why they played each move. The model gives one sentence. Each of the model's moves uses one request. Every bot's move is checked by the bot's policy before it is played. Step back and play a different move to take one back.
 
 ## Add an API key
 

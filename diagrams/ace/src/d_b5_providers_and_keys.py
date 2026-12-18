@@ -143,7 +143,7 @@ SOURCES = 3
 # PLAN.md
 PHASE3 = ("### 3. Agents", 4)                    # heading, number of items; every one ticked
 PHASE6 = ("### 6. Settings and polish", 4)
-TESTING = ("Backend", "Policies", "Diagrams", "On GitHub", "Keys", "Logging", "Live check", "Browser")
+TESTING = ("Backend", "Policies", "The bot's chess", "Diagrams", "On GitHub", "Keys", "Logging", "Live check", "Browser")
 OPEN_HEAD = ["Question", "Settle by"]
 OPEN_QUESTIONS = (
     ("Does Groq work as well? It has been tested only with a pretend reply, for lack of a key",
@@ -151,6 +151,8 @@ OPEN_QUESTIONS = (
     ("Do OpenRouter, Gemini, OpenAI and Anthropic work? They have been tested only with pretend replies",
      "When keys are available"),
     ("What are Groq's real free limits? Check the account's limits page", "When a key is available"),
+    ("Does the AI model play usable moves as an opponent? It has been tested only with pretend replies",
+     "When tried with a real provider"),
     ("What does Lichess's fair play page say about tools like the bookmark? Someone has to read it in a browser",
      "Before using the bookmark"),
 )
@@ -850,10 +852,11 @@ def build():
     y += 36
     orow = []
     for i, (qu, by) in enumerate(opens):
-        about = ("Groq", "OpenRouter, Gemini, OpenAI, Anthropic", "Groq", "not about a provider: the bookmark of "
-                 "ADR 13")[i]
+        about = ("Groq", "OpenRouter, Gemini, OpenAI, Anthropic", "Groq",
+                 "whichever provider is chosen in Settings: the model as a bot opponent (ADR 19; B4 draws it)",
+                 "not about a provider: the bookmark of ADR 13")[i]
         cells = [qu, by, about]
-        orow.append({"cells": cells, "accent": "amber"} if i < 3 else cells)
+        orow.append({"cells": cells, "accent": "amber"} if i < 4 else cells)
     y += c.table(X0, y, [("Question", 1500), ("Settle by", 420), ("About (the diagram's own column)", WW - 1920)],
                  orow, size=S, anchor="open-questions") + 44
 

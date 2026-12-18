@@ -64,7 +64,7 @@
    "plan-architecture"
   ],
   "links": 36,
-  "links_out": 107,
+  "links_out": 110,
   "links_ext": 0
  },
  "B2": {
@@ -94,7 +94,7 @@
    "reference-cards"
   ],
   "links": 0,
-  "links_out": 95,
+  "links_out": 97,
   "links_ext": 0
  },
  "B4": {
@@ -102,7 +102,8 @@
   "title": "The policies: two check points, one bundle",
   "records": [
    "ADR-5",
-   "ADR-17"
+   "ADR-17",
+   "ADR-19"
   ],
   "anchors": [
    "DEBUG",
@@ -113,14 +114,26 @@
    "adr17-levels",
    "adr17-logged",
    "attacks.rego",
+   "bot-chess",
+   "bot-levels",
+   "bot-opponents",
+   "bot-weights",
+   "bot.rego",
+   "bot_reason_characters",
+   "capture",
    "captures.rego",
+   "castle",
+   "centre",
    "chat.rego",
+   "check",
    "checks",
    "checks.rego",
    "common.rego",
    "consequences",
+   "develop",
    "endgame.rego",
    "folder",
+   "hang",
    "is_true",
    "limits",
    "line_moves",
@@ -128,6 +141,8 @@
    "lines_legal",
    "lookups",
    "marks",
+   "mate",
+   "material",
    "material.rego",
    "model_allowed",
    "moves_known",
@@ -145,7 +160,9 @@
    "position.rego",
    "post_reasons",
    "pre_reasons",
+   "promote",
    "reply_characters",
+   "save",
    "sound",
    "squares",
    "strategies.rego",
@@ -155,8 +172,8 @@
    "time.rego",
    "within_limits"
   ],
-  "links": 60,
-  "links_out": 44,
+  "links": 75,
+  "links_out": 49,
   "links_ext": 0
  },
  "B5": {
@@ -180,7 +197,7 @@
    "presets"
   ],
   "links": 2,
-  "links_out": 17,
+  "links_out": 18,
   "links_ext": 0
  },
  "C1": {
@@ -210,7 +227,7 @@
    "waits"
   ],
   "links": 4,
-  "links_out": 33,
+  "links_out": 35,
   "links_ext": 0
  },
  "C2": {
@@ -227,7 +244,7 @@
    "three-sides"
   ],
   "links": 1,
-  "links_out": 31,
+  "links_out": 34,
   "links_ext": 0
  },
  "C3": {
@@ -298,7 +315,7 @@
  },
  "H1": {
   "file": "H1-adr-map-2026.12.17.svg",
-  "title": "Eighteen decisions: the ADR map",
+  "title": "Nineteen decisions: the ADR map",
   "records": [],
   "anchors": [
    "ADR-1",
@@ -311,6 +328,7 @@
    "ADR-16",
    "ADR-17",
    "ADR-18",
+   "ADR-19",
    "ADR-2",
    "ADR-3",
    "ADR-4",
@@ -322,13 +340,13 @@
    "records",
    "requirements"
   ],
-  "links": 75,
-  "links_out": 16,
+  "links": 93,
+  "links_out": 17,
   "links_ext": 0
  },
  "H2": {
   "file": "H2-plan-2026.12.17.svg",
-  "title": "The plan: fourteen phases, what is built, what is untested",
+  "title": "The plan: fifteen phases, what is built, what is untested",
   "records": [],
   "anchors": [
    "boxes",
@@ -340,6 +358,7 @@
    "phase-12",
    "phase-13",
    "phase-14",
+   "phase-15",
    "phase-2",
    "phase-3",
    "phase-4",
@@ -349,8 +368,8 @@
    "phase-8",
    "phase-9"
   ],
-  "links": 15,
-  "links_out": 38,
+  "links": 16,
+  "links_out": 40,
   "links_ext": 0
  },
  "H3": {
@@ -377,7 +396,7 @@
    "testing"
   ],
   "links": 15,
-  "links_out": 64,
+  "links_out": 73,
   "links_ext": 0
  }
 }

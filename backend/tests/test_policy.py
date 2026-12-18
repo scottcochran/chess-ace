@@ -23,7 +23,9 @@ EVERY = [
     for case in CASES["every_agent"]
 ]
 CHAT_CASES = json.loads((bundle.SOURCES / "cases" / "chat.json").read_text())["chat"]
-ONE = [(case["agent"], case, case["input"]) for case in CASES["one_agent"] + CHAT_CASES]
+BOT_CASES = json.loads((bundle.SOURCES / "cases" / "bot.json").read_text())["bot"]
+JUDGED = [case for case in BOT_CASES if case["check"] != "choose"]
+ONE = [(case["agent"], case, case["input"]) for case in CASES["one_agent"] + CHAT_CASES + JUDGED]
 
 
 @pytest.fixture
@@ -52,9 +54,10 @@ def test_cases_in_wasm(policies, agent, case, request_):
 
 
 def test_every_agent_has_its_decisions():
-    agents = [*AGENTS, "chat"]
+    agents = [*AGENTS, "chat", "bot"]
     wanted = {f"ace/agents/{agent}/{check}" for agent in agents for check in ("pre", "post")}
-    wanted.add("ace/agents/chat/marks")
+    wanted |= {"ace/agents/chat/marks", "ace/agents/bot/choose"}
+    assert len(wanted) == 30
     assert set(bundle.entrypoints()) == wanted
 
 
