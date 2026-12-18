@@ -3,11 +3,17 @@ import os
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-DEFAULT_HOSTS = "127.0.0.1:8000,localhost:8000"
-DEFAULT_ORIGINS = (
-    "http://127.0.0.1:8000,http://localhost:8000,http://127.0.0.1:5173,http://localhost:5173"
-)
+DEV_ORIGINS = "http://127.0.0.1:5173,http://localhost:5173"
 MAX_BODY_BYTES = 12_000_000
+
+
+def default_hosts(port: str) -> str:
+    """This computer, at the port the backend listens on (ACE_PORT, ADR 20)."""
+    return f"127.0.0.1:{port},localhost:{port}"
+
+
+def default_origins(port: str) -> str:
+    return f"http://127.0.0.1:{port},http://localhost:{port},{DEV_ORIGINS}"
 
 
 def _setting(name: str, default: str) -> set[str]:
@@ -19,8 +25,9 @@ class LocalOnly:
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
-        self.hosts = _setting("ACE_ALLOWED_HOSTS", DEFAULT_HOSTS)
-        self.origins = _setting("ACE_ALLOWED_ORIGINS", DEFAULT_ORIGINS)
+        port = os.environ.get("ACE_PORT", "").strip() or "8000"
+        self.hosts = _setting("ACE_ALLOWED_HOSTS", default_hosts(port))
+        self.origins = _setting("ACE_ALLOWED_ORIGINS", default_origins(port))
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":

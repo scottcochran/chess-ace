@@ -2,6 +2,7 @@ import asyncio
 import logging
 import os
 import shutil
+import sys
 import time
 from pathlib import Path
 
@@ -16,8 +17,20 @@ log = logging.getLogger(__name__)
 
 NODES = 200_000
 TIMEOUT_SECONDS = 20
-MISSING = "Stockfish was not found. Install it with: brew install stockfish"
+
+
+def how_to_install(platform: str = sys.platform) -> str:
+    """What to tell someone whose computer has no Stockfish (ADR 20)."""
+    if platform == "darwin":
+        return "Install it with: brew install stockfish"
+    if platform.startswith("linux"):
+        return "Install it with your package manager, such as: sudo apt install stockfish"
+    return "Download it from https://stockfishchess.org/download/"
+
+
+MISSING = f"Stockfish was not found. {how_to_install()}. Or name the program with ACE_STOCKFISH."
 MATE_VALUE = 100_000
+USUAL_PLACES = ("/opt/homebrew/bin/stockfish", "/usr/games/stockfish")
 
 
 class Score(BaseModel):
@@ -56,8 +69,14 @@ def find_stockfish() -> str | None:
     chosen = os.environ.get("ACE_STOCKFISH")
     if chosen:
         return shutil.which(chosen)
-    homebrew = Path("/opt/homebrew/bin/stockfish")
-    return shutil.which("stockfish") or (str(homebrew) if homebrew.exists() else None)
+    found = shutil.which("stockfish")
+    if found:
+        return found
+    # Homebrew's folder, and Debian's and Ubuntu's, which is not always on the PATH.
+    for usual in USUAL_PLACES:
+        if Path(usual).exists():
+            return usual
+    return None
 
 
 class Engine:

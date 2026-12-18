@@ -16,6 +16,8 @@ Build a local web app with a Python backend and a React page.
 - **Transport:** REST for requests and server-sent events for panel updates.
 - **Network:** the backend listens on `127.0.0.1` only and rejects requests whose `Host` or `Origin` header is not on its allowed list.
 
+**Amended by [ADR 20](0020-docker-image.md):** `127.0.0.1` is now the default, not the only address. `ACE_HOST` can change it, which the Docker image needs, and the backend warns when it is set outside a container. The check of the two headers is unchanged.
+
 ## Consequences
 
 - No accounts, hosting or multi-user storage are needed.

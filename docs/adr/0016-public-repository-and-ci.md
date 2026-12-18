@@ -57,6 +57,7 @@ The admin bypass on 01 and 02 lets the custodian go on merging on their own comp
 - **No skipped tests.** Tests that need OPA or Stockfish skip themselves when it is missing. The `backend` job installs both and fails if any test is skipped.
 - **Tools without third-party actions.** uv comes from PyPI at a stated version. OPA comes from its release page and is checked against a recorded SHA-256. Stockfish comes from Ubuntu's archive, so its version follows the runner's.
 - **Only the diagrams are released.** The app has no release: it is run from the tree. A tag is prefixed `diagrams-` so that it can't be read as a version of the app.
+- **Amended by [ADR 20](0020-docker-image.md):** the app is now released too, as a Docker image, under tags prefixed `app-`. `checks.yml` gained a third job, `image`, and `image.yml` publishes on such a tag.
 - **`proof-posters.toml`** is in `diagrams/`, and tells `check-links.py` and the other proof-posters scripts where the family's parts are.
 
 ### First release

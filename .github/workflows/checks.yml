@@ -1,5 +1,5 @@
 # The app's own checks, on every push to main and every pull request: what the README's "Run the tests" runs by hand
-# (ADR 16). Two jobs, `backend` and `frontend`; ruleset 03 names them.
+# (ADR 16), and the image (ADR 20). Three jobs, `backend`, `frontend` and `image`; ruleset 03 names the first two.
 #
 # backend: the policies are checked, tested and compiled by the pinned OPA (`uv run ace-policies`), then the tests,
 # the linter and the format check. The tests use a pretend model and refuse the network (tests/conftest.py), so the
@@ -10,6 +10,11 @@
 # OPA from its release page checked against the sha256 below, and Stockfish from Ubuntu's archive. Ubuntu's Stockfish
 # is older than Homebrew's. Without OPA or Stockfish the tests that need them would be skipped and the job would
 # still pass, so the job checks that both are there and fails if any test is skipped.
+#
+# image: builds the Dockerfile for this runner's processor, starts a container the way compose.yaml does (read-only,
+# no capabilities, not root) and tries it with docker/try_image.py: the page, the facts, a policy that allows and one
+# that denies, and a move from each bot that needs no model. No key is given and no model is called. Nothing is
+# pushed; image.yml publishes, on a tag. It is a workflow others call, so that image.yml tries exactly this.
 name: checks
 
 on:
@@ -98,3 +103,6 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: frontend
         run: npm run build
+
+  image:
+    uses: ./.github/workflows/image-trial.yml

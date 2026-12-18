@@ -1,0 +1,35 @@
+# Run the ACE chess tutor from its image (ADR 20):
+#
+#   docker compose up            the published image
+#   docker compose up --build    an image built from this tree
+#
+# then open http://127.0.0.1:8000. The port is published on this computer alone.
+#
+# Keys are read from .env beside this file, if there is one, as the backend reads it when run from the tree. Keys
+# typed into Settings are held in memory and are gone when the container stops. No key is in the image.
+services:
+  ace:
+    image: ghcr.io/scottcochran/chess-ace:0.2.0
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ace-data:/data
+    # The image's own files cannot be changed while it runs. Only /data and /tmp can be written.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: false
+    stop_grace_period: 10s
+    restart: unless-stopped
+
+volumes:
+  # The cache of engine results and commentary (ADR 6). It holds positions and text, never keys.
+  ace-data:

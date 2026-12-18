@@ -37,7 +37,9 @@ FAMILY = "ACE"
 DATE = "2026.12.17"
 # The family's cut. A diagram amended later says so in its footer (Canvas note=); one drawn new later states what it
 # was drawn against (Canvas state=). Unamended diagrams regenerate byte for byte.
-STATE = "State of record: ADRs 1 to 19, PLAN.md and the code on main, 2026.12.17"
+STATE = "State of record: ADRs 1 to 21, PLAN.md and the code on main, 2026.12.17"
+# Every diagram was amended on this day, for ADRs 20 and 21; a diagram drawn new since states its own (Canvas state=).
+AMENDED = "amended 2026.12.18"
 
 TOP = "top"
 HALO_PAD = 7
@@ -908,7 +910,8 @@ class Canvas:
         for ln in wrap(src, self.W - 2 * p, 13):
             self.add(render_line(p, y, ln, 13, "faint"))
             y += 19
-        foot = (f"{self.state or STATE}{' · ' + self.note if self.note else ''} · generated {DATE} by "
+        note = self.note or (None if self.state else AMENDED)
+        foot = (f"{self.state or STATE}{' · ' + note if note else ''} · generated {DATE} by "
                 f"diagrams/gen-ace-family.py · GPL-3.0-or-later (LICENSE)")
         for ln in wrap(foot, self.W - 2 * p, 13):
             self.add(render_line(p, y, ln, 13, "faint"))

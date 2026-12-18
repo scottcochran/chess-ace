@@ -16,6 +16,7 @@ ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
 
 
 CUSTOM = "custom"
+OLLAMA = "ollama"
 # Sent where no key is needed, so that no other key is picked up in its place.
 NO_KEY = SecretStr("none")
 
@@ -119,6 +120,26 @@ def is_local(url: str) -> bool:
     return urlsplit(url).hostname in ("localhost", "127.0.0.1", "::1")
 
 
+def ollama_url(text: str) -> str:
+    """Check ACE_OLLAMA_URL: where Ollama is, when it is not at this address (ADR 20).
+
+    It is the operator's setting, not the page's, so it may use http on another
+    machine: from a container, the computer itself is another machine.
+    """
+    text = text.strip()
+    try:
+        parts = urlsplit(text)
+        host, _ = parts.hostname, parts.port
+    except ValueError:
+        host = None
+    plain = len(text) <= 500 and text.isascii() and text.isprintable() and " " not in text
+    if not host or not plain or parts.scheme not in ("http", "https"):
+        raise AceError("It must be a full address, such as http://host.docker.internal:11434/v1.")
+    if "@" in parts.netloc or "?" in text or "#" in text:
+        raise AceError("The address cannot hold a password, '?' or '#'.")
+    return text.rstrip("/").removesuffix("/chat/completions")
+
+
 def clean_url(text: str) -> str:
     """Check an address that a key may be sent to."""
     text = text.strip()
@@ -189,6 +210,13 @@ class Settings:
                 self._custom_url = self._env_url = clean_url(env["ACE_CUSTOM_URL"])
             except AceError as error:
                 log.warning("ACE_CUSTOM_URL was ignored. %s", error.message)
+        self._ollama_url = ""
+        if env.get("ACE_OLLAMA_URL"):
+            try:
+                self._ollama_url = ollama_url(env["ACE_OLLAMA_URL"])
+                log.info("Settings: Ollama is at %s", self._ollama_url)
+            except AceError as error:
+                log.warning("ACE_OLLAMA_URL was ignored. %s", error.message)
         wanted = env.get("ACE_PROVIDER", "mammouth")
         self._provider = wanted if wanted in PRESETS else "mammouth"
         self._model = env.get("ACE_MODEL") or PRESETS[self._provider].model
@@ -236,6 +264,8 @@ class Settings:
         preset = PRESETS[self._provider]
         if preset.id == CUSTOM:
             preset = preset.model_copy(update={"base_url": self._custom_url})
+        elif preset.id == OLLAMA and self._ollama_url:
+            preset = preset.model_copy(update={"base_url": self._ollama_url})
         return Connection(preset=preset, model=self._model, key=self._key(preset.id) or NO_KEY)
 
     def _problem(self) -> str | None:

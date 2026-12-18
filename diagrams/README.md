@@ -22,13 +22,14 @@ image.
 | B5 | [Providers and keys](ace/B5-providers-and-keys-2026.12.17.svg) | ADR 4 in full: where a key lives, where it goes and where it never goes; the presets and which were tried | The presets in `settings.py`, the providers the policy allows, the `.gitignore` lines for keys |
 | B6 | [Logging](ace/B6-logging-2026.12.17.svg) | ADRs 17 and 18 in full: one line of the log from the backend to the terminal and to the browser's console; the five levels, what is logged, how keys are kept out; the stream, its readers and the setting | The log's constants and levels, the lines of `guard.py` that log a decision, the stream's limits, address and fields, the console method for each level, the setting's label, the tests' names |
 | B7 | [The bot opponent](ace/B7-bot-opponent-2026.12.17.svg) | ADR 19 in full: four opponents, the one path every bot move takes, the policy that knows the rules of chess, the weights, the search, Stockfish's levels, the model and its stand-ins | The bot's policy and `chess.rego`, the opponents' levels, weights and rays in `data.json`, Stockfish's levels in the backend and the page, the two execution limits, the tests' names and counts |
+| B8 | [The Docker image](ace/B8-docker-image-2026.12.17.svg) | ADR 20 in full: the four stages of the build and what each keeps, what is and is not in the image, how the container runs, how a tag becomes a published image, and what the trial checks. Built and tried on one computer; not yet built on GitHub or published | The `Dockerfile`'s stages, base images, versions, environment and labels; `.dockerignore`; `compose.yaml`; the scripts in `docker/`; the backend's lines for the address, the port and Stockfish's places; the tests of `test_start.py`; the jobs and steps of `image.yml` and `image-trial.yml`; the plan's phase 16 |
 | C1 | [The page and the checklist](ace/C1-page-and-checklist-2026.12.17.svg) | ADRs 11 and 12 in full: the page as a schematic, the required checklist as states, and what the browser remembers | The browser's saved keys, the checklist's questions, the text colours and their contrast |
 | C2 | [Marks on the board](ace/C2-marks-2026.12.17.svg) | ADR 10 in full: the round trip of a mark through chat, and the policy's third decision | The `marks` decision and its limit, the backend's and the page's mark sources and colours |
 | C3 | [From Lichess](ace/C3-lichess-2026.12.17.svg) | ADRs 9 and 13 in full: import by link, and the Open in ACE bookmark | The host, game ID pattern and refusals in the backend; the pages the bookmark recognises |
 | D1 | [Twelve pawn structures](ace/D1-pawn-structures-2026.12.17.svg) | `docs/pawn-structures.md` drawn whole: each structure, how it is recognised, each side's plans, every change | The document and `structures.py`: the same structures, pawns and changes on both sides |
 | D2 | [The Reference cards](ace/D2-reference-cards-2026.12.17.svg) | ADR 14 in full: each card from its source to what it shows, and every threshold | The thresholds in the code against the numbers ADR 14 states; the openings file's counts |
 | H1 | [The ADR map](ace/H1-adr-map-2026.12.17.svg) | Every decision record, its status, the records it links to, and the plan's requirement it answers | Every ADR's title, status and links; the plan's Requirements table |
-| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: fifteen phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line; every ADR's status; the jobs of `checks.yml` and `diagrams.yml`; the log's tests |
+| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: sixteen phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line; every ADR's status; the jobs of `checks.yml` and `diagrams.yml`; the log's tests |
 | H3 | [The repository](ace/H3-repository-2026.12.17.svg) | What each folder holds, the commands, what git does not keep; ADRs 7, 8 and 16 in full | The tree's top two levels against the plan's layout; `.gitignore`; the declared dependencies; the workflows' jobs and the rulesets' files against ADR 16 |
 
 **Drawn 2026.12.17**, the first five (B1, B3, B4, D1, H1), against ADRs 1 to 15, `PLAN.md` and the code on `main`. H1
@@ -208,3 +209,21 @@ H2, B5, B1, B2, A1, B3, C2 and H3 were looked at in the dark theme, and B7's pha
 **Released 2026.12.18:** `diagrams-v0.5.1`, at commit `82d968d`, release run 50230853539: a patch release, in which B7
 draws the AI model opponent as tried and A1, B1, B2, B3, B5, C2, D2, H2 and H3 follow the plan and the README. The same
 checks pass, and the site now serves this tag.
+
+**Amended 2026.12.18** for [ADR 20](../docs/adr/0020-docker-image.md), the Docker image, and phase 16 of `PLAN.md`;
+and for [ADR 21](../docs/adr/0021-multi-user-cloud-deployment.md), a hosted copy, which is Proposed and not built.
+One diagram is added, for seventeen: B8, The Docker image, is where ADR 20 is drawn in full. It has three pictures:
+the four stages of the build and what the last one keeps of each, the container as it runs with its port published
+on this computer alone, and the way from an `app-v` tag to a published image. Beside the record it reads the
+`Dockerfile`, `.dockerignore`, `compose.yaml`, the three scripts in `docker/`, the backend's lines for the address,
+the port, the allowed callers and Stockfish's places, the names of the tests in `test_start.py`, and the jobs and
+steps of `image.yml` and `image-trial.yml`. **The image is drawn built, and tried once on one computer, as the plan's
+phase 16 says. Its three open boxes are drawn as not done:** the `image` job has not run on GitHub, nothing is
+published, and AI analysis from inside a container is untried. The diagram builds no image and reads no registry.
+ADR 21 has no diagram of its own: H1 lists it as Proposed, and H2 draws requirement 20 with no phase. H1 has
+twenty-one records and twenty requirements. H2 has phase 16 with 8 of 11 boxes, the plan's new Testing bullet and
+Status line, and reads ADR 15's sentence naming the three diagrams added later. H3, where ADRs 8 and 16 are drawn in
+full, has their amendments, the new files at the root, `docker/`, six workflows and the README's Docker commands. B1, where ADR 1 is drawn in
+full, has its amendment, and names the second way to run and the listen address. B5 has `ACE_OLLAMA_URL`. B2 holds the plan's Testing list. Every footer now says ADRs 1 to 21 and "amended 2026.12.18"; the
+file names keep 2026.12.17. B8 was looked at whole in both themes, and the changed parts of H1, H2, H3, B1 and B5 in
+one.

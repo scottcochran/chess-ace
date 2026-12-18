@@ -28,7 +28,7 @@ SP = 13.5         # body size inside the picture
 # ---------------------------------------------------------------------------------------------- expectations
 # The status each record's own file states, 2026.12.17.
 ADR_STATUS = ((1, "Accepted"), (2, "Accepted"), (3, "Accepted"), (4, "Accepted"), (5, "Accepted"), (6, "Accepted"),
-              (9, "Accepted"), (14, "Accepted"))
+              (9, "Accepted"), (14, "Accepted"), (20, "Accepted"))
 # The folders in the working tree (directories only, `__pycache__` ignored), sorted.
 BACKEND_PACKAGES = ("agents", "api", "bot", "facts", "games", "graph", "policy", "providers", "reference")
 FRONTEND_FOLDERS = ("ace-panels", "app", "board")
@@ -38,10 +38,22 @@ PLAN_BACKEND = ("api", "graph", "agents", "facts", "providers", "policy", "games
 PLAN_POLICIES = ("lib", "agents", "cases", "config", "tests")
 PLAN_FRONTEND = ("board", "ace-panels", "app")
 PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 "
-               "has all sixteen diagrams, with some findings still to settle. Phase 12 has published the repository, "
+               "has all seventeen diagrams, with some findings still to settle. Phase 12 has published the repository, "
                "its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the "
                "log in the browser's console. Phase 15 adds four bot opponents, each tried in a real "
-               "game. All nineteen ADRs are accepted. See the [README](README.md) to run the app.")
+               "game. Phase 16 adds a Docker image, built and tried here but not yet published. ADRs 1 to 20 are accepted, "
+               "and ADR 21, a hosted copy for invited users, is proposed. See the [README](README.md) to run the app.")
+# ADR 1, Decision: the paragraph after its Network bullet, a line of the file
+A1_AMENDED = ("**Amended by [ADR 20](0020-docker-image.md):** `127.0.0.1` is now the default, not the only address. "
+              "`ACE_HOST` can change it, which the Docker image needs, and the backend warns when it is set outside a "
+              "container. The check of the two headers is unchanged.")
+A1_NETWORK = ("- **Network:** the backend listens on `127.0.0.1` only and rejects requests whose `Host` or `Origin` "
+              "header is not on its allowed list.")
+# ADR 20 (drawn whole on B8): the sentences quoted here, each in the record word for word
+A20_SAID = ("**Build one image that holds the backend, the built page, the policy bundle and Stockfish. Running from "
+            "the tree stays as it is; the image is a second way to run the same code.**",
+            "- **Two new settings, `ACE_HOST` and `ACE_PORT`.** The defaults stay `127.0.0.1` and `8000`. The image "
+            "sets `ACE_HOST=0.0.0.0`, the only address a published port can reach.")
 # ADR 19 (drawn whole on B7): the sentences quoted here, each in the record word for word
 A5_COUNT = ("There are fourteen: the nine checklist agents, the three optional reference agents of ADR 14, chat, and "
             "the bot opponent of ADR 19.")
@@ -196,6 +208,13 @@ def build():
     records.expect("PLAN.md: its Status line", plan_lines[4], PLAN_STATUS)
     if A5_COUNT not in records.plain(records.read("docs/adr/0005-opa-policy-per-agent.md")):
         raise records.RecordError(f"ADR 5: no longer says {A5_COUNT!r}")
+    a1 = records.read("docs/adr/0001-local-web-app.md").split("\n")
+    if A1_NETWORK not in a1 or [ln for ln in a1[a1.index(A1_NETWORK) + 1:] if ln.strip()][0] != A1_AMENDED:
+        raise records.RecordError("ADR 1, Decision: the Network bullet is no longer followed by ADR 20's amendment")
+    a20 = records.read("docs/adr/0020-docker-image.md")
+    for said in A20_SAID:
+        if said not in a20:
+            raise records.RecordError(f"ADR 20: no longer says {said!r}")
     a19 = records.read("docs/adr/0019-bot-opponent.md")
     for said in A19_SAID:
         if said not in a19:
@@ -218,7 +237,8 @@ def build():
 
     c = Canvas(ID, "The system: a page, a backend, an engine, policies and a cache",
                "The parts of the running app, where each runs, and what moves between them. A React page in the "
-               "browser talks to one Python backend that listens on `127.0.0.1` only. The backend computes the "
+               "browser talks to one Python backend that listens on `127.0.0.1` unless `ACE_HOST` says otherwise "
+               "(ADR 1, ADR 20). The backend computes the "
                "facts with python-chess and Stockfish, runs the agents with LangGraph, checks every agent with a "
                "policy bundle evaluated inside its own process, and keeps a SQLite cache. **The records name three kinds "
                "of request that leave the machine**: model calls to the chosen provider, a game import from Lichess, and "
@@ -226,14 +246,13 @@ def build():
                "built, tested and tried is in the status strip, as the plan and the README state it.",
                W, "ADR 1, ADR 2, ADR 3, ADR 5 and ADR 6 (whole; ADR 1 and ADR 6 drawn in full, with the tables of "
                "ADR 2, ADR 5 Checks and ADR 6); ADR 4 (its presets table, Keys, Replies and limits); ADR 9 (Import "
-               "by link; the API's version); ADR 14 (Endgame: the two sources and their table; AI analysis, "
+               "by link; the API's version); ADR 20 (Decision, its first sentence; How it runs, its first bullet); ADR 14 (Endgame: the two sources and their table; AI analysis, "
                "policies and chat; Consequences); PLAN.md (Status line, Architecture with its sketch and table, "
                "Project layout, phases 1 to 10, Testing, Open questions); README.md (Run it, Add an API key, "
                "Develop, Change a policy, Settings); the folders of backend/ace, frontend/src and policies in the "
                "working tree")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
-    c.note = "amended 2026.12.18"
     y = c.y
 
     # ---- status strip
@@ -276,6 +295,8 @@ def build():
         "page (README, Settings).",
         "The backend is Python 3.13 managed with uv, FastAPI, LangGraph 1.x (ADR 1). It is started with "
         "`uv run ace` (README, Run it).",
+        "**A second way to run the same code** is one image that holds \"the backend, the built page, the policy "
+        "bundle and Stockfish\" (ADR 20; " + on("B8") + " draws it). \"" + A20_SAID[1][2:].replace("**", "") + "\"",
     ], "teal", size=SP)
 
     # row 1 of the backend, and the two Lichess cards beside it
@@ -389,7 +410,7 @@ def build():
 
     # the regions
     c.region(bx, py, BRW, pbot - py, "The browser, on this machine", "brown")
-    c.region(kx, py, BKW, pbot - py, "The backend: one Python process, listening on 127.0.0.1 only (ADR 1)", "teal")
+    c.region(kx, py, BKW, pbot - py, "The backend: one Python process, listening on 127.0.0.1 by default (ADR 1, ADR 20)", "teal")
     c.region(ox, r1y - 40, OW, pbot - r1y + 40, "Outside services, over the internet", "pink")
 
     # programs and files beside the backend, on the same machine
@@ -532,6 +553,7 @@ def build():
             "**Transport:** REST for requests and server-sent events for panel updates.",
             "**Network:** the backend listens on `127.0.0.1` only and rejects requests whose `Host` or `Origin` "
             "header is not on its allowed list.",
+            records.plain(A1_AMENDED),
         ], "teal", {}),
         ("Consequences (ADR 1)", [
             "No accounts, hosting or multi-user storage are needed.",

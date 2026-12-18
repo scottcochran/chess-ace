@@ -1,0 +1,125 @@
+# A release of the app is its image (ADR 20): a version tag, app-vMAJOR.MINOR.PATCH, pushed by the custodian, never
+# moved or reused (rulesets 04 and 05). This workflow checks the tag, builds and tries the image on each kind of
+# processor (image-trial.yml), and publishes the two as one name:
+#
+#   ghcr.io/scottcochran/chess-ace:MAJOR.MINOR.PATCH     and    :sha-<the commit>
+#
+# There is no `latest`. Each published image carries GitHub's signed statement of the commit and the run that built
+# it; `gh attestation verify oci://ghcr.io/scottcochran/chess-ace:VERSION --owner scottcochran` checks it.
+#
+# The tag must be annotated, on main, the custodian's, and name the version backend/pyproject.toml states. The app's
+# own checks (checks.yml) must have passed on main for that commit; this workflow builds and tries only the image.
+#
+# The repository allows GitHub-owned actions only, so Docker is driven by its own commands.
+name: image
+
+on:
+  push:
+    tags: ["app-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  IMAGE: ghcr.io/scottcochran/chess-ace
+
+jobs:
+  tag:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tag is the custodian's, annotated, on main, and the version the app states
+        id: tag
+        run: |
+          set -euo pipefail
+          tag=${GITHUB_REF#refs/tags/}
+          [ "$GITHUB_ACTOR" = scottcochran ] || { echo "image: tags are pushed by the custodian only"; exit 1; }
+          [[ "$tag" =~ ^app-v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "image: $tag is not app-vMAJOR.MINOR.PATCH"; exit 1; }
+          git fetch -q origin "refs/tags/$tag:refs/tags/$tag" --force
+          [ "$(git cat-file -t "refs/tags/$tag")" = tag ] || { echo "image: $tag is not annotated"; exit 1; }
+          [ -n "$(git tag -l --format='%(contents:subject)%(contents:body)' "$tag" | tr -d '[:space:]')" ] || { echo "image: $tag has no message"; exit 1; }
+          git merge-base --is-ancestor HEAD origin/main || { echo "image: $tag is not on main"; exit 1; }
+          version=${tag#app-v}
+          stated=$(sed -n 's/^version = "\(.*\)"$/\1/p' backend/pyproject.toml | head -1)
+          [ "$stated" = "$version" ] || { echo "image: $tag, but backend/pyproject.toml says $stated"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  amd64:
+    needs: tag
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/image-trial.yml
+    with:
+      runner: ubuntu-24.04
+      name: ghcr.io/scottcochran/chess-ace:${{ needs.tag.outputs.version }}-amd64
+      version: ${{ needs.tag.outputs.version }}
+      push: true
+
+  arm64:
+    needs: tag
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/image-trial.yml
+    with:
+      runner: ubuntu-24.04-arm
+      name: ghcr.io/scottcochran/chess-ace:${{ needs.tag.outputs.version }}-arm64
+      version: ${{ needs.tag.outputs.version }}
+      push: true
+
+  publish:
+    needs: [tag, amd64, arm64]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Join the two images under the version and the commit
+        id: join
+        env:
+          VERSION: ${{ needs.tag.outputs.version }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          if docker buildx imagetools inspect "$IMAGE:$VERSION" >/dev/null 2>&1; then
+            echo "::error::image: $IMAGE:$VERSION is already published; a version is never published twice"
+            exit 1
+          fi
+          docker buildx imagetools create -t "$IMAGE:$VERSION" -t "$IMAGE:sha-$GITHUB_SHA" \
+            "$IMAGE:$VERSION-amd64" "$IMAGE:$VERSION-arm64"
+          digest=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{.Manifest.Digest}}')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::image: no digest for $IMAGE:$VERSION"; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          {
+            echo "### $IMAGE:$VERSION"
+            echo
+            echo "- digest: \`$digest\`"
+            echo "- commit: \`$GITHUB_SHA\`"
+            echo "- processors: linux/amd64, linux/arm64"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: State what built it
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.join.outputs.digest }}
+          push-to-registry: true
+      - name: Sign out of the registry
+        if: ${{ always() }}
+        run: docker logout ghcr.io

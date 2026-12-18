@@ -63,8 +63,8 @@
    "folders",
    "plan-architecture"
   ],
-  "links": 36,
-  "links_out": 111,
+  "links": 37,
+  "links_out": 118,
   "links_ext": 0
  },
  "B2": {
@@ -164,6 +164,7 @@
    "ACE_ALLOWED_ORIGINS",
    "ACE_DATA_DIR",
    "ACE_LOG_LEVEL",
+   "ACE_OLLAMA_URL",
    "ACE_STOCKFISH",
    "ACE_SYZYGY",
    "adr4-presets",
@@ -173,8 +174,8 @@
    "open-questions",
    "presets"
   ],
-  "links": 2,
-  "links_out": 21,
+  "links": 4,
+  "links_out": 26,
   "links_ext": 0
  },
  "B6": {
@@ -224,6 +225,23 @@
   ],
   "links": 2,
   "links_out": 23,
+  "links_ext": 0
+ },
+ "B8": {
+  "file": "B8-docker-image-2026.12.17.svg",
+  "title": "The Docker image: four stages, one image, and how a tag becomes a published image",
+  "records": [
+   "ADR-20"
+  ],
+  "anchors": [
+   "container",
+   "stage-backend",
+   "stage-page",
+   "stage-policies",
+   "stage-run"
+  ],
+  "links": 0,
+  "links_out": 38,
   "links_ext": 0
  },
  "C1": {
@@ -334,7 +352,7 @@
  },
  "H1": {
   "file": "H1-adr-map-2026.12.17.svg",
-  "title": "Nineteen decisions: the ADR map",
+  "title": "Twenty-one decision records: the ADR map",
   "records": [],
   "anchors": [
    "ADR-1",
@@ -349,6 +367,8 @@
    "ADR-18",
    "ADR-19",
    "ADR-2",
+   "ADR-20",
+   "ADR-21",
    "ADR-3",
    "ADR-4",
    "ADR-5",
@@ -359,13 +379,13 @@
    "records",
    "requirements"
   ],
-  "links": 93,
-  "links_out": 17,
+  "links": 147,
+  "links_out": 18,
   "links_ext": 0
  },
  "H2": {
   "file": "H2-plan-2026.12.17.svg",
-  "title": "The plan: fifteen phases, what is built, what is untested",
+  "title": "The plan: sixteen phases, what is built, what is untested",
   "records": [],
   "anchors": [
    "boxes",
@@ -378,6 +398,7 @@
    "phase-13",
    "phase-14",
    "phase-15",
+   "phase-16",
    "phase-2",
    "phase-3",
    "phase-4",
@@ -387,8 +408,8 @@
    "phase-8",
    "phase-9"
   ],
-  "links": 16,
-  "links_out": 42,
+  "links": 17,
+  "links_out": 55,
   "links_ext": 0
  },
  "H3": {
@@ -414,8 +435,8 @@
    "release.yml",
    "testing"
   ],
-  "links": 15,
-  "links_out": 72,
+  "links": 17,
+  "links_out": 84,
   "links_ext": 0
  }
 }
