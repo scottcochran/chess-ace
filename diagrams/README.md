@@ -191,3 +191,7 @@ console. B4 keeps the fourteen packages and 30 entrypoints, the bot's package am
 keys. B1, B3, B5, H2 and H3 now name B6 or B7 where they named B4 or C1, and H1's links follow. H2 reads ADR 15's
 table of fourteen and its sentence naming the two added later, and checks that those are the modules. B6 and B7 were
 looked at whole in both themes, and the changed parts of B4, C1, H1 and H3.
+
+**Released 2026.12.18:** `diagrams-v0.5.0`, at commit `d7af702`, release run 50228977822: a minor release, in which B6
+(logging) and B7 (the bot opponent) are added, their bands leave B4 and C1, and A1, B1, B2, B3, B5, H2 and H3 follow. The
+same checks pass on sixteen SVGs, and the site now serves this tag.
