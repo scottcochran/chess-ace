@@ -13,7 +13,7 @@ ID, SLUG = "H1", "adr-map"
 W = 2400
 S = 14
 
-# (number, title, status) of every record, as docs/adr says on 2026.12.17
+# (number, title, status) of every record, as docs/adr says on 2026.12.18
 EXPECTED = (
     (1, "Build a local web app", "Accepted"),
     (2, "Compute facts with python-chess and Stockfish", "Accepted"),
@@ -34,8 +34,10 @@ EXPECTED = (
     (17, "Log to the console at five levels", "Accepted"),
     (18, "Show the backend's log in the browser's developer console", "Accepted"),
     (19, "Play against a bot: by rule, by search, Stockfish at a level, or the chosen AI model", "Accepted"),
+    (20, "Offer the app as a Docker image", "Accepted"),
+    (21, "Host a copy for invited users, described with OpenTofu", "Proposed"),
 )
-REQUIREMENTS = 18          # rows of PLAN.md's Requirements table
+REQUIREMENTS = 20          # rows of PLAN.md's Requirements table
 # What a record's status line says after its status: a later record that adds to it or replaces part of it.
 STATUS_NOTES = {17: "ADR 18 lets the page show this log in the browser's console",
                 3: "ADR 14 adds three optional agents and a fourth grouped call",
@@ -44,7 +46,7 @@ STATUS_NOTES = {17: "ADR 18 lets the page show this log in the browser's console
                     "was one"}
 STATUS_ACCENT = {"Accepted": "blue", "Proposed": "amber", "Superseded": "grey", "Rejected": "red"}
 NUMBERS = ("No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve",
-           "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty")
+           "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one")
 
 
 def band(c, x, y, title, accent="ink"):
@@ -75,12 +77,12 @@ def build():
     cited_by = {a["n"]: sorted(b["n"] for b in adrs if a["n"] in b["cites"]) for a in adrs}
     count = {s: sum(1 for a in adrs if a["status"] == s) for s in STATUS_ACCENT}
 
-    c = Canvas(ID, f"{NUMBERS[len(adrs)]} decisions: the ADR map",
+    c = Canvas(ID, f"{NUMBERS[len(adrs)]} decision records: the ADR map",
                "Every architecture decision record in `docs/adr`, with its status as its own file states it, the "
                "records its text links to, and the requirement of the plan it answers. A record's title is its "
                "decision. **Accepted means decided, not built**: what is built, tested and tried is in the plan "
                "(PLAN.md, Phases), not here.",
-               W, "docs/adr/0001 to 0019 (each file's title, Status and Date lines, and its links to other records); "
+               W, "docs/adr/0001 to 0021 (each file's title, Status and Date lines, and its links to other records); "
                "PLAN.md, Requirements (the whole table) and the sentence under it")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
@@ -105,15 +107,20 @@ def build():
         status = f"[[{acc}|{a['status']}]]"
         if a["n"] in STATUS_NOTES:
             status += f"\n{STATUS_NOTES[a['n']]}"
-        ans = "; ".join(f"requirement {num}, phase{'s' if ',' in ph else ''} {ph}" for num, ph in answers[a["n"]])
-        rows.append([f"ADR {a['n']}", a["title"], status, a["date"].replace("-", "."), adr_list(a["cites"]),
-                     adr_list(cited_by[a["n"]]), ans or "—"])
+        ans = "; ".join(f"requirement {num}, phase{'s' if ',' in ph else ''} {ph}" if ph[:1].isdigit()
+                        else f"requirement {num}: “{ph}”" for num, ph in answers[a["n"]])
+        cells = [f"ADR {a['n']}", a["title"], status, a["date"].replace("-", "."), adr_list(a["cites"]),
+                 adr_list(cited_by[a["n"]]), ans or "—"]
+        rows.append(cells if a["status"] == "Accepted" else {"cells": cells, "accent": acc})
     y += c.table(X0, y, cols, rows, size=S, anchor="records") + 18
     unanswered = [a["n"] for a in adrs if not answers[a["n"]]]
     y += c.para(X0, y, WW,
                 "**Links to** and **Linked from** count only the links a record's text makes to another record's "
                 f"file. {adr_list(unanswered)} are named in no row of the plan's Requirements table; the sentence "
-                "under that table says ADR 1 and ADR 8 cover the app's form and licence.", 14, "muted") + 40
+                "under that table says ADR 1 and ADR 8 cover the app's form and licence. "
+                + " ".join(f"**ADR {a['n']} is {a['status']}**: it is a proposal, not a decision, and the plan's "
+                           "Requirements table gives it no phase, so it is drawn here and in the plan only."
+                           for a in adrs if a["status"] == "Proposed"), 14, "muted") + 40
 
     # ---- band 2: the plan's requirements, whole
     y = band(c, X0, y, "The requirements the records answer (PLAN.md, Requirements)")

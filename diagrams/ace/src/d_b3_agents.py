@@ -291,7 +291,6 @@ def build():
                "frontend/src/ace-panels/facts.ts, backend/tests/test_analysis.py and test_reference.py")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
-    c.note = "amended 2026.12.18"
     if README_TRIED not in records.read("README.md"):
         raise records.RecordError(f"README.md: no longer says {README_TRIED!r}")
     y = c.y

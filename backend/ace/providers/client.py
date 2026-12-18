@@ -10,7 +10,7 @@ from langchain_core.runnables import Runnable
 from langchain_openai import ChatOpenAI
 
 from ace import logs
-from ace.providers.settings import Connection, is_local
+from ace.providers.settings import OLLAMA, Connection, is_local
 
 log = logging.getLogger(__name__)
 
@@ -40,7 +40,9 @@ class ChatModel:
         self._name = connection.preset.name
         self._model = connection.model
         self._can_forbid_tools = connection.preset.can_forbid_tools
-        self._local = is_local(connection.preset.base_url)
+        # Ollama runs on the user's own computer, even when a container reaches it by another
+        # name (ACE_OLLAMA_URL, ADR 20).
+        self._local = is_local(connection.preset.base_url) or connection.preset.id == OLLAMA
         self._chat = ChatOpenAI(
             model=connection.model,
             api_key=connection.key,

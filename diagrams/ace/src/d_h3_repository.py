@@ -34,17 +34,19 @@ S = 14
 
 # ------------------------------------------------------------------------------------------- what the diagram expects
 ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"), (16, "Accepted"),
-              (17, "Accepted"), (18, "Accepted"), (19, "Accepted"))
-ADR_COUNT = 19
+              (17, "Accepted"), (18, "Accepted"), (19, "Accepted"), (20, "Accepted"))
+ADR_COUNT = 21
 
 GITIGNORE = (".env", "*.key", ".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/", "node_modules/", "dist/",
              "build/", "*.tsbuildinfo", ".DS_Store", "backend/data/")
-ROOT_FILES = (".gitignore", "CODEOWNERS", "LICENSE", "PLAN.md", "README.md", "SECURITY.md")
+ROOT_FILES = (".dockerignore", ".gitignore", "CODEOWNERS", "Dockerfile", "LICENSE", "PLAN.md", "README.md",
+              "SECURITY.md", "compose.yaml")
 # the folders of the top two levels, ignored names left out
 TREE = (
     (".github", ("rulesets", "workflows")),
     ("backend", ("ace", "tests")),
     ("diagrams", ("ace",)),
+    ("docker", ()),
     ("docs", ("adr",)),
     ("frontend", ("src",)),
     ("policies", ("agents", "cases", "config", "lib", "tests")),
@@ -60,13 +62,14 @@ PLAN_PATHS = (
     ".github", ".github/rulesets", ".github/workflows",
     "backend", "backend/ace", "backend/ace/agents", "backend/ace/api", "backend/ace/bot", "backend/ace/facts", "backend/ace/games",
     "backend/ace/graph", "backend/ace/policy", "backend/ace/providers", "backend/ace/reference", "backend/tests",
-    "diagrams", "diagrams/ace", "diagrams/ace/src", "docs", "docs/adr", "frontend", "frontend/src",
+    "diagrams", "diagrams/ace", "diagrams/ace/src", "docker", "docs", "docs/adr", "frontend", "frontend/src",
     "frontend/src/ace-panels", "frontend/src/app", "frontend/src/board", "policies", "policies/agents",
     "policies/cases", "policies/config", "policies/lib", "policies/tests",
 )
+PLAN_ROOT_LINE = "Dockerfile, compose.yaml, docker/"      # the one line of the layout that names files
 BACKEND_TESTS = ("test_analysis.py", "test_api.py", "test_bot.py", "test_chat.py", "test_diagrams.py", "test_engine.py",
                  "test_facts.py", "test_games.py", "test_lichess.py", "test_logs.py", "test_marks.py", "test_policy.py",
-                 "test_reference.py", "test_settings.py")
+                 "test_reference.py", "test_settings.py", "test_start.py")
 # README.md, Play against a bot, its first words; and the files of ADR 19's bot the cards name (existence read)
 README_BOT = "**Play**, under the board, starts a game against one of four opponents"
 BOT_FILES = ("backend/ace/bot/rules.py", "backend/ace/bot/search.py", "backend/ace/graph/bot.py",
@@ -108,25 +111,29 @@ GAMES_LIMITS = (("models.py", "MAX_TEXT_CHARS", "2_000_000"), ("models.py", "MAX
 GAMES_FILES = ("__init__.py", "lichess.py", "models.py", "pgn.py", "position.py")
 
 README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a "
-                 "try on Lichess. Phase 11 has all sixteen [diagrams](diagrams/README.md), and phase 12 has published the "
+                 "try on Lichess. Phase 11 has all seventeen [diagrams](diagrams/README.md), and phase 12 has published the "
                  "repository, its checks and the first release of the diagrams.")
 README_TRIED = "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far."
 # every fenced block of README.md: (section, language, lines)
 README_BLOCKS = (
     ("Run it", "bash", ("cd frontend && npm install && npm run build",
                         "cd ../backend && uv run ace-policies && uv run ace")),
+    ("Run with Docker", "bash", ("docker compose up --build",)),
+    ("Run with Docker", "bash", ("docker build -t ace .",
+                                 "docker run --rm -p 127.0.0.1:8000:8000 -v ace-data:/data --env-file .env ace")),
     ("Add an API key", "bash", ("MAMMOUTH_API_KEY=your-key",)),
     ("Develop", "bash", ("cd backend && uv run ace", "cd frontend && npm run dev")),
     ("Develop", "bash", ("cd backend && uv run pytest && uv run ruff check .",
                          "cd frontend && npm test && npm run build")),
+    ("Develop", "bash", ("python3 docker/try_image.py http://127.0.0.1:8000",)),
     ("Diagrams", "bash", ("uv run --no-project --python 3.13 python diagrams/gen-ace-family.py",)),
     ("Change a policy", "bash", ("cd backend && uv run ace-policies",)),
     ("Read the log", "text", ("21:35:10 INFO    72311c ace.policy.guard: policy material/pre: allow (0.4 ms)",)),
     ("Read the log", "bash", ("cd backend && ACE_LOG_LEVEL=TRACE uv run ace",)),
 )
-README_SECTIONS = ("Run it", "Play against a bot", "Add an API key", "Use the board and panels", "Develop", "Diagrams", "Change a policy",
+README_SECTIONS = ("Run it", "Run with Docker", "Play against a bot", "Add an API key", "Use the board and panels", "Develop", "Diagrams", "Change a policy",
                    "Settings", "Read the log", "Licence")
-PLAN_TESTING = ("Backend", "Policies", "The bot's chess", "Diagrams", "On GitHub", "Keys", "Logging", "Live check", "Browser")
+PLAN_TESTING = ("Backend", "Policies", "The bot's chess", "Diagrams", "On GitHub", "The image", "Keys", "Logging", "Live check", "Browser")
 ADR_SECTIONS = {7: ("Context", "Decision", "Consequences", "Alternatives"),
                 8: ("Context", "Decision", "Consequences", "Alternatives", "Sources"),
                 16: ("Context", "Decision", "Consequences", "Alternatives")}
@@ -139,15 +146,23 @@ ADR16_PARTS = (
     ("", None, 0, 1),
     ("Settings", ["Setting", "Value"], 8, 1),
     ("Rulesets", ["Ruleset", "Rules", "Enforcement"], 5, 2),
-    ("Workflows", ["Workflow", "Runs on", "Does"], 4, 5),
+    ("Workflows", ["Workflow", "Runs on", "Does"], 4, 6),
     ("First release", None, 0, 1),
     ("Still left", None, 0, 1),
 )
 ADR16_SETTINGS = ("Visibility", "Issues, wiki, projects, discussions", "Merging", "Actions",
                   "Private vulnerability reporting", "Dependabot alerts", "Pages", "Code owner")
 # .github/workflows: each file and its jobs, in the file's order
-WORKFLOWS = (("checks.yml", ("backend", "frontend")), ("diagrams.yml", ("regenerate",)),
+WORKFLOWS = (("checks.yml", ("backend", "frontend", "image")), ("diagrams.yml", ("regenerate",)),
+             ("image-trial.yml", ("trial",)), ("image.yml", ("tag", "amd64", "arm64", "publish")),
              ("pages.yml", ("build", "deploy")), ("release.yml", ("tag", "check", "release", "pages")))
+# the four ADR 16's table names; ADR 20 names the other two (ADR 16's amendment names image.yml too)
+ADR16_WORKFLOWS = ("checks.yml", "diagrams.yml", "pages.yml", "release.yml")
+ADR20_WORKFLOWS = ("image-trial.yml", "image.yml")
+UNNAMED_WORKFLOWS = ()
+A20_TRIAL = "which `checks.yml` and `image.yml` both call."
+A20_DEPENDABOT = "Dependabot proposes each base image's new digest once a month"
+NOT_REQUIRED = ("image",)          # a job of checks.yml that ruleset 03 does not list
 # .github/rulesets: each JSON file, its "enforcement", and whether it names a bypass actor
 RULESETS = (("01-main-integrity.json", "active", True), ("02-main-custodian-review.json", "active", True),
             ("03-main-required-checks.json", "disabled", False), ("04-tags-immutable.json", "active", False),
@@ -156,6 +171,12 @@ RULESET_OTHER_FILES = ("README.md",)
 REQUIRED_CHECKS = ("backend", "frontend", "regenerate")     # ruleset 03's contexts; the jobs of the two workflows
 CODEOWNERS = (("*", "@scottcochran"),)                      # its lines that are not comments, split on spaces
 PHASE12 = (6, 0)                                            # PLAN.md, phase 12: ticked and unticked boxes
+# PLAN.md, phase 16: the box that says what was tried, and the two open boxes the status strip rests on
+PHASE16_BOXES = ("- [x] Built and tried here on `linux/arm64`: 544 MB, Stockfish 17.1, every check passed",
+                 "- [ ] The `image` job passes on GitHub. It has run only on this computer so far",
+                 "- [ ] Publish `app-v0.2.0`, set the package to public, and run the published image")
+ADR16_AMENDED = ("**Amended by [ADR 20](0020-docker-image.md):** the app is now released too, as a Docker image, under tags prefixed "
+                 "`app-`. `checks.yml` gained a third job, `image`, and `image.yml` publishes on such a tag.")
 ADR16_RELEASED = ("The first release, `diagrams-v0.1.0`, was cut on 2026-12-17. The "
                   "[Pages site](https://scottcochran.github.io/chess-ace/) serves the latest release.")
 ADR16_FIRST_RUN = "On the first run all 801 tests passed with none skipped."
@@ -306,6 +327,9 @@ def plan_paths():
         raise records.RecordError("PLAN.md: Project layout does not hold one fenced block")
     paths, parent = set(), ""
     for ln in block[0][2]:
+        if ln == PLAN_ROOT_LINE:                  # files at the root, then a folder: ROOT_FILES holds the files
+            paths.add("docker")
+            continue
         m = re.fullmatch(r"(  )?([\w./-]*?)(?:\{([\w,-]+)\})?/", ln)
         if not m:
             raise records.RecordError(f"PLAN.md: Project layout has a line the diagram cannot read: {ln!r}")
@@ -524,7 +548,19 @@ def build():
     quote(F16, "on GitHub on every push to `main` and every pull request")
     records.expect(".github/workflows: its files", files(".github/workflows"), tuple(f for f, _ in WORKFLOWS))
     records.expect("ADR 16, Workflows: the files its table names", tuple(sorted(r[0] for r in t16["Workflows"])),
-                   tuple(f"`{f}`" for f, _ in WORKFLOWS))
+                   tuple(f"`{f}`" for f in ADR16_WORKFLOWS))
+    a20_text = records.read("docs/adr/0020-docker-image.md")
+    named = lambda f: f"`{f}`" in a20_text or f"`{f}`" in records.read(F16)       # noqa: E731
+    records.expect("the workflows ADR 16's table does not name: named by ADR 20 or ADR 16's amendment, or by neither",
+                   (tuple(f for f, _ in WORKFLOWS if f not in ADR16_WORKFLOWS and named(f)),
+                    tuple(f for f, _ in WORKFLOWS if f not in ADR16_WORKFLOWS and not named(f))),
+                   (ADR20_WORKFLOWS, UNNAMED_WORKFLOWS))
+    quote(F16, ADR16_AMENDED)
+    records.read(".github/dependabot.yml")
+    p16 = [ln for ln in records.read("PLAN.md").split("\n")]
+    for box in PHASE16_BOXES:
+        if box not in p16:
+            raise records.RecordError(f"PLAN.md, phase 16: no longer has the line {box!r}")
     for f, jobs in WORKFLOWS:
         records.expect(f".github/workflows/{f}: its jobs", jobs_of(f".github/workflows/{f}"), jobs)
     records.expect(".github/rulesets: its files", files(".github/rulesets"),
@@ -544,7 +580,10 @@ def build():
     records.expect(".github/rulesets/03: its required checks", checks03, REQUIRED_CHECKS)
     records.expect("ADR 16, Rulesets, row 03: the checks it names", tuple(re.findall(r"`(\w+)`", t16["Rulesets"][2][1])),
                    REQUIRED_CHECKS + ("main",))
-    records.expect("the jobs of checks.yml and diagrams.yml", WORKFLOWS[0][1] + WORKFLOWS[1][1], REQUIRED_CHECKS)
+    records.expect("the jobs of checks.yml and diagrams.yml: those ruleset 03 lists, and those it does not",
+                   (tuple(j for j in WORKFLOWS[0][1] + WORKFLOWS[1][1] if j in REQUIRED_CHECKS),
+                    tuple(j for j in WORKFLOWS[0][1] + WORKFLOWS[1][1] if j not in REQUIRED_CHECKS)),
+                   (REQUIRED_CHECKS, NOT_REQUIRED))
     owners = tuple(tuple(ln.split()) for ln in records.read("CODEOWNERS").split("\n")
                    if ln.strip() and not ln.startswith("#"))
     records.expect("CODEOWNERS: its lines", owners, CODEOWNERS)
@@ -583,13 +622,14 @@ def build():
                "fenced block; Develop, the sentence on GitHub); PLAN.md (Project layout, Testing, Requirements rows 7, 8 "
                "and 15 and the sentence under the table, phases 1 and 12); ADR 1 (Decision); ADR 5 (Packaging); ADR 7 "
                "(whole); ADR 8 (whole); ADR 15 (Context, Layout, What is taken from TOPAK); ADR 16 (whole); "
+               "ADR 20 (the workflows it names; Consequences, the sentence on Dependabot); PLAN.md, phase 16 (three "
+               "boxes); "
                "diagrams/README.md; `.github/workflows` (each file's jobs); `.github/rulesets` (each JSON file's "
                "enforcement, bypass and required checks); `CODEOWNERS`; `backend/pyproject.toml`; "
                "`frontend/package.json`; `LICENSE` (its first two lines); `backend/ace/api/app.py` and "
                "`backend/ace/games` (one line and three limits)")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
-    c.note = "amended 2026.12.18"
     y = c.y
 
     # ---- status strip
@@ -600,13 +640,13 @@ def build():
         ("Mammouth, Ollama, Groq and Anthropic only (README.md, Add an API key)", "tried", ""),
         ("The workflows and rulesets, as files (PLAN.md, phase 12)", "built", ""),
         ("The checks on main and the first release (PLAN.md, phase 12; diagrams/README.md)", "tried", ""),
+        ("The Docker image, built and tried on one computer (PLAN.md, phase 16)", "tried", ""),
+        ("The `image` job on GitHub; a published image (PLAN.md, phase 16)", "untested", ""),
         ("Links to sources at a pinned commit (ADR 16, Still left)", "planned", ""),
     ])
     y += c.para(X0, y, WW,
-                "**Accepted means decided.** What is built is as README.md's status line says: \"phases 1 to 8 and "
-                "10 of the plan are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all sixteen "
-                "diagrams, and phase 12 has published the repository, its checks and the first release of the "
-                "diagrams.\" The tests use a fake "
+                "**Accepted means decided.** What is built is as README.md's status line says: \""
+                + records.plain(README_STATUS.removeprefix("**Status:** ")) + "\" The tests use a fake "
                 "model (PLAN.md, Testing), and \"" + README_TRIED + "\" (README.md, Add an API key). The folders, "
                 "files and counts below are the working tree's on the day the diagram was built: a new folder in "
                 "the top two levels, a new record or a new test file fails the build until this diagram is "
@@ -754,7 +794,7 @@ def build():
                    "diagrams/README.md also links `findings-2026.12.17.md`, which ADR 15's layout does not name."],
                   "grey", {}),
                  ("`proof-posters.toml`: for the link check",
-                  ["ADR 16, Workflows: " + other16["Workflows"][4][2:],
+                  ["ADR 16, Workflows: " + other16["Workflows"][5][2:],
                    "ADR 15's layout does not name it; ADR 15's status line says ADR 16 adds it."], "grey", {}),
                  ("`diagrams/ace`: the diagrams and their source",
                   ["`<ID>-<slug>-<date>.svg`; `manifest.json`: \"each diagram's file, title, anchors and link "
@@ -767,7 +807,7 @@ def build():
     records.expect("the records that link each note of docs/", links, NOTE_LINKS)
     if any(w in "\n".join(ADR15_LAYOUT) for w in ("records.py", "findings", "proof-posters")):
         raise records.RecordError("ADR 15's layout now names records.py, the findings file or proof-posters.toml")
-    if "proof-posters.toml" not in other16["Workflows"][4] or "proof-posters.toml" not in adrs[15]["status_note"]:
+    if "proof-posters.toml" not in other16["Workflows"][5] or "proof-posters.toml" not in adrs[15]["status_note"]:
         raise records.RecordError("ADR 16's last Workflows bullet or ADR 15's status line no longer names "
                                   "proof-posters.toml")
     github = ("`.github/`", "pink",
@@ -775,8 +815,13 @@ def build():
               "\"on GitHub on every push to `main` and every pull request\". PLAN.md, phase 12 ticks both folders' "
               "files.",
               [("`.github/workflows`: the checks GitHub runs",
-                [f"ADR 16, Workflows names {len(WORKFLOWS)}: " + code_list(f for f, _ in WORKFLOWS)
-                 + ". The tree has the same " + str(len(WORKFLOWS)) + " (compared at build time).",
+                [f"ADR 16, Workflows names {len(ADR16_WORKFLOWS)} in its table: " + code_list(ADR16_WORKFLOWS)
+                 + f". The tree has {len(WORKFLOWS)} (compared at build time): ADR 20 names "
+                 + code_list(ADR20_WORKFLOWS) + ". `image.yml` publishes the app's image on an `app-v` tag, and "
+                 "`image-trial.yml` is the one \"" + quote("docs/adr/0020-docker-image.md", A20_TRIAL)[:-1]
+                 + "\". B8 draws both.",
+                 "`.github/dependabot.yml` is there too: \"" + quote("docs/adr/0020-docker-image.md", A20_DEPENDABOT)
+                 + "\" (ADR 20, Consequences).",
                  "Their jobs, read from the files: " + "; ".join(
                      f"`{f}` has " + code_list(j) for f, j in WORKFLOWS) + ".",
                  "README.md, Develop: \"" + records.plain(README_GITHUB) + "\"",
@@ -814,13 +859,14 @@ def build():
     y = band(c, X0, y, "The tree against PLAN.md, Project layout: the diagram's own comparison")
     DECIDES = {
         "": "ADR 1, Decision: \"a Python backend and a React page\". ADR 5: policies. ADR 15: `diagrams/`. ADR 16: "
-            "`.github/`. PLAN.md, Requirements, row 7: `docs/adr`",
+            "`.github/`. ADR 20: `docker/`. PLAN.md, Requirements, row 7: `docs/adr`",
         ".github": "ADR 16, Rulesets and Workflows",
         "backend": "ADR 1, Decision, Backend",
         "backend/ace": "By the folders' names, the diagram's own reading: `facts` ADR 2; `graph`, `agents` ADR 3; "
                        "`providers` ADR 4; `policy` ADR 5; `games` ADR 7 and ADR 9; `reference` ADR 14; `api` ADR 1",
         "diagrams": "ADR 15, Layout",
         "diagrams/ace": "ADR 15, Layout",
+        "docker": "ADR 20: the three scripts the image's build, its health check and its trial use",
         "docs": "PLAN.md, Requirements, row 7",
         "frontend": "ADR 1, Decision, Frontend",
         "frontend/src": "No record assigns them. ADR 10, ADR 11 and ADR 12 decide the page",
@@ -837,9 +883,10 @@ def build():
             + ([f"only in the plan: {', '.join(op)}"] if op else [])) + "]]"
         cells = [f"`{parent}/`" if parent else "the root", code_list(t), code_list(p), verdict, DECIDES[parent]]
         rows.append(cells if not (ot or op) else {"cells": cells, "accent": "red"})
-    rows.append(["the root's files", code_list(ROOT_FILES), "none: the layout names folders only",
+    rows.append(["the root's files", code_list(ROOT_FILES), "`Dockerfile`, `compose.yaml`: the layout's one line that names files",
                  "not comparable", "`LICENSE`: ADR 8 and PLAN.md, phase 1. `PLAN.md`: Requirements, row 7. "
-                 "`CODEOWNERS` and `SECURITY.md`: ADR 16, Settings. No record decides `README.md` or `.gitignore`"])
+                 "`CODEOWNERS` and `SECURITY.md`: ADR 16, Settings. `Dockerfile`, `.dockerignore` and `compose.yaml`: "
+                 "ADR 20. No record decides `README.md` or `.gitignore`"])
     y += c.table(X0, y, [("Folder", 190, {"bold": True}), ("Its folders in the working tree, sorted", 600),
                          ("Its folders in PLAN.md, Project layout, sorted", 600), ("Compared", 300),
                          ("Which record decides what is in it", WW - 1690)], rows, size=S, anchor="compared") + 14
@@ -856,7 +903,7 @@ def build():
     # ================================================================================================ commands
     y = band(c, X0, y, "Run, test and check each part: every command the records give")
     blocks = {(s, i): lines for i, (s, _, lines) in enumerate(README_BLOCKS)}
-    run, dev, tst, dia, pol, trc = (README_BLOCKS[i][2] for i in (0, 2, 3, 4, 5, 7))
+    run, dk1, dk2, dev, tst, tri, dia, pol, trc = (README_BLOCKS[i][2] for i in (0, 1, 2, 4, 5, 6, 7, 8, 10))
     dr = records.read("diagrams/README.md")
     regen_some = quote("diagrams/README.md",
                        "uv run --no-project --python 3.13 python diagrams/gen-ace-family.py B3 H1")
@@ -885,7 +932,14 @@ def build():
     quote("README.md", "so `uv run pytest` fails when one is out of date")
     quote(F5, "`uv run ace-policies` checks and tests the policies, then builds the bundle. It stops if a test "
           "fails.")
-    assert len(blocks) == 8
+    assert len(blocks) == 11
+    quote("README.md", "With Docker, nothing else needs installing")
+    quote("README.md", "One image holds the backend, the page, the policy bundle and Stockfish:")
+    quote("README.md", "The port is published on this computer alone.")
+    quote("README.md", "It also builds the Docker image and tries it. To do that here, with a container running on "
+          "port 8000:")
+    for rel in ("Dockerfile", "compose.yaml", "docker/try_image.py"):
+        records.read(rel)
     crow = [
         [f"`{run[0]}`", "First line of two to run the app. Needs uv, Node.js, Stockfish and OPA (`brew install "
          "stockfish opa`).", "README.md, Run it",
@@ -893,6 +947,14 @@ def build():
         [f"`{run[1]}`", "Second line: then \"Open http://127.0.0.1:8000\". \"Until the bundle exists, AI commentary "
          "is blocked and the facts still show.\"", "README.md, Run it and Change a policy",
          "`backend/pyproject.toml`: scripts `ace` and `ace-policies`"],
+        [f"`{dk1[0]}`", "The other way to run the app: \"With Docker, nothing else needs installing\". \"One image "
+         "holds the backend, the page, the policy bundle and Stockfish\". Then \"Open http://127.0.0.1:8000\"; \"The "
+         "port is published on this computer alone.\"", "README.md, Run with Docker; ADR 20, drawn whole on B8",
+         "`Dockerfile` and `compose.yaml` are there; the diagram builds no image"],
+        [f"`{dk2[0]}`", "The same without Compose, first line: build the image.", "README.md, Run with Docker",
+         "`Dockerfile` is there"],
+        [f"`{dk2[1]}`", "Second line: run it, with the port on this computer alone, the cache in a volume and the "
+         "keys from `.env`.", "README.md, Run with Docker", "not run by the diagram"],
         [f"`{dev[0]}`", "One of two terminals for developing.", "README.md, Develop", "script `ace`"],
         [f"`{dev[1]}`", "The other terminal: \"then open http://127.0.0.1:5173. The page reloads as you edit it.\"",
          "README.md, Develop", "`package.json`: `dev` is `vite`"],
@@ -903,6 +965,9 @@ def build():
         [f"`{tst[1]}`", "\"Run the tests\": the page's tests, then a build, which checks the types first.",
          "README.md, Develop", f"`test` is `vitest run`; {FRONTEND_TESTS} test files; `build` starts with `tsc "
          "--noEmit`"],
+        [f"`{tri[0]}`", "GitHub \"also builds the Docker image and tries it. To do that here, with a container "
+         "running on port 8000\".", "README.md, Develop; ADR 20, Checks on GitHub",
+         "`docker/try_image.py` is there; the diagram does not run it"],
         [f"`{pol[0]}`", "\"After a change, run this and restart the backend\". It \"checks and tests the policies, "
          "then builds the bundle. It stops if a test fails.\"",
          "README.md, Change a policy; ADR 5, Packaging", "script `ace-policies` is `ace.policy.bundle:main`"],
@@ -932,7 +997,7 @@ def build():
                  anchor="commands") + 14
     y += c.para(X0, y, WW,
                 f"README.md has {len(README_BLOCKS)} fenced blocks; the diagram holds all of them and draws the "
-                "six that are commands (the other two are the one line of `.env`, `MAMMOUTH_API_KEY=your-key`, and "
+                "nine that are commands (the other two are the one line of `.env`, `MAMMOUTH_API_KEY=your-key`, and "
                 "the sample log line of Read the log). The two "
                 "TOPAK commands are shortened here at `…`; diagrams/README.md gives them whole. Quoted words are "
                 "the record's; the rest is a paraphrase.", 13.5, "muted") + 40
@@ -976,6 +1041,8 @@ def build():
                     "`backend/tests/test_policy.py`",
         "The bot's chess": "`backend/tests/test_bot.py` and `policies/cases/bot.json`. B7 draws what they compare",
         "Diagrams": "`backend/tests/test_diagrams.py` (diagrams/README.md, Checking)",
+        "The image": "`.github/workflows/checks.yml`, job `image`, and `docker/try_image.py`. PLAN.md, phase 16, leaves "
+                     "open that the job passes on GitHub. B8 draws what it checks",
         "On GitHub": "`.github/workflows/checks.yml` (jobs " + code_list(WORKFLOWS[0][1]) + ") and `diagrams.yml` (job "
                      + code_list(WORKFLOWS[1][1]) + "). The diagram did not read a run",
         "Keys": "The diagram did not look for it",
@@ -1009,11 +1076,13 @@ def build():
     records.expect("ADR 8, Context: its lines outside the table", len(ctx8), 1)
     h8 += 12 + c.para(X0, top + h8 + 12, T8, "ADR 8, Context, after the table: " + records.plain(ctx8[0]), 14, "ink")
     dec8 = [ln for ln in sec[8]["Decision"]]
-    records.expect("ADR 8, Decision: its lines", len(dec8), 1)
+    records.expect("ADR 8, Decision: its lines", len(dec8), 2)
+    if not dec8[1].startswith("**Amended by [ADR 20]"):
+        raise records.RecordError("ADR 8, Decision: its second line is no longer the amendment by ADR 20")
     CX = X0 + T8 + G
     CW = (X1 - CX - G) / 2
     b1 = stack(c, CX, top, CW, [
-        ("Decision (ADR 8)", [records.plain(dec8[0]),
+        ("Decision (ADR 8)", [records.plain(dec8[0]), records.plain(dec8[1]) + " (B8 draws ADR 20 whole.)",
                               f"Checked at build time: `LICENSE` begins \"{LICENSE_HEAD[0]}\"; `backend/pyproject.toml` "
                               f"and `frontend/package.json` both say `{LICENCE}`."], "blue", {"status": "built"}),
         ("Alternatives (ADR 8)", bullets(sec[8]["Alternatives"]), "grey", {}),
@@ -1050,7 +1119,8 @@ def build():
             "Development tools are in neither column: " + code_list(d.split(">")[0] for d in DEV_BACKEND) + " and "
             + code_list(DEVDEPS_FRONTEND) + ".",
             "Stockfish and OPA are programs, not declared dependencies: \"The Stockfish and OPA programs are not "
-            "bundled\" (ADR 8, Decision).",
+            "bundled\" (ADR 8, Decision), amended by ADR 20: the app's image holds Debian's Stockfish package, and the "
+            "repository still bundles neither.",
             "The diagrams' library is a copy of TOPAK's, and ADR 15 covers it: \"TOPAK's code is Apache-2.0, which "
             "may be included in this GPL-3.0-or-later project\"; \"The copied files keep their notice.\"",
         ], "amber", {}),
@@ -1173,7 +1243,7 @@ def build():
                  anchor="adr16-workflows") + 30
 
     hr16, _, _ = row_cards(c, X0, y, WW, G, [
-        ("Decision, Workflows: the five points after the table (ADR 16)", [x[2:] for x in other16["Workflows"]],
+        ("Decision, Workflows: the six points after the table (ADR 16)", [x[2:] for x in other16["Workflows"]],
          "pink", {}),
         ("Consequences (ADR 16)", bullets(sec[16]["Consequences"]), "pink", {}),
         ("Alternatives (ADR 16)", bullets(sec[16]["Alternatives"]), "grey", {}),
@@ -1184,5 +1254,6 @@ def build():
     y += c.para(X0, y, WW,
                 "**Drawn elsewhere.** README.md's Settings table of environment variables and its table of providers "
                 "and keys: B5. The packages of `backend/ace` and what runs in them: B1. Every record and its "
-                "status: H1. The plan's phases, with every box of phase 12: H2. The policies folder in full: B4.", 14.5, "muted") + 20
+                "status: H1. The plan's phases, with every box of phase 12: H2. The policies folder in full: B4. The Docker "
+                "image, its build and the workflows that try and publish it: B8.", 14.5, "muted") + 20
     return c

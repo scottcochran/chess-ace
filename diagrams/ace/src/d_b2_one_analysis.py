@@ -97,7 +97,7 @@ PLAN_GROUPS = (
 )
 # PLAN.md: the phases drawn, how many items each has (every one ticked), and Testing's bullets
 PLAN_PHASES = (("### 3. Agents", 4), ("### 4. Policies", 4), ("### 5. Chat", 3), ("### 6. Settings and polish", 4))
-PLAN_TESTING = 9
+PLAN_TESTING = 10
 
 # backend/ace/agents/schema.py
 GROUPS = {
@@ -621,7 +621,6 @@ def build():
                "write); backend/ace/agents/schema.py (GROUPS, CORE)")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
-    c.note = "amended 2026.12.18"
     y = c.y
 
     # ---- status strip

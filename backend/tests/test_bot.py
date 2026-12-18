@@ -609,5 +609,5 @@ def test_no_stockfish_is_said_plainly(monkeypatch):
     monkeypatch.setattr("ace.engine.find_stockfish", lambda: None)
     engine = BotEngine()
     assert not engine.available
-    with pytest.raises(EngineUnavailable, match="brew install stockfish"):
+    with pytest.raises(EngineUnavailable, match="Stockfish was not found"):
         asyncio.run(engine.move(chess.Board(), 1))

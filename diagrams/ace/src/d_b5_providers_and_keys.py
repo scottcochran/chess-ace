@@ -20,7 +20,7 @@ import json
 import re
 
 import records
-from lib import Canvas, STATUS, text_width
+from lib import Canvas, STATUS, linked, poster_link, text_width
 
 ID, SLUG = "B5", "providers-and-keys"
 RECORDS = ("ADR-4",)
@@ -64,7 +64,7 @@ README_PROVIDERS = (
 
 # README.md, "Settings": the table, whole
 SETTINGS_HEAD = ["Variable", "Meaning"]
-SETTINGS_ROWS = 7
+SETTINGS_ROWS = 9
 SETTINGS_OF_PROVIDERS = "`ACE_PROVIDER`, `ACE_MODEL`"      # the one row that is about providers
 
 # backend/ace/providers/settings.py: the fields of `Preset`, and every `Preset(...)` of `PRESETS`, in the file's order
@@ -90,7 +90,7 @@ CODE_PRESETS = (
 VIEW_FIELDS = ("provider", "model", "ready", "custom_url", "providers")
 STATUS_FIELDS = ("id", "name", "default_model", "key_url", "key_name", "key_needed", "models_url", "cost", "key_from")
 CONNECTION_FIELDS = (("preset", "Preset"), ("model", "str"), ("key", "SecretStr"))
-ENV_NAMES = ("ACE_CUSTOM_URL", "ACE_MODEL", "ACE_PROVIDER")          # besides each preset's key_name
+ENV_NAMES = ("ACE_CUSTOM_URL", "ACE_MODEL", "ACE_OLLAMA_URL", "ACE_PROVIDER")          # besides each preset's key_name
 ENV_ORDER = "            env = {**stored, **os.environ}"             # the shell's value wins over `.env`'s
 DEFAULT_LINE = '        wanted = env.get("ACE_PROVIDER", "mammouth")'
 
@@ -143,7 +143,7 @@ SOURCES = 3
 # PLAN.md
 PHASE3 = ("### 3. Agents", 4)                    # heading, number of items; every one ticked
 PHASE6 = ("### 6. Settings and polish", 4)
-TESTING = ("Backend", "Policies", "The bot's chess", "Diagrams", "On GitHub", "Keys", "Logging", "Live check", "Browser")
+TESTING = ("Backend", "Policies", "The bot's chess", "Diagrams", "On GitHub", "The image", "Keys", "Logging", "Live check", "Browser")
 OPEN_HEAD = ["Question", "Settle by"]
 OPEN_QUESTIONS = (
     ("Do OpenRouter, Gemini and OpenAI work? They have been tested only with pretend replies. Groq, Anthropic and "
@@ -176,7 +176,18 @@ R_OLLAMA2 = ("On a Mac with 24 GB, `gpt-oss:20b` (13 GB) took about 90 seconds p
              "ran out of memory.")
 R_OLLAMA3 = "Small models also get more of their commentary blocked by the policies."
 R_SETTINGS = ("These environment variables are optional. The backend answers only this machine's own page unless "
-              "you change the first two, which are comma-separated lists.")
+              "you change the first four. The first two are comma-separated lists.")
+SETTINGS_OF_OLLAMA = "`ACE_OLLAMA_URL`"                       # the row ADR 20 added for the Ollama preset
+OLLAMA_IGNORED = '                log.warning("ACE_OLLAMA_URL was ignored. %s", error.message)'
+OLLAMA_REPLACES = '            preset = preset.model_copy(update={"base_url": self._ollama_url})'
+OLLAMA_LOCAL = "        self._local = is_local(connection.preset.base_url) or connection.preset.id == OLLAMA"
+A20_OLLAMA_AT = "http://127.0.0.1:11434"       # ADR 20, Context: "Its preset points at `http://127.0.0.1:11434`."
+A20_OLLAMA = ("- **A new setting, `ACE_OLLAMA_URL`,** replaces the Ollama preset's address. In a container on a Mac or "
+              "Windows it is `http://host.docker.internal:11434/v1`. It may use plain HTTP to another machine, which "
+              "the page's custom address may not: this setting is the operator's, not the page's. A value that is "
+              "not an address is ignored with a warning.",
+              "- **Ollama is still treated as this computer's model** wherever it is reached: one call at a time and "
+              "the longer time limit of ADR 4.")
 P_STATUS = "phases 1 to 8 and 10 are built"
 P_PHASE10 = ("- [x] Try all three cards with a real key: four analyses through Mammouth passed the policies and "
              "read correctly")
@@ -321,11 +332,19 @@ def read_code():
     text = records.read(SETTINGS_PY)
     names = sorted(set(re.findall(r'env(?:\.get\(|\[)"([A-Z_]+)"', text)))
     records.expect(f"{SETTINGS_PY}: the environment names it reads by name", tuple(names), ENV_NAMES)
-    for ln in (ENV_ORDER, DEFAULT_LINE, URL_IGNORED):
+    for ln in (ENV_ORDER, DEFAULT_LINE, URL_IGNORED, OLLAMA_IGNORED, OLLAMA_REPLACES):
         if text.split("\n").count(ln) != 1:
             raise records.RecordError(f"{SETTINGS_PY}: no line {ln!r}")
 
     client = records.read(CLIENT_PY)
+    if client.split("\n").count(OLLAMA_LOCAL) != 1:
+        raise records.RecordError(f"{CLIENT_PY}: no line {OLLAMA_LOCAL!r}")
+    a20 = records.read("docs/adr/0020-docker-image.md").split("\n")
+    if f"- **Ollama.** Its preset points at `{A20_OLLAMA_AT}`." not in "\n".join(a20):
+        raise records.RecordError(f"ADR 20, Context: no longer says the Ollama preset points at {A20_OLLAMA_AT}")
+    for ln in A20_OLLAMA:
+        if ln not in a20:
+            raise records.RecordError(f"ADR 20: no longer has the line {ln!r}")
     m1 = re.findall(r"^TIMEOUT_SECONDS = (\d+)$", client, re.M)
     m2 = re.findall(r"^LOCAL_TIMEOUT_SECONDS = (\d+)$", client, re.M)
     if len(m1) != 1 or len(m2) != 1:
@@ -470,7 +489,8 @@ def build():
     records.expect("README.md, Settings: the table's columns", shead, SETTINGS_HEAD)
     records.expect("README.md, Settings: the table's rows", len(settings), SETTINGS_ROWS)
     records.expect("README.md, Settings: the rows about providers",
-                   [s[0] for s in settings if "PROVIDER" in s[0] or "MODEL" in s[0]], [SETTINGS_OF_PROVIDERS])
+                   [s[0] for s in settings if "PROVIDER" in s[0] or "MODEL" in s[0] or "OLLAMA" in s[0]],
+                   [SETTINGS_OF_PROVIDERS, SETTINGS_OF_OLLAMA])
     ohead, opens = records.md_table("PLAN.md", "## Open questions")
     records.expect("PLAN.md, Open questions: the table's columns", ohead, OPEN_HEAD)
     records.expect("PLAN.md, Open questions: the table", tuple(tuple(x) for x in opens), OPEN_QUESTIONS)
@@ -509,13 +529,12 @@ def build():
                "Checks (the row on provider and model); ADR 6, Consequences (the sentence on "
                "keys); README.md, Add an API key (its table and every paragraph) and Settings (its "
                "table); PLAN.md, the status line, phases 3 and 6, phase 10's last item, Testing (Keys, Live check), "
-               "Open questions (the whole table); ADR 17, Keys (its first sentence). Read as a check: backend/ace/logs.py (the "
+               "Open questions (the whole table); ADR 17, Keys (its first sentence); ADR 20, Ollama and tablebases (its first two bullets). Read as a check: backend/ace/logs.py (the "
                "line that reads `ACE_LOG_LEVEL`), backend/ace/providers/settings.py and client.py, "
                "backend/tests/test_analysis.py and test_settings.py (test names), policies/config/data.json, "
                ".gitignore")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
-    c.note = "amended 2026.12.18"
     y = c.y
 
     # ================================================================================== status strip
@@ -708,7 +727,8 @@ def build():
                 "The first three columns are README.md's table (Add an API key), whole and in its order. The two "
                 "ADR 4 columns repeat the row of its table that names the preset: the four it lists together share "
                 "a row. The four columns from the code are read from `PRESETS` in "
-                "`backend/ace/providers/settings.py` at build time, as a check: **no record states a base URL**. "
+                "`backend/ace/providers/settings.py` at build time, as a check: **no record states a base URL** but Ollama's, which ADR 20's Context gives as "
+                f"`{A20_OLLAMA_AT}`. "
                 "The last column uses only README.md's and PLAN.md's words.", 14, "muted") + 14
     pcols = [("Provider (README.md)", 185, {"bold": True}), ("Key in `.env` (README.md)", 250),
              ("Cost (README.md)", 230), ("Starting model (ADR 4)", 215), ("Key (ADR 4)", 190),
@@ -818,12 +838,12 @@ def build():
 
     # ================================================================================== environment variables
     y = band(c, X0, y, "The environment variables (README.md, Settings)")
-    y += c.para(X0, y, WW, q(R_SETTINGS) + " (README.md, Settings). The table is whole; one row is about "
+    y += c.para(X0, y, WW, q(R_SETTINGS) + " (README.md, Settings). The table is whole; two rows are about "
                 "providers. The key variables are in README.md's other table, drawn above.", 14, "muted") + 14
     lw2 = 1500
     y0 = y
     ht2 = c.table(X0, y, [("Variable", 330, {"bold": True}), ("Meaning (README.md, Settings)", lw2 - 330)],
-                  [{"cells": [s[0], records.plain(s[1])], "accent": "pink"} if s[0] == SETTINGS_OF_PROVIDERS
+                  [{"cells": [s[0], records.plain(s[1])], "accent": "pink"} if s[0] in (SETTINGS_OF_PROVIDERS, SETTINGS_OF_OLLAMA)
                    else [s[0], records.plain(s[1])] for s in settings], size=S, anchor="environment")
     hc2 = c.card(X0 + lw2 + 40, y0, WW - lw2 - 40, "What the code reads (settings.py, read at build)",
                  ["By name: " + ", ".join(f"`{n}`" for n in ENV_NAMES) + ", and each preset's key variable: "
@@ -833,6 +853,11 @@ def build():
                   "in `.env`\".",
                   "A provider `ACE_PROVIDER` names that is not a preset is replaced by `mammouth`, the default.",
                   "A bad `ACE_CUSTOM_URL` is ignored, with a warning in the log.",
+                  "ADR 20, Ollama and tablebases: \"" + records.plain(A20_OLLAMA[0][2:]) + "\" \""
+                  + records.plain(A20_OLLAMA[1][2:]) + "\" The code, read at build: a bad value is ignored with a "
+                  "warning, a good one replaces the `ollama` preset's base URL, and `client.py` treats the `ollama` "
+                  "preset as local whatever its address. " + linked(poster_link("B8"), "B8") + " draws ADR 20 "
+                  "whole.",
                   "`ACE_LOG_LEVEL` is not read here: `backend/ace/logs.py` reads it (ADR 17; drawn on B6)."],
                  accent="teal", status="built", size=S)
     y = y0 + max(ht2, hc2) + 44

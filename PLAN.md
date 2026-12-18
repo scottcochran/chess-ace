@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all sixteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. All nineteen ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all seventeen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. Phase 16 adds a Docker image, built and tried here but not yet published. ADRs 1 to 20 are accepted, and ADR 21, a hosted copy for invited users, is proposed. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -26,6 +26,8 @@ A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evalu
 | 16 | Console logging at levels from ERROR to TRACE, with every policy invocation and API call | [ADR 17](docs/adr/0017-console-logging.md) | 13 |
 | 17 | The backend's log shown in the browser's developer console | [ADR 18](docs/adr/0018-log-in-the-browser-console.md) | 14 |
 | 18 | A selectable bot opponent: by policy rules alone, by a shallow search, Stockfish at a level, or the chosen AI model | [ADR 19](docs/adr/0019-bot-opponent.md) | 15 |
+| 19 | Docker containerization | [ADR 20](docs/adr/0020-docker-image.md) | 16 |
+| 20 | Multi-user cloud deployment, described with OpenTofu | [ADR 21](docs/adr/0021-multi-user-cloud-deployment.md), proposed | Not planned yet |
 
 The app's form and licence are covered by [ADR 1](docs/adr/0001-local-web-app.md) and [ADR 8](docs/adr/0008-licensing.md).
 
@@ -61,6 +63,7 @@ policies/{lib,agents,cases,config,tests}/
 frontend/src/{board,ace-panels,app}/
 docs/adr/
 diagrams/ace/{src}/
+Dockerfile, compose.yaml, docker/
 .github/{workflows,rulesets}/
 ```
 
@@ -176,7 +179,7 @@ This replaces the Lichess extension planned earlier.
 ### 12. Public repository and CI
 
 - [x] The workflows: `checks.yml`, `diagrams.yml`, `release.yml` and `pages.yml`
-- [x] `diagrams/proof-posters.toml`, and `check-links.py` passing on all sixteen diagrams
+- [x] `diagrams/proof-posters.toml`, and `check-links.py` passing on all seventeen diagrams
 - [x] `CODEOWNERS`, `SECURITY.md` and the five rulesets as files
 - [x] The repository on GitHub, public, with TOPAK's settings and rulesets ([ADR 16](docs/adr/0016-public-repository-and-ci.md))
 - [x] `checks` and `diagrams` green on `main`
@@ -222,6 +225,22 @@ This replaces the Lichess extension planned earlier.
 
 **Done when** a game can be played against each of the four opponents, and no move reaches the board without `bot/post` allowing it.
 
+### 16. Docker image
+
+- [x] `ACE_HOST` and `ACE_PORT`, with a warning when the backend can be reached from other computers; the allowed callers follow the port
+- [x] `ACE_OLLAMA_URL`, so a container can reach Ollama on the computer
+- [x] Stockfish found where Debian puts it, and a missing-Stockfish message that fits the system
+- [x] A `Dockerfile` in four stages: the page, the backend, the policy bundle, and what runs. Base images by digest, OPA by checksum
+- [x] The container runs as its own user, with its files read-only under `compose.yaml`, a health check, and the cache in a volume
+- [x] `docker/try_image.py`: the page, the facts, a policy that allows and one that denies, and each bot that needs no model
+- [x] Built and tried here on `linux/arm64`: 544 MB, Stockfish 17.1, every check passed
+- [x] GitHub builds and tries the image on every push (`checks.yml`), and publishes it for both processor kinds on an `app-v` tag (`image.yml`)
+- [ ] The `image` job passes on GitHub. It has run only on this computer so far
+- [ ] Publish `app-v0.2.0`, set the package to public, and run the published image
+- [ ] Try AI analysis and Ollama from inside a container with a real key
+
+**Done when** `docker compose up` on a computer with only Docker gives the working app, and a published image can be traced to its commit.
+
 ## Testing
 
 - **Backend:** `uv run pytest` with a fake model, so tests cost nothing. Covers facts, graph, cache, invalid JSON, limit errors, PGN round trips and Lichess import.
@@ -229,6 +248,7 @@ This replaces the Lichess extension planned earlier.
 - **The bot's chess:** the policy's legal moves are compared with python-chess's, and each rule is broken on purpose to see that the comparison fails.
 - **Diagrams:** `uv run pytest` regenerates the diagrams and fails if a committed one is out of date.
 - **On GitHub:** every push to `main` and every pull request runs the backend, policy, page and diagram checks, and fails if a test is skipped.
+- **The image:** GitHub builds it on every push, starts a container and asks it for the page, the facts, policy decisions and bot moves. It also checks that no key and no build tool is inside.
 - **Keys:** a test that a key never appears in logs, the cache, API responses or OPA input.
 - **Logging:** tests of what each level shows, and that a key is hidden at every level, in the console and in the stream to the page.
 - **Live check:** one full run each on Mammouth and Groq: load a PGN, analyze, ask a question, export.
@@ -237,7 +257,7 @@ This replaces the Lichess extension planned earlier.
 ## Not in the first version
 
 - Help during live games
-- Accounts, hosting or a saved library of games
+- Accounts, hosting or a saved library of games. Hosting is proposed in [ADR 21](docs/adr/0021-multi-user-cloud-deployment.md)
 - Chess variants
 
 ## Open questions

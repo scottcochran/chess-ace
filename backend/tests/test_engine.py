@@ -106,7 +106,8 @@ def test_missing_engine_says_how_to_install(monkeypatch):
     monkeypatch.setattr("ace.engine.find_stockfish", lambda: None)
     sheet = run(lambda engine: fact_sheet(chess.Board(), [], engine, stayed))
     assert sheet.engine == "unavailable"
-    assert "brew install stockfish" in sheet.engine_message
+    assert sheet.engine_message.startswith("Stockfish was not found. ")
+    assert "ACE_STOCKFISH" in sheet.engine_message
 
 
 @needs_stockfish

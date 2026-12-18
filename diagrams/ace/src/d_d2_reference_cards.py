@@ -460,7 +460,6 @@ def build():
                f"policies/agents/*.rego, policies/lib/common.rego and {TESTS_PY}")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
-    c.note = "amended 2026.12.18"
     y = c.y
 
     # ---- status strip

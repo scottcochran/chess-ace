@@ -633,7 +633,6 @@ def build():
                "backend/ace/policy/guard.py and wasm.py, engine.py, bot/search.py, graph/bot.py, api/app.py, "
                "backend/tests/test_bot.py (ten test names), frontend/src/app/bot.ts and App.tsx")
     X0, X1 = c.x0, c.x1
-    c.note = "amended 2026.12.18"
     WW = X1 - X0
     y = c.y
 

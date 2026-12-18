@@ -1,0 +1,100 @@
+# Build the image and try it (ADR 20). Called by checks.yml on every push and pull request, and by image.yml on each
+# kind of processor before anything is published. With `push`, the image that passed is pushed under `name`.
+#
+# The repository allows GitHub-owned actions only, so Docker is driven by its own commands, not by an action.
+#
+# The trial starts the container as compose.yaml does: its own files read-only, no capabilities, not root, the port
+# published on the loopback address. It is given no key, and docker/try_image.py makes no model call.
+name: image-trial
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: The runner to build on; its processor is the image's
+        type: string
+        default: ubuntu-24.04
+      name:
+        description: With push, the full name and tag to push the tried image as
+        type: string
+        default: ""
+      version:
+        description: The version the image's label states
+        type: string
+        default: 0.0.0
+      push:
+        type: boolean
+        default: false
+
+# No permissions are stated: the job has what the calling job grants. checks.yml grants reading the repository;
+# image.yml adds writing packages, which the push needs.
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  trial:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          docker version --format 'Docker {{.Server.Version}} on {{.Server.Os}}/{{.Server.Arch}}'
+          # One plain image, with no attestation beside it: image.yml joins the two processors' images under one tag.
+          docker build --provenance=false --sbom=false \
+            --build-arg "VERSION=$VERSION" --build-arg "REVISION=$GITHUB_SHA" -t ace:trial .
+          docker image inspect ace:trial --format 'ace:trial {{.Os}}/{{.Architecture}}, {{.Size}} bytes'
+      - name: No key and no build tool is in the image
+        run: |
+          set -euo pipefail
+          inside() { docker run --rm --entrypoint sh ace:trial -c "$1"; }
+          [ "$(inside 'id -u')" = 10001 ] || { echo "::error::image: the image does not run as its own user"; exit 1; }
+          for tool in uv opa node npm; do
+            if inside "command -v $tool" >/dev/null; then echo "::error::image: $tool is in the image"; exit 1; fi
+          done
+          found=$(inside "find / -xdev \( -name '.env' -o -name '.env.*' -o -name '*.key' \) -not -path '/proc/*' 2>/dev/null" || true)
+          [ -z "$found" ] || { echo "::error::image: files that could hold a key are in the image: $found"; exit 1; }
+          if inside 'env' | grep -E '_API_KEY=|ACE_CUSTOM_KEY='; then echo "::error::image: a key is set in the image"; exit 1; fi
+          inside 'echo uci | "$ACE_STOCKFISH" | head -1'
+      - name: Start a container as compose.yaml does, and try it
+        run: |
+          set -euo pipefail
+          docker run -d --name ace --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+            -p 127.0.0.1:8000:8000 -v ace-data:/data ace:trial
+          python3 -I docker/try_image.py http://127.0.0.1:8000
+      - name: The container is healthy, and stops when asked
+        run: |
+          set -euo pipefail
+          for _ in $(seq 60); do
+            health=$(docker inspect ace --format '{{.State.Health.Status}}')
+            [ "$health" = starting ] || break
+            sleep 1
+          done
+          [ "$health" = healthy ] || { echo "::error::image: the health check says $health"; exit 1; }
+          docker exec ace test -s /data/cache.sqlite || { echo "::error::image: the cache is not in /data"; exit 1; }
+          if docker exec ace touch /app/written 2>/dev/null; then echo "::error::image: /app can be written"; exit 1; fi
+          docker stop -t 10 ace >/dev/null
+          code=$(docker inspect ace --format '{{.State.ExitCode}}')
+          [ "$code" = 0 ] || { echo "::error::image: the backend left with status $code when stopped"; exit 1; }
+      - name: The backend's log, if anything failed
+        if: ${{ failure() }}
+        run: docker logs ace || true
+      - name: Push the image that passed
+        if: ${{ inputs.push }}
+        env:
+          NAME: ${{ inputs.name }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [ -n "$NAME" ] || { echo "::error::image: push needs a name"; exit 1; }
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag ace:trial "$NAME"
+          docker push "$NAME"
+          docker logout ghcr.io

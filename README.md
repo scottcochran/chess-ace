@@ -7,7 +7,7 @@ A local web app for studying chess positions with the [ACE checklist](https://sc
 2. Open Policy Agent rules enforced, per agent, pre and post invocation
 3. Diagrams as a second reading and graph verification of the ADR's, policy, and code 
 
-**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all sixteen [diagrams](diagrams/README.md), and phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 logs to the console, and phase 14 shows that log in the browser's console. Phase 15 adds bot opponents. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. Three optional Reference panels cover openings, tabiyas and endgames. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
+**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all seventeen [diagrams](diagrams/README.md), and phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 logs to the console, and phase 14 shows that log in the browser's console. Phase 15 adds bot opponents, and phase 16 a Docker image. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. Three optional Reference panels cover openings, tabiyas and endgames. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
 
 ## Run it
 
@@ -19,6 +19,30 @@ cd ../backend && uv run ace-policies && uv run ace
 ```
 
 Open <http://127.0.0.1:8000>.
+
+## Run with Docker
+
+With Docker, nothing else needs installing ([ADR 20](docs/adr/0020-docker-image.md)). One image holds the backend, the page, the policy bundle and Stockfish:
+
+```bash
+docker compose up --build
+```
+
+Open <http://127.0.0.1:8000>. The port is published on this computer alone. `--build` builds the image from this folder; once a version is published, `docker compose up` alone fetches `ghcr.io/scottcochran/chess-ace`.
+
+- **Keys:** `compose.yaml` reads `.env` in this folder, if there is one. No key is in the image.
+- **The cache** is kept in a Docker volume, `ace-data`. `docker compose down -v` deletes it.
+- **Ollama** on this computer is another machine to a container. Add `ACE_OLLAMA_URL=http://host.docker.internal:11434/v1` to `.env`.
+- **Another port:** change `"127.0.0.1:8000:8000"` in `compose.yaml` to, say, `"127.0.0.1:9000:8000"`, and add `ACE_ALLOWED_HOSTS=127.0.0.1:9000,localhost:9000` and `ACE_ALLOWED_ORIGINS=http://127.0.0.1:9000,http://localhost:9000` to `.env`.
+
+Without Compose:
+
+```bash
+docker build -t ace .
+docker run --rm -p 127.0.0.1:8000:8000 -v ace-data:/data --env-file .env ace
+```
+
+`--env-file` keeps any quotes around a value as part of it, so write `MAMMOUTH_API_KEY=your-key` without quotes, or leave the option out and type the key into Settings.
 
 ## Play against a bot
 
@@ -87,11 +111,15 @@ cd backend && uv run pytest && uv run ruff check .
 cd frontend && npm test && npm run build
 ```
 
-GitHub runs the same checks on every push to `main` and every pull request ([ADR 16](docs/adr/0016-public-repository-and-ci.md)).
+GitHub runs the same checks on every push to `main` and every pull request ([ADR 16](docs/adr/0016-public-repository-and-ci.md)). It also builds the Docker image and tries it. To do that here, with a container running on port 8000:
+
+```bash
+python3 docker/try_image.py http://127.0.0.1:8000
+```
 
 ## Diagrams
 
-[Sixteen diagrams](diagrams/README.md) show the checklist, the system, the agents, the policies, logging, the bot opponent, the page, the Reference cards, the pawn structures and the project's records. They are generated from code and read the records and the app's code when built, so `uv run pytest` fails when one is out of date:
+[Seventeen diagrams](diagrams/README.md) show the checklist, the system, the agents, the policies, logging, the bot opponent, the Docker image, the page, the Reference cards, the pawn structures and the project's records. They are generated from code and read the records and the app's code when built, so `uv run pytest` fails when one is out of date:
 
 ```bash
 uv run --no-project --python 3.13 python diagrams/gen-ace-family.py
@@ -111,15 +139,17 @@ It tests the policies and compiles them into `build/bundle.tar.gz`. Until the bu
 
 ## Settings
 
-These environment variables are optional. The backend answers only this machine's own page unless you change the first two, which are comma-separated lists.
+These environment variables are optional. The backend answers only this machine's own page unless you change the first four. The first two are comma-separated lists.
 
 | Variable | Meaning |
 |---|---|
 | `ACE_ALLOWED_HOSTS` | Addresses the backend may be reached at |
 | `ACE_ALLOWED_ORIGINS` | Pages that may call it |
+| `ACE_HOST`, `ACE_PORT` | The address and port the backend listens on. The defaults are `127.0.0.1` and `8000`. The Docker image sets `ACE_HOST` to `0.0.0.0`; anywhere else that lets other computers reach the backend, and it warns when it starts |
 | `ACE_PROVIDER`, `ACE_MODEL` | The provider (such as `mammouth`, `groq` or `ollama`) and model to start with. These also work in `.env` |
 | `ACE_SYZYGY` | A folder of Syzygy tablebase files (`.rtbw`), to look endgames up without Lichess |
 | `ACE_STOCKFISH` | Path to Stockfish, if it isn't found automatically |
+| `ACE_OLLAMA_URL` | Where Ollama is, if not on this machine at port 11434. From a container: `http://host.docker.internal:11434/v1` |
 | `ACE_DATA_DIR` | Where the cache is kept. The default is `backend/data`, which is safe to delete |
 | `ACE_LOG_LEVEL` | The lowest level the backend logs to the console: `ERROR`, `WARNING`, `INFO` (the default), `DEBUG` or `TRACE` |
 

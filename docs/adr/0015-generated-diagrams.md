@@ -109,7 +109,7 @@ Groups follow TOPAK's letters loosely. The five marked **first** are drawn first
 | H2 | The plan: phases, what is built, what is untested | `PLAN.md` | |
 | H3 | The repository's folders | `PLAN.md`, README | The tree's top two levels |
 
-**Added later:** B6, Logging (ADRs 17 and 18), and B7, The bot opponent (ADR 19). Both were first drawn inside B4 and C1.
+**Added later:** B6, Logging (ADRs 17 and 18), and B7, The bot opponent (ADR 19), both first drawn inside B4 and C1; and B8, The Docker image (ADR 20).
 
 ### Left until there is a GitHub remote
 
