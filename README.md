@@ -69,6 +69,8 @@ cd backend && uv run pytest && uv run ruff check .
 cd frontend && npm test && npm run build
 ```
 
+GitHub runs the same checks on every push to `main` and every pull request ([ADR 16](docs/adr/0016-public-repository-and-ci.md)).
+
 ## Diagrams
 
 [Fourteen diagrams](diagrams/README.md) show the checklist, the system, the agents, the policies, the page, the Reference cards, the pawn structures and the project's records. They are generated from code and read the records and the app's code when built, so `uv run pytest` fails when one is out of date:

@@ -1,8 +1,8 @@
 """The records, read at build time and parsed strictly: a file or a line that is not as expected raises, so the
 generator prints ERROR and the build fails (docs/adr/0015-generated-diagrams.md, "Code as a check").
 
-Paths are relative to the repository root. Every read is of the working tree: the repository has no remote to pin
-a commit at.
+Paths are relative to the repository root. Every read is of the working tree: no source is pinned at a
+commit (docs/adr/0016-public-repository-and-ci.md, "Still left").
 """
 import pathlib
 import re

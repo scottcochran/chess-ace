@@ -1,4 +1,4 @@
-"""H2 — The plan: eleven phases, what is built, what is untested.
+"""H2 — The plan: twelve phases, what is built, what is untested.
 
 Draws PLAN.md whole: its Status line, the phases as a timeline with every checkbox line and every "Done when", the
 Architecture and Project layout sections, Testing, Not in the first version and the Open questions table. The
@@ -6,7 +6,8 @@ Requirements table is drawn whole on H1; here only its count and its Phase colum
 
 Read at build time, strictly: PLAN.md (its sections, the phase headings, every checkbox, each "Done when", the
 Testing bullets, the tables), README.md's Status sentence and its sentence on real models, the folders the Project
-layout names, the policy files, two tests the Testing section describes, and ADR 15's list of diagrams. PHASES holds
+layout names, the policy files, two tests the Testing section describes, the jobs of the two workflows the Testing
+section's GitHub bullet rests on, the status of every ADR, and ADR 15's list of diagrams. PHASES holds
 what the diagram expects each phase's title and its counts of ticked and unticked boxes to be: ticking a box or
 adding a phase fails the build until this diagram is amended."""
 import re
@@ -16,7 +17,7 @@ from lib import Canvas, STATUS, linked, poster_link, text_width, wrap
 
 ID, SLUG = "H2", "plan"
 
-W = 3200
+W = 3400
 S = 14
 
 # ------------------------------------------------------------------------------------------------ expectations
@@ -33,25 +34,38 @@ PHASES = (
     (9, "Open in ACE", 2, 1),
     (10, "Reference cards", 6, 0),
     (11, "Diagrams", 7, 1),
+    (12, "Public repository and CI", 5, 1),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
-UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled"}
+UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 12: "First release not cut"}
 # A line of a phase that is neither a box nor its "Done when".
 PHASE_NOTES = {9: "This replaces the Lichess extension planned earlier."}
 SECTIONS = ("Requirements", "Architecture", "Project layout", "Phases", "Testing", "Not in the first version",
             "Open questions")
 STATUS_LINE = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 "
-               "has all fourteen diagrams, with some findings still to settle. All fifteen ADRs are accepted. See "
-               "the [README](README.md) to run the app.")
+               "has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository "
+               "and its checks; the first release of the diagrams is left. All sixteen ADRs are accepted. See the "
+               "[README](README.md) to run the app.")
 # What the Status line says of the phases, sentence by sentence (each must be in STATUS_LINE).
 STATUS_BUILT = re.compile(r"phases (\d+) to (\d+) and (\d+) are built\.")
 STATUS_ALSO_BUILT = re.compile(r"Phase (\d+) is built but not yet tried on Lichess\.")
-STATUS_OTHER = re.compile(r"Phase (\d+) has all fourteen diagrams, with some findings still to settle\.")
+STATUS_OTHER = (re.compile(r"Phase (\d+) has all fourteen diagrams, with some findings still to settle\."),
+                re.compile(r"Phase (\d+) has published the repository and its checks; the first release of the "
+                           r"diagrams is left\."))
+STATUS_ADRS = "All sixteen ADRs are accepted."      # checked against the status each of the ADRS records states
+ADRS = 16
+# What the records say of the first release (phase 12's unticked box), each a sentence of the file named.
+ADR16_LEFT = "- The first release, and with it the Pages site."
+DIAGRAMS_README_RELEASE = "No release has been cut yet."
+ADR16_NOT_BLOCKED = "Nothing blocks it while ruleset 03 is disabled."
+# The jobs of the two workflows that run on every push and pull request (ADR 16, Workflows; Rulesets, row 03).
+WORKFLOW_JOBS = ((".github/workflows/checks.yml", ("backend", "frontend")),
+                 (".github/workflows/diagrams.yml", ("regenerate",)))
 PHASES_INTRO = "Each phase ends with something that works and can be tried."
 README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a "
                  "try on Lichess.")
 README_REAL = "Only Mammouth and Ollama have been tested with real models so far."
-REQUIREMENTS = 14                      # rows of PLAN.md's Requirements table
+REQUIREMENTS = 15                      # rows of PLAN.md's Requirements table
 REQ_NOT_A_PHASE = (("7", "Done"),)     # rows whose Phase cell is not a list of phase numbers
 OPEN_QUESTIONS = 4                     # rows of PLAN.md's Open questions table
 NOT_IN_FIRST = 3                       # bullets of "Not in the first version"
@@ -67,6 +81,8 @@ TESTING = (
      "**Tested**: `opa test`, and the same cases through the bundle. No model is involved."),
     ("Diagrams", ("tested",),
      "**Tested**: a backend test, with no model."),
+    ("On GitHub", ("built",),
+     "**Built**: the workflows are files in the tree. The diagram runs nothing and reads no run on GitHub."),
     ("Keys", ("tested",),
      "**Tested**: one automated test, with a fake model."),
     ("Live check", (("Mammouth: tried", "green", None), ("Groq: untested", "amber", "4 3")),
@@ -296,14 +312,14 @@ def layout_folders(block):
 
 
 def phase_list(ns):
-    """1, 2, 3, 10 -> '1 to 3 and 10' (the diagram's own wording of a set of phases)."""
+    """1, 2, 3, 10 -> '1 to 3 and 10'; 9, 11, 12 -> '9, 11 and 12' (the diagram's own wording of a set of phases)."""
     ns = sorted(ns)
     runs, i = [], 0
     while i < len(ns):
         j = i
         while j + 1 < len(ns) and ns[j + 1] == ns[j] + 1:
             j += 1
-        runs.append(str(ns[i]) if i == j else (f"{ns[i]} to {ns[j]}" if j > i + 1 else f"{ns[i]}, {ns[j]}"))
+        runs += [str(ns[i])] if i == j else ([f"{ns[i]} to {ns[j]}"] if j > i + 1 else [str(ns[i]), str(ns[j])])
         i = j + 1
     return runs[0] if len(runs) == 1 else ", ".join(runs[:-1]) + " and " + runs[-1]
 
@@ -316,12 +332,28 @@ def build():
 
     # what the Status line says of each phase
     sl = plan["status"]
-    mb, ma, mo = STATUS_BUILT.search(sl), STATUS_ALSO_BUILT.search(sl), STATUS_OTHER.search(sl)
-    if not (mb and ma and mo):
-        raise records.RecordError("PLAN.md: its Status line no longer has the three sentences on the phases")
+    mb, ma, mo = STATUS_BUILT.search(sl), STATUS_ALSO_BUILT.search(sl), [r.search(sl) for r in STATUS_OTHER]
+    if not (mb and ma and all(mo)):
+        raise records.RecordError("PLAN.md: its Status line no longer has the four sentences on the phases")
+    if STATUS_ADRS not in sl:
+        raise records.RecordError(f"PLAN.md: its Status line no longer says {STATUS_ADRS!r}")
+    records.expect("docs/adr: the status of every record, which the plan's Status line calls accepted",
+                   tuple(a["status"] for a in adrs.values()), ("Accepted",) * ADRS)
+    if ADR16_NOT_BLOCKED not in records.read(adrs[16]["file"]):
+        raise records.RecordError(f"{adrs[16]['file']}: no longer says {ADR16_NOT_BLOCKED!r}")
+    if ADR16_LEFT not in records.read(adrs[16]["file"]).split("\n"):
+        raise records.RecordError(f"{adrs[16]['file']}: Still left no longer has the line {ADR16_LEFT!r}")
+    if DIAGRAMS_README_RELEASE not in records.read("diagrams/README.md"):
+        raise records.RecordError(f"diagrams/README.md: no longer says {DIAGRAMS_README_RELEASE!r}")
+    for rel, jobs in WORKFLOW_JOBS:
+        wf = records.read(rel)
+        m = re.search(r"^jobs:\n((?:.*\n?)*)", wf, re.M)
+        if not m:
+            raise records.RecordError(f"{rel}: no jobs")
+        records.expect(f"{rel}: its jobs", tuple(re.findall(r"^  ([\w-]+):\s*$", m.group(1), re.M)), jobs)
     said_built = set(range(int(mb.group(1)), int(mb.group(2)) + 1)) | {int(mb.group(3))}
     said_untried = {int(ma.group(1))}
-    said_other = {int(mo.group(1))}
+    said_other = {int(m.group(1)) for m in mo}
     all_ticked = {p["n"] for p in phases if all(t for t, _ in p["boxes"])}
     not_ticked = {p["n"] for p in phases} - all_ticked
     unmentioned = {p["n"] for p in phases} - said_built - said_untried - said_other
@@ -385,18 +417,21 @@ def build():
     ticked = sum(1 for p in phases for t, _ in p["boxes"] if t)
     boxes = sum(len(p["boxes"]) for p in phases)
 
-    c = Canvas(ID, "The plan: eleven phases, what is built, what is untested",
+    c = Canvas(ID, "The plan: twelve phases, what is built, what is untested",
                "PLAN.md drawn whole. Each phase with its state, every checkbox line as the plan ticks it, and its "
                "“Done when”; the requirements each phase answers; then how the plan says the app is tested, what "
                "is left out of the first version, and the questions still open. **A ticked box is the plan's own "
                "statement that something is built or was done; this diagram runs nothing.** The ticks and the "
                "counts are read from PLAN.md when the diagram is built.",
                W, "PLAN.md (every section: the opening paragraph, Status, Requirements (the # and Phase columns; the "
-               "table whole is on H1), Architecture, Project layout, Phases 1 to 11, Testing, Not in the first "
+               "table whole is on H1), Architecture, Project layout, Phases 1 to 12, Testing, Not in the first "
                "version, Open questions); README.md (the Status line's first sentence; Add an API key, “Only "
-               "Mammouth and Ollama …”); docs/adr/0015 (Status; First diagrams, the row count); the tree (the folders "
+               "Mammouth and Ollama …”); docs/adr/0001 to 0016 (each file's Status line); docs/adr/0015 (First diagrams, the "
+               "row count); docs/adr/0016 (Workflows; Rulesets, row 03; Still left); diagrams/README.md (What is left "
+               "out, “No release has been cut yet.”); the tree (the folders "
                "Project layout names, `policies/agents/*.rego`, `backend/tests/test_analysis.py`, "
-               "`test_policy.py`, `test_diagrams.py`, `diagrams/ace/src/d_*.py`); diagrams/findings-2026.12.17.md "
+               "`test_policy.py`, `test_diagrams.py`, `diagrams/ace/src/d_*.py`, the jobs of `.github/workflows/checks.yml` "
+               "and `diagrams.yml`); diagrams/findings-2026.12.17.md "
                "(only as what phase 11's unticked box points at)")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
@@ -405,10 +440,11 @@ def build():
     # ---- status strip
     y = status_strip(c, X0, X1, y, [
         ("ADR 15", adrs[15]["status"].lower(), ""),
+        ("ADR 16", adrs[16]["status"].lower(), ""),
         (f"Phases {phase_list(said_built)}", "built", ""),
         (f"Phase {phase_list(said_untried)}", "built", ""),
         ("on lichess.org", "untested", ""),
-        (f"Phase {phase_list(said_other)}", (UNTICKED_PILL[11], "amber", "4 3"), ""),
+        *[(f"Phase {n}", (UNTICKED_PILL[n], "amber", "4 3"), "") for n in sorted(said_other)],
         ("Boxes", (f"{ticked} of {boxes} ticked", "teal", None), ""),
         ("Automated tests", "tested", "a fake model"),
         ("Mammouth, Ollama", "tried", ""),
@@ -430,14 +466,16 @@ def build():
     if unmentioned:
         own += f" [[red|The Status line does not mention phase {phase_list(unmentioned)}.]]"
     own += (f" The README's Status sentence names phases {phase_list(readme_named)}"
-            + (f" and [[amber|says nothing of phase {phase_list(readme_silent)}]], which the plan's Status line "
-               "does." if readme_silent else "."))
+            + (f" and [[amber|says nothing of phase{'s' if len(readme_silent) > 1 else ''} "
+               f"{phase_list(readme_silent)}]], which the plan's Status line does." if readme_silent else "."))
+    own += (f" The Status line says “{STATUS_ADRS}” **Checked when this is built:** each of the {len(adrs)} files in "
+            "`docs/adr` states Accepted.")
     own += (" The README's “tested with real models” is this family's word **tried**: here *tested* means the "
             "automated tests, which use a fake model (ADR 15, Vocabulary).")
     y += c.para(X0, y, WW, own, 14.5, "muted") + 40
 
     # ---- band 1: the timeline
-    y = band(c, X0, y, "The eleven phases, in the plan's order (PLAN.md, Phases)")
+    y = band(c, X0, y, "The twelve phases, in the plan's order (PLAN.md, Phases)")
     y += c.para(X0, y, WW, f"“{PHASES_INTRO}” Each card: the phase's number and title; **Built** where the Status "
                 "line says so; the count of its boxes; an unticked box, as written; its “Done when”, whole. The "
                 "arrows are the plan's numbering and nothing more: the plan states no other dependency between "
@@ -528,18 +566,26 @@ def build():
     hl = c.table(X0, y, cols, rows_of(phases[:half]), size=S, anchor="boxes")
     hr = c.table(X0 + tw + TG, y, cols, rows_of(phases[half:]), size=S)
     y += max(hl, hr) + 16
+    by_n = {p["n"]: p for p in phases}
     p11 = (f"**Phase 11's unticked box** points at `diagrams/findings-2026.12.17.md`, which lists what drawing the "
-           f"first five diagrams found. Its last ticked box says “{records.plain(phases[-1]['boxes'][-2][1])}”: "
+           f"first five diagrams found. Its last ticked box says “{records.plain(by_n[11]['boxes'][-2][1])}”: "
            f"ADR 15 lists {len(listed_ids)} diagrams, and {len(drawn)} of them have a module in "
            "`diagrams/ace/src` as this one is built"
            + (" (the diagram's own count)." if len(drawn) == len(listed_ids) else
               f" [[amber|(the diagram's own count; without one: {', '.join(i for i in listed_ids if i not in have)})]]."))
-    y += c.para(X0, y, WW, p11, 14.5, "muted") + 44
+    y += c.para(X0, y, WW, p11, 14.5, "muted") + 10
+    p12 = ("**Phase 12's unticked box** is the first release. ADR 16, Still left: “"
+           + ADR16_LEFT[2:] + f"” `diagrams/README.md`, What is left out: “{DIAGRAMS_README_RELEASE}” Its ticked "
+           "boxes on GitHub (“" + records.plain(by_n[12]["boxes"][3][1]) + "”; “"
+           + records.plain(by_n[12]["boxes"][4][1]) + "”) are the plan's statement: the diagram reads the files in "
+           "the tree, and no setting or run on GitHub.")
+    y += c.para(X0, y, WW, p12, 14.5, "muted") + 44
 
     # ---- band 3: testing
     y = band(c, X0, y, "How the plan says the app is tested (PLAN.md, Testing)")
     y += c.para(X0, y, WW, "One card for each bullet, quoted whole. The pill is the diagram's reading of the bullet "
-                "in ADR 15's words: **tested** is the automated tests, which use a fake model; **tried** is a run "
+                "in ADR 15's words: **built** is code that exists, here files in the tree; **tested** is the automated "
+                "tests, which use a fake model; **tried** is a run "
                 "for real, and only where the plan or the README says one happened; **untested** is built and "
                 "never run for real.", 14.5, "muted") + 16
     wasm = "`test_cases_in_wasm` in `backend/tests/test_policy.py`"
@@ -552,6 +598,12 @@ def build():
                      + "” (phase 4) and “" + records.plain(next(l for _, l in phases[4]["boxes"] if "policy" in l))
                      + "” (phase 5). No box names the three Reference policies."],
         "Diagrams": ["**Checked when this is built:** `backend/tests/test_diagrams.py` exists."],
+        "On GitHub": ["**Checked when this is built:** `.github/workflows/checks.yml` has the jobs `backend` and "
+                      "`frontend`, and `diagrams.yml` has `regenerate`, as ADR 16 names them (Workflows; Rulesets, "
+                      "row 03). The diagram did not read what the jobs run.",
+                      "PLAN.md, phase 12, ticks “" + records.plain(by_n[12]["boxes"][4][1]) + "”. That is the "
+                      "plan's statement of a run; the diagram did not see one.",
+                      f"ADR 16, Consequences, of a push that breaks a check: “{ADR16_NOT_BLOCKED}”"],
         "Keys": ["**Checked when this is built:** `test_key_never_leaks` exists in "
                  "`backend/tests/test_analysis.py`. The diagram did not read what it asserts."],
         "Live check": [
@@ -569,7 +621,7 @@ def build():
     }
     tspecs = []
     for (label, text), (_, pills, why) in zip(plan["tests"], TESTING):
-        acc = ("teal" if pills == ("tested",) else "amber" if label == "Live check" else "grey")
+        acc = ("teal" if pills in (("tested",), ("built",)) else "amber" if label == "Live check" else "grey")
         tspecs.append((label, pills, [f"“{records.plain(text)}”", why] + notes[label], acc))
     TGAP = 26
     tcw = (WW - (len(tspecs) - 1) * TGAP) / len(tspecs)

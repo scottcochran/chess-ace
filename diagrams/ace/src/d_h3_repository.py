@@ -1,5 +1,5 @@
 """H3 — The repository: what each folder holds, which places are not committed, how each part is run and tested, and
-the licence. ADR 7 and ADR 8 are drawn in full here.
+the licence. ADR 7, ADR 8 and ADR 16 are drawn in full here.
 
 Read at build time, each compared both ways with a module-level literal (a difference fails the build):
   - the working tree's top two levels with pathlib: the root's files and the folders (ROOT_FILES, TREE), and one
@@ -10,6 +10,10 @@ Read at build time, each compared both ways with a module-level literal (a diffe
   - README.md: its status line, every fenced block with its section (README_BLOCKS)
   - docs/adr/0007 and 0008: every section, drawn from the file (ADR_SECTIONS, the bullet counts, ADR 8's table)
   - docs/adr/0001 (its four Decision bullets), docs/adr/0005 (the Packaging listing), docs/adr/0015 (the Layout)
+  - docs/adr/0016: every section and its three tables, drawn from the file; and against it the files of
+    `.github/workflows` (WORKFLOWS: each file's jobs) and `.github/rulesets` (RULESETS: each JSON file's enforcement,
+    bypass and required checks), and `CODEOWNERS`. The diagram reads files in the tree only: no setting, ruleset or
+    run on GitHub.
   - counts: ADR files, backend test files, frontend test files, the notes in docs/, the files of policies/
   - backend/pyproject.toml and frontend/package.json: licence, scripts, dependencies; LICENSE's first two lines;
     backend/.python-version; three limits in backend/ace/games; where backend/ace/api/app.py finds the built page
@@ -23,20 +27,21 @@ import records
 from lib import Canvas, STATUS, text_width
 
 ID, SLUG = "H3", "repository"
-RECORDS = ("ADR-7", "ADR-8")      # drawn in full here: every section of each
+RECORDS = ("ADR-7", "ADR-8", "ADR-16")      # drawn in full here: every section of each
 
-W = 3000
+W = 3400
 S = 14
 
 # ------------------------------------------------------------------------------------------- what the diagram expects
-ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"))
-ADR_COUNT = 15
+ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"), (16, "Accepted"))
+ADR_COUNT = 16
 
 GITIGNORE = (".env", "*.key", ".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/", "node_modules/", "dist/",
              "build/", "*.tsbuildinfo", ".DS_Store", "backend/data/")
-ROOT_FILES = (".gitignore", "LICENSE", "PLAN.md", "README.md")
+ROOT_FILES = (".gitignore", "CODEOWNERS", "LICENSE", "PLAN.md", "README.md", "SECURITY.md")
 # the folders of the top two levels, ignored names left out
 TREE = (
+    (".github", ("rulesets", "workflows")),
     ("backend", ("ace", "tests")),
     ("diagrams", ("ace",)),
     ("docs", ("adr",)),
@@ -51,6 +56,7 @@ THIRD = (
 )
 # PLAN.md, Project layout, with its braces expanded and every parent folder added
 PLAN_PATHS = (
+    ".github", ".github/rulesets", ".github/workflows",
     "backend", "backend/ace", "backend/ace/agents", "backend/ace/api", "backend/ace/facts", "backend/ace/games",
     "backend/ace/graph", "backend/ace/policy", "backend/ace/providers", "backend/ace/reference", "backend/tests",
     "diagrams", "diagrams/ace", "diagrams/ace/src", "docs", "docs/adr", "frontend", "frontend/src",
@@ -72,6 +78,7 @@ NOTE_LINKS = (
     ("pawn-structures.md", ("README.md", "PLAN.md", "docs/adr/0014-optional-reference-cards.md",
                             "docs/adr/0015-generated-diagrams.md")),
 )
+DIAGRAM_FILES = ("README.md", "findings-2026.12.17.md", "gen-ace-family.py", "proof-posters.toml")   # diagrams/
 DIAGRAM_SRC = ("AUTHORING.md", "lib.py", "metrics.py", "records.py")      # diagrams/ace/src, the d_*.py left out
 
 LICENSE_HEAD = ("GNU GENERAL PUBLIC LICENSE", "Version 3, 29 June 2007")
@@ -106,11 +113,37 @@ README_BLOCKS = (
 )
 README_SECTIONS = ("Run it", "Add an API key", "Use the board and panels", "Develop", "Diagrams", "Change a policy",
                    "Settings", "Licence")
-PLAN_TESTING = ("Backend", "Policies", "Diagrams", "Keys", "Live check", "Browser")
+PLAN_TESTING = ("Backend", "Policies", "Diagrams", "On GitHub", "Keys", "Live check", "Browser")
 ADR_SECTIONS = {7: ("Context", "Decision", "Consequences", "Alternatives"),
-                8: ("Context", "Decision", "Consequences", "Alternatives", "Sources")}
+                8: ("Context", "Decision", "Consequences", "Alternatives", "Sources"),
+                16: ("Context", "Decision", "Consequences", "Alternatives")}
 ADR_BULLETS = {(7, "Decision"): 7, (7, "Consequences"): 4, (7, "Alternatives"): 2,
-               (8, "Consequences"): 4, (8, "Alternatives"): 1, (8, "Sources"): 3}
+               (8, "Consequences"): 4, (8, "Alternatives"): 1, (8, "Sources"): 3,
+               (16, "Consequences"): 7, (16, "Alternatives"): 4}
+# ADR 16: its Decision's parts, each (heading, the header of its table or None, its table's rows, its other lines)
+ADR16_CONTEXT = 3                 # paragraphs
+ADR16_PARTS = (
+    ("", None, 0, 1),
+    ("Settings", ["Setting", "Value"], 8, 1),
+    ("Rulesets", ["Ruleset", "Rules", "Enforcement"], 5, 2),
+    ("Workflows", ["Workflow", "Runs on", "Does"], 4, 5),
+    ("Still left", None, 0, 2),
+)
+ADR16_SETTINGS = ("Visibility", "Issues, wiki, projects, discussions", "Merging", "Actions",
+                  "Private vulnerability reporting", "Dependabot alerts", "Pages", "Code owner")
+# .github/workflows: each file and its jobs, in the file's order
+WORKFLOWS = (("checks.yml", ("backend", "frontend")), ("diagrams.yml", ("regenerate",)),
+             ("pages.yml", ("build", "deploy")), ("release.yml", ("tag", "check", "release", "pages")))
+# .github/rulesets: each JSON file, its "enforcement", and whether it names a bypass actor
+RULESETS = (("01-main-integrity.json", "active", True), ("02-main-custodian-review.json", "active", True),
+            ("03-main-required-checks.json", "disabled", False), ("04-tags-immutable.json", "active", False),
+            ("05-tags-custodian-creates.json", "active", True))
+RULESET_OTHER_FILES = ("README.md",)
+REQUIRED_CHECKS = ("backend", "frontend", "regenerate")     # ruleset 03's contexts; the jobs of the two workflows
+CODEOWNERS = (("*", "@scottcochran"),)                      # its lines that are not comments, split on spaces
+PHASE12 = (5, 1)                                            # PLAN.md, phase 12: ticked and unticked boxes
+README_GITHUB = ("GitHub runs the same checks on every push to `main` and every pull request "
+                 "([ADR 16](docs/adr/0016-public-repository-and-ci.md)).")
 ADR8_HEAD = ["Component", "Licence", "How it is used"]
 ADR8_ROWS = 6
 ADR1_DECISION = 4
@@ -142,6 +175,7 @@ F8 = "docs/adr/0008-licensing.md"
 F1 = "docs/adr/0001-local-web-app.md"
 F5 = "docs/adr/0005-opa-policy-per-agent.md"
 F15 = "docs/adr/0015-generated-diagrams.md"
+F16 = "docs/adr/0016-public-repository-and-ci.md"
 
 
 # ---------------------------------------------------------------------------------------------- reads
@@ -223,6 +257,26 @@ def sections(rel):
 
 def bullets(lines):
     return [records.plain(ln[2:]) for ln in lines if ln.startswith("- ")]
+
+
+def adr16_parts(lines):
+    """ADR 16's Decision, by its ### headings: (heading, table lines, other lines). The lead has heading ""."""
+    out = [["", [], []]]
+    for ln in lines:
+        if ln.startswith("### "):
+            out.append([ln[4:], [], []])
+        else:
+            out[-1][1 if ln.startswith("|") else 2].append(ln)
+    return out
+
+
+def jobs_of(rel):
+    """The names of a workflow's jobs: the keys two spaces in, after its `jobs:` line."""
+    lines = records.read(rel).split("\n")
+    if lines.count("jobs:") != 1:
+        raise records.RecordError(f"{rel}: not one 'jobs:' line")
+    return tuple(m.group(1) for m in (re.fullmatch(r"  ([\w-]+):", ln) for ln in lines[lines.index("jobs:") + 1:])
+                 if m)
 
 
 def plan_paths():
@@ -331,7 +385,7 @@ def build():
     # ---- the records
     adrs = {a["n"]: a for a in records.adrs()}
     records.expect("docs/adr: the number of records", len(adrs), ADR_COUNT)
-    records.expect("docs/adr: the status of ADRs 1, 5, 7, 8 and 15",
+    records.expect("docs/adr: the status of ADRs 1, 5, 7, 8, 15 and 16",
                    tuple((n, adrs[n]["status"]) for n, _ in ADR_STATUS), ADR_STATUS)
     quote("README.md", README_STATUS)
     quote("README.md", README_TRIED)
@@ -370,8 +424,7 @@ def build():
         records.expect(f"policies/{folder}: its files", len(got) if isinstance(want, int) else got, want)
     records.expect("diagrams/ace/src: its files other than the diagrams' modules",
                    tuple(f for f in files("diagrams/ace/src") if not f.startswith("d_")), DIAGRAM_SRC)
-    for name in ("README.md", "gen-ace-family.py"):
-        records.read(f"diagrams/{name}")
+    records.expect("diagrams: its files", files("diagrams"), DIAGRAM_FILES)
     records.read("diagrams/ace/manifest.json")
     records.expect("backend/ace/games: its files", files("backend/ace/games"), GAMES_FILES)
     records.expect("ADR 5: the Packaging listing", block_in(F5, "Packaging", "policies/"),
@@ -410,7 +463,7 @@ def build():
 
     # ---- ADR 7, ADR 8, ADR 1
     sec = {}
-    for n, rel in ((7, F7), (8, F8), (1, F1)):
+    for n, rel in ((7, F7), (8, F8), (1, F1), (16, F16)):
         found = sections(rel)
         if n in ADR_SECTIONS:
             records.expect(f"{rel}: its sections", tuple(name for name, _ in found), ADR_SECTIONS[n])
@@ -432,6 +485,62 @@ def build():
     adr1_backend = quote(F1, "Python 3.13 managed with uv, FastAPI, LangGraph 1.x.")
     adr1_frontend = quote(F1, "Vite, React, TypeScript and `@lichess-org/chessground`, managed with npm.")
 
+    # ---- ADR 16, and the files it decides
+    ctx16 = [records.plain(ln) for ln in sec[16]["Context"]]
+    records.expect("ADR 16, Context: its paragraphs", len(ctx16), ADR16_CONTEXT)
+    parts16 = adr16_parts(sec[16]["Decision"])
+    records.expect("ADR 16, Decision: its parts", tuple((h, len(o)) for h, _, o in parts16),
+                   tuple((h, o) for h, _, _, o in ADR16_PARTS))
+    t16, other16 = {}, {h: [records.plain(x) for x in o] for h, _, o in parts16}
+    for h, head, n, _ in ADR16_PARTS:
+        if head:
+            got_head, got_rows = records.md_table(F16, "### " + h)
+            records.expect(f"ADR 16, {h}: its table's columns", got_head, head)
+            records.expect(f"ADR 16, {h}: its table's rows", len(got_rows), n)
+            t16[h] = [[records.plain(x) for x in r] for r in got_rows]
+    records.expect("ADR 16, Settings: the settings it names", tuple(r[0] for r in t16["Settings"]), ADR16_SETTINGS)
+    setting = dict(t16["Settings"])
+    quote(F16, "with TOPAK's settings and rulesets")
+    quote(F16, "on GitHub on every push to `main` and every pull request")
+    records.expect(".github/workflows: its files", files(".github/workflows"), tuple(f for f, _ in WORKFLOWS))
+    records.expect("ADR 16, Workflows: the files its table names", tuple(sorted(r[0] for r in t16["Workflows"])),
+                   tuple(f"`{f}`" for f, _ in WORKFLOWS))
+    for f, jobs in WORKFLOWS:
+        records.expect(f".github/workflows/{f}: its jobs", jobs_of(f".github/workflows/{f}"), jobs)
+    records.expect(".github/rulesets: its files", files(".github/rulesets"),
+                   tuple(sorted(tuple(f for f, _, _ in RULESETS) + RULESET_OTHER_FILES)))
+    rulesets = []
+    for (f, enforcement, bypass), row in zip(RULESETS, t16["Rulesets"]):
+        js = json.loads(records.read(f".github/rulesets/{f}"))
+        records.expect(f".github/rulesets/{f}: its enforcement and whether it names a bypass",
+                       (js["enforcement"], bool(js["bypass_actors"])), (enforcement, bypass))
+        # ADR 16's row: "01, …", its Enforcement cell "Active; admins bypass" / "Disabled, …" / "Active; nobody bypasses"
+        records.expect(f"ADR 16, Rulesets: the row of {f}",
+                       (row[0][:2], re.match(r"[A-Za-z]+", row[2]).group(0).lower(), "admins bypass" in row[2]),
+                       (f[:2], enforcement, bypass))
+        rulesets.append((f, js))
+    checks03 = tuple(x["context"] for r in rulesets[2][1]["rules"] if r["type"] == "required_status_checks"
+                     for x in r["parameters"]["required_status_checks"])
+    records.expect(".github/rulesets/03: its required checks", checks03, REQUIRED_CHECKS)
+    records.expect("ADR 16, Rulesets, row 03: the checks it names", tuple(re.findall(r"`(\w+)`", t16["Rulesets"][2][1])),
+                   REQUIRED_CHECKS + ("main",))
+    records.expect("the jobs of checks.yml and diagrams.yml", WORKFLOWS[0][1] + WORKFLOWS[1][1], REQUIRED_CHECKS)
+    owners = tuple(tuple(ln.split()) for ln in records.read("CODEOWNERS").split("\n")
+                   if ln.strip() and not ln.startswith("#"))
+    records.expect("CODEOWNERS: its lines", owners, CODEOWNERS)
+    records.read("SECURITY.md")
+    quote("README.md", README_GITHUB)
+    plan_text = records.read("PLAN.md").split("\n")
+    i12 = plan_text.index("### 12. Public repository and CI")
+    boxes12 = []
+    for ln in plan_text[i12 + 1:]:
+        if ln.startswith("- ["):
+            boxes12.append((ln[3] == "x", records.plain(ln[6:])))
+        elif ln.strip():
+            break
+    records.expect("PLAN.md, phase 12: its ticked and unticked boxes",
+                   (sum(1 for t, _ in boxes12 if t), sum(1 for t, _ in boxes12 if not t)), PHASE12)
+
     testing = []
     for ln in sections("PLAN.md") and dict(sections("PLAN.md"))["Testing"]:
         m = re.fullmatch(r"- \*\*(.+?):\*\* (.+)", ln)
@@ -444,15 +553,18 @@ def build():
     c = Canvas(ID, "The repository: what each folder holds",
                "The top two levels of the working tree, read when this diagram is built, with what the records say "
                "each place holds and which record decides it; the places git does not keep; the commands that run, "
-               "test and check each part; and the licence. ADR 7 (FEN, PGN and game state) and ADR 8 (the licence) "
-               "are drawn in full. **No record describes most folders one by one**: PLAN.md's layout names them, "
+               "test and check each part; and the licence. ADR 7 (FEN, PGN and game state), ADR 8 (the licence) and "
+               "ADR 16 (the public repository and its checks) are drawn in full. **No record describes most folders one by one**: PLAN.md's layout names them, "
                "and the rest is the diagram's own comparison, marked as such. **Dashed amber places are not "
-               "committed**, and the diagram does not look inside them.",
+               "committed**, and the diagram does not look inside them. **The diagram reads the files in the tree, and "
+               "nothing on GitHub**: no setting, no ruleset in force and no run.",
                W, "the working tree's top two levels (folders; files at the root); `.gitignore` (whole); README.md "
                "(Status, Run it, Add an API key, Develop, Diagrams, Change a policy, Settings, Licence; every "
-               "fenced block); PLAN.md (Project layout, Testing, Requirements row 7 and the sentence under the "
-               "table, phase 1); ADR 1 (Decision); ADR 5 (Packaging); ADR 7 (whole); ADR 8 (whole); ADR 15 "
-               "(Context, Layout, What is taken from TOPAK); diagrams/README.md; `backend/pyproject.toml`; "
+               "fenced block; Develop, the sentence on GitHub); PLAN.md (Project layout, Testing, Requirements rows 7, 8 "
+               "and 15 and the sentence under the table, phases 1 and 12); ADR 1 (Decision); ADR 5 (Packaging); ADR 7 "
+               "(whole); ADR 8 (whole); ADR 15 (Context, Layout, What is taken from TOPAK); ADR 16 (whole); "
+               "diagrams/README.md; `.github/workflows` (each file's jobs); `.github/rulesets` (each JSON file's "
+               "enforcement, bypass and required checks); `CODEOWNERS`; `backend/pyproject.toml`; "
                "`frontend/package.json`; `LICENSE` (its first two lines); `backend/ace/api/app.py` and "
                "`backend/ace/games` (one line and three limits)")
     X0, X1 = c.x0, c.x1
@@ -465,6 +577,8 @@ def build():
         ("Phase 9, on Lichess (README.md, Status)", "untested", ""),
         (f"{len(BACKEND_TESTS)} backend test files, with a fake model (PLAN.md, Testing)", "tested", ""),
         ("Mammouth and Ollama only (README.md, Add an API key)", "tried", ""),
+        ("The workflows and rulesets, as files (PLAN.md, phase 12)", "built", ""),
+        ("The first release and the Pages site (ADR 16, Still left)", "planned", ""),
     ])
     y += c.para(X0, y, WW,
                 "**Accepted means decided.** What is built is as README.md's status line says: \"phases 1 to 8 and "
@@ -475,7 +589,7 @@ def build():
                 "amended.", 14.5, "muted") + 34
 
     # ================================================================================================ the tree
-    y = band(c, X0, y, "The tree: the root, its five folders, and what the records say each place holds")
+    y = band(c, X0, y, "The tree: the root, its six folders, and what the records say each place holds")
     RP = 28                       # the root region's padding
     top = y + 8
     ix, iw = X0 + RP, WW - 2 * RP
@@ -497,6 +611,13 @@ def build():
         ("`.gitignore`: what git does not keep",
          [f"{len(GITIGNORE)} lines, drawn whole below. No record describes the file; README.md says of `.env` "
           "\"which git ignores\", and ADR 5 that the bundle \"is not committed to git\"."], "grey", {}),
+        ("`CODEOWNERS`: who reviews",
+         [f"ADR 16, Settings: \"{setting['Code owner']}\".",
+          "The file has one line: `" + " ".join(CODEOWNERS[0]) + "` (read at build time)."], "pink",
+         {"status": "built"}),
+        ("`SECURITY.md`: how to report a flaw",
+         [f"ADR 16, Settings, Private vulnerability reporting: \"{setting['Private vulnerability reporting']}\".",
+          "PLAN.md, phase 12, ticked: \"" + boxes12[2][1] + "\"."], "pink", {"status": "built"}),
         ("`.env`: the API keys",
          ["README.md, Add an API key: \"Put it in a file called `.env` in this folder, which git ignores\".",
           "`ACE_PROVIDER` and `ACE_MODEL` \"also work in `.env`\" (README.md, Settings).",
@@ -514,13 +635,13 @@ def build():
     quote("PLAN.md", "- [x] Set up the backend, frontend and `LICENSE`")
     quote("PLAN.md", "| 7 | ADRs and plan | [docs/adr](docs/adr/) and this file | Done |")
     hr, xs, cw = row_cards(c, ix, yy, iw, 20, root_specs)
-    for i in (4, 5):
+    for i in (6, 7):
         not_committed(c, xs[i], yy, cw)
     yy += hr + 44
 
-    # the five folders
+    # the six folders
     CGAP = 28
-    colw = (iw - 3 * CGAP) / 4
+    colw = (iw - 4 * CGAP) / 5
     quote("README.md", "The default is `backend/data`, which is safe to delete")
     quote("PLAN.md", "- **Backend:** `uv run pytest` with a fake model, so tests cost nothing.")
     quote("README.md", "The policies are in `policies/`.")
@@ -596,6 +717,9 @@ def build():
                    "`gen-ace-family.py`: \"the generator: all diagrams, or the ids given\".",
                    "diagrams/README.md also links `findings-2026.12.17.md`, which ADR 15's layout does not name."],
                   "grey", {}),
+                 ("`proof-posters.toml`: for the link check",
+                  ["ADR 16, Workflows: " + other16["Workflows"][4][2:],
+                   "ADR 15's layout does not name it; ADR 15's status line says ADR 16 adds it."], "grey", {}),
                  ("`diagrams/ace`: the diagrams and their source",
                   ["`<ID>-<slug>-<date>.svg`; `manifest.json`: \"each diagram's file, title, anchors and link "
                    "counts\"; `src/` with `lib.py, metrics.py` \"the library, copied from TOPAK\", `d_<id>_<slug>.py` "
@@ -605,20 +729,40 @@ def build():
     links = tuple((n, tuple(rel for rel in ["README.md", "PLAN.md"] + [adrs[k]["file"] for k in sorted(adrs)]
                             if enc[n] in records.read(rel) or n in records.read(rel))) for n in DOCS_NOTES)
     records.expect("the records that link each note of docs/", links, NOTE_LINKS)
-    if "records.py" in "\n".join(ADR15_LAYOUT) or "findings" in "\n".join(ADR15_LAYOUT):
-        raise records.RecordError("ADR 15's layout now names records.py or the findings file")
+    if any(w in "\n".join(ADR15_LAYOUT) for w in ("records.py", "findings", "proof-posters")):
+        raise records.RecordError("ADR 15's layout now names records.py, the findings file or proof-posters.toml")
+    if "proof-posters.toml" not in other16["Workflows"][4] or "proof-posters.toml" not in adrs[15]["status_note"]:
+        raise records.RecordError("ADR 16's last Workflows bullet or ADR 15's status line no longer names "
+                                  "proof-posters.toml")
+    github = ("`.github/`", "pink",
+              "ADR 16, Decision: the repository is public, \"with TOPAK's settings and rulesets\", and the checks run "
+              "\"on GitHub on every push to `main` and every pull request\". PLAN.md, phase 12 ticks both folders' "
+              "files.",
+              [("`.github/workflows`: the checks GitHub runs",
+                [f"ADR 16, Workflows names {len(WORKFLOWS)}: " + code_list(f for f, _ in WORKFLOWS)
+                 + ". The tree has the same " + str(len(WORKFLOWS)) + " (compared at build time).",
+                 "Their jobs, read from the files: " + "; ".join(
+                     f"`{f}` has " + code_list(j) for f, j in WORKFLOWS) + ".",
+                 "README.md, Develop: \"" + records.plain(README_GITHUB) + "\"",
+                 "The table is drawn whole below, under ADR 16."], "pink", {"status": "built"}),
+               ("`.github/rulesets`: the branch and tag rules, as JSON",
+                ["ADR 16, Rulesets: \"" + other16["Rulesets"][0] + "\"",
+                 f"The tree: {len(RULESETS)} JSON files, numbered 01 to 05, and `README.md`.",
+                 "Each file's enforcement and bypass are compared with ADR 16's table when this is built. The "
+                 "rulesets in force are on GitHub, which the diagram does not read."], "pink", {"status": "built"})])
 
     hb = col_height(c, colw, backend[2], backend[3])
     hf = col_height(c, colw, frontend[2], frontend[3])
     hp = col_height(c, colw, policies[2], policies[3])
     hd = col_height(c, colw, docs[2], docs[3])
     hg = col_height(c, colw, diagrams[2], diagrams[3])
+    hgh = col_height(c, colw, github[2], github[3])
     VG = 34
-    H = max(hb, hf, hp, hd + VG + hg)
+    H = max(hb, hf, hp, hgh, hd + VG + hg)
     spare = H - (hd + VG + hg)
-    for i, (label, accent, intro, specs) in enumerate((backend, frontend, policies)):
+    for i, (label, accent, intro, specs) in enumerate((github, backend, frontend, policies)):
         col_draw(c, ix + i * (colw + CGAP), yy, colw, H, label, accent, intro, specs)
-    x4 = ix + 3 * (colw + CGAP)
+    x4 = ix + 4 * (colw + CGAP)
     col_draw(c, x4, yy, colw, hd + spare / 2, *docs)
     col_draw(c, x4, yy + hd + spare / 2 + VG, colw, hg + spare / 2, *diagrams)
     yy += H + RP
@@ -626,14 +770,16 @@ def build():
     y = yy + 22
     y += c.legend(X0, y, [("box", "teal", "the backend"), ("box", "brown", "the page"), ("box", "violet", "policies"),
                           ("box", "grey", "records, notes and diagrams"), ("box", "blue", "the licence"),
+                          ("box", "pink", "for GitHub, an outside service: workflows, rulesets, owners, security"),
                           ("box", "amber", "not committed: `.gitignore` matches it, and the diagram does not look "
                            "inside", "6 4")]) + 40
 
     # ================================================================================================ compared
     y = band(c, X0, y, "The tree against PLAN.md, Project layout: the diagram's own comparison")
     DECIDES = {
-        "": "ADR 1, Decision: \"a Python backend and a React page\". ADR 5: policies. ADR 15: `diagrams/`. PLAN.md, "
-            "Requirements, row 7: `docs/adr`",
+        "": "ADR 1, Decision: \"a Python backend and a React page\". ADR 5: policies. ADR 15: `diagrams/`. ADR 16: "
+            "`.github/`. PLAN.md, Requirements, row 7: `docs/adr`",
+        ".github": "ADR 16, Rulesets and Workflows",
         "backend": "ADR 1, Decision, Backend",
         "backend/ace": "By the folders' names, the diagram's own reading: `facts` ADR 2; `graph`, `agents` ADR 3; "
                        "`providers` ADR 4; `policy` ADR 5; `games` ADR 7 and ADR 9; `reference` ADR 14; `api` ADR 1",
@@ -656,8 +802,8 @@ def build():
         cells = [f"`{parent}/`" if parent else "the root", code_list(t), code_list(p), verdict, DECIDES[parent]]
         rows.append(cells if not (ot or op) else {"cells": cells, "accent": "red"})
     rows.append(["the root's files", code_list(ROOT_FILES), "none: the layout names folders only",
-                 "not comparable", "`LICENSE`: ADR 8 and PLAN.md, phase 1. `PLAN.md`: Requirements, row 7. No record "
-                 "decides `README.md` or `.gitignore`"])
+                 "not comparable", "`LICENSE`: ADR 8 and PLAN.md, phase 1. `PLAN.md`: Requirements, row 7. "
+                 "`CODEOWNERS` and `SECURITY.md`: ADR 16, Settings. No record decides `README.md` or `.gitignore`"])
     y += c.table(X0, y, [("Folder", 190, {"bold": True}), ("Its folders in the working tree, sorted", 600),
                          ("Its folders in PLAN.md, Project layout, sorted", 600), ("Compared", 300),
                          ("Which record decides what is in it", WW - 1690)], rows, size=S, anchor="compared") + 14
@@ -780,6 +926,8 @@ def build():
         "Policies": "`policies/tests/agents_test.rego`, `policies/cases/agents.json` and `chat.json`; "
                     "`backend/tests/test_policy.py`",
         "Diagrams": "`backend/tests/test_diagrams.py` (diagrams/README.md, Checking)",
+        "On GitHub": "`.github/workflows/checks.yml` (jobs " + code_list(WORKFLOWS[0][1]) + ") and `diagrams.yml` (job "
+                     + code_list(WORKFLOWS[1][1]) + "). The diagram did not read a run",
         "Keys": "The diagram did not look for it",
         "Live check": "Not a file. README.md: \"" + README_TRIED + "\"",
         "Browser": f"{FRONTEND_TESTS} `*.test.ts` files under `frontend/src`, which `npm test` runs. The plan does "
@@ -791,7 +939,7 @@ def build():
                             ("In the tree: the diagram's own look", RW - 890)],
                   [[k, records.plain(t), in_tree[k]] for k, t in testing], size=S, anchor="testing")
     hr2 += 12 + c.para(RX, top + hr2 + 12, RW,
-                       "The plan's six lines, whole, read from the file. The right column is the diagram's own: "
+                       "The plan's seven lines, whole, read from the file. The right column is the diagram's own: "
                        "file names and counts from the tree, held as literals. PLAN.md, Testing names neither "
                        "`npm test` nor `ruff`; README.md, Develop runs both.", 13.5, "muted")
     for word in ("npm test", "ruff", "vitest"):
@@ -903,9 +1051,78 @@ def build():
     quote(F7, "does not parse files itself")
     y = max(a1, a2, a3) + 36
 
+    # ================================================================================================ ADR 16
+    y = band(c, X0, y, "ADR 16, drawn whole: publish the repository on GitHub, with checks on every change",
+             status=adrs[16]["status"].lower())
+    y += c.para(X0, y, WW,
+                "Every section of the record, read from the file, with its three tables whole. **The last column of "
+                "the Rulesets and Workflows tables is the diagram's own**: what the files in `.github` say, read when "
+                "this is built. The diagram reads no setting, no ruleset in force and no run on GitHub, so nothing "
+                "here says that a setting is as the record states it or that a check ran.", 14.5, "muted") + 18
+    hr16, _, _ = row_cards(c, X0, y, WW, G, [
+        ("Context (ADR 16)", ctx16, "grey", {"bullets": False}),
+        ("Decision (ADR 16)", [other16[""][0],
+                               "PLAN.md, Requirements, row 15: \"A public repository with settings like TOPAK's, and "
+                               "CI/CD including the diagram checks\", ADR 16, phase 12.",
+                               f"PLAN.md, phase 12: {PHASE12[0]} boxes ticked, {PHASE12[1]} not. Ticked: "
+                               + "; ".join(f"\"{t}\"" for k, t in boxes12 if k) + "."], "pink", {}),
+        ("Still left (ADR 16, Decision)", [x[2:] for x in other16["Still left"]] + [
+            "PLAN.md, phase 12, not ticked: \"" + next(t for k, t in boxes12 if not k) + "\".",
+            "diagrams/README.md, What is left out: \"No release has been cut yet.\""], "violet",
+         {"status": "planned", "dash": "6 4"}),
+    ])
+    quote("PLAN.md", "| 15 | A public repository with settings like TOPAK's, and CI/CD including the diagram checks | "
+          "[ADR 16](docs/adr/0016-public-repository-and-ci.md) | 12 |")
+    quote("diagrams/README.md", "No release has been cut yet.")
+    y += hr16 + 30
+
+    top = y
+    T16 = 1240
+    c.text(X0, top + 15, "Decision, Settings (ADR 16's table, whole)", 15, "faint", bold=True)
+    hs = 28 + c.table(X0, top + 28, [("Setting", 330, {"bold": True}), ("Value", T16 - 330)], t16["Settings"],
+                      size=S, anchor="adr16-settings")
+    hs += 12 + c.para(X0, top + hs + 12, T16, "ADR 16, Settings, before the table: \"" + other16["Settings"][0]
+                      + "\" Of these eight, the tree holds two files: `CODEOWNERS` and `SECURITY.md`. The rest are "
+                      "settings on GitHub, which the diagram does not read.", 14, "muted")
+    RX16 = X0 + T16 + G
+    RW16 = X1 - RX16
+    c.text(RX16, top + 15, "Decision, Rulesets (ADR 16's table, whole; the last column is the diagram's own)", 15,
+           "faint", bold=True)
+    rrows = []
+    for row, (f, js) in zip(t16["Rulesets"], rulesets):
+        own = f"`{f}`: enforcement `{js['enforcement']}`; " + (
+            f"{len(js['bypass_actors'])} bypass actor" if js["bypass_actors"] else "no bypass actor")
+        cells = row + [own]
+        rrows.append(cells if js["enforcement"] == "active" else {"cells": cells, "accent": "amber"})
+    hrs = 28 + c.table(RX16, top + 28, [("Ruleset", 300, {"bold": True}), ("Rules", 620), ("Enforcement", 300),
+                                        ("The file in `.github/rulesets`, read at build time", RW16 - 1220)],
+                       rrows, size=S, anchor="adr16-rulesets")
+    hrs += 12 + c.para(RX16, top + hrs + 12, RW16, "ADR 16, Rulesets: \"" + other16["Rulesets"][0] + "\" After the "
+                       "table: \"" + other16["Rulesets"][1] + "\" The tinted row is the one that is disabled. Ruleset "
+                       "03's file names the checks " + code_list(REQUIRED_CHECKS) + ", which are the jobs of "
+                       "`checks.yml` and `diagrams.yml` (compared at build time).", 14, "muted")
+    y = top + max(hs, hrs) + 30
+
+    c.text(X0, y + 15, "Decision, Workflows (ADR 16's table, whole; the last column is the diagram's own)", 15,
+           "faint", bold=True)
+    y += 28
+    jobs = dict(WORKFLOWS)
+    wrows = [r + [code_list(jobs[r[0].strip("`")])] for r in t16["Workflows"]]
+    y += c.table(X0, y, [("Workflow", 200, {"bold": True}), ("Runs on", 520), ("Does", WW - 720 - 560),
+                         ("Its jobs in `.github/workflows`, read at build time", 560)], wrows, size=S,
+                 anchor="adr16-workflows") + 30
+
+    hr16, _, _ = row_cards(c, X0, y, WW, G, [
+        ("Decision, Workflows: the five points after the table (ADR 16)", [x[2:] for x in other16["Workflows"]],
+         "pink", {}),
+        ("Consequences (ADR 16)", bullets(sec[16]["Consequences"]), "pink", {}),
+        ("Alternatives (ADR 16)", bullets(sec[16]["Alternatives"]), "grey", {}),
+    ])
+    y += hr16 + 36
+
     # ---- pointers
     y += c.para(X0, y, WW,
                 "**Drawn elsewhere.** README.md's Settings table of environment variables and its table of providers "
                 "and keys: B5. The packages of `backend/ace` and what runs in them: B1. Every record and its "
-                "status: H1. The plan's phases: H2. The policies folder in full: B4.", 14.5, "muted") + 20
+                "status: H1. The plan's phases, with every box of phase 12: H2. The policies folder in full: B4.", 14.5, "muted") + 20
     return c

@@ -1,0 +1,100 @@
+# The app's own checks, on every push to main and every pull request: what the README's "Run the tests" runs by hand
+# (ADR 16). Two jobs, `backend` and `frontend`; ruleset 03 names them.
+#
+# backend: the policies are checked, tested and compiled by the pinned OPA (`uv run ace-policies`), then the tests,
+# the linter and the format check. The tests use a pretend model and refuse the network (tests/conftest.py), so the
+# job needs no key and has none. One of them regenerates the diagrams and compares them with the committed files
+# (tests/test_diagrams.py); diagrams.yml does the same on its own and also checks the links.
+#
+# The repository allows GitHub-owned actions only, each at a full commit. So uv comes from PyPI at a stated version,
+# OPA from its release page checked against the sha256 below, and Stockfish from Ubuntu's archive. Ubuntu's Stockfish
+# is older than Homebrew's. Without OPA or Stockfish the tests that need them would be skipped and the job would
+# still pass, so the job checks that both are there and fails if any test is skipped.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  UV_VERSION: "0.9.5"
+  OPA_VERSION: "1.10.1"
+  OPA_SHA256: 43b1efa7e81425456dbb8d82c0256b6dbe69c934e5c4a1cb71dc65715ac4b35d # opa_linux_amd64_static
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install uv, OPA and Stockfish
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet "uv==$UV_VERSION"
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL -o "$RUNNER_TEMP/bin/opa" "https://github.com/open-policy-agent/opa/releases/download/v$OPA_VERSION/opa_linux_amd64_static"
+          echo "$OPA_SHA256  $RUNNER_TEMP/bin/opa" | sha256sum --strict -c
+          chmod +x "$RUNNER_TEMP/bin/opa"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq stockfish
+          echo "ACE_STOCKFISH=/usr/games/stockfish" >> "$GITHUB_ENV"
+      - name: The tools the tests would otherwise skip are here
+        run: |
+          set -euo pipefail
+          opa version
+          test -x "$ACE_STOCKFISH"
+          cd backend && uv sync --frozen
+      - name: The policies pass their tests and compile
+        working-directory: backend
+        run: uv run --frozen ace-policies
+      - name: The tests pass, and none is skipped
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          uv run --frozen pytest -q -rs | tee "$RUNNER_TEMP/pytest.log"
+          if grep -E '[0-9]+ skipped' "$RUNNER_TEMP/pytest.log"; then
+            echo "::error::checks: tests were skipped; see the reasons above"
+            exit 1
+          fi
+      - name: The linter and the format check
+        if: ${{ !cancelled() }}
+        working-directory: backend
+        run: |
+          uv run --frozen ruff check .
+          uv run --frozen ruff format --check .
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Install from the lock file
+        working-directory: frontend
+        run: npm ci
+      - name: The tests pass
+        working-directory: frontend
+        run: npm test
+      - name: The page type-checks and builds
+        if: ${{ !cancelled() }}
+        working-directory: frontend
+        run: npm run build

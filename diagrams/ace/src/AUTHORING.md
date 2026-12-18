@@ -77,4 +77,5 @@ module from the skill's `assets/diagram_template.py`, not added to the library.
   opens another diagram's (None until the manifest lists it).
 - When anchors move, the generator updates `manifest.json`, prints `NOTE` and exits 1: run it again.
 
-Sources are cited as text, not linked, until the repository has a remote to pin them at.
+Sources are cited as text, not linked: links from a diagram to its sources at a pinned commit are still left
+(ADR 16, Still left).

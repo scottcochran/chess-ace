@@ -1,0 +1,51 @@
+# Where the skills of riemann-diagrams' proof-posters plugin find this diagram family's parts. Every script takes
+# this file with --config, from the top of the tree:
+#   uv run --no-project --python 3.13 python <proof-posters>/skills/linking-posters/scripts/check-links.py \
+#     --config diagrams/proof-posters.toml
+# Paths are relative to this file's directory (diagrams/), and a command in [build] runs there. Adapted from TOPAK's
+# diagrams/proof-posters.toml (at TOPAK commit 5f7fc2b).
+
+[project]
+name = "ACE diagram family"
+custodian = "scottcochran"            # the only account whose release tags release.yml accepts
+default_branch = "main"
+plan = "README.md"                    # this directory's README: the index, and a dated note per change
+docs = ["README.md"]
+
+[build]
+# The family is built under Python 3.13, as diagrams.yml builds it. A run exits 1 with a NOTE line when anchors
+# moved: run it again. A failed check raises RecordError, with a traceback.
+regenerate = ["uv run --no-project --python 3.13 python -B gen-ace-family.py"]
+failure_markers = ["WARNING", "ERROR", "Traceback"]
+rerun_marker = "NOTE "
+vary_env = [{ PYTHONHASHSEED = "0" }, { PYTHONHASHSEED = "1" }]
+outputs = ["ace/*.svg"]
+manifests = ["ace/manifest.json"]
+manifest_counts = ["anchors", "links"]
+modules = "ace/src/d_*.py"            # one per diagram; each records what it expects the records and code to say
+ci = "../.github/workflows/diagrams.yml"
+# The diagrams record what they expect under names of their own, so no name is common to them.
+expected_names = []
+minor_names = []
+
+[links]
+# Every link stays inside the family (ADR 15): to an anchor on the same diagram or on another. Every anchored card
+# carries a halo (class rd-target) and every anchored row is class rd-row, each shown while it is the target.
+require_targets = true
+frame_classes = ["rd-target", "rd-row"]
+unrendered = ["[[@", "ref:"]          # lib's link markup, and a name left unresolved: never left in an output
+allow = []                            # no link leaves the family
+
+[release]
+classification = "the plugin's default (cutting-releases/references/classification.md)"
+tag = "diagrams-vMAJOR.MINOR.PATCH, annotated and signed (git tag -s), on main, pushed by the custodian"
+tag_match = "diagrams-v*"
+workflow = "../.github/workflows/release.yml"
+pages_workflow = "../.github/workflows/pages.yml"
+pages_url = "https://scottcochran.github.io/chess-ace/"
+assets = ["ace/*.svg"]
+generated_assets = ["pins.json"]
+checksums = "SHA256SUMS"
+metadata = "pins.json"
+metadata_tag = "tag"
+done_note = "a paragraph after the change's dated note in README.md: tag, commit, run id, asset count, checksums"

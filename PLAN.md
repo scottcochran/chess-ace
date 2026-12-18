@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all fourteen diagrams, with some findings still to settle. All fifteen ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository and its checks; the first release of the diagrams is left. All sixteen ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -22,6 +22,7 @@ A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evalu
 | 12 | Require the checklist before moving, with a choice of entries | [ADR 12](docs/adr/0012-required-checklist.md) | 8 |
 | 13 | Optional cards for opening theory, tabiyas and transformations, and endgame tablebases | [ADR 14](docs/adr/0014-optional-reference-cards.md) | 10 |
 | 14 | Diagrams, following the pattern in TOPAK | [ADR 15](docs/adr/0015-generated-diagrams.md) | 11 |
+| 15 | A public repository with settings like TOPAK's, and CI/CD including the diagram checks | [ADR 16](docs/adr/0016-public-repository-and-ci.md) | 12 |
 
 The app's form and licence are covered by [ADR 1](docs/adr/0001-local-web-app.md) and [ADR 8](docs/adr/0008-licensing.md).
 
@@ -55,6 +56,7 @@ policies/{lib,agents,cases,config,tests}/
 frontend/src/{board,ace-panels,app}/
 docs/adr/
 diagrams/ace/{src}/
+.github/{workflows,rulesets}/
 ```
 
 ## Phases
@@ -166,11 +168,23 @@ This replaces the Lichess extension planned earlier.
 
 **Done when** every diagram listed in ADR 15 regenerates byte for byte, and changing something a diagram draws fails the tests.
 
+### 12. Public repository and CI
+
+- [x] The workflows: `checks.yml`, `diagrams.yml`, `release.yml` and `pages.yml`
+- [x] `diagrams/proof-posters.toml`, and `check-links.py` passing on all fourteen diagrams
+- [x] `CODEOWNERS`, `SECURITY.md` and the five rulesets as files
+- [x] The repository on GitHub, public, with TOPAK's settings and rulesets ([ADR 16](docs/adr/0016-public-repository-and-ci.md))
+- [x] `checks` and `diagrams` green on `main`
+- [ ] The first release of the diagrams, `diagrams-v0.1.0`, and the Pages site
+
+**Done when** a push to `main` runs the tests and the diagram checks on GitHub, and a release tag publishes the diagrams.
+
 ## Testing
 
 - **Backend:** `uv run pytest` with a fake model, so tests cost nothing. Covers facts, graph, cache, invalid JSON, limit errors, PGN round trips and Lichess import.
 - **Policies:** `opa test policies/`, with allow and deny cases for all thirteen policies. The same cases also run through the built Wasm bundle.
 - **Diagrams:** `uv run pytest` regenerates the diagrams and fails if a committed one is out of date.
+- **On GitHub:** every push to `main` and every pull request runs the backend, policy, page and diagram checks, and fails if a test is skipped.
 - **Keys:** a test that a key never appears in logs, the cache, API responses or OPA input.
 - **Live check:** one full run each on Mammouth and Groq: load a PGN, analyze, ask a question, export.
 - **Browser:** panels, highlights, chat and the automatic toggle.

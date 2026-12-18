@@ -282,7 +282,7 @@
  },
  "H1": {
   "file": "H1-adr-map-2026.12.17.svg",
-  "title": "Fifteen decisions: the ADR map",
+  "title": "Sixteen decisions: the ADR map",
   "records": [],
   "anchors": [
    "ADR-1",
@@ -292,6 +292,7 @@
    "ADR-13",
    "ADR-14",
    "ADR-15",
+   "ADR-16",
    "ADR-2",
    "ADR-3",
    "ADR-4",
@@ -303,13 +304,13 @@
    "records",
    "requirements"
   ],
-  "links": 58,
-  "links_out": 13,
+  "links": 64,
+  "links_out": 14,
   "links_ext": 0
  },
  "H2": {
   "file": "H2-plan-2026.12.17.svg",
-  "title": "The plan: eleven phases, what is built, what is untested",
+  "title": "The plan: twelve phases, what is built, what is untested",
   "records": [],
   "anchors": [
    "boxes",
@@ -318,6 +319,7 @@
    "phase-1",
    "phase-10",
    "phase-11",
+   "phase-12",
    "phase-2",
    "phase-3",
    "phase-4",
@@ -327,8 +329,8 @@
    "phase-8",
    "phase-9"
   ],
-  "links": 11,
-  "links_out": 14,
+  "links": 12,
+  "links_out": 26,
   "links_ext": 0
  },
  "H3": {
@@ -336,18 +338,26 @@
   "title": "The repository: what each folder holds",
   "records": [
    "ADR-7",
-   "ADR-8"
+   "ADR-8",
+   "ADR-16"
   ],
   "anchors": [
+   "adr16-rulesets",
+   "adr16-settings",
+   "adr16-workflows",
    "adr8-components",
+   "checks.yml",
    "commands",
    "compared",
    "dependencies",
+   "diagrams.yml",
    "gitignore",
+   "pages.yml",
+   "release.yml",
    "testing"
   ],
-  "links": 0,
-  "links_out": 55,
+  "links": 19,
+  "links_out": 57,
   "links_ext": 0
  }
 }

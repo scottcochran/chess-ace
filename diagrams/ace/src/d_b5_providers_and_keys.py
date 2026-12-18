@@ -143,7 +143,7 @@ SOURCES = 3
 # PLAN.md
 PHASE3 = ("### 3. Agents", 4)                    # heading, number of items; every one ticked
 PHASE6 = ("### 6. Settings and polish", 4)
-TESTING = ("Backend", "Policies", "Diagrams", "Keys", "Live check", "Browser")
+TESTING = ("Backend", "Policies", "Diagrams", "On GitHub", "Keys", "Live check", "Browser")
 OPEN_HEAD = ["Question", "Settle by"]
 OPEN_QUESTIONS = (
     ("Does Groq work as well? It has been tested only with a pretend reply, for lack of a key",

@@ -1,0 +1,73 @@
+# Regenerate the diagrams from the tree, fail if the committed files differ, and check that every link lands (ADRs 15
+# and 16). Adapted from TOPAK's diagrams.yml (at TOPAK commit 5f7fc2b).
+#
+# The generator runs under the family's pinned interpreter, Python 3.13 (diagrams/README.md). The diagrams read the
+# records and the app's code at build time. A diagram prints WARNING for an overlap or a link that lands nowhere,
+# ERROR for a module that does not load or an SVG that does not parse, and a NOTE, with exit 1, when a diagram's
+# anchors moved and the committed manifest was stale; a read that fails raises. Any of these fails the job. The byte
+# comparison then says whether the committed SVGs and manifest are the ones the tree produces: a change to a record
+# or to code that a diagram reads fails here until the diagram is amended.
+#
+# check-links.py is the proof-posters plugin's (riemann-diagrams, plugins/proof-posters/skills/linking-posters),
+# fetched at a pinned commit and checked by its sha256 before it runs, as TOPAK runs it. Moving the pin is a change
+# to this file.
+#
+# release.yml calls this on a tag before it publishes.
+name: diagrams
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Regenerate under Python 3.13
+        run: |
+          set -euo pipefail
+          python -c 'import sys; assert sys.version_info[:2] == (3, 13), sys.version; print(sys.version)'
+          python -B diagrams/gen-ace-family.py | tee gen.log
+          if grep -E '^\s*(WARNING|ERROR)|^NOTE ' gen.log; then
+            echo "::error::diagrams: the generator reported the lines above"
+            exit 1
+          fi
+          rm gen.log
+      - name: The committed diagrams are the ones the tree produces
+        run: |
+          set -euo pipefail
+          changed=$(git status --porcelain -- diagrams/ace)
+          if [ -n "$changed" ]; then
+            echo "$changed"
+            git --no-pager diff --stat -- diagrams/ace
+            echo "::error::diagrams: regenerating changed the files above; regenerate under Python 3.13 and commit them, or amend the diagram"
+            exit 1
+          fi
+      - name: Every link lands
+        env:
+          CHECK_LINKS_COMMIT: 37fecadb9a2bb234ef1849d2467ae476f86829d4
+          CHECK_LINKS_SHA256: 55124504f6288a6626d021b57dead25696e01bee93296ad690e72a7da382bcaf
+        run: |
+          set -euo pipefail
+          f="$RUNNER_TEMP/check-links.py"
+          curl -fsSL -o "$f" "https://raw.githubusercontent.com/scottcochran/riemann-diagrams/$CHECK_LINKS_COMMIT/plugins/proof-posters/skills/linking-posters/scripts/check-links.py"
+          echo "$CHECK_LINKS_SHA256  $f" | sha256sum --strict -c
+          python "$f" --config diagrams/proof-posters.toml
