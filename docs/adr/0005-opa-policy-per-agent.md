@@ -37,11 +37,13 @@ Each policy makes a decision at two points.
 ```text
 policies/
   lib/common.rego             shared checks
+  lib/chess.rego              the rules of chess, for the bot (ADR 19)
   agents/captures.rego        package ace.agents.captures
-  agents/...                  eleven more agents, plus chat
-  config/data.json            allowed providers and models, length limits
+  agents/...                  eleven more agents, plus chat and the bot
+  config/data.json            allowed providers and models, length limits, the bot's weights and rays
   cases/agents.json           allow and deny cases, shared by both test runs
   cases/chat.json             the same for chat
+  cases/bot.json              the same for the bot, and the moves it must choose
   tests/agents_test.rego      runs the cases with OPA
 ```
 

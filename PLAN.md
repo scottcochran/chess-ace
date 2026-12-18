@@ -32,11 +32,12 @@ The app's form and licence are covered by [ADR 1](docs/adr/0001-local-web-app.md
 ## Architecture
 
 ```text
-React page (board, move list, 9 panels and 3 optional ones, chat, files, settings)
+React page (board, move list, 9 panels and 3 optional ones, chat, files, settings, play against a bot)
    | REST + server-sent events, 127.0.0.1 only
 FastAPI
    |- LangGraph: facts -> pre-checks -> 3 group calls, or 4 with a Reference panel -> post-checks -> panels
-   |- python-chess + Stockfish
+   |- LangGraph: facts -> bot/pre -> the policy, Stockfish or the model chooses -> bot/post -> the bot's move
+   |- python-chess + Stockfish, and a second Stockfish for the bot
    |- OPA policy bundle (Wasm, evaluated in the backend)
    '- SQLite cache
 ```
@@ -48,6 +49,7 @@ FastAPI
 | TPS | Tactics, Plans, Strategies | 1 |
 | Reference (optional) | Opening, Tabiya, Endgame | 1, and only while one of them is shown and has something to explain |
 | Chat | Chat window | 1 per question, or 2 with an engine lookup |
+| Bot opponent | Play menu | None for the rules bot, the search bot and Stockfish. 1 per move for the AI model, or 2 after a reply that cannot be used |
 
 ## Project layout
 

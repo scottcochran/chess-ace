@@ -87,6 +87,7 @@ PAGE_CORE = 'export const CORE = GROUPS.filter((group) => group.id !== "ref");'
 PLAN_GROUPS = (
     ("MPT", "Material, Position, Time"), ("CCA", "Checks, Captures, Attacks"), ("TPS", "Tactics, Plans, Strategies"),
     ("Reference (optional)", "Opening, Tabiya, Endgame"), ("Chat", "Chat window"),
+    ("Bot opponent", "Play menu"),
 )
 
 # This diagram's own use of the accents: one per step of the method (the legend says so).

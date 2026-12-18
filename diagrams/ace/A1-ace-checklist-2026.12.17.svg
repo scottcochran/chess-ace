@@ -800,7 +800,7 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 <text x="56.0" y="3300.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="19" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">PLAN.md, Architecture: the table, whole</tspan></text>
 <text x="1256.0" y="3300.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="19" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">The diagram's own cross-reference: each entry, from the notes to its panel</tspan></text>
 <g id="plan-architecture">
-<rect x="49.0" y="3314.7" width="1174.0" height="214.7" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
+<rect x="49.0" y="3314.7" width="1174.0" height="267.3" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
 <rect x="56" y="3321.7" width="1160" height="34.2" fill="#5f6878" stroke="#5f6878" class="f-grey s-grey" stroke-width="1"/>
 <text x="65.0" y="3343.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Group</tspan></text>
 <text x="295.0" y="3343.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Panels</tspan></text>
@@ -825,9 +825,14 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 <text x="65.0" y="3510.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Chat</tspan></text>
 <text x="295.0" y="3510.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Chat window</text>
 <text x="625.0" y="3510.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">1 per question, or 2 with an engine lookup</text>
-<line x1="286" y1="3321.6750000000043" x2="286" y2="3522.4" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<line x1="616" y1="3321.6750000000043" x2="616" y2="3522.4" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<rect x="56" y="3321.6750000000043" width="1160" height="200.7" fill="none" stroke="#5f6878" class="s-grey" stroke-width="1.4"/>
+<rect x="56" y="3522.4" width="1160" height="52.6" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="3543.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Bot opponent</tspan></text>
+<text x="295.0" y="3543.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Play menu</text>
+<text x="625.0" y="3543.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">None for the rules bot, the search bot and Stockfish. 1 per move for the AI model, or 2 after a</text>
+<text x="625.0" y="3562.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">reply that cannot be used</text>
+<line x1="286" y1="3321.6750000000043" x2="286" y2="3575.0" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="616" y1="3321.6750000000043" x2="616" y2="3575.0" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<rect x="56" y="3321.6750000000043" width="1160" height="253.3" fill="none" stroke="#5f6878" class="s-grey" stroke-width="1.4"/>
 </g>
 <g id="entries">
 <rect x="1249.0" y="3314.7" width="1902.0" height="366.1" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>

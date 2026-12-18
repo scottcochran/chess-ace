@@ -168,11 +168,13 @@ ADR1_DECISION = 4
 ADR5_LISTING = (
     "policies/",
     "  lib/common.rego             shared checks",
+    "  lib/chess.rego              the rules of chess, for the bot (ADR 19)",
     "  agents/captures.rego        package ace.agents.captures",
-    "  agents/...                  eleven more agents, plus chat",
-    "  config/data.json            allowed providers and models, length limits",
+    "  agents/...                  eleven more agents, plus chat and the bot",
+    "  config/data.json            allowed providers and models, length limits, the bot's weights and rays",
     "  cases/agents.json           allow and deny cases, shared by both test runs",
     "  cases/chat.json             the same for chat",
+    "  cases/bot.json              the same for the bot, and the moves it must choose",
     "  tests/agents_test.rego      runs the cases with OPA",
 )
 ADR15_LAYOUT = (
@@ -717,20 +719,19 @@ def build():
                 "README.md, Change a policy: \"The policies are in `policies/`.\" ADR 5, Packaging lists the folder; "
                 "each card quotes that listing. B4 draws ADR 5 whole.",
                 [("`policies/lib`: shared checks",
-                  ["ADR 5, Packaging: `lib/common.rego`, \"shared checks\". The tree: " + code_list(files("policies/lib"))
-                   + ". `chess.rego` is the rules of chess the bot's policy uses (ADR 19), which that listing does not "
-                   "show."], "violet", {}),
+                  ["ADR 5, Packaging: `lib/common.rego`, \"shared checks\"; `lib/chess.rego`, \"the rules of chess, for "
+                   "the bot (ADR 19)\". The tree: " + code_list(files("policies/lib")) + "."], "violet", {}),
                  ("`policies/agents`: one package per agent",
                   ["ADR 5, Packaging: `agents/captures.rego`, \"package ace.agents.captures\", and \"eleven more "
-                   f"agents, plus chat\". The tree: {POLICY_FILES[0][1]} files, one of them `bot.rego`, the bot opponent's "
-                   "(ADR 19), which that listing does not show."], "violet", {}),
+                   f"agents, plus chat and the bot\". The tree: {POLICY_FILES[0][1]} files, one of them `bot.rego`, the "
+                   "bot opponent's (ADR 19)."], "violet", {}),
                  ("`policies/config`: providers, models, limits",
-                  ["ADR 5, Packaging: `config/data.json`, \"allowed providers and models, length limits\". "
-                   "README.md, Change a policy says the same."], "violet", {}),
+                  ["ADR 5, Packaging: `config/data.json`, \"allowed providers and models, length limits, the bot's "
+                   "weights and rays\"."], "violet", {}),
                  ("`policies/cases`: allow and deny cases",
                   ["ADR 5, Packaging: `cases/agents.json`, \"allow and deny cases, shared by both test runs\"; "
-                   "`cases/chat.json`, \"the same for chat\". The tree also has `bot.json`, the bot's (ADR 19), which that "
-                   "listing does not show."], "violet", {}),
+                   "`cases/chat.json`, \"the same for chat\"; `cases/bot.json`, \"the same for the bot, and the moves it "
+                   "must choose\"."], "violet", {}),
                  ("`policies/tests`: the OPA test",
                   ["ADR 5, Packaging: `tests/agents_test.rego`, \"runs the cases with OPA\". \"The `cases` and "
                    "`tests` folders are left out\" of the bundle."], "violet", {})])

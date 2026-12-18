@@ -136,11 +136,13 @@ COMMON_RULES = (
 # ADR 5's folder listing (### Packaging), whole
 TREE = (
     ("lib/common.rego", "shared checks"),
+    ("lib/chess.rego", "the rules of chess, for the bot (ADR 19)"),
     ("agents/captures.rego", "package ace.agents.captures"),
-    ("agents/...", "eleven more agents, plus chat"),
-    ("config/data.json", "allowed providers and models, length limits"),
+    ("agents/...", "eleven more agents, plus chat and the bot"),
+    ("config/data.json", "allowed providers and models, length limits, the bot's weights and rays"),
     ("cases/agents.json", "allow and deny cases, shared by both test runs"),
     ("cases/chat.json", "the same for chat"),
+    ("cases/bot.json", "the same for the bot, and the moves it must choose"),
     ("tests/agents_test.rego", "runs the cases with OPA"),
 )
 # how many bullets each section of ADR 5 has, and ADR 14's "AI analysis, policies and chat"
@@ -191,7 +193,12 @@ GROUPS = (
     ("TPS", ("tactics", "plans", "strategies")),
     ("Reference (optional)", ("opening", "tabiya", "endgame")),
     ("Chat", ("chat",)),
+    ("Bot opponent", ("bot",)),              # its Panels cell is "Play menu"
 )
+PLAN_BOT_PATH = ("   |- LangGraph: facts -> bot/pre -> the policy, Stockfish or the model chooses -> bot/post -> "
+                 "the bot's move")
+PLAN_BOT_ROW = ("Bot opponent", "Play menu", "None for the rules bot, the search bot and Stockfish. 1 per move for the AI "
+                                             "model, or 2 after a reply that cannot be used")
 WORDS = {9: "nine", 12: "twelve", 13: "thirteen", 14: "fourteen"}
 
 # ---- ADR 17 and the logging code
@@ -592,10 +599,14 @@ def read_all():
     head, rows = records.md_table("PLAN.md", "## Architecture")
     records.expect("PLAN.md, Architecture: the table's columns", head, ["Group", "Panels", "Model requests"])
     records.expect("PLAN.md, Architecture: the groups",
-                   tuple((g, tuple(x.strip().lower() for x in p.split(",")) if g != "Chat" else ("chat",))
+                   tuple((g, tuple(x.strip().lower() for x in p.split(","))
+                          if g not in ("Chat", "Bot opponent") else (g.split()[0].lower(),))
                          for g, p, _ in rows), GROUPS)
+    records.expect("PLAN.md, Architecture: the bot's row", tuple(records.plain(x) for x in rows[-1]), PLAN_BOT_ROW)
+    records.expect("PLAN.md, Architecture: the bot's path",
+                   section(plan, "PLAN.md", "## Architecture").count(PLAN_BOT_PATH), 1)
     records.expect("PLAN.md, Architecture: its panels against the policy files",
-                   sorted(a for _, ps in GROUPS for a in ps), [a for a, _ in PACKAGES if a != "bot"])
+                   sorted(a for _, ps in GROUPS for a in ps), [a for a, _ in PACKAGES])
     r["a17"] = read_adr17(adrs)
     r["a19"] = read_adr19(adrs, r["packages"])
     return r
@@ -817,7 +828,9 @@ def draw_adr19(c, X0, WW, y, a):
          {"bullets": False}),
         ("A fourteenth agent (ADR 19, One path for every bot move)", path["p"] + [
             f"Counted at build: `bot.rego` defines {code_list(dict(PACKAGES)['bot'])}, and the bundle has "
-            f"{ENTRYPOINTS} entrypoints (above, with ADR 5)."], "violet", {"status": "built"}),
+            f"{ENTRYPOINTS} entrypoints (above, with ADR 5).",
+            "PLAN.md, Architecture, has the same path, `" + PLAN_BOT_PATH.split("LangGraph: ")[1] + "`, and a row "
+            "for the bot in its table: \"" + PLAN_BOT_ROW[2] + "\"."], "violet", {"status": "built"}),
     ]) + 34
 
     # ---- a policy that chooses
@@ -1364,14 +1377,15 @@ def build():
 
     # the folder listing, whole, beside the bullets and the command
     in_folder = [
-        f"present: {len(COMMON_RULES)} rules. [[amber|Beside it, not in the listing:]] `chess.rego` (ADR 19)",
+        f"present: {len(COMMON_RULES)} rules",
+        f"present: {len(CHESS_RULES)} rules, drawn with ADR 19, below",
         "present: package `ace.agents.captures`",
-        f"{n_files - 1} more files: {WORDS[n_agents]} agents in all, plus chat. [[amber|And one the listing's words "
-        "do not count:]] `bot.rego` (ADR 19)",
-        f"present: {len(PROVIDERS)} providers, {len(LIMITS)} limits, the tools of {code_list(TOOLS)}",
+        f"{n_files - 1} more files: {WORDS[n_agents]} agents in all, plus `chat.rego` and `bot.rego`",
+        f"present: {len(PROVIDERS)} providers, {len(LIMITS)} limits, the tools of {code_list(TOOLS)}; under `bot`, "
+        f"{len(BOT_WEIGHTS)} weights and the rays of {len(BOT_RAYS)} pieces",
         f"present: {every} cases run for every agent, {one} for one agent each",
-        f"present: {chat} cases. [[amber|Beside it, not in the listing:]] `bot.json`, "
-        f"{sum(n for _, n in BOT_CASES)} cases (ADR 19)",
+        f"present: {chat} cases",
+        f"present: {sum(n for _, n in BOT_CASES)} cases, {dict(BOT_CASES)['choose']} of them moves that `choose` must name",
         f"present: {len(TESTS)} tests; {runs} runs = {n_agents} × {every} + {one} + {chat} + {judged} of the bot's",
     ]
     LW = 1500
@@ -1421,7 +1435,6 @@ def build():
             "chat": "ADR 5, Checks: its own rules. ADR 10: `marks_allow` requires ",
             "bot": "ADR 19: between the two checks, `choose` names the best moves. It is no guard: it has no "
                    "`choose_allow`. Drawn with ADR 19, below"}
-    group_of["bot"] = "— (PLAN.md's table has no row for the bot)"
     prows = []
     for p in r["packages"]:
         a = p["agent"]

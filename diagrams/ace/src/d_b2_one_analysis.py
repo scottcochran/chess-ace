@@ -92,6 +92,8 @@ PLAN_GROUPS = (
     ("Reference (optional)", "Opening, Tabiya, Endgame", "1, and only while one of them is shown and has something "
                                                          "to explain"),
     ("Chat", "Chat window", "1 per question, or 2 with an engine lookup"),
+    ("Bot opponent", "Play menu", "None for the rules bot, the search bot and Stockfish. 1 per move for the AI model, "
+                                  "or 2 after a reply that cannot be used"),
 )
 # PLAN.md: the phases drawn, how many items each has (every one ticked), and Testing's bullets
 PLAN_PHASES = (("### 3. Agents", 4), ("### 4. Policies", 4), ("### 5. Chat", 3), ("### 6. Settings and polish", 4))

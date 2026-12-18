@@ -789,7 +789,7 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 </g>
 <text x="1996.0" y="4797.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">PLAN.md, Architecture: the table, whole</tspan></text>
 <g id="groups">
-<rect x="1989.0" y="4804.6" width="1162.0" height="214.7" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
+<rect x="1989.0" y="4804.6" width="1162.0" height="267.3" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
 <rect x="1996" y="4811.6" width="1148" height="34.2" fill="#5f6878" stroke="#5f6878" class="f-grey s-grey" stroke-width="1"/>
 <text x="2005.0" y="4833.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Group</tspan></text>
 <text x="2195.0" y="4833.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Panels</tspan></text>
@@ -814,26 +814,31 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 <text x="2005.0" y="5000.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Chat</tspan></text>
 <text x="2195.0" y="5000.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Chat window</text>
 <text x="2445.0" y="5000.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">1 per question, or 2 with an engine lookup</text>
-<line x1="2186" y1="4811.575000000002" x2="2186" y2="5012.3" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<line x1="2436" y1="4811.575000000002" x2="2436" y2="5012.3" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<rect x="1996" y="4811.575000000002" width="1148" height="200.7" fill="none" stroke="#5f6878" class="s-grey" stroke-width="1.4"/>
+<rect x="1996" y="5012.3" width="1148" height="52.6" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="2005.0" y="5033.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Bot opponent</tspan></text>
+<text x="2195.0" y="5033.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Play menu</text>
+<text x="2445.0" y="5033.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">None for the rules bot, the search bot and Stockfish. 1 per move for the AI model, or 2 after a reply that cannot</text>
+<text x="2445.0" y="5052.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">be used</text>
+<line x1="2186" y1="4811.575000000002" x2="2186" y2="5064.9" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="2436" y1="4811.575000000002" x2="2436" y2="5064.9" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<rect x="1996" y="4811.575000000002" width="1148" height="253.3" fill="none" stroke="#5f6878" class="s-grey" stroke-width="1.4"/>
 </g>
-<text x="1996.0" y="5058.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#1e2430" class="f-ink" text-anchor="start"><a href="C1-page-and-checklist-2026.12.17.svg#top"><tspan font-weight="bold">ADR 11</tspan></a><tspan font-weight="bold">: hiding also affects the analysis (the table, whole)</tspan></text>
+<text x="1996.0" y="5110.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#1e2430" class="f-ink" text-anchor="start"><a href="C1-page-and-checklist-2026.12.17.svg#top"><tspan font-weight="bold">ADR 11</tspan></a><tspan font-weight="bold">: hiding also affects the analysis (the table, whole)</tspan></text>
 <g id="hiding">
-<rect x="1989.0" y="5065.3" width="1162.0" height="114.8" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
-<rect x="1996" y="5072.3" width="1148" height="34.2" fill="#5f6878" stroke="#5f6878" class="f-grey s-grey" stroke-width="1"/>
-<text x="2005.0" y="5093.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Hidden</tspan></text>
-<text x="2235.0" y="5093.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Effect</tspan></text>
-<rect x="1996" y="5106.5" width="1148" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="2005.0" y="5127.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">A whole category</tspan></text>
-<text x="2235.0" y="5127.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Its model request is skipped, so <tspan font-weight="bold">Analyze position</tspan> makes one fewer. Showing it again lets you analyze it</text>
-<rect x="1996" y="5139.8" width="1148" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
-<text x="2005.0" y="5160.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Some cards in a category</tspan></text>
-<text x="2235.0" y="5160.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">No saving. The category is one request, so the hidden cards are ready if shown again</text>
-<line x1="2226" y1="5072.275000000002" x2="2226" y2="5173.1" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<rect x="1996" y="5072.275000000002" width="1148" height="100.8" fill="none" stroke="#5f6878" class="s-grey" stroke-width="1.4"/>
+<rect x="1989.0" y="5117.9" width="1162.0" height="114.8" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
+<rect x="1996" y="5124.9" width="1148" height="34.2" fill="#5f6878" stroke="#5f6878" class="f-grey s-grey" stroke-width="1"/>
+<text x="2005.0" y="5146.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Hidden</tspan></text>
+<text x="2235.0" y="5146.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Effect</tspan></text>
+<rect x="1996" y="5159.1" width="1148" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="2005.0" y="5180.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">A whole category</tspan></text>
+<text x="2235.0" y="5180.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Its model request is skipped, so <tspan font-weight="bold">Analyze position</tspan> makes one fewer. Showing it again lets you analyze it</text>
+<rect x="1996" y="5192.4" width="1148" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="2005.0" y="5213.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Some cards in a category</tspan></text>
+<text x="2235.0" y="5213.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">No saving. The category is one request, so the hidden cards are ready if shown again</text>
+<line x1="2226" y1="5124.875000000003" x2="2226" y2="5225.7" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<rect x="1996" y="5124.875000000003" width="1148" height="100.8" fill="none" stroke="#5f6878" class="s-grey" stroke-width="1.4"/>
 </g>
-<text x="1996.0" y="5201.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#4a5262" class="f-muted" text-anchor="start">Chat still gets the facts of all nine topics, whatever is hidden (<a href="C1-page-and-checklist-2026.12.17.svg#top">ADR 11</a>).</text>
+<text x="1996.0" y="5253.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#4a5262" class="f-muted" text-anchor="start">Chat still gets the facts of all nine topics, whatever is hidden (<a href="C1-page-and-checklist-2026.12.17.svg#top">ADR 11</a>).</text>
 <text x="56.0" y="5467.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="22" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">What the plan says is built and tested (PLAN.md, phases 3 to 6 and Testing)</tspan></text>
 <rect x="869.3" y="5449.2" width="43.5" height="21.5" rx="10.75" fill="#e8f5f1" stroke="#166b5b" class="ft-teal s-teal" stroke-width="1.2"/>
 <text x="878.3" y="5463.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#166b5b" class="f-teal" text-anchor="start"><tspan font-weight="bold">Built</tspan></text>

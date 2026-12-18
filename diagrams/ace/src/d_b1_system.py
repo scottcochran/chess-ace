@@ -43,17 +43,20 @@ PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "log in the browser's console. Phase 15 adds four bot opponents; the AI model as an opponent is tested "
                "with a fake model only. All nineteen ADRs are accepted. See the [README](README.md) to run the app.")
 # ADR 19 (drawn whole on B4): the sentences quoted here, each in the record word for word
+A5_COUNT = ("There are fourteen: the nine checklist agents, the three optional reference agents of ADR 14, chat, and "
+            "the bot opponent of ADR 19.")
 A19_SAID = ("**The bot has its own Stockfish process.**",
             "The engine that works out the facts keeps its full strength, its fixed search and its saved results.",
             "- A second Stockfish process runs while a game against Stockfish is on.",
             "`POST /api/v1/bot/move` takes the position, the earlier positions, and the opponent",
             "the backend holds no game: each call stands alone.")
 PLAN_SKETCH = (
-    "React page (board, move list, 9 panels and 3 optional ones, chat, files, settings)",
+    "React page (board, move list, 9 panels and 3 optional ones, chat, files, settings, play against a bot)",
     "   | REST + server-sent events, 127.0.0.1 only",
     "FastAPI",
     "   |- LangGraph: facts -> pre-checks -> 3 group calls, or 4 with a Reference panel -> post-checks -> panels",
-    "   |- python-chess + Stockfish",
+    "   |- LangGraph: facts -> bot/pre -> the policy, Stockfish or the model chooses -> bot/post -> the bot's move",
+    "   |- python-chess + Stockfish, and a second Stockfish for the bot",
     "   |- OPA policy bundle (Wasm, evaluated in the backend)",
     "   '- SQLite cache",
 )
@@ -68,7 +71,7 @@ TABLES = {
     "adr4": ("docs/adr/0004-model-providers-and-keys.md", "## Decision", ["Preset", "Starting model", "Key"], 5),
     "adr5": ("docs/adr/0005-opa-policy-per-agent.md", "### Checks", ["Check", "Question"], 8),
     "adr6": ("docs/adr/0006-analysis-trigger-and-cache.md", "## Decision", ["Cache", "Key"], 3),
-    "plan": ("PLAN.md", "## Architecture", ["Group", "Panels", "Model requests"], 5),
+    "plan": ("PLAN.md", "## Architecture", ["Group", "Panels", "Model requests"], 6),
 }
 ADR14 = "docs/adr/0014-optional-reference-cards.md"
 ADR14_SOURCES_LEAD = "**Two sources.**"
@@ -191,6 +194,8 @@ def build():
     records.expect("PLAN.md, Architecture: the sketch", plan_sketch(), PLAN_SKETCH)
     plan_lines = records.read("PLAN.md").split("\n")
     records.expect("PLAN.md: its Status line", plan_lines[4], PLAN_STATUS)
+    if A5_COUNT not in records.plain(records.read("docs/adr/0005-opa-policy-per-agent.md")):
+        raise records.RecordError(f"ADR 5: no longer says {A5_COUNT!r}")
     a19 = records.read("docs/adr/0019-bot-opponent.md")
     for said in A19_SAID:
         if said not in a19:
@@ -372,7 +377,8 @@ def build():
 
     # the browser
     c.card(bx + 20, fy, BRW - 40, "The React page (ADR 1)", [
-        "Board, move list, 9 panels and 3 optional ones, chat, files, settings (PLAN.md, Architecture).",
+        "Board, move list, 9 panels and 3 optional ones, chat, files, settings, play against a bot (PLAN.md, "
+        "Architecture).",
         "Vite, React, TypeScript and `@lichess-org/chessground`, managed with npm (ADR 1).",
         "Opened at `http://127.0.0.1:8000` once the page is built (README, Run it). In development Vite serves it "
         "at `http://127.0.0.1:5173` and it reloads as it is edited (README, Develop).",
@@ -608,7 +614,8 @@ def build():
     ht = c.table(TX, top, [("Group", 220, {"bold": True}), ("Panels", 330), ("Model requests", TW - 550)], t_plan,
                  size=S, anchor="plan-architecture")
     c.para(TX, top + ht + 10, TW, "PLAN.md, Architecture: its table, whole. The Reference row is ADR 14's: 4 "
-           "requests per position instead of 3, and only while a Reference card is shown.", 13, "muted")
+           "requests per position instead of 3, and only while a Reference card is shown. The Bot opponent row is "
+           "ADR 19's, which B4 draws.", 13, "muted")
     y = top + max(hl, ht + 54) + 44
 
     # =================================================================================== ADR 5
@@ -617,8 +624,8 @@ def build():
     top = y
     hl = row_cards(c, X0, y, LW, G, [
         ("Decision and packaging (ADR 5)", [
-            "Write one Rego package per agent and a shared library. There are thirteen: the nine checklist "
-            "agents, the three optional reference agents of ADR 14, and chat. Compile them into a single OPA bundle "
+            "Write one Rego package per agent and a shared library. There are fourteen: the nine checklist "
+            "agents, the three optional reference agents of ADR 14, chat, and the bot opponent of ADR 19. Compile them into a single OPA bundle "
             "containing a Wasm module, and evaluate it inside the backend. **No OPA server runs.**",
             "`opa build` compiles the folder into one `bundle.tar.gz` holding `policy.wasm`, `data.json`, the Rego "
             "source and a manifest.",

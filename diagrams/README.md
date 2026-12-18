@@ -171,3 +171,11 @@ C1, H1, H2 and H3 were looked at, in one theme or both.
 
 **Released 2026.12.17:** `diagrams-v0.4.0`, at commit `788e7de`, release run 50225822150: a minor release, in which B4 draws
 ADR 19 and B1, B2, B3, B5, C1, C2, D2, H1, H2 and H3 follow it. The same checks pass, and the site now serves this tag.
+
+**Amended 2026.12.17** for two records corrected after the bot opponents: ADR 5's Packaging listing now shows
+`lib/chess.rego`, the bot among the agents, the bot's weights and rays in `config/data.json`, and `cases/bot.json`;
+`PLAN.md`'s Architecture sketch has the bot's path and its second Stockfish, and its table has a Bot opponent row.
+B4 and H3 draw the new listing, and B4's notes that the listing and the plan's table left the bot out are gone. A1,
+B1, B2 and H2 draw the plan's longer sketch or table, and B3 says the table's new row is drawn on B4. B1's card on
+ADR 5's Decision said thirteen packages, unguarded; it now says fourteen, as the record does, and is compared with it. The changed
+parts of A1, B1, B2, B3, B4, H2 and H3 were looked at.

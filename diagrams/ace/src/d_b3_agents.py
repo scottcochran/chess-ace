@@ -43,7 +43,7 @@ OTHER_PROMPTS = ("bot", "chat", "common")     # bot: the opponent of ADR 19, dra
 ASIDE = (("reference.py", 5),)
 # PLAN.md: phase -> (title, boxes ticked); none may be unticked
 PHASES = ((2, "Facts", 4), (3, "Agents", 4), (5, "Chat", 3), (10, "Reference cards", 6))
-PLAN_GROUPS = ("MPT", "CCA", "TPS", "Reference (optional)", "Chat")
+PLAN_GROUPS = ("MPT", "CCA", "TPS", "Reference (optional)", "Chat", "Bot opponent")
 # the tests "tested" rests on (they run with a fake model)
 TESTS = (
     ("backend/tests/test_analysis.py", ("test_three_calls_fill_nine_panels", "test_each_call_holds_only_its_own_facts",
@@ -476,7 +476,8 @@ def build():
                 f"`{PROMPTS}/` holds one `.md` file per agent, and `bot.md`, `chat.md` and `common.md` beside them. "
                 f"`BUILDERS` in `{SERVICE}` has the nine, and `REFERENCE` the three optional ones. ADR 2's table "
                 "and PLAN.md's Architecture table name the same groups and agents. The **Model requests** column "
-                "is PLAN.md's, word for word. ADR 2's table has no row for the three optional agents: its Decision "
+                "is PLAN.md's, word for word; its table's last row, Bot opponent, is not drawn here but on B4 (ADR 19). "
+                "ADR 2's table has no row for the three optional agents: its Decision "
                 "names them and leaves their facts to the sources ADR 14 names, drawn below.", 14, "muted") + 44
 
     # =================================================================== the optional cards

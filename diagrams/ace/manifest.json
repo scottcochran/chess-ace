@@ -64,7 +64,7 @@
    "plan-architecture"
   ],
   "links": 36,
-  "links_out": 110,
+  "links_out": 111,
   "links_ext": 0
  },
  "B2": {
@@ -94,7 +94,7 @@
    "reference-cards"
   ],
   "links": 0,
-  "links_out": 97,
+  "links_out": 98,
   "links_ext": 0
  },
  "B4": {
@@ -172,7 +172,7 @@
    "time.rego",
    "within_limits"
   ],
-  "links": 75,
+  "links": 76,
   "links_out": 49,
   "links_ext": 0
  },
@@ -396,7 +396,7 @@
    "testing"
   ],
   "links": 15,
-  "links_out": 73,
+  "links_out": 72,
   "links_ext": 0
  }
 }
