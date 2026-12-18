@@ -138,3 +138,6 @@ section and its command; it also follows `README.md`'s first line, which no long
 B2 draws the Logging line, and C3's reader of `lichess.py` now skips the module's logger. The logging is drawn built
 and tested, not tried: no record says the log was read on a real run. Every footer now says ADRs 1 to 17. The changed
 parts of B2, B4, B5, H1, H2 and H3 were looked at in both themes.
+
+**Released 2026.12.17:** `diagrams-v0.2.0`, at commit `7e6cceb`, release run 50212304983: a minor release, in which B4 draws
+ADR 17 and H1, H2, H3, B2 and B5 follow it. The same checks pass, and the site now serves this tag.
