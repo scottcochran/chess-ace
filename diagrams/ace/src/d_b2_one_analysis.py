@@ -95,7 +95,7 @@ PLAN_GROUPS = (
 )
 # PLAN.md: the phases drawn, how many items each has (every one ticked), and Testing's bullets
 PLAN_PHASES = (("### 3. Agents", 4), ("### 4. Policies", 4), ("### 5. Chat", 3), ("### 6. Settings and polish", 4))
-PLAN_TESTING = 8
+PLAN_TESTING = 9
 
 # backend/ace/agents/schema.py
 GROUPS = {
@@ -211,7 +211,8 @@ GUARDS = (
            "once per question. A move it names must be legal now or in the line it looked up, or be stated by a "
            "fact or by an earlier checked reply about the same position."),
     (ADR5, "- Each agent has two entrypoints, `pre` and `post`. Chat has a third, `marks`, for its drawings "
-           "(ADR 10), so the bundle has 27: twelve agents with two each, and chat's three."),
+           "(ADR 10), and the bot has a third, `choose`, which names the best moves (ADR 19). So the bundle has 30: "
+           "twelve agents with two each, chat's three and the bot's three."),
     (ADR6, "- Facts update on every position change. They use no model requests."),
     (ADR6, "- AI analysis runs when the user presses **Analyze position**."),
     (ADR6, "- Only categories with a panel on show are analyzed (ADR 11)."),

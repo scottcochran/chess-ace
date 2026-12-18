@@ -1,4 +1,4 @@
-"""H2 — The plan: fourteen phases, what is built, what is untested.
+"""H2 — The plan: fifteen phases, what is built, what is untested.
 
 Draws PLAN.md whole: its Status line, the phases as a timeline with every checkbox line and every "Done when", the
 Architecture and Project layout sections, Testing, Not in the first version and the Open questions table. The
@@ -17,7 +17,7 @@ from lib import Canvas, STATUS, linked, poster_link, text_width, wrap
 
 ID, SLUG = "H2", "plan"
 
-W = 3880
+W = 4160
 S = 14
 
 # ------------------------------------------------------------------------------------------------ expectations
@@ -37,9 +37,10 @@ PHASES = (
     (12, "Public repository and CI", 6, 0),
     (13, "Console logging", 6, 0),
     (14, "The log in the browser's console", 6, 0),
+    (15, "Bot opponents", 10, 1),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
-UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled"}
+UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 15: "Model opponent not tried"}
 # The pill of a phase whose boxes are all ticked and which the Status line does not call built: the Status line's
 # own words for it (the diagram's wording) and an accent: phase 12 in that of *tried*, since the records state runs on
 # GitHub; phase 13 in that of the backend, since no record states a real run; phase 14 in that of *tried*, since its
@@ -53,18 +54,20 @@ SECTIONS = ("Requirements", "Architecture", "Project layout", "Phases", "Testing
 STATUS_LINE = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 "
                "has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository, "
                "its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the "
-               "log in the browser's console. All eighteen ADRs are accepted. See the [README](README.md) to run "
-               "the app.")
+               "log in the browser's console. Phase 15 adds four bot opponents; the AI model as an opponent is tested "
+               "with a fake model only. All nineteen ADRs are accepted. See the [README](README.md) to run the app.")
 # What the Status line says of the phases, sentence by sentence (each must be in STATUS_LINE).
 STATUS_BUILT = re.compile(r"phases (\d+) to (\d+) and (\d+) are built\.")
 STATUS_ALSO_BUILT = re.compile(r"Phase (\d+) is built but not yet tried on Lichess\.")
-STATUS_OTHER = re.compile(r"Phase (\d+) has all fourteen diagrams, with some findings still to settle\.")
+STATUS_OTHER = (re.compile(r"Phase (\d+) (has all fourteen diagrams, with some findings still to settle)\."),
+                re.compile(r"Phase (\d+) (adds four bot opponents; the AI model as an opponent is tested with a fake "
+                           r"model only)\."))
 STATUS_PUBLISHED = (re.compile(r"Phase (\d+) (has published the repository, its checks and the first release of the "
                                r"diagrams)\."),
                     re.compile(r"Phase (\d+) (has console logging), and "),
                     re.compile(r", and phase (\d+) (shows the log in the browser's console)\."))
-STATUS_ADRS = "All eighteen ADRs are accepted."     # checked against each record's own status
-ADR_STATUSES = ("Accepted",) * 18
+STATUS_ADRS = "All nineteen ADRs are accepted."     # checked against each record's own status
+ADR_STATUSES = ("Accepted",) * 19
 LOG_TESTS = 27                         # test functions in backend/tests/test_logs.py
 # What the records say of the first release (phase 12's unticked box), each a sentence of the file named.
 # What the records say of the first release and of the first run on GitHub, each a sentence of the file named.
@@ -80,15 +83,15 @@ PHASES_INTRO = "Each phase ends with something that works and can be tried."
 README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a "
                  "try on Lichess. Phase 11 has all fourteen [diagrams](diagrams/README.md), and phase 12 has published the "
                  "repository, its checks and the first release of the diagrams. Phase 13 logs to the console, and "
-                 "phase 14 shows that log in the browser's console.")
+                 "phase 14 shows that log in the browser's console. Phase 15 adds bot opponents.")
 README_REAL = "Only Mammouth and Ollama have been tested with real models so far."
-REQUIREMENTS = 17                      # rows of PLAN.md's Requirements table
+REQUIREMENTS = 18                      # rows of PLAN.md's Requirements table
 REQ_NOT_A_PHASE = (("7", "Done"),)     # rows whose Phase cell is not a list of phase numbers
-OPEN_QUESTIONS = 4                     # rows of PLAN.md's Open questions table
+OPEN_QUESTIONS = 5                     # rows of PLAN.md's Open questions table
 NOT_IN_FIRST = 3                       # bullets of "Not in the first version"
 GROUP_ROWS = 5                         # rows of the Architecture section's table
 MISSING_FOLDERS = ()                   # folders the Project layout names that the tree does not have
-POLICY_FILES = 13                      # policies/agents/*.rego; Testing says "all thirteen policies"
+POLICY_FILES = 14                      # policies/agents/*.rego; Testing says "all fourteen policies"
 ADR15_DIAGRAMS = 14                    # rows of ADR 15's "First diagrams" table; the Status line says "fourteen"
 # The Testing bullets, in order: label, the pills the diagram gives it, and what the pill rests on.
 TESTING = (
@@ -96,6 +99,8 @@ TESTING = (
      "**Tested**: the bullet is the automated tests themselves, and it says they use a fake model."),
     ("Policies", ("tested",),
      "**Tested**: `opa test`, and the same cases through the bundle. No model is involved."),
+    ("The bot's chess", ("tested",),
+     "**Tested**: backend tests that compare the policy's moves with python-chess's. No model is involved."),
     ("Diagrams", ("tested",),
      "**Tested**: a backend test, with no model."),
     ("On GitHub", ("built", "tried"),
@@ -352,9 +357,10 @@ def build():
 
     # what the Status line says of each phase
     sl = plan["status"]
-    mb, ma, mo = STATUS_BUILT.search(sl), STATUS_ALSO_BUILT.search(sl), STATUS_OTHER.search(sl)
+    mb, ma = STATUS_BUILT.search(sl), STATUS_ALSO_BUILT.search(sl)
+    mo = [r.search(sl) for r in STATUS_OTHER]
     mp = [r.search(sl) for r in STATUS_PUBLISHED]
-    if not (mb and ma and mo and all(mp)):
+    if not (mb and ma and all(mo) and all(mp)):
         raise records.RecordError("PLAN.md: its Status line no longer has the sentences on the phases")
     if STATUS_ADRS not in sl:
         raise records.RecordError(f"PLAN.md: its Status line no longer says {STATUS_ADRS!r}")
@@ -375,7 +381,7 @@ def build():
         records.expect(f"{rel}: its jobs", tuple(re.findall(r"^  ([\w-]+):\s*$", m.group(1), re.M)), jobs)
     said_built = set(range(int(mb.group(1)), int(mb.group(2)) + 1)) | {int(mb.group(3))}
     said_untried = {int(ma.group(1))}
-    said_other = {int(mo.group(1))}
+    said_other = {int(m.group(1)) for m in mo}
     said_published = {int(m.group(1)) for m in mp}
     records.expect("PLAN.md, Status: the phases it describes without the word built", tuple(sorted(said_published)),
                    tuple(sorted(PUBLISHED_PILL)))
@@ -392,8 +398,8 @@ def build():
     if README_REAL not in readme:
         raise records.RecordError(f"README.md: no longer says {README_REAL!r}")
     readme_phases = {int(x) for x in re.findall(r"\d+", README_STATUS)}
-    readme_named = set(range(1, 9)) | {10, 9, 11, 12, 13, 14}
-    records.expect("README.md, Status: the phase numbers it writes", readme_phases, {1, 8, 10, 9, 11, 12, 13, 14})
+    readme_named = set(range(1, 9)) | {10, 9, 11, 12, 13, 14, 15}
+    records.expect("README.md, Status: the phase numbers it writes", readme_phases, {1, 8, 10, 9, 11, 12, 13, 14, 15})
     readme_silent = sorted({p["n"] for p in phases} - readme_named)
 
     # the Requirements table: count, and the Phase column
@@ -434,6 +440,10 @@ def build():
     if not re.search(r"^def test_the_stream_never_carries_a_key\(", records.read("backend/tests/test_logs.py"), re.M):
         raise records.RecordError("backend/tests/test_logs.py: no test_the_stream_never_carries_a_key")
     records.read("frontend/src/app/backendLog.test.ts")
+    for name in ("test_reference_positions_have_the_known_number_of_moves",
+                 "test_every_position_of_played_games_agrees_with_python_chess", "test_a_broken_rule_is_caught"):
+        if not re.search(r"^def " + name + r"\(", records.read("backend/tests/test_bot.py"), re.M):
+            raise records.RecordError(f"backend/tests/test_bot.py: no {name}")
     records.expect("backend/tests/test_logs.py: its test functions",
                    len(re.findall(r"^def test_\w+\(", records.read("backend/tests/test_logs.py"), re.M)), LOG_TESTS)
     if not re.search(r"^def test_cases_in_wasm\(", records.read("backend/tests/test_policy.py"), re.M):
@@ -450,16 +460,16 @@ def build():
     ticked = sum(1 for p in phases for t, _ in p["boxes"] if t)
     boxes = sum(len(p["boxes"]) for p in phases)
 
-    c = Canvas(ID, "The plan: fourteen phases, what is built, what is untested",
+    c = Canvas(ID, "The plan: fifteen phases, what is built, what is untested",
                "PLAN.md drawn whole. Each phase with its state, every checkbox line as the plan ticks it, and its "
                "“Done when”; the requirements each phase answers; then how the plan says the app is tested, what "
                "is left out of the first version, and the questions still open. **A ticked box is the plan's own "
                "statement that something is built or was done; this diagram runs nothing.** The ticks and the "
                "counts are read from PLAN.md when the diagram is built.",
                W, "PLAN.md (every section: the opening paragraph, Status, Requirements (the # and Phase columns; the "
-               "table whole is on H1), Architecture, Project layout, Phases 1 to 14, Testing, Not in the first "
+               "table whole is on H1), Architecture, Project layout, Phases 1 to 15, Testing, Not in the first "
                "version, Open questions); README.md (the Status line's first two sentences; Add an API key, “Only "
-               "Mammouth and Ollama …”); docs/adr/0001 to 0018 (each file's Status line); docs/adr/0015 (First diagrams, the "
+               "Mammouth and Ollama …”); docs/adr/0001 to 0019 (each file's Status line); docs/adr/0015 (First diagrams, the "
                "row count); docs/adr/0016 (Workflows; Rulesets, row 03; First release; Consequences); diagrams/README.md (the note "
                "“Released 2026.12.17”); the tree (the folders "
                "Project layout names, `policies/agents/*.rego`, `backend/tests/test_analysis.py`, "
@@ -476,6 +486,7 @@ def build():
         ("ADR 16", adrs[16]["status"].lower(), ""),
         ("ADR 17", adrs[17]["status"].lower(), ""),
         ("ADR 18", adrs[18]["status"].lower(), ""),
+        ("ADR 19", adrs[19]["status"].lower(), ""),
         (f"Phases {phase_list(said_built)}", "built", ""),
         (f"Phase {phase_list(said_untried)}", "built", ""),
         ("on lichess.org", "untested", ""),
@@ -483,6 +494,8 @@ def build():
         *[(f"Phase {n}", (*PUBLISHED_PILL[n], None), "") for n in sorted(said_published)],
         ("Boxes", (f"{ticked} of {boxes} ticked", "teal", None), ""),
         ("Automated tests", "tested", "a fake model"),
+        ("Rules bot, search bot, Stockfish at a level (phase 15)", "tried", ""),
+        ("The AI model as an opponent (phase 15)", "untested", ""),
         ("Mammouth, Ollama", "tried", ""),
         ("Groq, OpenRouter, Gemini, OpenAI, Anthropic", "untested", ""),
         ("Open questions", "open", str(len(questions))),
@@ -491,7 +504,7 @@ def build():
     y += 26
     y += c.para(X0, y, WW, "“" + records.plain(plan["intro"]) + "”", 15) + 8
     y += c.para(X0, y, WW, "“" + records.plain(plan["status"]) + "”", 15) + 14
-    c.text(X0, y + 14, "README.md, the first three sentences of its Status line, and Add an API key", 13, "faint", bold=True)
+    c.text(X0, y + 14, "README.md, the first four sentences of its Status line, and Add an API key", 13, "faint", bold=True)
     y += 26
     y += c.para(X0, y, WW, "“" + records.plain(README_STATUS) + "”   …   “" + README_REAL + "”", 15) + 14
     verdict = ("[[teal|They agree.]]" if agree else "[[red|They disagree.]]")
@@ -512,7 +525,7 @@ def build():
     y += c.para(X0, y, WW, own, 14.5, "muted") + 40
 
     # ---- band 1: the timeline
-    y = band(c, X0, y, "The fourteen phases, in the plan's order (PLAN.md, Phases)")
+    y = band(c, X0, y, "The fifteen phases, in the plan's order (PLAN.md, Phases)")
     y += c.para(X0, y, WW, f"“{PHASES_INTRO}” Each card: the phase's number and title; **Built** where the Status "
                 "line says so, and its own word where it uses another; the count of its boxes; an unticked box, as written; its “Done when”, whole. The "
                 "arrows are the plan's numbering and nothing more: the plan states no other dependency between "
@@ -630,7 +643,15 @@ def build():
            "browser, the start-up lines and each new request. The box does not say the backend's level, that a "
            "reader reconnected or fell behind, or that a fifth reader was refused; those are tested, with no model. "
            "The diagram ran no browser. C1 draws ADR 18 whole.")
-    y += c.para(X0, y, WW, p14, 14.5, "muted") + 44
+    y += c.para(X0, y, WW, p14, 14.5, "muted") + 10
+    b15 = by_n[15]["boxes"]
+    p15 = ("**Phase 15's unticked box** is “" + records.plain(b15[-1][1]) + "”. The Status line says the same: “"
+           + mo[1].group(2) + "”; so the AI model as an opponent is drawn **untested**: built, tested with a fake "
+           "model, never run for real. Its box before that, ticked, is “" + records.plain(b15[-2][1]) + "”: a run for "
+           "real, so those three opponents are drawn **tried**, for what the box says and no more. “"
+           + records.plain(b15[2][1]) + "” and “" + records.plain(b15[3][1]) + "” are tests and a measurement the "
+           "plan states; the diagram ran neither. B4 draws ADR 19 whole.")
+    y += c.para(X0, y, WW, p15, 14.5, "muted") + 44
 
     # ---- band 3: testing
     y = band(c, X0, y, "How the plan says the app is tested (PLAN.md, Testing)")
@@ -648,6 +669,12 @@ def build():
                      + records.plain(next(l for _, l in phases[3]["boxes"] if "agent policies" in l))
                      + "” (phase 4) and “" + records.plain(next(l for _, l in phases[4]["boxes"] if "policy" in l))
                      + "” (phase 5). No box names the three Reference policies."],
+        "The bot's chess": ["**Checked when this is built:** `backend/tests/test_bot.py` has "
+                            "`test_a_broken_rule_is_caught`, and a test named for the reference positions and one "
+                            "for the played games; B4 names them. The diagram did not read what they assert, or run "
+                            "them.",
+                            "PLAN.md, phase 15, ticks “" + records.plain(by_n[15]["boxes"][2][1]) + "”. B4 draws "
+                            "what is compared."],
         "Diagrams": ["**Checked when this is built:** `backend/tests/test_diagrams.py` exists."],
         "On GitHub": ["**Checked when this is built:** `.github/workflows/checks.yml` has the jobs `backend` and "
                       "`frontend`, and `diagrams.yml` has `regenerate`, as ADR 16 names them (Workflows; Rulesets, "

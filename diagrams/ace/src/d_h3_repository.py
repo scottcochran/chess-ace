@@ -34,8 +34,8 @@ S = 14
 
 # ------------------------------------------------------------------------------------------- what the diagram expects
 ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"), (16, "Accepted"),
-              (17, "Accepted"), (18, "Accepted"))
-ADR_COUNT = 18
+              (17, "Accepted"), (18, "Accepted"), (19, "Accepted"))
+ADR_COUNT = 19
 
 GITIGNORE = (".env", "*.key", ".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/", "node_modules/", "dist/",
              "build/", "*.tsbuildinfo", ".DS_Store", "backend/data/")
@@ -51,32 +51,39 @@ TREE = (
 )
 # one level more, under the folders PLAN.md's layout opens
 THIRD = (
-    ("backend/ace", ("agents", "api", "facts", "games", "graph", "policy", "providers", "reference")),
+    ("backend/ace", ("agents", "api", "bot", "facts", "games", "graph", "policy", "providers", "reference")),
     ("diagrams/ace", ("src",)),
     ("frontend/src", ("ace-panels", "app", "board")),
 )
 # PLAN.md, Project layout, with its braces expanded and every parent folder added
 PLAN_PATHS = (
     ".github", ".github/rulesets", ".github/workflows",
-    "backend", "backend/ace", "backend/ace/agents", "backend/ace/api", "backend/ace/facts", "backend/ace/games",
+    "backend", "backend/ace", "backend/ace/agents", "backend/ace/api", "backend/ace/bot", "backend/ace/facts", "backend/ace/games",
     "backend/ace/graph", "backend/ace/policy", "backend/ace/providers", "backend/ace/reference", "backend/tests",
     "diagrams", "diagrams/ace", "diagrams/ace/src", "docs", "docs/adr", "frontend", "frontend/src",
     "frontend/src/ace-panels", "frontend/src/app", "frontend/src/board", "policies", "policies/agents",
     "policies/cases", "policies/config", "policies/lib", "policies/tests",
 )
-BACKEND_TESTS = ("test_analysis.py", "test_api.py", "test_chat.py", "test_diagrams.py", "test_engine.py",
+BACKEND_TESTS = ("test_analysis.py", "test_api.py", "test_bot.py", "test_chat.py", "test_diagrams.py", "test_engine.py",
                  "test_facts.py", "test_games.py", "test_lichess.py", "test_logs.py", "test_marks.py", "test_policy.py",
                  "test_reference.py", "test_settings.py")
+# README.md, Play against a bot, its first words; and the files of ADR 19's bot the cards name (existence read)
+README_BOT = "**Play**, under the board, starts a game against one of four opponents"
+BOT_FILES = ("backend/ace/bot/rules.py", "backend/ace/bot/search.py", "backend/ace/graph/bot.py",
+             "backend/tests/test_bot.py", "frontend/src/app/bot.ts", "frontend/src/app/bot.test.ts",
+             "frontend/src/app/PlayMenu.tsx", "policies/agents/bot.rego", "policies/lib/chess.rego",
+             "policies/cases/bot.json")
 LOG_FILES = ("backend/ace/logs.py", "backend/ace/api/logged.py", "backend/tests/test_logs.py",     # ADR 17's
              "frontend/src/app/backendLog.ts", "frontend/src/app/backendLog.test.ts")              # ADR 18's
-FRONTEND_TESTS = 11              # *.test.ts* under frontend/src
+FRONTEND_TESTS = 12              # *.test.ts* under frontend/src
 DOCS_NOTES = ("Assess Calculate Evaluate(ACE).md", "Lichess ACE Tutor.md", "pawn-structures.md")
-POLICY_FILES = (("agents", 13), ("cases", ("agents.json", "chat.json")), ("config", ("data.json",)),
-                ("lib", ("common.rego",)), ("tests", ("agents_test.rego",)))
+POLICY_FILES = (("agents", 14), ("cases", ("agents.json", "bot.json", "chat.json")), ("config", ("data.json",)),
+                ("lib", ("chess.rego", "common.rego")), ("tests", ("agents_test.rego",)))
 # the records (README.md, PLAN.md, the ADRs) that link or name each note
 NOTE_LINKS = (
     ("Assess Calculate Evaluate(ACE).md", ("PLAN.md", "docs/adr/0003-langgraph-agent-topology.md",
-                                           "docs/adr/0014-optional-reference-cards.md")),
+                                           "docs/adr/0014-optional-reference-cards.md",
+                                           "docs/adr/0019-bot-opponent.md")),
     ("Lichess ACE Tutor.md", ("docs/adr/0012-required-checklist.md",)),
     ("pawn-structures.md", ("README.md", "PLAN.md", "docs/adr/0014-optional-reference-cards.md",
                             "docs/adr/0015-generated-diagrams.md")),
@@ -117,9 +124,9 @@ README_BLOCKS = (
     ("Read the log", "text", ("21:35:10 INFO    72311c ace.policy.guard: policy material/pre: allow (0.4 ms)",)),
     ("Read the log", "bash", ("cd backend && ACE_LOG_LEVEL=TRACE uv run ace",)),
 )
-README_SECTIONS = ("Run it", "Add an API key", "Use the board and panels", "Develop", "Diagrams", "Change a policy",
+README_SECTIONS = ("Run it", "Play against a bot", "Add an API key", "Use the board and panels", "Develop", "Diagrams", "Change a policy",
                    "Settings", "Read the log", "Licence")
-PLAN_TESTING = ("Backend", "Policies", "Diagrams", "On GitHub", "Keys", "Logging", "Live check", "Browser")
+PLAN_TESTING = ("Backend", "Policies", "The bot's chess", "Diagrams", "On GitHub", "Keys", "Logging", "Live check", "Browser")
 ADR_SECTIONS = {7: ("Context", "Decision", "Consequences", "Alternatives"),
                 8: ("Context", "Decision", "Consequences", "Alternatives", "Sources"),
                 16: ("Context", "Decision", "Consequences", "Alternatives")}
@@ -666,8 +673,10 @@ def build():
                f"ADR 1, Decision, Backend: \"{adr1_backend}\" `backend/.python-version` and `pyproject.toml` both "
                f"say {PYTHON}.",
                [("`backend/ace`: the app's package",
-                 ["PLAN.md, Project layout names eight packages: " + code_list(children(plan, "backend/ace")) + ".",
-                  "The tree has the same eight (compared below). B1 draws what runs in them.",
+                 ["PLAN.md, Project layout names nine packages: " + code_list(children(plan, "backend/ace")) + ".",
+                  "The tree has the same nine (compared below). B1 draws what runs in them.",
+                  "`bot` holds the search and the rule-found facts of the bot opponents (ADR 19; README.md, Play against "
+                  "a bot: \"" + README_BOT + "\"), which B4 draws.",
                   "Beside them, `logs.py`, and `api/logged.py` in `api`: the console log of ADR 17, which B4 "
                   "draws.",
                   "`pyproject.toml` gives it two commands: " + ", ".join(f"`{k}` (`{v}`)" for k, v in SCRIPTS_BACKEND)
@@ -693,6 +702,8 @@ def build():
                    "In `app`, `backendLog.ts` and its test: the backend's log in the browser's console (ADR 18; "
                    "README.md, Read the log: \"turn on **Show the backend's log in the browser console** under "
                    "**Settings**\"), which C1 draws.",
+                   "In `app`, `bot.ts`, its test and `PlayMenu.tsx`: the **Play** menu and the bot opponents of ADR 19, "
+                   "which B4 draws.",
                    "C1 and C2 draw the page."], "brown", {"status": "built"}),
                  ("`frontend/node_modules`: installed packages",
                   ["No record names it. `.gitignore` has `node_modules/`, and README.md, Run it runs `npm install`.",
@@ -707,16 +718,19 @@ def build():
                 "each card quotes that listing. B4 draws ADR 5 whole.",
                 [("`policies/lib`: shared checks",
                   ["ADR 5, Packaging: `lib/common.rego`, \"shared checks\". The tree: " + code_list(files("policies/lib"))
-                   + "."], "violet", {}),
+                   + ". `chess.rego` is the rules of chess the bot's policy uses (ADR 19), which that listing does not "
+                   "show."], "violet", {}),
                  ("`policies/agents`: one package per agent",
                   ["ADR 5, Packaging: `agents/captures.rego`, \"package ace.agents.captures\", and \"eleven more "
-                   f"agents, plus chat\". The tree: {POLICY_FILES[0][1]} files."], "violet", {}),
+                   f"agents, plus chat\". The tree: {POLICY_FILES[0][1]} files, one of them `bot.rego`, the bot opponent's "
+                   "(ADR 19), which that listing does not show."], "violet", {}),
                  ("`policies/config`: providers, models, limits",
                   ["ADR 5, Packaging: `config/data.json`, \"allowed providers and models, length limits\". "
                    "README.md, Change a policy says the same."], "violet", {}),
                  ("`policies/cases`: allow and deny cases",
                   ["ADR 5, Packaging: `cases/agents.json`, \"allow and deny cases, shared by both test runs\"; "
-                   "`cases/chat.json`, \"the same for chat\"."], "violet", {}),
+                   "`cases/chat.json`, \"the same for chat\". The tree also has `bot.json`, the bot's (ADR 19), which that "
+                   "listing does not show."], "violet", {}),
                  ("`policies/tests`: the OPA test",
                   ["ADR 5, Packaging: `tests/agents_test.rego`, \"runs the cases with OPA\". \"The `cases` and "
                    "`tests` folders are left out\" of the bundle."], "violet", {})])
@@ -727,7 +741,7 @@ def build():
               "grey", {}),
              ("The notes: three files beside `docs/adr`",
               ["ADR 15, Context counts \"three notes files\". The tree: " + code_list(DOCS_NOTES) + ".",
-               "Named or linked by (the diagram's own search): the ACE notes by PLAN.md, ADR 3 and ADR 14 (README.md links "
+               "Named or linked by (the diagram's own search): the ACE notes by PLAN.md, ADR 3, ADR 14 and ADR 19 (README.md links "
                "the A1 diagram on the diagrams site instead); "
                "the tutor notes by ADR 12 only; the pawn structures by README.md, PLAN.md, ADR 14 and ADR 15."], "grey", {})])
     diagrams = ("`diagrams/`", "grey",
@@ -850,7 +864,7 @@ def build():
     if "scripts/regen_check.py" not in dr or "scripts/render.py B3" not in dr:
         raise records.RecordError("diagrams/README.md: no longer gives the skill's two commands")
     quote(F15, "--generator diagrams/gen-ace-family.py --family-dir diagrams/ace --python 3.13")
-    quote("PLAN.md", "- **Policies:** `opa test policies/`, with allow and deny cases for all thirteen policies.")
+    quote("PLAN.md", "- **Policies:** `opa test policies/`, with allow and deny cases for all fourteen policies.")
     quote("README.md", "You need [uv](https://docs.astral.sh/uv/), Node.js, Stockfish and OPA (`brew install "
           "stockfish opa`).")
     quote("README.md", "`TRACE` adds whole prompts, replies, policy input and results, and request bodies, so it puts "
@@ -858,8 +872,9 @@ def build():
     quote("README.md", "No API key is logged at any level.")
     quote("README.md", "To read the same lines in the browser, turn on **Show the backend's log in the browser "
           "console** under **Settings** and open the developer console")
-    for rel in LOG_FILES:
+    for rel in LOG_FILES + BOT_FILES:
         records.read(rel)
+    quote("README.md", README_BOT)
     quote("README.md", "Open <http://127.0.0.1:8000>.")
     quote("README.md", "Run these in two terminals, then open <http://127.0.0.1:5173>. The page reloads as you edit "
           "it.")
@@ -893,7 +908,7 @@ def build():
          "policy input and results, and request bodies, so it puts your games and questions on the console\". "
          "\"No API key is logged at any level.\"", "README.md, Read the log; ADR 17, drawn whole on B4",
          "`backend/ace/logs.py` is there; the diagram does not run it"],
-        ["`opa test policies/`", "The policies' own tests, \"with allow and deny cases for all thirteen policies\".",
+        ["`opa test policies/`", "The policies' own tests, \"with allow and deny cases for all fourteen policies\".",
          "PLAN.md, Testing (Policies)", f"{POLICY_FILES[0][1]} files in `policies/agents`; the diagram does not run "
          "`opa`"],
         [f"`{dia[0]}`", "Regenerates every diagram, from the repository root. \"`uv run pytest` fails when one is "
@@ -957,6 +972,7 @@ def build():
         "Backend": f"{len(BACKEND_TESTS)} `test_*.py` files in `backend/tests`",
         "Policies": "`policies/tests/agents_test.rego`, `policies/cases/agents.json` and `chat.json`; "
                     "`backend/tests/test_policy.py`",
+        "The bot's chess": "`backend/tests/test_bot.py` and `policies/cases/bot.json`. B4 draws what they compare",
         "Diagrams": "`backend/tests/test_diagrams.py` (diagrams/README.md, Checking)",
         "On GitHub": "`.github/workflows/checks.yml` (jobs " + code_list(WORKFLOWS[0][1]) + ") and `diagrams.yml` (job "
                      + code_list(WORKFLOWS[1][1]) + "). The diagram did not read a run",
@@ -972,7 +988,7 @@ def build():
                             ("In the tree: the diagram's own look", RW - 890)],
                   [[k, records.plain(t), in_tree[k]] for k, t in testing], size=S, anchor="testing")
     hr2 += 12 + c.para(RX, top + hr2 + 12, RW,
-                       "The plan's eight lines, whole, read from the file. The right column is the diagram's own: "
+                       "The plan's nine lines, whole, read from the file. The right column is the diagram's own: "
                        "file names and counts from the tree, held as literals. PLAN.md, Testing names neither "
                        "`npm test` nor `ruff`; README.md, Develop runs both.", 13.5, "muted")
     for word in ("npm test", "ruff", "vitest"):

@@ -9,6 +9,7 @@ from ace.facts.models import Fact
 
 FOLDER = Path(__file__).parent / "prompts"
 CHAT = "chat"
+BOT = "bot"
 
 
 @cache
@@ -21,8 +22,8 @@ def version() -> str:
     """Changes whenever a panel's prompt does, so old commentary is not reused."""
     digest = hashlib.sha256()
     for path in sorted(FOLDER.glob("*.md")):
-        if path.stem == CHAT:
-            continue  # Chat replies are not saved.
+        if path.stem in (CHAT, BOT):
+            continue  # Chat replies and bot moves are not saved.
         digest.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
     return digest.hexdigest()[:16]
 
@@ -62,4 +63,20 @@ def chat_prompt(
         if facts_about:
             listed = "\n".join(f"{fact.id}: {fact.text}" for fact in facts_about)
             parts.append(f"{heading}:\n{listed}")
+    return "\n\n".join(parts)
+
+
+def bot_system_prompt() -> str:
+    return _read(BOT)
+
+
+def bot_user_prompt(board: chess.Board, facts: list[Fact], problem: str | None = None) -> str:
+    """The position and the facts found by rule. ``problem`` says why an earlier reply failed."""
+    parts = [
+        f"FEN: {board.fen()}",
+        f"You play {'White' if board.turn else 'Black'}, and it is your move.",
+    ]
+    parts.append("Facts:\n" + "\n".join(f"{fact.id}: {fact.text}" for fact in facts))
+    if problem:
+        parts.append(f"Your last reply could not be used: {problem} Choose again.")
     return "\n\n".join(parts)

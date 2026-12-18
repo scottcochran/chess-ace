@@ -30,18 +30,24 @@ SP = 13.5         # body size inside the picture
 ADR_STATUS = ((1, "Accepted"), (2, "Accepted"), (3, "Accepted"), (4, "Accepted"), (5, "Accepted"), (6, "Accepted"),
               (9, "Accepted"), (14, "Accepted"))
 # The folders in the working tree (directories only, `__pycache__` ignored), sorted.
-BACKEND_PACKAGES = ("agents", "api", "facts", "games", "graph", "policy", "providers", "reference")
+BACKEND_PACKAGES = ("agents", "api", "bot", "facts", "games", "graph", "policy", "providers", "reference")
 FRONTEND_FOLDERS = ("ace-panels", "app", "board")
 POLICY_FOLDERS = ("agents", "cases", "config", "lib", "tests")
 # The folders PLAN.md's Project layout names, in its order.
-PLAN_BACKEND = ("api", "graph", "agents", "facts", "providers", "policy", "games", "reference")
+PLAN_BACKEND = ("api", "graph", "agents", "facts", "providers", "policy", "games", "reference", "bot")
 PLAN_POLICIES = ("lib", "agents", "cases", "config", "tests")
 PLAN_FRONTEND = ("board", "ace-panels", "app")
 PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 "
                "has all fourteen diagrams, with some findings still to settle. Phase 12 has published the repository, "
                "its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the "
-               "log in the browser's console. All eighteen ADRs are accepted. See the [README](README.md) to run "
-               "the app.")
+               "log in the browser's console. Phase 15 adds four bot opponents; the AI model as an opponent is tested "
+               "with a fake model only. All nineteen ADRs are accepted. See the [README](README.md) to run the app.")
+# ADR 19 (drawn whole on B4): the sentences quoted here, each in the record word for word
+A19_SAID = ("**The bot has its own Stockfish process.**",
+            "The engine that works out the facts keeps its full strength, its fixed search and its saved results.",
+            "- A second Stockfish process runs while a game against Stockfish is on.",
+            "`POST /api/v1/bot/move` takes the position, the earlier positions, and the opponent",
+            "the backend holds no game: each call stands alone.")
 PLAN_SKETCH = (
     "React page (board, move list, 9 panels and 3 optional ones, chat, files, settings)",
     "   | REST + server-sent events, 127.0.0.1 only",
@@ -185,6 +191,10 @@ def build():
     records.expect("PLAN.md, Architecture: the sketch", plan_sketch(), PLAN_SKETCH)
     plan_lines = records.read("PLAN.md").split("\n")
     records.expect("PLAN.md: its Status line", plan_lines[4], PLAN_STATUS)
+    a19 = records.read("docs/adr/0019-bot-opponent.md")
+    for said in A19_SAID:
+        if said not in a19:
+            raise records.RecordError(f"ADR 19: no longer says {said!r}")
     a18 = records.read("docs/adr/0018-log-in-the-browser-console.md")
     for said in ("**The backend offers its log as a stream,", "- **Address:** `GET /api/v1/logs`,"):
         if said not in a18:
@@ -254,7 +264,8 @@ def build():
         "Takes REST requests and sends server-sent events for panel updates (ADR 1). The API is versioned under "
         "`/api/v1` and takes a FEN or PGN (ADR 9). \"The backend offers its log as a stream\" at "
         "`GET /api/v1/logs`, which the page prints in the browser's console when a setting is on (ADR 18; C1 "
-        "draws it).",
+        "draws it). `POST /api/v1/bot/move` asks for a bot opponent's move; \"the backend holds no game: each call "
+        "stands alone\" (ADR 19; B4 draws it).",
         "Rejects requests whose `Host` or `Origin` header is not on its allowed list (ADR 1). The lists are "
         "`ACE_ALLOWED_HOSTS` and `ACE_ALLOWED_ORIGINS`; by default the backend answers only this machine's own "
         "page (README, Settings).",
@@ -322,6 +333,8 @@ def build():
             "Stockfish runs with one thread and a fixed node limit, so the same position gives repeatable results "
             "(ADR 2).",
             "Only the engine's results are stored for facts (ADR 6).",
+            "\"The bot has its own Stockfish process.\" \"The engine that works out the facts keeps its full "
+            "strength, its fixed search and its saved results.\" (ADR 19, Stockfish, at a level).",
         ], "blue"),
         ("Policy bundle, evaluated as Wasm (ADR 5)", [
             "Loaded at startup with the `wasmtime` Python package and a small adapter for OPA's Wasm interface. "
@@ -381,6 +394,7 @@ def build():
             "Runs as a local program (ADR 1). It supplies scores and best lines.",
             "Without Stockfish the panels still work, but leave out engine scores and lines (README, Run it).",
             "`ACE_STOCKFISH` is its path, if it isn't found automatically (README, Settings).",
+            "\"A second Stockfish process runs while a game against Stockfish is on.\" (ADR 19, Consequences).",
         ], "blue", {}),
         (cx[1], cw, "The bundle file (ADR 5)", [
             "One `bundle.tar.gz` holding `policy.wasm`, `data.json`, the Rego source and a manifest.",

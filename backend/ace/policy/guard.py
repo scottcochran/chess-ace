@@ -1,5 +1,6 @@
 import logging
 import time
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -8,6 +9,8 @@ from pydantic import BaseModel, ValidationError
 
 from ace import logs
 from ace.agents.schema import GROUPS, Section
+from ace.bot import rules
+from ace.bot.search import Found
 from ace.facts.marks import Drawn
 from ace.facts.models import Fact
 from ace.facts.tools import moves_in
@@ -21,11 +24,31 @@ log = logging.getLogger(__name__)
 NO_BUNDLE = "AI text is blocked because the policies are not built. Run: uv run ace-policies"
 NO_DECISION = "The policy could not reach a decision."
 CHAT = "chat"
+BOT = "bot"
+# Instructions allowed for bot/choose. It finds every legal move and looks one
+# reply ahead for mate, which is far more work than a check (ADR 19). A busy
+# middlegame uses about 300 million; the most moves a position can have, under 1,000.
+CHOOSE_FUEL = 3_000_000_000
 
 
 class Decision(BaseModel):
     allow: bool
     reasons: list[str] = []
+
+
+class Scored(BaseModel):
+    """One legal move, as the bot's policy found and ranked it."""
+
+    uci: str
+    total: int
+    why: dict[str, int] = {}
+    """What the move does, with the points for each."""
+
+
+class Choice(BaseModel):
+    moves: list[Scored]
+    best: list[str]
+    """The moves with the highest total."""
 
 
 class Guard:
@@ -37,7 +60,7 @@ class Guard:
 
     def __init__(self, path: Path = bundle.BUNDLE) -> None:
         self._policies: PolicyBundle | None = None
-        agents = [agent for group in GROUPS.values() for agent in group] + [CHAT]
+        agents = [agent for group in GROUPS.values() for agent in group] + [CHAT, BOT]
         required = [f"ace/agents/{a}/{c}" for a in agents for c in bundle.checks(a)]
         if not path.exists():
             log.warning(NO_BUNDLE)
@@ -119,6 +142,83 @@ class Guard:
             for mark, ok in zip(marks, known, strict=True)
         ]
         return self._ask(CHAT, "marks", {"marks": listed})
+
+    def before_bot(
+        self, opponent: str, level: int, connection: Connection | None, facts: list[Fact]
+    ) -> Decision:
+        """May this opponent play? Only the model has a connection and facts."""
+        return self._ask(
+            BOT,
+            "pre",
+            {
+                "opponent": opponent,
+                "level": level,
+                "provider": connection.preset.id if connection else "",
+                "model": connection.model if connection else "",
+                "fact_ids": [fact.id for fact in facts],
+                "tools": [],
+            },
+        )
+
+    def choose(
+        self, board: chess.Board, search: Mapping[str, Found] | None = None
+    ) -> Choice | None:
+        """Ask the bot's policy for the best moves. None if it reached no answer.
+
+        The policy is given the position and what a search found, if there was
+        one. It is not given the legal moves: it works them out (ADR 19).
+        """
+        request: dict[str, Any] = {"position": rules.position(board)}
+        if search is not None:
+            request["search"] = {
+                uci: {"material": found.material, "mate": found.mate}
+                for uci, found in search.items()
+            }
+        log.debug("policy bot/choose asked: %s", logs.outline(request))
+        logs.trace(log, "policy bot/choose input: %s", request)
+        if self._policies is None:
+            log.info("policy bot/choose: no answer, not asked: the bundle is not built")
+            return None
+        start = time.perf_counter()
+        try:
+            answer = self._policies.decide("ace/agents/bot/choose", request, CHOOSE_FUEL)
+            logs.trace(log, "policy bot/choose output: %s", answer)
+            choice = Choice.model_validate(answer, strict=True)
+        except (PolicyError, ValidationError):
+            log.exception("policy bot/choose: no answer")
+            return None
+        log.info(
+            "policy bot/choose: %d legal moves, best %s (%.1f ms)",
+            len(choice.moves),
+            " ".join(choice.best),
+            (time.perf_counter() - start) * 1000,
+        )
+        return choice
+
+    def after_bot(
+        self,
+        opponent: str,
+        move: str,
+        board: chess.Board,
+        named: list[str] | None = None,
+        reason: str = "",
+        cited: list[str] | None = None,
+        given: list[Fact] | None = None,
+    ) -> Decision:
+        """Judge a bot's move. The legal moves here are python-chess's, never the policy's."""
+        return self._ask(
+            BOT,
+            "post",
+            {
+                "opponent": opponent,
+                "move": move,
+                "legal": [legal.uci() for legal in board.legal_moves],
+                "named": named or [],
+                "reason": reason,
+                "facts": cited or [],
+                "fact_ids": [fact.id for fact in given or []],
+            },
+        )
 
     def _ask(self, agent: str, check: str, request: dict[str, Any]) -> Decision:
         """One policy invocation. Every one is logged, with its result (ADR 17)."""

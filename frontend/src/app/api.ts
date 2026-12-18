@@ -2,6 +2,7 @@ import type { ChatReply, Turn } from "../ace-panels/conversation";
 import { type Group, readEvents, type Results } from "../ace-panels/commentary";
 import type { Mark } from "../ace-panels/marks";
 import type { Extras, FactSheet } from "../ace-panels/facts";
+import type { BotMove, Opponent } from "./bot";
 import type { Game, PlayedMove } from "./tree";
 
 export interface Position {
@@ -39,6 +40,13 @@ export interface Provider {
   models_url: string;
   cost: string;
   key_from: "env" | "screen" | null;
+}
+
+export interface Health {
+  stockfish: boolean;
+  /** Whether the bot opponent can use Stockfish. */
+  bot_stockfish: boolean;
+  policies: string | null;
 }
 
 export interface Settings {
@@ -101,6 +109,10 @@ export const api = {
     marks: Mark[],
     extras: Extras,
   ) => post<ChatReply>("/chat", { fen, history, question, turns, marks, ...extras }),
+  /** One move for a bot opponent. The backend holds no game, so each call stands alone. */
+  botMove: (fen: string, history: string[], { kind, level }: Opponent, signal: AbortSignal) =>
+    post<BotMove>("/bot/move", { fen, history, opponent: kind, level }, signal),
+  health: async (): Promise<Health> => (await request("/health")).json(),
   settings: async (): Promise<Settings> => (await request("/settings")).json(),
   /** An empty key keeps the current one. */
   choose: (provider: string, model: string, url: string, key: string) =>

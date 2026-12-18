@@ -15,7 +15,9 @@ LEFT_OUT = ("cases", "tests")
 
 def checks(agent: str) -> tuple[str, ...]:
     """What an agent's policy decides. Only chat draws on the board."""
-    return ("pre", "post", "marks") if agent == "chat" else ("pre", "post")
+    return {"chat": ("pre", "post", "marks"), "bot": ("pre", "choose", "post")}.get(
+        agent, ("pre", "post")
+    )
 
 
 def entrypoints(sources: Path = SOURCES) -> list[str]:
@@ -34,15 +36,20 @@ def revision(sources: Path = SOURCES) -> str:
     return digest.hexdigest()[:16]
 
 
-def build(sources: Path = SOURCES, target: Path = BUNDLE) -> None:
-    """Test the policies, then compile them."""
+def build(sources: Path = SOURCES, target: Path = BUNDLE, tested: bool = True) -> None:
+    """Test the policies, then compile them.
+
+    ``tested`` is False only for policies that were broken on purpose, to see
+    that the backend's own tests catch them (ADR 19).
+    """
     opa = shutil.which("opa")
     if opa is None:
         raise SystemExit("OPA was not found. Install it with: brew install opa")
     # Run beside the folder, so that the bundle holds no paths from this machine.
     folder, name = sources.parent, sources.name
-    _run(folder, opa, "check", "--strict", name)
-    _run(folder, opa, "test", name)
+    if tested:
+        _run(folder, opa, "check", "--strict", name)
+        _run(folder, opa, "test", name)
     target.parent.mkdir(parents=True, exist_ok=True)
     options = [
         "--target",

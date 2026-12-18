@@ -1,0 +1,912 @@
+{
+  "bot": [
+    {
+      "agent": "bot",
+      "name": "the rules bot",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "opponent": "rules",
+        "level": 0,
+        "provider": "",
+        "model": "",
+        "fact_ids": [],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "the search bot at depth 3",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "opponent": "search",
+        "level": 3,
+        "provider": "",
+        "model": "",
+        "fact_ids": [],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "Stockfish at level 8",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "opponent": "stockfish",
+        "level": 8,
+        "provider": "",
+        "model": "",
+        "fact_ids": [],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "the model with its facts",
+      "check": "pre",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "opponent": "model",
+        "level": 0,
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "bot.1",
+          "captures.2",
+          "tactics.1"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "an unknown opponent",
+      "check": "pre",
+      "allow": false,
+      "reason": "opponent or level",
+      "input": {
+        "opponent": "oracle",
+        "level": 0,
+        "provider": "",
+        "model": "",
+        "fact_ids": [],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "the search bot at depth 4",
+      "check": "pre",
+      "allow": false,
+      "reason": "opponent or level",
+      "input": {
+        "opponent": "search",
+        "level": 4,
+        "provider": "",
+        "model": "",
+        "fact_ids": [],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "Stockfish at level 0",
+      "check": "pre",
+      "allow": false,
+      "reason": "opponent or level",
+      "input": {
+        "opponent": "stockfish",
+        "level": 0,
+        "provider": "",
+        "model": "",
+        "fact_ids": [],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "a tool",
+      "check": "pre",
+      "allow": false,
+      "reason": "tool",
+      "input": {
+        "opponent": "rules",
+        "level": 0,
+        "provider": "",
+        "model": "",
+        "fact_ids": [],
+        "tools": [
+          "analyze_line"
+        ]
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "the model from an unknown provider",
+      "check": "pre",
+      "allow": false,
+      "reason": "provider or model",
+      "input": {
+        "opponent": "model",
+        "level": 0,
+        "provider": "elsewhere",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "bot.1",
+          "captures.2",
+          "tactics.1"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "the model with no facts",
+      "check": "pre",
+      "allow": false,
+      "reason": "unknown topic",
+      "input": {
+        "opponent": "model",
+        "level": 0,
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "the model with an engine's facts",
+      "check": "pre",
+      "allow": false,
+      "reason": "unknown topic",
+      "input": {
+        "opponent": "model",
+        "level": 0,
+        "provider": "mammouth",
+        "model": "gpt-6-luna",
+        "fact_ids": [
+          "bot.1",
+          "plans.1"
+        ],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "no opponent named",
+      "check": "pre",
+      "allow": false,
+      "reason": null,
+      "input": {
+        "opponent": null,
+        "level": 0,
+        "provider": "",
+        "model": "",
+        "fact_ids": [],
+        "tools": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "a move the policy chose",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "opponent": "rules",
+        "move": "e2e4",
+        "legal": [
+          "e2e4",
+          "d2d4"
+        ],
+        "named": [
+          "e2e4"
+        ],
+        "reason": "",
+        "facts": [],
+        "fact_ids": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "Stockfish's move",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "opponent": "stockfish",
+        "move": "e2e4",
+        "legal": [
+          "e2e4",
+          "d2d4"
+        ],
+        "named": [],
+        "reason": "",
+        "facts": [],
+        "fact_ids": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "the model's move with a reason",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "opponent": "model",
+        "move": "e2e4",
+        "legal": [
+          "e2e4",
+          "d2d4"
+        ],
+        "named": [],
+        "reason": "It takes the centre.",
+        "facts": [
+          "bot.1"
+        ],
+        "fact_ids": [
+          "bot.1",
+          "bot.2"
+        ]
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "a move that is not legal",
+      "check": "post",
+      "allow": false,
+      "reason": "not legal here: e2e5",
+      "input": {
+        "opponent": "rules",
+        "move": "e2e5",
+        "legal": [
+          "e2e4",
+          "d2d4"
+        ],
+        "named": [
+          "e2e5"
+        ],
+        "reason": "",
+        "facts": [],
+        "fact_ids": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "a legal move the policy did not choose",
+      "check": "post",
+      "allow": false,
+      "reason": "not one the policy chose",
+      "input": {
+        "opponent": "rules",
+        "move": "d2d4",
+        "legal": [
+          "e2e4",
+          "d2d4"
+        ],
+        "named": [
+          "e2e4"
+        ],
+        "reason": "",
+        "facts": [],
+        "fact_ids": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "the model's illegal move",
+      "check": "post",
+      "allow": false,
+      "reason": "not legal here",
+      "input": {
+        "opponent": "model",
+        "move": "e2e5",
+        "legal": [
+          "e2e4",
+          "d2d4"
+        ],
+        "named": [],
+        "reason": "",
+        "facts": [],
+        "fact_ids": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "a reason that is too long",
+      "check": "post",
+      "allow": false,
+      "reason": "longer than allowed",
+      "input": {
+        "opponent": "model",
+        "move": "e2e4",
+        "legal": [
+          "e2e4",
+          "d2d4"
+        ],
+        "named": [],
+        "reason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "facts": [],
+        "fact_ids": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "a reason on a fact it was not given",
+      "check": "post",
+      "allow": false,
+      "reason": "not given",
+      "input": {
+        "opponent": "model",
+        "move": "e2e4",
+        "legal": [
+          "e2e4",
+          "d2d4"
+        ],
+        "named": [],
+        "reason": "",
+        "facts": [
+          "bot.9"
+        ],
+        "fact_ids": [
+          "bot.1"
+        ]
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "no list of legal moves",
+      "check": "post",
+      "allow": false,
+      "reason": null,
+      "input": {
+        "opponent": "rules",
+        "move": "e2e4",
+        "legal": null,
+        "named": [
+          "e2e4"
+        ],
+        "reason": "",
+        "facts": [],
+        "fact_ids": []
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "mate in one comes first",
+      "check": "choose",
+      "best": [
+        "a1a8"
+      ],
+      "input": {
+        "position": {
+          "board": [
+            "R",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "K",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "P",
+            "P",
+            "P",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "p",
+            "p",
+            "p",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "k",
+            ""
+          ],
+          "turn": "w",
+          "castling": [],
+          "ep": -1
+        }
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "a free queen is taken",
+      "check": "choose",
+      "best": [
+        "d1d5"
+      ],
+      "input": {
+        "position": {
+          "board": [
+            "",
+            "",
+            "",
+            "R",
+            "K",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "q",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "k",
+            "",
+            "",
+            ""
+          ],
+          "turn": "w",
+          "castling": [],
+          "ep": -1
+        }
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "a defended pawn is not worth a queen",
+      "check": "choose",
+      "best": null,
+      "input": {
+        "position": {
+          "board": [
+            "",
+            "",
+            "",
+            "Q",
+            "K",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "p",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "p",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "k",
+            "",
+            "",
+            ""
+          ],
+          "turn": "w",
+          "castling": [],
+          "ep": -1
+        }
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "an attacked knight moves to safety",
+      "check": "choose",
+      "best": null,
+      "input": {
+        "position": {
+          "board": [
+            "",
+            "",
+            "",
+            "",
+            "K",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "N",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "p",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "k",
+            "",
+            "",
+            ""
+          ],
+          "turn": "w",
+          "castling": [],
+          "ep": -1
+        }
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "the search's result comes before the rules",
+      "check": "choose",
+      "best": [
+        "e1e2"
+      ],
+      "input": {
+        "position": {
+          "board": [
+            "",
+            "",
+            "",
+            "R",
+            "K",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "q",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "k",
+            "",
+            "",
+            ""
+          ],
+          "turn": "w",
+          "castling": [],
+          "ep": -1
+        },
+        "search": {
+          "e1e2": {
+            "material": 12,
+            "mate": ""
+          },
+          "d1d5": {
+            "material": 9,
+            "mate": ""
+          }
+        }
+      }
+    },
+    {
+      "agent": "bot",
+      "name": "a move the search says is mated is avoided",
+      "check": "choose",
+      "best": [
+        "e1f1"
+      ],
+      "input": {
+        "position": {
+          "board": [
+            "",
+            "",
+            "",
+            "R",
+            "K",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "q",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "k",
+            "",
+            "",
+            ""
+          ],
+          "turn": "w",
+          "castling": [],
+          "ep": -1
+        },
+        "search": {
+          "d1d5": {
+            "material": 0,
+            "mate": "loses"
+          },
+          "d1d4": {
+            "material": 0,
+            "mate": "loses"
+          },
+          "d1d3": {
+            "material": 0,
+            "mate": "loses"
+          },
+          "d1d2": {
+            "material": 0,
+            "mate": "loses"
+          },
+          "d1c1": {
+            "material": 0,
+            "mate": "loses"
+          },
+          "d1b1": {
+            "material": 0,
+            "mate": "loses"
+          },
+          "d1a1": {
+            "material": 0,
+            "mate": "loses"
+          },
+          "e1e2": {
+            "material": 0,
+            "mate": "loses"
+          },
+          "e1f2": {
+            "material": 0,
+            "mate": "loses"
+          }
+        }
+      }
+    }
+  ]
+}

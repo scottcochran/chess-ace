@@ -112,9 +112,11 @@ QUOTES = {
     "a3.requests": (ADR3, "ADR 3, Consequences", "A chat question makes 1, or 2 if it uses the tool."),
     "a3.tools": (ADR3, "ADR 3, Consequences", "With a model that doesn't support tool calls, chat still works but "
                  "cannot look up new lines."),
-    "a5.third": (ADR5, "ADR 5, Packaging", "Chat has a third, `marks`, for its drawings (ADR 10), so the bundle has "
-                 "27: twelve agents with two each, and chat's three."),
-    "a5.before": (ADR5, "ADR 5, Packaging", "There were 21 before ADR 14 added three agents."),
+    "a5.third": (ADR5, "ADR 5, Packaging", "Chat has a third, `marks`, for its drawings (ADR 10), and the bot has a "
+                 "third, `choose`, which names the best moves (ADR 19). So the bundle has 30: twelve agents with two "
+                 "each, chat's three and the bot's three."),
+    "a5.before": (ADR5, "ADR 5, Packaging", "There were 21 before ADR 14 added three agents, and 27 before ADR 19 added "
+                  "the bot."),
     "a5.deny": (ADR5, "ADR 5, Checks", "**Deny by default.** Only an explicit `allow: true` lets a call or its "
                 "output through. A missing decision, an error or exceeding the execution limit counts as a denial."),
     "a5.python": (ADR5, "ADR 5, Checks", "Python works out the inputs, such as whether a line is legal. Rego makes "
@@ -147,7 +149,7 @@ QUOTES = {
     "plan.7done": ("PLAN.md", "PLAN.md, phase 7", "**Done when** \"What does my arrow show?\" gets a correct answer, "
                    "and the tutor can answer with a drawing."),
     "plan.policies": ("PLAN.md", "PLAN.md, Testing", "**Policies:** `opa test policies/`, with allow and deny cases "
-                      "for all thirteen policies. The same cases also run through the built Wasm bundle."),
+                      "for all fourteen policies. The same cases also run through the built Wasm bundle."),
     "plan.browser": ("PLAN.md", "PLAN.md, Testing", "**Browser:** panels, highlights, chat and the automatic "
                      "toggle."),
     "notes.hover": (NOTES, "docs/Lichess ACE Tutor.md, Board Hints", "Hover or focus a panel to highlight board "
@@ -307,7 +309,7 @@ def check_code(adr):
     records.expect(f"{CASES}: the cases of the marks check",
                    tuple((k["name"], k["allow"]) for k in cases if k["check"] == "marks"), MARKS_CASES)
     records.expect(f"{BUNDLE_PY}: chat's entrypoints",
-                   len(re.findall(r'^    return \("pre", "post", "marks"\) if agent == "chat" else \("pre", "post"\)$',
+                   len(re.findall(r'^    return \{"chat": \("pre", "post", "marks"\), "bot": \("pre", "choose", "post"\)\}\.get\($',
                                   records.read(BUNDLE_PY), re.M)), 1)
 
     # --- the backend

@@ -15,7 +15,7 @@ from ace import logs
 from ace.api.logged import Logged
 from ace.api.security import LocalOnly
 from ace.cache import Cache
-from ace.engine import Engine
+from ace.engine import BotEngine, Engine
 from ace.errors import AceError
 from ace.facts.marks import MAX_SHOWN, Mark
 from ace.facts.models import FactSheet, Wanted
@@ -25,6 +25,7 @@ from ace.games.models import Game, LoadedGames, PlayedMove, Position
 from ace.games.pgn import dump_pgn, load_pgn, new_game
 from ace.games.position import describe, parse_fen, play
 from ace.graph.analysis import RESULTS, Analysis
+from ace.graph.bot import Bot, BotMove, Kind
 from ace.graph.chat import Chat, ChatReply, Turn
 from ace.policy.guard import Guard
 from ace.providers.client import ChatModel, Model
@@ -99,6 +100,16 @@ class ChatRequest(PositionRequest):
     """Squares and arrows on the board now."""
 
 
+class BotRequest(BaseModel):
+    """One move for a bot opponent, in the position ``fen`` (ADR 19)."""
+
+    fen: str
+    history: list[str] = Field(default_factory=list, max_length=MAX_HISTORY)
+    opponent: Kind
+    level: int = Field(default=0, ge=0, le=20)
+    """The search bot's depth, or Stockfish's level. The policy says which are allowed."""
+
+
 class ChoiceRequest(BaseModel):
     provider: str
     model: str = ""
@@ -125,6 +136,7 @@ def health(request: Request) -> dict[str, str | bool | None]:
     return {
         "status": "ok",
         "stockfish": state.engine.available,
+        "bot_stockfish": state.bot.stockfish,
         "policies": state.guard.revision,
     }
 
@@ -198,6 +210,20 @@ async def chat(body: ChatRequest, request: Request) -> ChatReply:
     return await request.app.state.chat.ask(
         board, history, body.question, turns, connection, body.marks, body.wanted()
     )
+
+
+@router.post("/bot/move")
+async def bot_move(body: BotRequest, request: Request) -> BotMove:
+    """A bot's move, after the bot's policy has judged it. No game is held here."""
+    board = parse_fen(body.fen)
+    history = [parse_fen(fen) for fen in body.history]
+    settings = request.app.state.settings
+    connection = None
+    if body.opponent == "model":
+        # A missing key is told to the user as the model's own problem, not as an error.
+        connection = settings.connection() if settings.view().ready else None
+    log.debug("bot move asked: %s, opponent %s, level %d", board.fen(), body.opponent, body.level)
+    return await request.app.state.bot.move(board, history, body.opponent, body.level, connection)
 
 
 @router.get("/logs")
@@ -292,6 +318,7 @@ async def _refuse_request(_: Request, error: RequestValidationError) -> JSONResp
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
     await app.state.engine.close()
+    await app.state.bot_engine.close()
     app.state.tablebase.close()
 
 
@@ -303,6 +330,7 @@ def create_app(
     guard: Guard | None = None,
     model_for: Callable[[Connection], Model] = ChatModel,
     tablebase: Tablebase | None = None,
+    bot_engine: BotEngine | None = None,
 ) -> FastAPI:
     cache = cache or Cache(Path(os.environ.get("ACE_DATA_DIR", DATA)) / "cache.sqlite")
     app = FastAPI(title="ACE chess tutor", lifespan=_lifespan)
@@ -314,6 +342,8 @@ def create_app(
     tables = app.state.tablebase = tablebase or Tablebase(cache)
     app.state.analysis = Analysis(app.state.engine, cache, app.state.guard, model_for, tables)
     app.state.chat = Chat(app.state.engine, app.state.guard, app.state.analysis, model_for, tables)
+    app.state.bot_engine = bot_engine or BotEngine()
+    app.state.bot = Bot(app.state.bot_engine, app.state.guard, model_for)
     logs.stream()
     app.add_exception_handler(AceError, _show_error)
     app.add_exception_handler(RequestValidationError, _refuse_request)

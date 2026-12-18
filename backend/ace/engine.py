@@ -177,3 +177,105 @@ class Engine:
                 except (TimeoutError, chess.engine.EngineError):
                     pass
             self._stop()
+
+
+BOT_SECONDS = 0.5
+# Stockfish's own strength setting for each level. None is full strength (ADR 19).
+ELO: dict[int, int | None] = {
+    1: 1320,
+    2: 1500,
+    3: 1700,
+    4: 1900,
+    5: 2100,
+    6: 2300,
+    7: 2600,
+    8: None,
+}
+
+
+class BotEngine:
+    """A second Stockfish process, for the bot opponent.
+
+    Its strength is limited to a level. That is a setting of the process, so
+    the engine that works out the facts is left alone. Nothing found here is
+    saved: a weakened Stockfish plays differently each time, on purpose.
+    """
+
+    def __init__(self, path: str | None = None) -> None:
+        self._path = path or find_stockfish()
+        self._lock = asyncio.Lock()
+        self._protocol: chess.engine.Protocol | None = None
+        self._transport: asyncio.SubprocessTransport | None = None
+
+    @property
+    def available(self) -> bool:
+        return self._path is not None
+
+    async def move(self, board: chess.Board, level: int) -> chess.Move:
+        """The move Stockfish plays at this level."""
+        async with self._lock:
+            protocol = await self._start()
+            start = time.perf_counter()
+            try:
+                async with asyncio.timeout(TIMEOUT_SECONDS):
+                    await protocol.configure(self._strength(protocol, level))
+                    result = await protocol.play(
+                        board.copy(stack=False), chess.engine.Limit(time=BOT_SECONDS), game=object()
+                    )
+            except (TimeoutError, chess.engine.EngineError) as error:
+                self._stop()
+                log.warning("The bot's Stockfish stopped: %s", type(error).__name__)
+                raise EngineUnavailable("Stockfish stopped. Try the move again.") from error
+            if result.move is None:
+                raise EngineUnavailable("Stockfish gave no move.")
+            log.debug(
+                "bot engine: level %d played %s in %d ms",
+                level,
+                result.move.uci(),
+                logs.milliseconds(start),
+            )
+            return result.move
+
+    def _strength(self, protocol: chess.engine.Protocol, level: int) -> dict[str, bool | int]:
+        elo = ELO[level]
+        if elo is None:
+            return {"UCI_LimitStrength": False}
+        option = protocol.options.get("UCI_Elo")
+        if option and option.min is not None and option.max is not None:
+            # An older Stockfish has a narrower range than the levels were written for.
+            elo = min(max(elo, option.min), option.max)
+        return {"UCI_LimitStrength": True, "UCI_Elo": elo}
+
+    async def _start(self) -> chess.engine.Protocol:
+        if self._protocol and self._protocol.returncode.done():
+            self._protocol = None
+        if self._protocol is None:
+            if self._path is None:
+                raise EngineUnavailable(MISSING)
+            try:
+                async with asyncio.timeout(TIMEOUT_SECONDS):
+                    self._transport, protocol = await chess.engine.popen_uci(self._path)
+                    await protocol.configure({"Threads": 1, "Hash": 16})
+            except (OSError, TimeoutError, chess.engine.EngineError) as error:
+                self._stop()
+                log.warning("The bot's Stockfish could not be started: %s", type(error).__name__)
+                raise EngineUnavailable("Stockfish could not be started.") from error
+            self._protocol = protocol
+            log.info("Stockfish started for the bot opponent, from %s", self._path)
+        return self._protocol
+
+    def _stop(self) -> None:
+        if self._transport:
+            self._transport.close()
+        self._transport = None
+        self._protocol = None
+
+    async def close(self) -> None:
+        async with self._lock:
+            if self._protocol:
+                try:
+                    async with asyncio.timeout(2):
+                        await self._protocol.quit()
+                except (TimeoutError, chess.engine.EngineError):
+                    pass
+            self._stop()

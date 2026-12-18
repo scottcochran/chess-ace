@@ -1,17 +1,15 @@
 {
   "providers": {
-    "mammouth": { "models": ["*"] },
-    "groq": { "models": ["*"] },
-    "ollama": { "models": ["*"] },
-    "openrouter": { "models": ["*"] },
-    "gemini": { "models": ["*"] },
-    "openai": { "models": ["*"] },
-    "anthropic": { "models": ["*"] },
-    "custom": { "models": ["*"] }
+    "mammouth": {"models": ["*"]},
+    "groq": {"models": ["*"]},
+    "ollama": {"models": ["*"]},
+    "openrouter": {"models": ["*"]},
+    "gemini": {"models": ["*"]},
+    "openai": {"models": ["*"]},
+    "anthropic": {"models": ["*"]},
+    "custom": {"models": ["*"]}
   },
-  "tools": {
-    "chat": ["analyze_line"]
-  },
+  "tools": {"chat": ["analyze_line"]},
   "limits": {
     "summary_characters": 400,
     "point_characters": 400,
@@ -21,6 +19,133 @@
     "squares": 6,
     "reply_characters": 1500,
     "lookups": 1,
-    "marks": 6
+    "marks": 6,
+    "bot_reason_characters": 200
+  },
+  "bot": {
+    "opponents": {
+      "rules": {"levels": [0]},
+      "search": {"levels": [1, 2, 3]},
+      "stockfish": {"levels": [1, 2, 3, 4, 5, 6, 7, 8]},
+      "model": {"levels": [0]}
+    },
+    "topics": ["bot", "material", "checks", "captures", "attacks", "tactics"],
+    "weights": {
+      "mate": 1000000,
+      "material": 1000,
+      "capture": 100,
+      "hang": -100,
+      "save": 90,
+      "promote": 100,
+      "check": 30,
+      "castle": 40,
+      "develop": 20,
+      "centre": 10
+    },
+    "values": {"p": 1, "n": 3, "b": 3, "r": 5, "q": 9},
+    "develops": ["n", "b"],
+    "centre": [27, 28, 35, 36],
+    "pieces": {
+      "p": {
+        "rays": [
+          {"dir": [0, 1], "range": 1, "mode": "move"},
+          {"dir": [1, 1], "range": 1, "mode": "capture"},
+          {"dir": [-1, 1], "range": 1, "mode": "capture"}
+        ],
+        "double": true,
+        "promotes": ["q", "r", "b", "n"]
+      },
+      "n": {
+        "rays": [
+          {"dir": [1, 2], "range": 1, "mode": "both"},
+          {"dir": [2, 1], "range": 1, "mode": "both"},
+          {"dir": [2, -1], "range": 1, "mode": "both"},
+          {"dir": [1, -2], "range": 1, "mode": "both"},
+          {"dir": [-1, -2], "range": 1, "mode": "both"},
+          {"dir": [-2, -1], "range": 1, "mode": "both"},
+          {"dir": [-2, 1], "range": 1, "mode": "both"},
+          {"dir": [-1, 2], "range": 1, "mode": "both"}
+        ]
+      },
+      "b": {
+        "rays": [
+          {"dir": [1, 1], "range": 7, "mode": "both"},
+          {"dir": [1, -1], "range": 7, "mode": "both"},
+          {"dir": [-1, 1], "range": 7, "mode": "both"},
+          {"dir": [-1, -1], "range": 7, "mode": "both"}
+        ]
+      },
+      "r": {
+        "rays": [
+          {"dir": [1, 0], "range": 7, "mode": "both"},
+          {"dir": [-1, 0], "range": 7, "mode": "both"},
+          {"dir": [0, 1], "range": 7, "mode": "both"},
+          {"dir": [0, -1], "range": 7, "mode": "both"}
+        ]
+      },
+      "q": {
+        "rays": [
+          {"dir": [1, 0], "range": 7, "mode": "both"},
+          {"dir": [-1, 0], "range": 7, "mode": "both"},
+          {"dir": [0, 1], "range": 7, "mode": "both"},
+          {"dir": [0, -1], "range": 7, "mode": "both"},
+          {"dir": [1, 1], "range": 7, "mode": "both"},
+          {"dir": [1, -1], "range": 7, "mode": "both"},
+          {"dir": [-1, 1], "range": 7, "mode": "both"},
+          {"dir": [-1, -1], "range": 7, "mode": "both"}
+        ]
+      },
+      "k": {
+        "rays": [
+          {"dir": [1, 0], "range": 1, "mode": "both"},
+          {"dir": [-1, 0], "range": 1, "mode": "both"},
+          {"dir": [0, 1], "range": 1, "mode": "both"},
+          {"dir": [0, -1], "range": 1, "mode": "both"},
+          {"dir": [1, 1], "range": 1, "mode": "both"},
+          {"dir": [1, -1], "range": 1, "mode": "both"},
+          {"dir": [-1, 1], "range": 1, "mode": "both"},
+          {"dir": [-1, -1], "range": 1, "mode": "both"}
+        ],
+        "royal": true
+      }
+    },
+    "castling": {
+      "K": {
+        "colour": "w",
+        "king": 4,
+        "rook": 7,
+        "empty": [5, 6],
+        "safe": [4, 5, 6],
+        "king_to": 6,
+        "rook_to": 5
+      },
+      "Q": {
+        "colour": "w",
+        "king": 4,
+        "rook": 0,
+        "empty": [1, 2, 3],
+        "safe": [4, 3, 2],
+        "king_to": 2,
+        "rook_to": 3
+      },
+      "k": {
+        "colour": "b",
+        "king": 60,
+        "rook": 63,
+        "empty": [61, 62],
+        "safe": [60, 61, 62],
+        "king_to": 62,
+        "rook_to": 61
+      },
+      "q": {
+        "colour": "b",
+        "king": 60,
+        "rook": 56,
+        "empty": [57, 58, 59],
+        "safe": [60, 59, 58],
+        "king_to": 58,
+        "rook_to": 59
+      }
+    }
   }
 }

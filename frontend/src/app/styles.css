@@ -301,3 +301,20 @@ a {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* A game against a bot (ADR 19) */
+.play {
+  align-items: center;
+}
+.bot-said {
+  font-size: 0.9rem;
+  display: grid;
+  gap: 0.25rem;
+}
+.bot-said ul {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+.ace-menu select {
+  font: inherit;
+}

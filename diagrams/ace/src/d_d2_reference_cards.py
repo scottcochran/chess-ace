@@ -135,7 +135,7 @@ PHASE10_DONE = ("**Done when** a Najdorf game names its opening and where it lef
 PLAN_TESTING = (
     "**Backend:** `uv run pytest` with a fake model, so tests cost nothing. Covers facts, graph, cache, invalid "
     "JSON, limit errors, PGN round trips and Lichess import.",
-    "**Policies:** `opa test policies/`, with allow and deny cases for all thirteen policies. The same cases also "
+    "**Policies:** `opa test policies/`, with allow and deny cases for all fourteen policies. The same cases also "
     "run through the built Wasm bundle.",
 )
 README_PANELS = (
