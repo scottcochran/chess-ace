@@ -291,3 +291,8 @@ published as `app-v0.2.0` and phase 17's as `app-v0.3.0`, with the description f
 Decision opens "Built, not yet deployed"; and the README's `ACE_MODE` row names the optional
 `ACE_OIDC_SIGNED_OUT_URL`. B1, B8, B9 and H2 quote the new lines. B8's subtitle names both versions, and H2's pill
 for phase 17 and its strip say "never applied", the plan's word. Nothing else is redrawn.
+
+**Released 2026.12.18:** `diagrams-v0.7.1`, at commit `7d87472`, release run 50443798018: a patch release, in which B1,
+B8, B9 and H2 quote three reworded records: the plan's status line, ADR 21's "Built, not yet deployed" and the README's
+optional `ACE_OIDC_SIGNED_OUT_URL`. The release's 20 files were downloaded, the checksums matched, each SVG equals the
+tree's, and the site serves the tag and the same H2.
