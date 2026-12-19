@@ -39,11 +39,11 @@ PHASES = (
     (14, "The log in the browser's console", 6, 0),
     (15, "Bot opponents", 11, 0),
     (16, "Docker image", 10, 1),
-    (17, "A hosted copy for invited users", 11, 3),
+    (17, "A hosted copy for invited users", 12, 3),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
 UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 16: "AI analysis in a container not tried",
-                 17: "Never applied to AWS"}
+                 17: "Applied once; no alarm"}
 # The pill of a phase whose boxes are all ticked and which the Status line does not call built: the Status line's
 # own words for it (the diagram's wording) and an accent: phase 12 in that of *tried*, since the records state runs on
 # GitHub; phase 13 in that of the backend, since no record states a real run; phase 14 in that of *tried*, since its
@@ -59,8 +59,8 @@ STATUS_LINE = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the "
                "log in the browser's console. Phase 15 adds four bot opponents, each tried in a real "
                "game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for "
-               "invited users, published in the image as `app-v0.3.0`, and its description for AWS, which has never "
-               "been applied. All twenty-one "
+               "invited users, published in the image as `app-v0.3.0`, and its description for AWS, which was applied "
+               "once on 2026.12.19, signed in to, and taken down the same day. All twenty-one "
                "ADRs are accepted. See the [README](README.md) to run the app.")
 # What the Status line says of the phases, sentence by sentence (each must be in STATUS_LINE).
 STATUS_BUILT = re.compile(r"phases (\d+) to (\d+) and (\d+) are built\.")
@@ -68,7 +68,8 @@ STATUS_ALSO_BUILT = re.compile(r"Phase (\d+) is built but not yet tried on Liche
 STATUS_OTHER = (re.compile(r"Phase (\d+) (has all eighteen diagrams, with some findings still to settle)\."),
                 re.compile(r"Phase (\d+) (adds a Docker image, first published as `app-v0\.2\.0`)\."),
                 re.compile(r"Phase (\d+) (adds a hosted mode for invited users, published in the image as "
-                           r"`app-v0\.3\.0`, and its description for AWS, which has never been applied)\."))
+                           r"`app-v0\.3\.0`, and its description for AWS, which was applied once on 2026\.12\.19, signed "
+                           r"in to, and taken down the same day)\."))
 STATUS_PUBLISHED = (re.compile(r"Phase (\d+) (has published the repository, its checks and the first release of the "
                                r"diagrams)\."),
                     re.compile(r"Phase (\d+) (has console logging), and "),
@@ -94,8 +95,8 @@ README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are bu
                  "try on Lichess. Phase 11 has all eighteen [diagrams](diagrams/README.md), and phase 12 has published the "
                  "repository, its checks and the first release of the diagrams. Phase 13 logs to the console, and "
                  "phase 14 shows that log in the browser's console. Phase 15 adds bot opponents, and phase 16 a Docker "
-                 "image. Phase 17 adds a hosted mode for invited users and its description for AWS, built but not yet "
-                 "deployed.")
+                 "image. Phase 17 adds a hosted mode for invited users and its description for AWS, which has been "
+                 "applied once, signed in to, and taken down again.")
 README_REAL = "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far."
 REQUIREMENTS = 20                      # rows of PLAN.md's Requirements table
 REQ_NOT_A_PHASE = (("7", "Done"),)    # rows whose Phase cell is not a list of phase numbers
@@ -123,9 +124,10 @@ TESTING = (
     ("On GitHub", ("built", "tried"),
      "**Built**: the workflows are files in the tree. **Tried**: the records state runs on GitHub, quoted below. "
      "The diagram runs nothing and reads no run on GitHub."),
-    ("The hosted mode", ("tested", "untested"),
-     "**Tested**: automated tests, with a pretend sign-in provider and a fake model. **Untested**: the bullet's own "
-     "last sentence, and phase 17's unticked boxes, say it has never run on AWS."),
+    ("The hosted mode", ("tested", "tried"),
+     "**Tested**: automated tests, with a pretend sign-in provider and a fake model; the bullet's last sentence says "
+     "no test reaches AWS. **Tried**: phase 17's box says the description was applied once and the operator signed "
+     "in. Its unticked boxes say what was not."),
     ("The image", ("built", "tried"),
      "**Built**: the job is in `checks.yml`. **Tried**: phase 16's ninth box says it passed on GitHub, quoted below. "
      "The diagram reads no run on GitHub."),
@@ -542,7 +544,8 @@ def build():
         ("Automated tests", "tested", "a fake model"),
         ("The four bot opponents (phase 15)", "tried", ""),
         ("The hosted mode (phase 17)", "tested", "a pretend sign-in"),
-        ("on AWS", "untested", "never applied"),
+        ("on AWS", "tried", "applied once, 2026.12.19"),
+        ("The alarm; two people at once", "untested", ""),
         ("Mammouth, Ollama, Groq, Anthropic", "tried", ""),
         ("OpenRouter, Gemini, OpenAI", "untested", ""),
         ("Open questions", "open", str(len(questions))),
@@ -714,9 +717,9 @@ def build():
     p17 = (f"**Phase 17's {sum(1 for t, _ in b17 if not t)} unticked boxes** are “"
            + "”; “".join(records.plain(x) for t, x in b17 if not t)
            + "”. So the hosted copy is drawn **built**, **tested** for what the Testing bullet says (a pretend sign-in "
-           "provider, and no test that reaches AWS), and **untested** for real: the description was never applied "
-           "and nobody has signed in through Cognito. Two of its ticked boxes state runs: “"
-           + records.plain(b17[9][1]) + "”; “" + records.plain(b17[10][1]) + "”. The Status line: “" + records.plain(mo[2].group(2))
+           "provider, and no test that reaches AWS), and **tried** for what three of its ticked boxes state: “"
+           + records.plain(b17[9][1]) + "”; “" + records.plain(b17[10][1]) + "”; “" + records.plain(b17[11][1])
+           + "”. The sign-in is the operator's report. The Status line: “" + records.plain(mo[2].group(2))
            + "”. Requirement 20 names phase 17. The diagram applied nothing and reached no account. B9 draws ADR 21 "
            "whole.")
     y += c.para(X0, y, WW, p17, 14.5, "muted") + 44
@@ -756,9 +759,10 @@ def build():
         "The hosted mode": [f"**Checked when this is built:** `backend/tests/test_hosted.py` holds {HOSTED_TESTS} "
                             "test functions. The diagram did not read what they assert; B9 names what ADR 21 says "
                             "they cover.",
-                            "**Untested**, as the plan says: PLAN.md, phase 17, leaves unticked “"
-                            + records.plain(by_n[17]["boxes"][11][1]) + "” and “"
-                            + records.plain(by_n[17]["boxes"][12][1]) + "”."],
+                            "**Tried**, as the plan says: PLAN.md, phase 17, ticks “"
+                            + records.plain(by_n[17]["boxes"][11][1]) + "”. It leaves unticked “"
+                            + records.plain(by_n[17]["boxes"][12][1]) + "” and “"
+                            + records.plain(by_n[17]["boxes"][13][1]) + "”."],
         "The image": ["**Checked when this is built:** `checks.yml` has a job `image`, and `docker/try_image.py` "
                       "exists. The diagram did not read what they do; B8 does.",
                       "**Tried**, as the plan says: PLAN.md, phase 16, ticks “"

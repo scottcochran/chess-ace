@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all eighteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for invited users, published in the image as `app-v0.3.0`, and its description for AWS, which has never been applied. All twenty-one ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all eighteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for invited users, published in the image as `app-v0.3.0`, and its description for AWS, which was applied once on 2026.12.19, signed in to, and taken down the same day. All twenty-one ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -255,7 +255,8 @@ This replaces the Lichess extension planned earlier.
 - [x] GitHub checks the description on every push (the `deploy` job of `checks.yml`)
 - [x] The `deploy` job passes on GitHub: it passed on its first run, on 2026.12.18, and Trivy found no HIGH or CRITICAL mistake in the description
 - [x] Publish `app-v0.3.0`, the first image with the hosted mode: published on 2026.12.18 for both processor kinds, its provenance verified, and the published image pulled and tried here on `linux/arm64`, as the local app and as a hosted copy that lets nobody in
-- [ ] Apply the description to an AWS account, and sign in through Cognito in a real browser
+- [x] Apply the description to an AWS account, and sign in through Cognito in a real browser: `deploy/bootstrap` and then `deploy/` applied on 2026.12.19 in `us-east-2`, under a name delegated to Route 53. The page answered over HTTPS, the operator signed in and reported that it works, and it was taken down the same day
+- [ ] The alarm: the account's organisation refuses an SNS topic in `us-east-1`, so the alarm, its topic and its email were never made. The copy ran without one
 - [ ] Two real people use it at once, each with their own key
 - [ ] Check AWS's prices against the estimate in ADR 21
 

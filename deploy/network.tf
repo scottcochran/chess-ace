@@ -79,7 +79,7 @@ resource "aws_vpc_security_group_ingress_rule" "https" {
 #trivy:ignore:AVD-AWS-0107
 resource "aws_vpc_security_group_ingress_rule" "http" {
   security_group_id = aws_security_group.web.id
-  description       = "HTTP from anywhere: Caddy redirects it to HTTPS, and Let's Encrypt checks the name here."
+  description       = "HTTP from anywhere: Caddy redirects it to HTTPS, and the certificate authority checks the name here."
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "tcp"
   from_port         = 80

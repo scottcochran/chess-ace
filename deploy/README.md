@@ -2,14 +2,14 @@
 
 This folder describes one small AWS server that runs the ACE chess tutor for people you invite ([ADR 21](../docs/adr/0021-multi-user-cloud-deployment.md)). It is written for [OpenTofu](https://opentofu.org/) 1.13 or later.
 
-**It costs money.** Applying it creates a server, an address, two disks, two keys and a health check: $20 to $25 a month, by an estimate that has not been checked against AWS's price pages. `tofu destroy` removes all but the data disk, which is protected.
+**It costs money.** Applying it creates a server, an address, two disks, two keys and a health check: $20 to $25 a month, by an estimate that has not been checked against AWS's price pages. Taking it down removes all but the data disk and the user pool, which are protected: see [Take it down](#take-it-down).
 
-**It has not been applied.** The description is formatted and valid, and GitHub scans it on every push. Nobody has yet run it against an AWS account, and the hosted mode has not yet signed in a real person through Cognito.
+**It has been applied once,** on 2026-12-19, in `us-east-2`. The page answered over HTTPS, the operator signed in through Cognito, and it was taken down the same day. Two things went wrong on the way. A rule's description held a character AWS refuses, which is fixed. And the account's organisation refused the alarm's topic in `us-east-1`, so that copy ran without an alarm: see step 4. GitHub scans the description on every push.
 
 ## What you need
 
-- An AWS account, and credentials for it on this computer with the rights to create what is listed below.
-- A domain name in a Route 53 hosted zone of that account. The server gets one name in it, such as `ace.example.org`.
+- An AWS account, and credentials for it on this computer with the rights to create what is listed below. If they are under a named profile, set `AWS_PROFILE` first.
+- A name in a public Route 53 hosted zone of that account, such as `ace.example.org`. The server gets one address record there. See [A name from a domain kept elsewhere](#a-name-from-a-domain-kept-elsewhere) if your domain's DNS is not at Route 53.
 - OpenTofu and the AWS CLI.
 - A published image of the app, version 0.3.0 or later ([ADR 20](../docs/adr/0020-docker-image.md)). Earlier versions have no hosted mode.
 
@@ -32,10 +32,10 @@ This folder describes one small AWS server that runs the ACE chess tutor for peo
    ```sh
    cd deploy/bootstrap
    tofu init
-   tofu apply -var region=eu-west-1
+   tofu apply -var region=us-east-2
    ```
 
-   Keep the `terraform.tfstate` file it writes beside itself. It holds no secret.
+   Keep the `terraform.tfstate` file it writes beside itself. It holds no secret. It prints two outputs, `bucket` and `state_key`, which step 2 needs.
 
 2. **Write the two files git ignores**, from their examples, with the outputs of step 1 and your own values:
 
@@ -44,6 +44,8 @@ This folder describes one small AWS server that runs the ACE chess tutor for peo
    cp backend.hcl.example backend.hcl
    cp terraform.tfvars.example terraform.tfvars
    ```
+
+   `backend.hcl` takes the bucket and the region. `terraform.tfvars` takes the region, the state's key, the name, its zone's ID, a prefix for the sign-in page's address, your email address, and the image. `tofu init` reads the region and the key from it, so write both files before step 3.
 
    The image is named by digest, never by tag:
 
@@ -59,19 +61,37 @@ This folder describes one small AWS server that runs the ACE chess tutor for peo
    tofu apply ace.tfplan
    ```
 
-4. **Confirm the alarm's email.** AWS sends one message to the operator's address; the alarm stays silent until its link is followed.
+   The plan makes 32 things. If the apply stops partway, what it made is kept: fix the cause, then plan and apply again.
+
+4. **Confirm the alarm's email.** AWS sends one message to the operator's address; the alarm stays silent until its link is followed. The alarm lives in `us-east-1`, the one region where Route 53 reports its health checks. If your organisation's policy refuses that region, `tofu apply` stops on the topic with everything else made, and the copy runs without an alarm.
 
 5. **Turn on the cost tag**, so the budget counts: in Billing, under Cost allocation tags, activate `project`. It appears there up to a day after the first apply.
 
-6. **Wait a few minutes** for the server to start and Caddy to get its certificate, then open the address. You should see the sign-in page.
+6. **Wait a few minutes** for the server to start and Caddy to get its certificate, then open the address. You should see the sign-in page. On the one apply so far the page answered about four minutes after the server was made.
+
+### A name from a domain kept elsewhere
+
+The domain can stay where it is. Give Route 53 one name under it:
+
+1. Make a public hosted zone for the whole name, such as `ace.example.org`:
+
+   ```sh
+   aws route53 create-hosted-zone --name ace.example.org --caller-reference "ace-$(date +%s)"
+   ```
+
+   It prints the zone's ID and four name servers. The zone costs $0.50 a month and is not part of this description, so taking the copy down leaves it.
+2. Where the domain's DNS is kept, add four `NS` records for that name, one for each name server.
+3. Use the name as `name` and the zone's ID as `zone_id` in `terraform.tfvars`.
+
+Caddy can only get its certificate once the `NS` records answer. Check with `dig +short NS ace.example.org`.
 
 ## Invite someone
 
 ```sh
-aws cognito-idp admin-create-user --user-pool-id POOL --username someone@example.org
+aws cognito-idp admin-create-user --region REGION --user-pool-id POOL --username someone@example.org
 ```
 
-`tofu output invite` prints the command with the pool filled in. Cognito emails them a temporary password. Nobody can sign themselves up. Users are deliberately not in this description, so no email address is in the repository or the state.
+`tofu output invite` prints the command with the region and the pool filled in. Cognito emails them a temporary password. Nobody can sign themselves up. Users are deliberately not in this description, so no email address is in the repository or the state.
 
 Remove someone with `admin-delete-user`. Their session here lasts until it ends, up to eight hours, or until the next deploy.
 
@@ -91,6 +111,22 @@ tofu output log       # follow the backend's log
 ```
 
 On the server, `/var/log/ace-start.log` is the start script's own account, and `systemctl status ace caddy` shows the two containers.
+
+## Take it down
+
+`tofu destroy` alone stops, because the data disk is protected. Leave the disk out:
+
+```sh
+tofu plan -destroy -exclude=aws_ebs_volume.data -out destroy.tfplan
+tofu apply destroy.tfplan
+```
+
+This removes the server, its address, the network, the name's record, the health check, the secret, the log and the budget. Three things stay, at about $2 a month, and the next `tofu apply` is meant to use them again, which has not been tried:
+
+- **The data disk** and **the key** it is encrypted with.
+- **The user pool,** which has deletion protection, with the people you invited. Its delete fails, and the rest is still removed.
+
+The state's bucket and key from `bootstrap/` stay too. To remove the disk or the pool for good, turn off its protection in the description first.
 
 ## What is where
 

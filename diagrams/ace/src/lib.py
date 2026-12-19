@@ -39,7 +39,7 @@ DATE = "2026.12.17"
 # was drawn against (Canvas state=). Unamended diagrams regenerate byte for byte.
 STATE = "State of record: ADRs 1 to 21, PLAN.md and the code on main, 2026.12.17"
 # Every diagram was amended on this day, for ADRs 20 and 21; a diagram drawn new since states its own (Canvas state=).
-AMENDED = "amended 2026.12.18"
+AMENDED = "amended 2026.12.19"
 
 TOP = "top"
 HALO_PAD = 7

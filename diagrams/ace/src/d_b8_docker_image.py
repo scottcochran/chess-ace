@@ -722,7 +722,7 @@ def build():
              extra=a["date"].replace("-", "."))
     y += row_cards(c, X0, y, WW, G, [
         ("Context (ADR 20)", body(rec, "Context") + [
-            "ADR 21 is now **" + ADR21_STATUS + "**, and built but never deployed: " + on("B9") + " draws it. Its "
+            "ADR 21 is now **" + ADR21_STATUS + "**, built, and deployed once and taken down: " + on("B9") + " draws it. Its "
             "hosted copy runs this image, \"named by digest\" (ADR 21, The server)."], "grey", {}),
         ("Consequences (ADR 20)", rec.li("Consequences"), "blue", {}),
         ("Alternatives (ADR 20)", rec.li("Alternatives"), "grey", {"dash": "4 3"}),

@@ -126,12 +126,17 @@ A21_BOOTSTRAP = ("**The bucket and that key are made once** by a small configura
                  "`deploy/bootstrap`, because the main one needs them to start.")
 A21_JOB = ("**GitHub checks the description** on every push, in a fourth job, `deploy`: formatting, `tofu validate`, "
            "that no private file is committed, and a scan by Trivy that fails on a finding rated HIGH or CRITICAL.")
-A21_NOT_RUN = ("Nothing has been applied to an AWS account, and no real person has signed in through Cognito.")
+BOOTSTRAP_STAYS = "The state's bucket and key from `bootstrap/` stay too."      # deploy/README.md, Take it down
+A21_APPLIED = (
+    "was applied to an AWS account on 2026-12-19, the operator signed in through Cognito, and it was taken down the "
+    "same day. It ran without its alarm, which the account's organisation refused.")
 PHASE17_BOXES = ("- [x] `deploy/`: the server, sign-in, name, log, alarm and budget in OpenTofu, with the state "
                  "encrypted; formatted and valid",
                  "- [x] The `deploy` job passes on GitHub: it passed on its first run, on 2026.12.18, and Trivy found no "
                  "HIGH or CRITICAL mistake in the description",
-                 "- [ ] Apply the description to an AWS account, and sign in through Cognito in a real browser",
+                 "- [x] Apply the description to an AWS account, and sign in through Cognito in a real browser: "
+                 "`deploy/bootstrap` and then `deploy/` applied on 2026.12.19 in `us-east-2`, under a name delegated to Route 53. The page answered over HTTPS, the "
+                 "operator signed in and reported that it works, and it was taken down the same day",
                  "- [x] Publish `app-v0.3.0`, the first image with the hosted mode: published on 2026.12.18 for both "
                  "processor kinds, its provenance verified, and the published image pulled and tried here on "
                  "`linux/arm64`, as the local app and as a hosted copy that lets nobody in")
@@ -516,7 +521,9 @@ def build():
     records.expect("docker: its files", files("docker"), DOCKER_FILES)
     records.expect("backend/ace/hosted: its files", files("backend/ace/hosted"), HOSTED_FILES)
     F21 = "docs/adr/0021-multi-user-cloud-deployment.md"
-    for s in (A21_DEPLOY, A21_BOOTSTRAP, A21_JOB, A21_NOT_RUN):
+    if BOOTSTRAP_STAYS not in records.read("deploy/README.md"):
+        raise records.RecordError(f"deploy/README.md: no longer says {BOOTSTRAP_STAYS!r}")
+    for s in (A21_DEPLOY, A21_BOOTSTRAP, A21_JOB, A21_APPLIED):
         quote(F21, s)
     for box in PHASE17_BOXES:
         if box not in records.read("PLAN.md").split("\n"):
@@ -700,7 +707,8 @@ def build():
         ("The hosted mode and `deploy/` (PLAN.md, phase 17)", "built", ""),
         ("The `deploy` job on GitHub; the image published again as `app-v0.3.0` (PLAN.md, phase 17)", "tried",
          "2026.12.18"),
-        ("`deploy/` applied to an AWS account (PLAN.md, phase 17)", "untested", "never applied"),
+        ("`deploy/` applied to an AWS account, signed in to, and taken down (PLAN.md, phase 17)", "tried", "2026.12.19"),
+        ("The alarm of `deploy/watch.tf` (PLAN.md, phase 17)", "untested", "never made"),
         ("Links to sources at a pinned commit (ADR 16, Still left)", "planned", ""),
     ])
     y += c.para(X0, y, WW,
@@ -901,12 +909,15 @@ def build():
               + records.plain(PHASE17_BOXES[0][6:]) + "\". B9 draws ADR 21 whole.",
               [("`deploy/`: the description of one AWS server",
                 [f"{len(DEPLOY_FILES)} files (read at build time): " + code_list(DEPLOY_FILES) + ".",
-                 "ADR 21, Decision: \"" + A21_NOT_RUN + "\" PLAN.md, phase 17, unticked: \""
+                 "ADR 21, Decision: the description \"" + A21_APPLIED + "\" PLAN.md, phase 17, ticked: \""
                  + records.plain(PHASE17_BOXES[2][6:]) + "\".",
-                 "The diagram reads the file names only, and runs no `tofu`."], "amber", {"status": "untested"}),
+                 "The diagram reads the file names only, and runs no `tofu`."], "amber",
+                {"status": "tried", "status_extra": "applied once, 2026.12.19"}),
                ("`deploy/bootstrap`: the state's bucket and key",
                 ["ADR 21: \"" + records.plain(A21_BOOTSTRAP) + "\"",
-                 "The tree: " + code_list(BOOTSTRAP_FILES) + "."], "amber", {"status": "untested"}),
+                 "The tree: " + code_list(BOOTSTRAP_FILES) + ". PLAN.md, phase 17: \"`deploy/bootstrap` and then "
+                 "`deploy/` applied on 2026.12.19\". deploy/README.md, Take it down: \"" + BOOTSTRAP_STAYS + "\""],
+                "amber", {"status": "tried", "status_extra": "applied once, 2026.12.19; kept"}),
                ("Private values and downloads",
                 ["`terraform.tfvars`, `backend.hcl` and `.terraform/`. ADR 21: \"" + A21_PRIVATE + "\"",
                  "`.gitignore` has six lines for `deploy/`, drawn below. The diagram never lists or reads these."],

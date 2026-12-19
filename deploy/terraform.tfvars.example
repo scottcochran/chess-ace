@@ -1,8 +1,8 @@
 # Copy to terraform.tfvars, which git ignores, and fill in. Nothing here is a secret, but the name, the email
 # address and the account's identifiers are yours and stay out of the repository.
 
-region         = "eu-west-1"
-state_key      = "arn:aws:kms:eu-west-1:111122223333:key/00000000-0000-0000-0000-000000000000" # deploy/bootstrap's output
+region         = "us-east-2"
+state_key      = "arn:aws:kms:us-east-2:111122223333:key/00000000-0000-0000-0000-000000000000" # deploy/bootstrap's output
 name           = "ace.example.org"
 zone_id        = "Z0000000000000000000" # the Route 53 zone of example.org
 sign_in_prefix = "ace-example"

@@ -42,8 +42,8 @@ PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the "
                "log in the browser's console. Phase 15 adds four bot opponents, each tried in a real "
                "game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for "
-               "invited users, published in the image as `app-v0.3.0`, and its description for AWS, which has never "
-               "been applied. All twenty-one "
+               "invited users, published in the image as `app-v0.3.0`, and its description for AWS, which was applied "
+               "once on 2026.12.19, signed in to, and taken down the same day. All twenty-one "
                "ADRs are accepted. See the [README](README.md) to run the app.")
 # ADR 1, Decision: the paragraph after its Network bullet, a line of the file
 A1_AMENDED = ("**Amended by [ADR 20](0020-docker-image.md):** `127.0.0.1` is now the default, not the only address. "
@@ -56,9 +56,10 @@ A1_AMENDED_21 = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** 
 A6_AMENDED = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** on a hosted copy the cache is shared by "
               "all users and records nobody's name, and the button to clear it is not offered.")
 # ADR 21 (drawn whole on B9): the sentences quoted here, each in the record word for word
-A21_SAID = ("**Built, not yet deployed.** The hosted mode is tested with a pretend sign-in provider, and the published "
+A21_SAID = ("**Built, and deployed once.** The hosted mode is tested with a pretend sign-in provider, and the published "
             "image starts as a hosted copy that lets nobody in.",
-            "Nothing has been applied to an AWS account, and no real person has signed in through Cognito.",
+            "was applied to an AWS account on 2026-12-19, the operator signed in through Cognito, and it was taken "
+            "down the same day.",
             "| Stockfish | A pool of processes for analysis and a pool for the bot. A request waits for a free one "
             "and gives it back however it ends |",
             "| Keys | Each user types their own. A key is held in memory, under that user, and is gone when the "
@@ -275,7 +276,7 @@ def build():
                "built, tested and tried is in the status strip, as the plan and the README state it.",
                W, "ADR 1, ADR 2, ADR 3, ADR 5 and ADR 6 (whole; ADR 1 and ADR 6 drawn in full, with the tables of "
                "ADR 2, ADR 5 Checks and ADR 6); ADR 4 (its presets table, Keys, Replies and limits); ADR 9 (Import "
-               "by link; the API's version); ADR 20 (Decision, its first sentence; How it runs, its first bullet); ADR 21 (Context, its first paragraph; Decision, “Built, not yet deployed”; Hosted mode, the rows Keys and Stockfish); ADR 14 (Endgame: the two sources and their table; AI analysis, "
+               "by link; the API's version); ADR 20 (Decision, its first sentence; How it runs, its first bullet); ADR 21 (Context, its first paragraph; Decision, “Built, and deployed once”; Hosted mode, the rows Keys and Stockfish); ADR 14 (Endgame: the two sources and their table; AI analysis, "
                "policies and chat; Consequences); PLAN.md (Status line, Architecture with its sketch and table, "
                "Project layout, phases 1 to 10, Testing, Open questions); README.md (Run it, Add an API key, "
                "Develop, Change a policy, Settings); the folders of backend/ace, frontend/src and policies in the "
@@ -290,7 +291,7 @@ def build():
         ("Facts, graph, cache, Lichess import (PLAN.md, Testing)", "tested", "with a fake model"),
         ("Mammouth, Ollama, Groq, Anthropic (README)", "tried", "real models"),
         ("OpenRouter, Gemini, OpenAI (PLAN.md, Open questions)", "untested", "only pretend replies"),
-        ("A hosted copy (ADR 21; PLAN.md, phase 17)", "untested", "never deployed"),
+        ("A hosted copy (ADR 21; PLAN.md, phase 17)", "tried", "applied once, 2026.12.19, and taken down"),
     ])
     y += c.para(X0, y, WW,
                 "Every part in the picture is **built**: PLAN.md ticks every item of phases 1 to 8 and 10, which "
@@ -299,7 +300,7 @@ def build():
                 "plan's Open questions say which were run with real models. The records do not say whether the "
                 "Lichess game import or the tablebase lookup was run from the app against Lichess, so neither is "
                 "drawn tried. **The hosted copy** of ADR 21 is built and tested with a pretend sign-in provider, and "
-                "\"" + A21_SAID[1] + "\" (ADR 21, Decision); " + on("B9") + " draws it.", 14.5, "muted") + 34
+                "its description \"" + A21_SAID[1] + "\" (ADR 21, Decision); " + on("B9") + " draws it.", 14.5, "muted") + 34
 
     # =================================================================================== the picture
     y = band(c, X0, y, "The mechanism: what runs where, and what moves (PLAN.md, Architecture; ADRs 1 to 6, 9, 14)")
@@ -330,7 +331,8 @@ def build():
         "bundle and Stockfish\" (ADR 20; " + on("B8") + " draws it). \"" + A20_SAID[1][2:].replace("**", "") + "\"",
         "**A third way** is a hosted copy, `ACE_MODE=hosted`, \"where every request to the API needs a signed-in "
         "user as well as an allowed `Host` and `Origin`. The local app is unchanged.\" (ADR 1, amended by ADR 21; "
-        + on("B9") + " draws it). [[amber|Built, never deployed.]]",
+        + on("B9") + " draws it). Built, and deployed once: applied on 2026.12.19, signed in to, "
+        "and taken down the same day (ADR 21, Decision).",
     ], "teal", size=SP)
 
     # row 1 of the backend, and the two Lichess cards beside it

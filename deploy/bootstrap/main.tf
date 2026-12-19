@@ -1,7 +1,7 @@
 # Made once, before anything else: the bucket OpenTofu keeps its state in, and the key it encrypts the state with
 # (ADR 21). deploy/ cannot make them itself, because it needs them to start.
 #
-#   cd deploy/bootstrap && tofu init && tofu apply -var region=eu-west-1
+#   cd deploy/bootstrap && tofu init && tofu apply -var region=us-east-2
 #
 # This configuration keeps its own small state in a file beside it, which git ignores. It holds no secret. Keep it:
 # without it OpenTofu no longer knows that it made the bucket and the key.

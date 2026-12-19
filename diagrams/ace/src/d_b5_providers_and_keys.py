@@ -126,7 +126,10 @@ A21_ROWS = (
     "names it and ignores it |",
     "| Custom address, Ollama | Not offered, and refused if asked for |",
 )
-A21_NOT_RUN = "Nothing has been applied to an AWS account, and no real person has signed in through Cognito."
+A21_APPLIED = (
+    "was applied to an AWS account on 2026-12-19, the operator signed in through Cognito, and it was taken down the "
+    "same day. It ran without its alarm, which the account's organisation refused.")
+A21_NOT_DONE = "two people using it at once"                    # ADR 21, Consequences, Not yet done
 # data.json, modes: the providers of each (ADR 21); and the lines of the code that hold the same
 MODES = (("local", ("mammouth", "groq", "ollama", "openrouter", "gemini", "openai", "anthropic", "custom")),
          ("hosted", ("mammouth", "groq", "openrouter", "gemini", "openai", "anthropic")))
@@ -545,7 +548,8 @@ def build():
     for row in A21_ROWS:
         if row not in records.read(A21).split("\n"):
             raise records.RecordError(f"{A21}, Hosted mode: no longer has the row {row!r}")
-    said(A21, A21_NOT_RUN)
+    said(A21, A21_APPLIED)
+    said(A21, A21_NOT_DONE)
     said("PLAN.md", PLAN_17)
     for rel, line in HOSTED_LINES:
         records.expect(f"{rel}: the line {line.strip()!r}", records.read(rel).split("\n").count(line), 1)
@@ -912,12 +916,14 @@ def build():
           "from `.env` or the shell.",
           "The policy denies a provider outside the mode's list (ADR 5, amended; " + linked(poster_link("B4"), "B4")
           + ")."], "violet", {"status": "built"}),
-        ("Tested, not tried (PLAN.md, phase 17; ADR 21)",
+        ("Tested; one sign-in for real (PLAN.md, phase 17; ADR 21)",
          ["PLAN.md, phase 17, ticked: \"" + records.plain(PLAN_17[6:]) + "\".",
           "Tests of these names exist in `backend/tests/test_hosted.py` (checked at build, not what they assert): "
           + ", ".join(f"`{t}`" for t in HOSTED_TESTS) + ".",
-          "ADR 21, Decision: \"" + A21_NOT_RUN + "\" So no real user has typed a key into a hosted copy."],
-         "amber", {"status": "untested"}),
+          "ADR 21, Decision: the description \"" + A21_APPLIED + "\" No record says a key was typed into that "
+          "copy or an analysis run on it, and ADR 21 lists \"" + A21_NOT_DONE + "\" as not yet done. So each "
+          "user's own keys, on a real copy, stay untested."],
+         "amber", {"status": "untested", "status_extra": "keys on a real copy"}),
     ]) + 44
 
     # ================================================================================== environment variables

@@ -23,7 +23,7 @@ image.
 | B6 | [Logging](ace/B6-logging-2026.12.17.svg) | ADRs 17 and 18 in full: one line of the log from the backend to the terminal and to the browser's console; the five levels, what is logged, how keys are kept out; the stream, its readers and the setting | The log's constants and levels, the lines of `guard.py` that log a decision, the stream's limits, address and fields, the console method for each level, the setting's label, the tests' names |
 | B7 | [The bot opponent](ace/B7-bot-opponent-2026.12.17.svg) | ADR 19 in full: four opponents, the one path every bot move takes, the policy that knows the rules of chess, the weights, the search, Stockfish's levels, the model and its stand-ins | The bot's policy and `chess.rego`, the opponents' levels, weights and rays in `data.json`, Stockfish's levels in the backend and the page, the two execution limits, the tests' names and counts |
 | B8 | [The Docker image](ace/B8-docker-image-2026.12.17.svg) | ADR 20 in full: the four stages of the build and what each keeps, what is and is not in the image, how the container runs, how a tag becomes a published image, and what the trial checks. Built, tried on one computer and on GitHub, and published as `app-v0.2.0` and `app-v0.3.0` | The `Dockerfile`'s stages, base images, versions, environment and labels; `.dockerignore`; `compose.yaml`; the scripts in `docker/`; the backend's lines for the address, the port and Stockfish's places; the tests of `test_start.py`; the jobs and steps of `image.yml` and `image-trial.yml`; the plan's phase 16 |
-| B9 | [The hosted copy](ace/B9-hosted-copy-2026.12.17.svg) | ADR 21 in full: a request on a hosted copy from the browser through Caddy, the check of the caller, the sign-in gate and the limits to the user's own settings; the sign-in exchange and what is checked; what OpenTofu describes in the AWS account and how the state is kept; the table of hosted-mode rules. Built and tested with a pretend sign-in provider; the description has passed GitHub's check and the image is published; never applied, and nobody has signed in | The lines of `backend/ace/hosted/` and `api/app.py` for the gate, the limits, the cookies and the sign-in's checks; the pools in `engine.py`; the test names of `test_hosted.py`; every resource of `deploy/*.tf` and some settings; `start.sh.tftpl`; the `deploy` job of `checks.yml`; the plan's phase 17 |
+| B9 | [The hosted copy](ace/B9-hosted-copy-2026.12.17.svg) | ADR 21 in full: a request on a hosted copy from the browser through Caddy, the check of the caller, the sign-in gate and the limits to the user's own settings; the sign-in exchange and what is checked; what OpenTofu describes in the AWS account and how the state is kept; the table of hosted-mode rules. Built and tested with a pretend sign-in provider; the description has passed GitHub's check, the image is published, and it was applied once, signed in to by the operator, and taken down; the alarm was never made | The lines of `backend/ace/hosted/` and `api/app.py` for the gate, the limits, the cookies and the sign-in's checks; the pools in `engine.py`; the test names of `test_hosted.py`; every resource of `deploy/*.tf` and some settings; `start.sh.tftpl`; the `deploy` job of `checks.yml`; the plan's phase 17 |
 | C1 | [The page and the checklist](ace/C1-page-and-checklist-2026.12.17.svg) | ADRs 11 and 12 in full: the page as a schematic, the required checklist as states, and what the browser remembers | The browser's saved keys, the checklist's questions, the text colours and their contrast |
 | C2 | [Marks on the board](ace/C2-marks-2026.12.17.svg) | ADR 10 in full: the round trip of a mark through chat, and the policy's third decision | The `marks` decision and its limit, the backend's and the page's mark sources and colours |
 | C3 | [From Lichess](ace/C3-lichess-2026.12.17.svg) | ADRs 9 and 13 in full: import by link, and the Open in ACE bookmark | The host, game ID pattern and refusals in the backend; the pages the bookmark recognises |
@@ -296,3 +296,21 @@ for phase 17 and its strip say "never applied", the plan's word. Nothing else is
 B8, B9 and H2 quote three reworded records: the plan's status line, ADR 21's "Built, not yet deployed" and the README's
 optional `ACE_OIDC_SIGNED_OUT_URL`. The release's 20 files were downloaded, the checksums matched, each SVG equals the
 tree's, and the site serves the tag and the same H2.
+
+**Amended 2026.12.19** for the first deployment, which `PLAN.md`, ADR 21 and `deploy/README.md` now record: the
+description was applied to an AWS account on 2026.12.19, the page answered over HTTPS, the operator signed in through
+Cognito, and the copy was taken down the same day. B9 draws the apply, the server, Caddy and the sign-in as tried,
+for what phase 17's box says and no more: the sign-in is the operator's report, and no record says a key was typed, a
+position analysed, a limit reached or a session run out on that copy. **The alarm is drawn as never made**, with the
+plan's new open box; two people at once, the bookmark on the hosted page, the price check and a second apply on what
+was kept stay as not done. B9 quotes ADR 21's new Decision paragraph, its rewritten "Not yet done" and "Done since",
+and "What the first apply found", and what `deploy/README.md` says stays after taking a copy down. H2 has phase 17
+with 12 of 15 boxes and the new Status lines; H3 draws `deploy/` as applied once; B1, B5, B7 and B8 follow. No
+diagram names the copy's address, account or anyone's email: no record in the tree states them, and the diagrams
+read no account. Every footer now says "amended 2026.12.19"; the file names keep 2026.12.17. The changed parts of B9
+and H2 were looked at in the dark theme.
+
+**Amended 2026.12.19** for two wordings: the README's "Host a copy for others" now says the copy "has been deployed
+once, signed in to, and taken down again", and phase 17's box names `deploy/bootstrap` as applied before `deploy/`.
+B9 quotes both, and no longer remarks on the README's older sentence. H3 draws `deploy/bootstrap` as applied once,
+with its bucket and key kept, as `deploy/README.md` says. Not looked at again.

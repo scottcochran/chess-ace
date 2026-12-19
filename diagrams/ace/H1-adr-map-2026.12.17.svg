@@ -402,5 +402,5 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 </g>
 <line x1="56" y1="2164.4999999999995" x2="2344" y2="2164.4999999999995" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1.2"/>
 <text x="56.0" y="2190.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#7d8596" class="f-faint" text-anchor="start">Sources: docs/adr/0001 to 0021 (each file's title, Status and Date lines, and its links to other records); PLAN.md, Requirements (the whole table) and the sentence under it</text>
-<text x="56.0" y="2209.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#7d8596" class="f-faint" text-anchor="start">State of record: ADRs 1 to 21, PLAN.md and the code on main, 2026.12.17 · amended 2026.12.18 · generated 2026.12.17 by diagrams/gen-ace-family.py · GPL-3.0-or-later (LICENSE)</text>
+<text x="56.0" y="2209.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#7d8596" class="f-faint" text-anchor="start">State of record: ADRs 1 to 21, PLAN.md and the code on main, 2026.12.17 · amended 2026.12.19 · generated 2026.12.17 by diagrams/gen-ace-family.py · GPL-3.0-or-later (LICENSE)</text>
 </svg>

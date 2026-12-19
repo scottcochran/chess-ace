@@ -32,7 +32,7 @@ Three things already fit:
 
 **Add a hosted mode to the backend, and run one copy of the image on one small AWS server for people who have been invited. Describe everything in the AWS account with OpenTofu. The local app is unchanged.**
 
-**Built, not yet deployed.** The hosted mode is tested with a pretend sign-in provider, and the published image starts as a hosted copy that lets nobody in. The description in [`deploy/`](../../deploy/README.md) is formatted and valid. Nothing has been applied to an AWS account, and no real person has signed in through Cognito.
+**Built, and deployed once.** The hosted mode is tested with a pretend sign-in provider, and the published image starts as a hosted copy that lets nobody in. The description in [`deploy/`](../../deploy/README.md) was applied to an AWS account on 2026-12-19, the operator signed in through Cognito, and it was taken down the same day. It ran without its alarm, which the account's organisation refused.
 
 ### Hosted mode
 
@@ -139,8 +139,9 @@ And how it is kept:
 - **The alarm's topic is not encrypted with its own key.** Its messages say only that the alarm changed state.
 - **The budget counts only once the project's tag is turned on in Billing,** by hand.
 - **Records amended:** ADR 1 (who may call), ADR 4 (keys for each user, providers by mode), ADR 5 (the mode in every check before a call), ADR 6 (the clear button), ADR 16 (a fourth job in the checks), ADR 17 and ADR 18 (the level, the user's hash and the stream on a hosted copy), ADR 19 (the bot's Stockfish as a pool) and ADR 20 (the commit in the image, and the trial as a hosted copy).
-- **Not yet done:** applying the description; signing in through Cognito in a real browser; checking that the **Open in ACE** bookmark ([ADR 13](0013-open-in-ace.md)) made on the hosted page opens the hosted page.
-- **Done since:** Trivy first ran on GitHub on 2026-12-18 and found no HIGH or CRITICAL mistake in the description. `app-v0.3.0`, the first image with the hosted mode, was published the same day.
+- **Not yet done:** an alarm that works in an account whose organisation refuses `us-east-1`; two people using it at once; checking that the **Open in ACE** bookmark ([ADR 13](0013-open-in-ace.md)) made on the hosted page opens the hosted page.
+- **Done since:** Trivy first ran on GitHub on 2026-12-18 and found no HIGH or CRITICAL mistake in the description. `app-v0.3.0`, the first image with the hosted mode, was published the same day. On 2026-12-19 the description was applied in `us-east-2` under a name delegated to Route 53: the page answered over HTTPS, the operator signed in through Cognito in a real browser, and the copy was taken down the same day.
+- **What the first apply found:** AWS refused a security group rule whose description held an apostrophe, which is fixed. The account's organisation refused the alarm's SNS topic in `us-east-1`, where Route 53 reports its health checks, so the alarm was never made. And `tofu destroy` stops on the protected data disk, and on the user pool's deletion protection; [`deploy/README.md`](../../deploy/README.md) now says how to take a copy down.
 - **Tests:** two signed-in users never see each other's key, provider or model; a signed-out request is refused at every address; a token for another sign-in, client or issuer signs nobody in; the custom address, Ollama, the log stream and the clear button are refused; the limits answer 429; the pools hand out and take back engines when a request is dropped or fails.
 
 ## Alternatives
