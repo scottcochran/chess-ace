@@ -314,3 +314,8 @@ and H2 were looked at in the dark theme.
 once, signed in to, and taken down again", and phase 17's box names `deploy/bootstrap` as applied before `deploy/`.
 B9 quotes both, and no longer remarks on the README's older sentence. H3 draws `deploy/bootstrap` as applied once,
 with its bucket and key kept, as `deploy/README.md` says. Not looked at again.
+
+**Released 2026.12.19:** `diagrams-v0.8.0`, at commit `136faa5`, release run 50450043633: a minor release, in which B9
+draws the hosted copy as applied once, signed in to and taken down, with the alarm never made, and B1, B5, B7, B8, H2
+and H3 follow. The release's 20 files were downloaded, the checksums matched, each SVG equals the tree's, and the site
+serves the tag and the same B9.
