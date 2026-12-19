@@ -187,7 +187,7 @@ PLAN_GITHUB = "The `image` job passes on GitHub: it passed on its first run, on 
 PLAN_PUBLISHED = ("Publish `app-v0.2.0`: published on 2026.12.18 for both processor kinds, its provenance verified, "
                   "and the published image pulled and tried here on `linux/arm64`")
 PLAN_OPEN = ("Try AI analysis and Ollama from inside a container with a real key",)
-PLAN_STATUS_16 = "Phase 16 adds a Docker image, published as `app-v0.2.0`."
+PLAN_STATUS_16 = "Phase 16 adds a Docker image, first published as `app-v0.2.0`."
 PLAN_TESTING = ("- **The image:** GitHub builds it on every push, starts a container and asks it for the page, the "
                 "facts, policy decisions and bot moves. It also checks that no key and no build tool is inside.")
 # README.md: sentences quoted here
@@ -495,7 +495,8 @@ def build():
     c = Canvas(ID, "The Docker image: four stages, one image, and how a tag becomes a published image",
                "A second way to run the same code (ADR 20). One image holds the backend, the built page, the policy "
                "bundle and Stockfish; running from the tree stays as it is. **The image is built, was tried on one "
-               "computer and on GitHub, and is published as `app-v0.2.0`**, as PLAN.md's phase 16 says. Its one open "
+               "computer and on GitHub, and is published, first as `app-v0.2.0` and then as `app-v0.3.0`**, as PLAN.md's phases 16 and 17 "
+               "say. Its one open "
                "box, AI analysis from inside a container, is drawn as not done. The record is drawn in full, in its own words; the lines "
                "marked as the files' are read when this is built.",
                W, "docs/adr/0020-docker-image.md (every section, its table, bullets and command); docs/adr/0021 (its "

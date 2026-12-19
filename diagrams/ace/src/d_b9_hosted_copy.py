@@ -267,8 +267,8 @@ PLAN_OPEN = (
     "Two real people use it at once, each with their own key",
     "Check AWS's prices against the estimate in ADR 21",
 )
-PLAN_STATUS_17 = ("Phase 17 adds a hosted mode for invited users and its description for AWS, built and tested here "
-                  "but never deployed.")
+PLAN_STATUS_17 = ("Phase 17 adds a hosted mode for invited users, published in the image as `app-v0.3.0`, and its "
+                  "description for AWS, which has never been applied.")
 PLAN_TESTING = ("- **The hosted mode:** tests with a pretend sign-in provider: two users never see each other's key, "
                 "a signed-out request is refused at every address, and the limits and pools hold. No test reaches AWS.")
 README_HOST = ("The app can also run as a hosted copy for people you invite "
@@ -278,7 +278,8 @@ README_HOST = ("The app can also run as a hosted copy for people you invite "
                "not been deployed yet.")
 README_SETTINGS = (
     "| `ACE_MODE` | `local` (the default) or `hosted`. A hosted copy also needs `ACE_OIDC_ISSUER`, "
-    "`ACE_OIDC_CLIENT_ID`, `ACE_OIDC_CLIENT_SECRET` and `ACE_PUBLIC_URL`, and does not start without them. See "
+    "`ACE_OIDC_CLIENT_ID`, `ACE_OIDC_CLIENT_SECRET` and `ACE_PUBLIC_URL`, and does not start without them. "
+    "`ACE_OIDC_SIGNED_OUT_URL` is optional: the provider's own sign-out page, where signing out then sends the browser. See "
     "[`deploy/`](deploy/README.md) |",
     "| `ACE_REQUESTS_PER_MINUTE`, `ACE_ENGINES`, `ACE_BOT_ENGINES` | On a hosted copy: each user's ceiling of requests "
     "a minute (120), and how many Stockfish processes serve analysis and the bot |",
@@ -936,7 +937,7 @@ def build():
             "README.md, Settings, has two rows for it: `ACE_MODE`, and `ACE_REQUESTS_PER_MINUTE`, `ACE_ENGINES`, "
             "`ACE_BOT_ENGINES`. " + on("B5") + " draws that table.",
             "Read at build: the code also reads `ACE_OIDC_SIGNED_OUT_URL`, which the start script sets to Cognito's "
-            "sign-out page. ADR 21, Sign-in, names it as an optional fifth; README.md's row names the four that must "
+            "sign-out page. ADR 21, Sign-in, and README.md's row both name it as optional, after the four that must "
             "be there.",
         ], "brown", {}),
     ], widths=[(WW - G) * 0.42, (WW - G) * 0.58]) + 40

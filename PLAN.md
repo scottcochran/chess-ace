@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all eighteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. Phase 16 adds a Docker image, published as `app-v0.2.0`. Phase 17 adds a hosted mode for invited users and its description for AWS, built and tested here but never deployed. All twenty-one ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all eighteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for invited users, published in the image as `app-v0.3.0`, and its description for AWS, which has never been applied. All twenty-one ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 

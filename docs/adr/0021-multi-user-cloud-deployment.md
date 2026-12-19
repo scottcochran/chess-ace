@@ -32,7 +32,7 @@ Three things already fit:
 
 **Add a hosted mode to the backend, and run one copy of the image on one small AWS server for people who have been invited. Describe everything in the AWS account with OpenTofu. The local app is unchanged.**
 
-**Built, not yet run.** The hosted mode is tested with a pretend sign-in provider. The description in [`deploy/`](../../deploy/README.md) is formatted and valid. Nothing has been applied to an AWS account, and no real person has signed in through Cognito.
+**Built, not yet deployed.** The hosted mode is tested with a pretend sign-in provider, and the published image starts as a hosted copy that lets nobody in. The description in [`deploy/`](../../deploy/README.md) is formatted and valid. Nothing has been applied to an AWS account, and no real person has signed in through Cognito.
 
 ### Hosted mode
 

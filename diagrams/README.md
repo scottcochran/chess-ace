@@ -285,3 +285,9 @@ parts of B9, B8 and H2 were looked at in the dark theme.
 diagram, B9, The hosted copy, and eighteen in all. H1 has twenty-one accepted records; H2 has seventeen phases; H3, B1,
 B2, B4 to B8 have what phase 17 added, and `app-v0.3.0` is drawn as published. The release's 20 files were downloaded,
 the checksums matched, each SVG equals the tree's, and the site serves the tag and the same B9.
+
+**Amended 2026.12.18** for three wordings in the records: `PLAN.md`'s Status line now says phase 16's image was first
+published as `app-v0.2.0` and phase 17's as `app-v0.3.0`, with the description for AWS never applied; ADR 21's
+Decision opens "Built, not yet deployed"; and the README's `ACE_MODE` row names the optional
+`ACE_OIDC_SIGNED_OUT_URL`. B1, B8, B9 and H2 quote the new lines. B8's subtitle names both versions, and H2's pill
+for phase 17 and its strip say "never applied", the plan's word. Nothing else is redrawn.

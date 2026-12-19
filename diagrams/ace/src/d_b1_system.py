@@ -41,8 +41,9 @@ PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "has all eighteen diagrams, with some findings still to settle. Phase 12 has published the repository, "
                "its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the "
                "log in the browser's console. Phase 15 adds four bot opponents, each tried in a real "
-               "game. Phase 16 adds a Docker image, published as `app-v0.2.0`. Phase 17 adds a hosted mode for "
-               "invited users and its description for AWS, built and tested here but never deployed. All twenty-one "
+               "game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for "
+               "invited users, published in the image as `app-v0.3.0`, and its description for AWS, which has never "
+               "been applied. All twenty-one "
                "ADRs are accepted. See the [README](README.md) to run the app.")
 # ADR 1, Decision: the paragraph after its Network bullet, a line of the file
 A1_AMENDED = ("**Amended by [ADR 20](0020-docker-image.md):** `127.0.0.1` is now the default, not the only address. "
@@ -55,7 +56,8 @@ A1_AMENDED_21 = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** 
 A6_AMENDED = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** on a hosted copy the cache is shared by "
               "all users and records nobody's name, and the button to clear it is not offered.")
 # ADR 21 (drawn whole on B9): the sentences quoted here, each in the record word for word
-A21_SAID = ("**Built, not yet run.** The hosted mode is tested with a pretend sign-in provider.",
+A21_SAID = ("**Built, not yet deployed.** The hosted mode is tested with a pretend sign-in provider, and the published "
+            "image starts as a hosted copy that lets nobody in.",
             "Nothing has been applied to an AWS account, and no real person has signed in through Cognito.",
             "| Stockfish | A pool of processes for analysis and a pool for the bot. A request waits for a free one "
             "and gives it back however it ends |",
@@ -273,7 +275,7 @@ def build():
                "built, tested and tried is in the status strip, as the plan and the README state it.",
                W, "ADR 1, ADR 2, ADR 3, ADR 5 and ADR 6 (whole; ADR 1 and ADR 6 drawn in full, with the tables of "
                "ADR 2, ADR 5 Checks and ADR 6); ADR 4 (its presets table, Keys, Replies and limits); ADR 9 (Import "
-               "by link; the API's version); ADR 20 (Decision, its first sentence; How it runs, its first bullet); ADR 21 (Context, its first paragraph; Decision, “Built, not yet run”; Hosted mode, the rows Keys and Stockfish); ADR 14 (Endgame: the two sources and their table; AI analysis, "
+               "by link; the API's version); ADR 20 (Decision, its first sentence; How it runs, its first bullet); ADR 21 (Context, its first paragraph; Decision, “Built, not yet deployed”; Hosted mode, the rows Keys and Stockfish); ADR 14 (Endgame: the two sources and their table; AI analysis, "
                "policies and chat; Consequences); PLAN.md (Status line, Architecture with its sketch and table, "
                "Project layout, phases 1 to 10, Testing, Open questions); README.md (Run it, Add an API key, "
                "Develop, Change a policy, Settings); the folders of backend/ace, frontend/src and policies in the "

@@ -43,7 +43,7 @@ PHASES = (
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
 UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 16: "AI analysis in a container not tried",
-                 17: "Never deployed"}
+                 17: "Never applied to AWS"}
 # The pill of a phase whose boxes are all ticked and which the Status line does not call built: the Status line's
 # own words for it (the diagram's wording) and an accent: phase 12 in that of *tried*, since the records state runs on
 # GitHub; phase 13 in that of the backend, since no record states a real run; phase 14 in that of *tried*, since its
@@ -58,16 +58,17 @@ STATUS_LINE = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "has all eighteen diagrams, with some findings still to settle. Phase 12 has published the repository, "
                "its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the "
                "log in the browser's console. Phase 15 adds four bot opponents, each tried in a real "
-               "game. Phase 16 adds a Docker image, published as `app-v0.2.0`. Phase 17 adds a hosted mode for "
-               "invited users and its description for AWS, built and tested here but never deployed. All twenty-one "
+               "game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for "
+               "invited users, published in the image as `app-v0.3.0`, and its description for AWS, which has never "
+               "been applied. All twenty-one "
                "ADRs are accepted. See the [README](README.md) to run the app.")
 # What the Status line says of the phases, sentence by sentence (each must be in STATUS_LINE).
 STATUS_BUILT = re.compile(r"phases (\d+) to (\d+) and (\d+) are built\.")
 STATUS_ALSO_BUILT = re.compile(r"Phase (\d+) is built but not yet tried on Lichess\.")
 STATUS_OTHER = (re.compile(r"Phase (\d+) (has all eighteen diagrams, with some findings still to settle)\."),
-                re.compile(r"Phase (\d+) (adds a Docker image, published as `app-v0\.2\.0`)\."),
-                re.compile(r"Phase (\d+) (adds a hosted mode for invited users and its description for AWS, built and "
-                           r"tested here but never deployed)\."))
+                re.compile(r"Phase (\d+) (adds a Docker image, first published as `app-v0\.2\.0`)\."),
+                re.compile(r"Phase (\d+) (adds a hosted mode for invited users, published in the image as "
+                           r"`app-v0\.3\.0`, and its description for AWS, which has never been applied)\."))
 STATUS_PUBLISHED = (re.compile(r"Phase (\d+) (has published the repository, its checks and the first release of the "
                                r"diagrams)\."),
                     re.compile(r"Phase (\d+) (has console logging), and "),
@@ -541,7 +542,7 @@ def build():
         ("Automated tests", "tested", "a fake model"),
         ("The four bot opponents (phase 15)", "tried", ""),
         ("The hosted mode (phase 17)", "tested", "a pretend sign-in"),
-        ("on AWS", "untested", "never deployed"),
+        ("on AWS", "untested", "never applied"),
         ("Mammouth, Ollama, Groq, Anthropic", "tried", ""),
         ("OpenRouter, Gemini, OpenAI", "untested", ""),
         ("Open questions", "open", str(len(questions))),

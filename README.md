@@ -154,7 +154,7 @@ These environment variables are optional. The backend answers only this machine'
 | `ACE_SYZYGY` | A folder of Syzygy tablebase files (`.rtbw`), to look endgames up without Lichess |
 | `ACE_STOCKFISH` | Path to Stockfish, if it isn't found automatically |
 | `ACE_OLLAMA_URL` | Where Ollama is, if not on this machine at port 11434. From a container: `http://host.docker.internal:11434/v1` |
-| `ACE_MODE` | `local` (the default) or `hosted`. A hosted copy also needs `ACE_OIDC_ISSUER`, `ACE_OIDC_CLIENT_ID`, `ACE_OIDC_CLIENT_SECRET` and `ACE_PUBLIC_URL`, and does not start without them. See [`deploy/`](deploy/README.md) |
+| `ACE_MODE` | `local` (the default) or `hosted`. A hosted copy also needs `ACE_OIDC_ISSUER`, `ACE_OIDC_CLIENT_ID`, `ACE_OIDC_CLIENT_SECRET` and `ACE_PUBLIC_URL`, and does not start without them. `ACE_OIDC_SIGNED_OUT_URL` is optional: the provider's own sign-out page, where signing out then sends the browser. See [`deploy/`](deploy/README.md) |
 | `ACE_REQUESTS_PER_MINUTE`, `ACE_ENGINES`, `ACE_BOT_ENGINES` | On a hosted copy: each user's ceiling of requests a minute (120), and how many Stockfish processes serve analysis and the bot |
 | `ACE_DATA_DIR` | Where the cache is kept. The default is `backend/data`, which is safe to delete |
 | `ACE_LOG_LEVEL` | The lowest level the backend logs to the console: `ERROR`, `WARNING`, `INFO` (the default), `DEBUG` or `TRACE` |
