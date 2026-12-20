@@ -574,7 +574,7 @@
       "name": "long summary",
       "check": "post",
       "allow": false,
-      "reason": "longer",
+      "reason": "The summary has 401 characters, and the limit is 400.",
       "input": {
         "fact_ids": [
           "AGENT.1",
@@ -658,7 +658,7 @@
       "name": "long point",
       "check": "post",
       "allow": false,
-      "reason": "longer",
+      "reason": "A point has 401 characters, and the limit is 400.",
       "input": {
         "fact_ids": [
           "AGENT.1",
@@ -700,7 +700,7 @@
       "name": "too many points",
       "check": "post",
       "allow": false,
-      "reason": "longer",
+      "reason": "It makes 4 points, and the limit is 3.",
       "input": {
         "fact_ids": [
           "AGENT.1",
@@ -760,7 +760,7 @@
       "name": "too many lines",
       "check": "post",
       "allow": false,
-      "reason": "longer",
+      "reason": "It gives 3 lines, and the limit is 2.",
       "input": {
         "fact_ids": [
           "AGENT.1",
@@ -816,7 +816,7 @@
       "name": "line too long",
       "check": "post",
       "allow": false,
-      "reason": "longer",
+      "reason": "A line has 13 moves, and the limit is 12.",
       "input": {
         "fact_ids": [
           "AGENT.1",
@@ -858,7 +858,7 @@
       "name": "too many squares",
       "check": "post",
       "allow": false,
-      "reason": "longer",
+      "reason": "It highlights 7 squares, and the limit is 6.",
       "input": {
         "fact_ids": [
           "AGENT.1",
@@ -1089,7 +1089,7 @@
       "name": "summary is not text",
       "check": "post",
       "allow": false,
-      "reason": "longer",
+      "reason": "could not be checked",
       "input": {
         "fact_ids": [
           "AGENT.1",

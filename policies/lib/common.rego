@@ -73,6 +73,44 @@ within_limits if {
 	count(input.section.squares) <= limits.squares
 }
 
+# One reason for each limit that is passed, with the size found and the size
+# allowed. A part that is missing or of the wrong kind gives no reason here.
+limit_reasons := reasons if {
+	limits := data.config.limits
+	reasons := union({
+		{over("The summary has", size, "characters", limits.summary_characters) |
+			size := count(input.section.summary)
+			size > limits.summary_characters
+		},
+		{over("It makes", size, "points", limits.points) |
+			size := count(input.section.points)
+			size > limits.points
+		},
+		{over("A point has", size, "characters", limits.point_characters) |
+			some point in input.section.points
+			size := count(point.text)
+			size > limits.point_characters
+		},
+		{over("It gives", size, "lines", limits.lines) |
+			size := count(input.section.lines)
+			size > limits.lines
+		},
+		{over("A line has", line.length, "moves", limits.line_moves) |
+			some line in input.section.lines
+			line.length > limits.line_moves
+		},
+		{over("It highlights", size, "squares", limits.squares) |
+			size := count(input.section.squares)
+			size > limits.squares
+		},
+	})
+}
+
+over(start, size, unit, limit) := concat("", [
+	start, " ", format_int(size, 10), " ", unit,
+	", and the limit is ", format_int(limit, 10), ".",
+])
+
 # For the reference agents: an opening may be named only if the facts name it.
 openings_known if {
 	every opening in input.section.openings {
@@ -106,7 +144,8 @@ post_reasons(agent) := union({
 		reason := concat("", ["It mentions a move that is not possible here: ", move.text, "."])
 	},
 	{"It makes a point without citing this panel's own facts." | not points_cited(agent)},
-	{"It is longer than allowed." | not within_limits},
+	limit_reasons,
+	{"Its length could not be checked." | not within_limits; count(limit_reasons) == 0},
 })
 
 owns(agent, id) if startswith(id, concat("", [agent, "."]))
