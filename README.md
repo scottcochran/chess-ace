@@ -2,10 +2,11 @@
 
 A local web app for studying chess positions with the [ACE checklist](https://scottcochran.github.io/chess-ace/diagrams/ace/A1-ace-checklist-2026.12.17.svg): Assess, Calculate, Evaluate.
 
-**About this repo** This repo is a demo of the following:
-1. LangGraph Agents scoped by role and policy
-2. Open Policy Agent rules enforced, per agent, pre and post invocation
-3. Diagrams as a second reading and graph verification of the ADR's, policy, and code 
+**About this repo:** it is a demo of three things:
+
+1. LangGraph agents, each scoped by role and policy
+2. Open Policy Agent rules, enforced for each agent before and after its model call
+3. Diagrams as a second reading of the ADRs, policy and code, and as a check of the graph against them
 
 [![Diagram B3, the agents: twelve agents in four grouped requests, the facts each receives, the three optional ones, and chat](diagrams/ace/B3-agents-2026.12.17.svg)](https://scottcochran.github.io/chess-ace/diagrams/ace/B3-agents-2026.12.17.svg)
 
