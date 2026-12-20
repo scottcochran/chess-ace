@@ -10,6 +10,8 @@ The method is TOPAK's diagram family and its `generating-corpus-diagrams` skill,
 Open a diagram in a browser to follow its links and to see the dark theme. Most file viewers show an SVG as a plain
 image.
 
+[![Diagram B3, the agents: twelve agents in four grouped requests, the facts each receives, the three optional ones, and chat](ace/B3-agents-2026.12.17.svg)](ace/B3-agents-2026.12.17.svg)
+
 ## The ACE diagram family (2026.12.17)
 
 | Id | Diagram | What it shows | Reads at build time |

@@ -7,6 +7,8 @@ A local web app for studying chess positions with the [ACE checklist](https://sc
 2. Open Policy Agent rules enforced, per agent, pre and post invocation
 3. Diagrams as a second reading and graph verification of the ADR's, policy, and code 
 
+[![Diagram B3, the agents: twelve agents in four grouped requests, the facts each receives, the three optional ones, and chat](diagrams/ace/B3-agents-2026.12.17.svg)](https://scottcochran.github.io/chess-ace/diagrams/ace/B3-agents-2026.12.17.svg)
+
 **Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a try on Lichess. Phase 11 has all eighteen [diagrams](diagrams/README.md), and phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 logs to the console, and phase 14 shows that log in the browser's console. Phase 15 adds bot opponents, and phase 16 a Docker image. Phase 17 adds a hosted mode for invited users and its description for AWS, which has been applied once, signed in to, and taken down again. You can play through games, add variations, load FEN, PGN and finished Lichess games, and export FEN and PGN. Nine panels show checked facts about every position, and the **Analyze position** button adds AI commentary. Three optional Reference panels cover openings, tabiyas and endgames. [OPA policies](docs/adr/0005-opa-policy-per-agent.md) check every agent before and after its model call. Ask the tutor about the position in the chat window, such as "What if I play Nf3?", and it checks the line with Stockfish first. The tutor sees what is drawn on the board and can draw too.
 
 ## Run it
