@@ -325,3 +325,7 @@ serves the tag and the same B9.
 **Amended 2026.12.20** for the per-limit reasons in `policies/lib/common.rego`. B4 stopped building when the shared
 library gained two rules, `limit_reasons` and `over`, and now lists them. No other diagram changed. Not looked at
 again, and not yet released.
+
+**Released 2026.12.20:** `diagrams-v0.9.0`, at commit `2cc19ec`, release run 50653147930: a minor release, in which B4
+lists the two rules that give a reason for each length limit passed. The release's 20 files were downloaded, the
+checksums matched, each SVG equals the tree's at the tag, and the site serves the tag and the same B4.
