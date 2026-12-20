@@ -321,3 +321,7 @@ with its bucket and key kept, as `deploy/README.md` says. Not looked at again.
 draws the hosted copy as applied once, signed in to and taken down, with the alarm never made, and B1, B5, B7, B8, H2
 and H3 follow. The release's 20 files were downloaded, the checksums matched, each SVG equals the tree's, and the site
 serves the tag and the same B9.
+
+**Amended 2026.12.20** for the per-limit reasons in `policies/lib/common.rego`. B4 stopped building when the shared
+library gained two rules, `limit_reasons` and `over`, and now lists them. No other diagram changed. Not looked at
+again, and not yet released.

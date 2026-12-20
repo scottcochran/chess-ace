@@ -115,6 +115,9 @@ COMMON_RULES = (
     ("moves_known", "ADR 5, Checks: is every move named in the text legal here, or stated by a fact?"),
     ("points_cited", "ADR 5, Checks: does each key point cite one of this agent's fact IDs?"),
     ("within_limits", "ADR 5, Checks: is the text within its length limits?"),
+    ("limit_reasons", "ADR 5, Checks: each decision returns `allow` and a list of reasons. One reason for each "
+                      "limit passed, with the size found and the limit"),
+    ("over", ""),
     ("openings_known", "ADR 5, Checks: is every opening named in the text also named in the facts? ADR 14: the "
                        "three new agents' policies block a reply that names an opening missing from the facts"),
     ("opening_reasons", "ADR 14, the same rule: its reason. ADR 5, Consequences: messages use `concat`"),

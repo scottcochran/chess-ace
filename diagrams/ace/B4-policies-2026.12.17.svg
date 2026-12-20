@@ -412,7 +412,7 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 <rect x="56" y="3026.7" width="1500" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
 <text x="65.0" y="3047.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">lib/common.rego</tspan></text>
 <text x="365.0" y="3047.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">shared checks</text>
-<text x="905.0" y="3047.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">present: 14 rules</text>
+<text x="905.0" y="3047.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">present: 16 rules</text>
 <rect x="56" y="3060.0" width="1500" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
 <text x="65.0" y="3081.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.9">lib/chess.rego</tspan></text>
 <text x="365.0" y="3081.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">the rules of chess, for the bot (<a href="B7-bot-opponent-2026.12.17.svg#top">ADR 19</a>)</text>
@@ -683,9 +683,9 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 </g>
 <text x="56.0" y="4481.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#4a5262" class="f-muted" text-anchor="start"><tspan font-weight="bold">14 packages, 30 entrypoints</tspan> = 12 × 2 + 3 + 3, counted at build. ADR 5, Packaging: "So the bundle has 30".</text>
 <text x="56.0" y="4552.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="22" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">The shared library, the data and the cases</tspan></text>
-<text x="56.0" y="4599.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#common.rego"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="14.7">common.rego</tspan></a><tspan font-weight="bold">: its 14 rules, in the file's order (read at build)</tspan></text>
+<text x="56.0" y="4599.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#common.rego"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="14.7">common.rego</tspan></a><tspan font-weight="bold">: its 16 rules, in the file's order (read at build)</tspan></text>
 <g id="common.rego">
-<rect x="49.0" y="4607.2" width="1574.0" height="541.8" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
+<rect x="49.0" y="4607.2" width="1574.0" height="625.6" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
 <rect x="56" y="4614.2" width="1560" height="34.2" fill="#5f6878" stroke="#5f6878" class="f-grey s-grey" stroke-width="1"/>
 <text x="65.0" y="4635.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Rule</tspan></text>
 <text x="255.0" y="4635.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">As written</tspan></text>
@@ -748,57 +748,72 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 <text x="505.0" y="4915.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">only inside the library</text>
 <text x="865.0" y="4915.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">ADR 5, Checks: is the text within its length limits?</text>
 </g>
+<g id="limit_reasons" class="rd-row">
+<rect x="56" y="4927.8" width="1560" height="51.2" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="4948.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">limit_reasons</tspan></text>
+<text x="255.0" y="4948.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">limit_reasons</tspan></text>
+<text x="505.0" y="4948.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">only inside the library</text>
+<text x="865.0" y="4948.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">ADR 5, Checks: each decision returns <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">allow</tspan> and a list of reasons. One reason for each limit passed, with the size found</text>
+<text x="865.0" y="4966.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">and the limit</text>
+</g>
+<g id="over" class="rd-row">
+<rect x="56" y="4979.0" width="1560" height="32.6" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="4999.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">over</tspan></text>
+<text x="255.0" y="4999.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">over(start, size, unit, limit)</tspan></text>
+<text x="505.0" y="4999.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">only inside the library</text>
+<text x="865.0" y="4999.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">—</text>
+</g>
 <g id="openings_known" class="rd-row">
-<rect x="56" y="4927.8" width="1560" height="51.2" fill="#f3eefb" stroke="#d4d8e0" class="ft-violet s-line" stroke-width="1"/>
-<rect x="56" y="4927.8" width="5" height="51.2" fill="#6b46a8" class="f-violet"/>
-<text x="65.0" y="4948.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">openings_known</tspan></text>
-<text x="255.0" y="4948.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">openings_known</tspan></text>
-<text x="505.0" y="4948.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">endgame, opening, tabiya</text>
-<text x="865.0" y="4948.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">ADR 5, Checks: is every opening named in the text also named in the facts? <a href="D2-reference-cards-2026.12.17.svg#top">ADR 14</a>: the three new agents' policies block a</text>
-<text x="865.0" y="4966.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">reply that names an opening missing from the facts</text>
+<rect x="56" y="5011.6" width="1560" height="51.2" fill="#f3eefb" stroke="#d4d8e0" class="ft-violet s-line" stroke-width="1"/>
+<rect x="56" y="5011.6" width="5" height="51.2" fill="#6b46a8" class="f-violet"/>
+<text x="65.0" y="5032.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">openings_known</tspan></text>
+<text x="255.0" y="5032.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">openings_known</tspan></text>
+<text x="505.0" y="5032.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">endgame, opening, tabiya</text>
+<text x="865.0" y="5032.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">ADR 5, Checks: is every opening named in the text also named in the facts? <a href="D2-reference-cards-2026.12.17.svg#top">ADR 14</a>: the three new agents' policies block a</text>
+<text x="865.0" y="5050.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">reply that names an opening missing from the facts</text>
 </g>
 <g id="opening_reasons" class="rd-row">
-<rect x="56" y="4979.0" width="1560" height="32.6" fill="#f3eefb" stroke="#d4d8e0" class="ft-violet s-line" stroke-width="1"/>
-<rect x="56" y="4979.0" width="5" height="32.6" fill="#6b46a8" class="f-violet"/>
-<text x="65.0" y="4999.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">opening_reasons</tspan></text>
-<text x="255.0" y="4999.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">opening_reasons</tspan></text>
-<text x="505.0" y="4999.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">endgame, opening, tabiya</text>
-<text x="865.0" y="4999.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><a href="D2-reference-cards-2026.12.17.svg#top">ADR 14</a>, the same rule: its reason. ADR 5, Consequences: messages use <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">concat</tspan></text>
+<rect x="56" y="5062.8" width="1560" height="32.6" fill="#f3eefb" stroke="#d4d8e0" class="ft-violet s-line" stroke-width="1"/>
+<rect x="56" y="5062.8" width="5" height="32.6" fill="#6b46a8" class="f-violet"/>
+<text x="65.0" y="5083.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">opening_reasons</tspan></text>
+<text x="255.0" y="5083.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">opening_reasons</tspan></text>
+<text x="505.0" y="5083.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">endgame, opening, tabiya</text>
+<text x="865.0" y="5083.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><a href="D2-reference-cards-2026.12.17.svg#top">ADR 14</a>, the same rule: its reason. ADR 5, Consequences: messages use <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">concat</tspan></text>
 </g>
 <g id="sound" class="rd-row">
-<rect x="56" y="5011.6" width="1560" height="32.6" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="65.0" y="5032.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">sound</tspan></text>
-<text x="255.0" y="5032.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">sound(agent)</tspan></text>
-<text x="505.0" y="5032.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">the twelve agents, not chat or the bot</text>
-<text x="865.0" y="5032.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">—</text>
+<rect x="56" y="5095.4" width="1560" height="32.6" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="5115.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">sound</tspan></text>
+<text x="255.0" y="5115.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">sound(agent)</tspan></text>
+<text x="505.0" y="5115.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">the twelve agents, not chat or the bot</text>
+<text x="865.0" y="5115.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">—</text>
 </g>
 <g id="post_reasons" class="rd-row">
-<rect x="56" y="5044.2" width="1560" height="32.6" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
-<text x="65.0" y="5064.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">post_reasons</tspan></text>
-<text x="255.0" y="5064.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">post_reasons(agent)</tspan></text>
-<text x="505.0" y="5064.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">the twelve agents, not chat or the bot</text>
-<text x="865.0" y="5064.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">ADR 5, Checks: each decision returns <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">allow</tspan> and a list of reasons</text>
+<rect x="56" y="5128.0" width="1560" height="32.6" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="5148.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">post_reasons</tspan></text>
+<text x="255.0" y="5148.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">post_reasons(agent)</tspan></text>
+<text x="505.0" y="5148.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">the twelve agents, not chat or the bot</text>
+<text x="865.0" y="5148.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">ADR 5, Checks: each decision returns <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">allow</tspan> and a list of reasons</text>
 </g>
 <g id="owns" class="rd-row">
-<rect x="56" y="5076.8" width="1560" height="32.6" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="65.0" y="5097.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">owns</tspan></text>
-<text x="255.0" y="5097.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">owns(agent, id)</tspan></text>
-<text x="505.0" y="5097.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">bot, chat</text>
-<text x="865.0" y="5097.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">—</text>
+<rect x="56" y="5160.6" width="1560" height="32.6" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="5181.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">owns</tspan></text>
+<text x="255.0" y="5181.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">owns(agent, id)</tspan></text>
+<text x="505.0" y="5181.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">bot, chat</text>
+<text x="865.0" y="5181.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">—</text>
 </g>
 <g id="is_true" class="rd-row">
-<rect x="56" y="5109.4" width="1560" height="32.6" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
-<text x="65.0" y="5129.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">is_true</tspan></text>
-<text x="255.0" y="5129.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">is_true(item, field)</tspan></text>
-<text x="505.0" y="5129.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">chat</text>
-<text x="865.0" y="5129.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">—</text>
+<rect x="56" y="5193.2" width="1560" height="32.6" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="5213.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">is_true</tspan></text>
+<text x="255.0" y="5213.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">is_true(item, field)</tspan></text>
+<text x="505.0" y="5213.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">chat</text>
+<text x="865.0" y="5213.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">—</text>
 </g>
-<line x1="246" y1="4614.174999999999" x2="246" y2="5142.0" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<line x1="496" y1="4614.174999999999" x2="496" y2="5142.0" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<line x1="856" y1="4614.174999999999" x2="856" y2="5142.0" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<rect x="56" y="4614.174999999999" width="1560" height="527.8" fill="none" stroke="#5f6878" class="s-grey" stroke-width="1.4"/>
+<line x1="246" y1="4614.174999999999" x2="246" y2="5225.8" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="496" y1="4614.174999999999" x2="496" y2="5225.8" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="856" y1="4614.174999999999" x2="856" y2="5225.8" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<rect x="56" y="4614.174999999999" width="1560" height="611.6" fill="none" stroke="#5f6878" class="s-grey" stroke-width="1.4"/>
 </g>
-<text x="56.0" y="5169.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#4a5262" class="f-muted" text-anchor="start"><a href="#sound"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">sound(agent)</tspan></a> is the four checks after the call together: <a href="#lines_legal"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">lines_legal</tspan></a>, <a href="#moves_known"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">moves_known</tspan></a>, <a href="#points_cited"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">points_cited</tspan></a>, <a href="#within_limits"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">within_limits</tspan></a>. A dash means ADR 5, 10 and 14 do not name the rule.</text>
+<text x="56.0" y="5253.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#4a5262" class="f-muted" text-anchor="start"><a href="#sound"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">sound(agent)</tspan></a> is the four checks after the call together: <a href="#lines_legal"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">lines_legal</tspan></a>, <a href="#moves_known"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">moves_known</tspan></a>, <a href="#points_cited"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">points_cited</tspan></a>, <a href="#within_limits"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">within_limits</tspan></a>. A dash means ADR 5, 10 and 14 do not name the rule.</text>
 <text x="1656.0" y="4599.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="14.7">config/data.json</tspan><tspan font-weight="bold"> (read at build)</tspan></text>
 <text x="1656.0" y="4627.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Providers</tspan> (8): anthropic, custom, gemini, groq, mammouth, ollama, openai, openrouter; each allows every model (<tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">*</tspan>). <tspan font-weight="bold">Modes</tspan> (<a href="B9-hosted-copy-2026.12.17.svg#top">ADR 21</a>): <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">local</tspan> offers 8, mammouth, groq, ollama,</text>
 <text x="1656.0" y="4646.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#1e2430" class="f-ink" text-anchor="start">openrouter, gemini, openai, anthropic, custom; <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.4">hosted</tspan> offers 6, mammouth, groq, openrouter, gemini, openai, anthropic. The hosted mode leaves out ollama and custom.</text>
