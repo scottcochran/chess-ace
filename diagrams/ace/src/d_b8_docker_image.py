@@ -39,7 +39,7 @@ ADR20_STAGES_HEAD = ["Stage", "Starts from", "Does", "Kept in the image"]
 ADR20_RUN = ("docker run --rm -p 127.0.0.1:8000:8000 -v ace-data:/data ghcr.io/scottcochran/chess-ace:0.2.0",)
 ADR21_STATUS = "Accepted"             # ADR 20's Context names it; B9 draws it
 PUBLISHED = "0.2.0"                   # ADR 20's command, and the release PLAN.md's phase 16 records
-VERSION = "0.4.0"                     # backend/pyproject.toml, frontend/package.json: the tree's, not yet published
+VERSION = "0.4.1"                     # backend/pyproject.toml, frontend/package.json: the tree's, not yet published
 LATEST = "0.3.0"                      # compose.yaml and the README: the newest release PLAN.md records (phase 17)
 # PLAN.md, phase 17: the second release
 PLAN_PUBLISHED_2 = ("- [x] Publish `app-v0.3.0`, the first image with the hosted mode: published on 2026.12.18 for both "
