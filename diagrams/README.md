@@ -376,3 +376,6 @@ against the rules bot reached it, and for the page, which now waits and asks aga
 (`frontend/src/app/patience.ts`). ADR 21's Limits row says both. B9 reads the new ceiling in `config.py` and
 `deploy/variables.tf` and draws the amended row; B5 quotes the README's settings row; H3 counts fifteen test files in
 the page. No record says the wait was tried on a hosted copy. Not looked at again.
+
+**Amended 2026.12.21** for the tree's version, raised to 0.4.2 before the tag `app-v0.4.2`. B8 draws 0.4.2 as the
+tree's version and not yet published, beside the three published releases. Not looked at again.
