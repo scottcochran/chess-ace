@@ -344,7 +344,9 @@ the only change in the other six. No diagram draws ADR 22 in full yet: a link to
 changed parts were looked at in the light theme, except those of the second pass (ADR 3's bullet on B2, the sketch
 on B1, the status note on H1). Not yet released.
 
-**Amended 2026.12.21** for the tree's version, raised to 0.4.0 in `backend/pyproject.toml` and
-`frontend/package.json` before the tag `app-v0.4.0`. B8 stopped building and now keeps the two apart: the tree
-states 0.4.0, and `compose.yaml` and the README name 0.3.0, the newest release the plan records. It draws 0.4.0 as
-not yet published. Not looked at again.
+**Amended 2026.12.21** for the tree's version, raised to 0.4.1 in `backend/pyproject.toml` and
+`frontend/package.json` before the tag `app-v0.4.1`. B8 stopped building and now keeps the two apart: the tree
+states 0.4.1, and `compose.yaml` and the README name 0.3.0, the newest release the plan records. It draws 0.4.1 as
+not yet published. Not looked at again. There is no 0.4.0 image: the tag `app-v0.4.0` was pushed on 2026.12.21 at
+commit `5d58190`, before the version was raised, and its run (50884321787) stopped at the tag check, because
+`backend/pyproject.toml` there says 0.3.0. A tag is never moved or deleted, so the release is 0.4.1.
