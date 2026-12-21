@@ -51,7 +51,7 @@ OTHER_PROMPTS = ("bot", "chat", "common")     # bot: the opponent of ADR 19, dra
 ASIDE = (("reference.py", 5),)
 # PLAN.md: phase -> (title, boxes ticked, boxes not ticked). Only phase 18 has unticked boxes: its two tries
 PHASES = ((2, "Facts", 4, 0), (3, "Agents", 4, 0), (5, "Chat", 3, 0), (10, "Reference cards", 6, 0),
-          (18, "The selected piece", 5, 2))
+          (18, "The selected piece", 6, 2))
 # phase 18's unticked boxes, word for word: what has not been tried
 PIECE_UNTRIED = ("- [ ] Try it in a browser: select pieces of both colours, hide the panel, and use the checklist",
                  "- [ ] Try the Piece panel's analysis and a chat question about a piece with a real key")
