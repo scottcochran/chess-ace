@@ -274,6 +274,7 @@ This replaces the Lichess extension planned earlier.
 - [x] The page: a click selects a piece, a Piece panel shows its facts, and the checklist covers it
 - [ ] Try it in a browser: select pieces of both colours, hide the panel, and use the checklist
 - [ ] Try the Piece panel's analysis and a chat question about a piece with a real key
+- [x] Publish `app-v0.4.1`, the first image with the Piece panel: published on 2026.12.21 for both processor kinds, its provenance verified, and the published image pulled and tried here on `linux/arm64`, where it gave a piece's facts. `app-v0.4.0` was tagged before the version was raised, so it has no image
 
 **Done when** clicking a pinned piece says what pins it, and its own button adds commentary that passes the policy.
 

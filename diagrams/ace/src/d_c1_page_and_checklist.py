@@ -96,14 +96,15 @@ PHASE_7 = ((True, "Marks from the player, facts and tutor"), (True, "Chat that s
 PHASE_8 = ((True, "Settings: before my turn, on every ply, and which entries"),
            (True, "Cards that ask a question and cover their facts until **Done**"),
            (True, "Moves, stepping forward and automatic analysis wait"))
-# phase 18: the last two, not ticked, are the tries not yet made
+# phase 18: the two not ticked are the tries not yet made; the last is the image's publication (2026.12.21)
 PHASE_18 = ((True, "Facts about one piece, each with a kind"),
             (True, "The facts, analysis and chat requests name the selected piece's square"),
             (True, "A `piece` agent in a group of its own"),
             (True, "Chat is given the selected piece's facts"),
             (True, "The page: a click selects a piece, a Piece panel shows its facts, and the checklist covers it"),
             (False, "Try it in a browser: select pieces of both colours, hide the panel, and use the checklist"),
-            (False, "Try the Piece panel's analysis and a chat question about a piece with a real key"))
+            (False, "Try the Piece panel's analysis and a chat question about a piece with a real key"),
+            (True, "Publish `app-v0.4.1`, the first image with the Piece panel"))
 # README.md, "Use the board and panels": how the bullets drawn here start
 README_BULLETS = ("Colours show the source", "Drag the lines between and under the panels", "**Checklist** makes you",
                   "**Reference** panels are optional", "**Piece:** click any piece", "**Load / Export** opens a page")

@@ -350,3 +350,10 @@ states 0.4.1, and `compose.yaml` and the README name 0.3.0, the newest release t
 not yet published. Not looked at again. There is no 0.4.0 image: the tag `app-v0.4.0` was pushed on 2026.12.21 at
 commit `5d58190`, before the version was raised, and its run (50884321787) stopped at the tag check, because
 `backend/pyproject.toml` there says 0.3.0. A tag is never moved or deleted, so the release is 0.4.1.
+
+**Amended 2026.12.21** for the publication of `app-v0.4.1`, at commit `5c1a9c3`, image run 50885312069: published
+for both processor kinds, its provenance verified against the tag, and the published image pulled and tried on
+`linux/arm64`, where it gave a piece's facts. PLAN.md's phase 18 has a ticked box for it, and `compose.yaml` and the
+README now name 0.4.1. B8 draws three published releases, each by its box in the plan, and no longer draws the tree's
+version as unpublished. B3, C1 and H2 stopped on the new box and now expect it; B3's drawing did not change. Not
+looked at again.

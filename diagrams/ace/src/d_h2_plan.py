@@ -40,7 +40,7 @@ PHASES = (
     (15, "Bot opponents", 11, 0),
     (16, "Docker image", 10, 1),
     (17, "A hosted copy for invited users", 12, 3),
-    (18, "The selected piece", 5, 2),
+    (18, "The selected piece", 6, 2),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
 UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 16: "AI analysis in a container not tried",
@@ -751,7 +751,7 @@ def build():
     p18 = (f"**Phase 18's {sum(1 for t, _ in b18 if not t)} unticked boxes** are “"
            + "”; “".join(records.plain(x) for t, x in b18 if not t)
            + "”. So the selected piece is drawn **built** and **tested**, and not **tried**: its "
-           f"{sum(1 for t, _ in b18 if t)} ticked boxes say what is built, the Testing section's tests use a fake "
+           f"{sum(1 for t, _ in b18 if t)} ticked boxes say what is built and that its image is published, the Testing section's tests use a fake "
            "model, and no line of the plan or the README says a piece was clicked in a browser or its analysis run "
            "with a real key. The Status line: “" + records.plain(mo[3].group(2)) + "”. Requirement "
            + " and ".join(answers[18]) + " names phase 18, "
