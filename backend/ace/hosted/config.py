@@ -17,7 +17,7 @@ LOCAL: Mode = "local"
 HOSTED: Mode = "hosted"
 
 SESSION_HOURS = 8
-REQUESTS_A_MINUTE = 120
+REQUESTS_A_MINUTE = 360
 SOURCE = "https://github.com/scottcochran/chess-ace"
 
 

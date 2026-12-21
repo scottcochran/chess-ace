@@ -49,7 +49,7 @@ Three things already fit:
 | Clear the cache | Refused with 403, and not shown. The cache is everyone's |
 | Log level | `TRACE` is refused, because it prints prompts and chat text: the backend uses `DEBUG` and says so. Lines carry `u:` and a short hash of the user, never the email address |
 | Health in the log | Logged at `DEBUG`: the alarm's checkers ask it many times a minute |
-| Limits | One analysis, one chat question and one bot move at a time for each user, and 120 requests a minute (`ACE_REQUESTS_PER_MINUTE`). Over either, status 429 with `Retry-After` |
+| Limits | One analysis, one chat question and one bot move at a time for each user, and 360 requests a minute (`ACE_REQUESTS_PER_MINUTE`). Over either, status 429 with `Retry-After`. For the board's, the facts' and the bot's requests the page waits that long and asks again, three times at most. Amended 2026-12-21: the ceiling was 120, and a quick game against the rules bot on the hosted copy reached it and was stopped |
 | Stockfish | A pool of processes for analysis and a pool for the bot. A request waits for a free one and gives it back however it ends |
 | Lichess | One line for all users, as it already was. A 429 from Lichess pauses it for a minute for everyone |
 | Source | The page's footer and the sign-in page link to this repository at the commit the image was built from |
