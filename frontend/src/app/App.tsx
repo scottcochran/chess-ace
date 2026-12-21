@@ -23,6 +23,7 @@ import { detect, download, readText } from "./files";
 import { type Choice, FilesPage } from "./FilesPage";
 import { MoveList } from "./MoveList";
 import { SettingsDialog } from "./SettingsDialog";
+import { Version } from "./Version";
 import { commitOf, type Visitor } from "./session";
 import { follow, LOG_ADDRESS } from "./backendLog";
 import {
@@ -582,7 +583,9 @@ export function App({ visitor }: { visitor: Visitor }) {
       }}
     >
       <header>
-        <h1>ACE Chess Tutor</h1>
+        <h1>
+          ACE Chess Tutor <Version />
+        </h1>
         {!onFiles && (
           <button type="button" onClick={() => turnTo(true)}>
             Load / Export

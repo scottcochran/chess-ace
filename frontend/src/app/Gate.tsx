@@ -1,3 +1,4 @@
+import { Version } from "./Version";
 import { useEffect, useState } from "react";
 import { App } from "./App";
 import { api, onSignedOut } from "./api";
@@ -31,7 +32,9 @@ function SignIn({ visitor }: { visitor: Visitor }) {
   return (
     <div className="app sign-in">
       <header>
-        <h1>ACE Chess Tutor</h1>
+        <h1>
+          ACE Chess Tutor <Version />
+        </h1>
       </header>
       <main>
         <p>
