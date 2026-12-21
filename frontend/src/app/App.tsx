@@ -10,10 +10,11 @@ import {
 } from "../ace-panels/checklist";
 import { ChecklistMenu } from "../ace-panels/ChecklistMenu";
 import { ChecklistProgress } from "../ace-panels/ChecklistProgress";
-import { Commentator, type Group, groupsDue } from "../ace-panels/commentary";
+import { Commentator, type Group, groupsDue, NOTHING } from "../ace-panels/commentary";
 import { type Extras, FactLoader, type FactSheet, OPTIONAL } from "../ace-panels/facts";
-import { isShown, readLayout, show, shownGroups } from "../ace-panels/layout";
+import { askedGroups, isShown, readLayout, show } from "../ace-panels/layout";
 import { allKept, type Kept, type Mark, NOTHING_KEPT, unique } from "../ace-panels/marks";
+import { pieceAt, selectionAfter } from "../ace-panels/piece";
 import { Board } from "../board/Board";
 import { annotated } from "./annotate";
 import { findPosition, OPEN, readShared, type Shared } from "./bookmark";
@@ -118,6 +119,10 @@ export function App({ visitor }: { visitor: Visitor }) {
   const [drawing, setDrawing] = useState(false);
   /** Marks by position. Cleared when another game is loaded. */
   const [kept, setKept] = useState<Record<string, Kept>>({});
+  /** The square of the piece being described, by position. Cleared when another game is loaded. */
+  const [selections, setSelections] = useState<Record<string, string | null>>({});
+  const [pieceSheet, setPieceSheet] = useState<{ key: string; sheet: FactSheet } | null>(null);
+  const [pieceFacts] = useState(() => new FactLoader(api.facts));
   const [chosenLayout, setLayout] = useRemembered(LAYOUT_KEY, readLayout);
   const [checklist, setChecklist] = useRemembered(CHECKLIST_KEY, readChecklist);
   const [lookups, setLookups] = useRemembered(TABLEBASE_KEY, readLookups);
@@ -214,6 +219,29 @@ export function App({ visitor }: { visitor: Visitor }) {
     return () => facts.cancel();
   }, [facts, node.fen, before, extras]);
 
+  // The selected piece has facts of its own, so that selecting one leaves the other panels alone.
+  const chosen = selections[node.fen] ?? null;
+  const selected = chosen && pieceAt(node.fen, chosen) && isShown(layout, "piece") ? chosen : null;
+  const pieceKey = `${node.fen}|${before}|${selected}`;
+  const pieceExtras: Extras = useMemo(() => ({ ...extras, piece: selected }), [extras, selected]);
+  useEffect(() => {
+    if (!selected) return;
+    void pieceFacts.open(
+      node.fen,
+      before ? before.split("|") : [],
+      (found) => setPieceSheet({ key: pieceKey, sheet: found }),
+      () => setPieceSheet(null),
+      pieceExtras,
+    );
+    return () => pieceFacts.cancel();
+  }, [pieceFacts, node.fen, before, selected, pieceKey, pieceExtras]);
+  const pieceFound = selected && pieceSheet?.key === pieceKey ? pieceSheet.sheet.panels.piece : undefined;
+  const shownSheet = useMemo(
+    () =>
+      sheet && pieceFound ? { ...sheet, panels: { ...sheet.panels, piece: pieceFound } } : sheet,
+    [sheet, pieceFound],
+  );
+
   useEffect(() => {
     api.settings().then(setSettings, () => {
       // The facts request reports a backend that isn't running.
@@ -282,9 +310,18 @@ export function App({ visitor }: { visitor: Visitor }) {
   const earlier = before ? before.split("|") : [];
   const provider = settings?.providers.find((item) => item.id === settings.provider);
 
-  const commentary = commentator.get(Commentator.key(node.fen, earlier));
-  const groups = shownGroups(layout);
-  const dueGroups = groupsDue(commentary, groups).join(" ");
+  const general = commentator.get(Commentator.key(node.fen, earlier));
+  const aboutPiece = selected ? commentator.get(Commentator.key(node.fen, earlier, selected)) : NOTHING;
+  const commentary = useMemo(
+    () => ({
+      results: { ...general.results, ...aboutPiece.results },
+      running: [...general.running, ...aboutPiece.running],
+      error: general.error ?? aboutPiece.error,
+    }),
+    [general, aboutPiece],
+  );
+  const groups = askedGroups(layout);
+  const dueGroups = groupsDue(general, groups).join(" ");
   const due =
     automatic &&
     settings?.ready === true &&
@@ -414,6 +451,7 @@ export function App({ visitor }: { visitor: Visitor }) {
   const open = (next: Game, warnings: string[], current = 0) => {
     setSession((now) => ({ key: now.key + 1, game: next, current, unsaved: false }));
     setKept({});
+    setSelections({});
     setProgress({});
     setPlaying(null);
     setBotNotes({});
@@ -604,6 +642,10 @@ export function App({ visitor }: { visitor: Visitor }) {
             drawn={here.player}
             onDraw={(player) => keep(node.fen, () => ({ player }))}
             marks={fromApp}
+            selected={selected}
+            onSelect={(square) =>
+              setSelections((all) => ({ ...all, [node.fen]: selectionAfter(node.fen, square) }))
+            }
             drawing={drawing}
             onMove={play}
           />
@@ -703,7 +745,7 @@ export function App({ visitor }: { visitor: Visitor }) {
             fen={node.fen}
             history={earlier}
             place={place(node)}
-            ask={(...question) => api.ask(...question, extras)}
+            ask={(...question) => api.ask(...question, pieceExtras)}
             marks={onBoard}
             drawnBy={appMarks ? (here.tutor?.entry ?? null) : null}
             onDrawing={(fen, tutor) => {
@@ -727,7 +769,19 @@ export function App({ visitor }: { visitor: Visitor }) {
           <MoveList game={game} current={current} onSelect={goTo} />
 
           <AcePanels
-            sheet={sheet}
+            sheet={shownSheet}
+            piece={
+              selected
+                ? {
+                    name: pieceAt(node.fen, selected)!,
+                    note: onBoard.some(
+                      (mark) => mark.source === "tutor" && !mark.dest && mark.orig === selected,
+                    )
+                      ? "marked by the tutor"
+                      : undefined,
+                  }
+                : null
+            }
             factsError={factsError}
             commentary={commentary}
             layout={layout}
@@ -765,13 +819,24 @@ export function App({ visitor }: { visitor: Visitor }) {
             onAnalyze={(group) =>
               settings && !settings.ready
                 ? setChoosing(true)
-                : void commentator.run(
-                    node.fen,
-                    earlier,
-                    group ? [group] : groups,
-                    group !== undefined,
-                    extras,
-                  )
+                : group === "pce"
+                  ? selected &&
+                    void commentator.run(
+                      node.fen,
+                      earlier,
+                      [group],
+                      // The first time is a plain request. After that it asks again.
+                      aboutPiece.results.piece !== undefined,
+                      pieceExtras,
+                      selected,
+                    )
+                  : void commentator.run(
+                      node.fen,
+                      earlier,
+                      group ? [group] : groups,
+                      group !== undefined,
+                      extras,
+                    )
             }
           >
             <ChecklistMenu checklist={checklist} onChange={setChecklist} />

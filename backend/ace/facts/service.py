@@ -1,10 +1,12 @@
 from collections.abc import Awaitable, Callable, Sequence
+from functools import partial
 
 import chess
 
 from ace.engine import MISSING, Engine, EngineUnavailable
 from ace.facts import assess, calculate, evaluate, reference
 from ace.facts.models import NO_EXTRAS, Context, EngineView, Fact, FactSheet, Wanted
+from ace.facts.piece import piece_facts
 from ace.facts.tools import if_passed
 from ace.reference.tablebase import Tablebase, TableView
 
@@ -25,6 +27,7 @@ REFERENCE: dict[str, Callable[[Context], list[Fact]]] = {
     "tabiya": reference.tabiya,
     "endgame": reference.endgame,
 }
+PIECE = "piece"
 LINES = 3
 # How far back the score is compared.
 TREND_PLIES = 6
@@ -36,13 +39,17 @@ def build(
     cards: Sequence[str] = (),
     history: Sequence[chess.Board] = (),
     table: TableView | None = None,
+    selected: str | None = None,
 ) -> dict[str, list[Fact]]:
     """Every panel's facts, each with an ID such as ``captures.3``.
 
-    ``cards`` names the reference panels to add.
+    ``cards`` names the reference panels to add. ``selected`` is the square of
+    a piece to describe in a panel of its own, if a piece stands there.
     """
     context = Context(board.copy(stack=False), engine, list(history), table)
     builders = BUILDERS | {name: REFERENCE[name] for name in REFERENCE if name in cards}
+    if selected and board.piece_at(chess.parse_square(selected)):
+        builders[PIECE] = partial(piece_facts, square=chess.parse_square(selected))
     panels = {}
     for name, builder in builders.items():
         panels[name] = [
@@ -69,7 +76,7 @@ async def fact_sheet(
 
     def sheet(view: EngineView | None, table: TableView | None, **details: str) -> FactSheet:
         return FactSheet(
-            panels=build(board, view, cards, history, table),
+            panels=build(board, view, cards, history, table, wanted.piece),
             ask_tablebase=bool(table and table.ask),
             **details,  # type: ignore[arg-type]
         )

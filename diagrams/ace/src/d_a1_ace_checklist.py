@@ -2,14 +2,16 @@
 
 Draws `docs/Assess Calculate Evaluate(ACE).md` whole (the notes: every heading and every list; they have no
 table), `docs/Lichess ACE Tutor.md` whole, and how the app applies the checklist (ADR 3, ADR 12, ADR 14, ADR 2,
-PLAN.md's Architecture table).
+PLAN.md's Architecture table). The Piece card of ADR 22 is outside the checklist and is drawn as that: one card, one table row and
+a status pill.
 
 Read at build time, and compared both ways with the literals below:
 - the notes, parsed strictly: the three steps and nine entries of "The Checklist", every heading in order, and the
   number of list items under each heading (OUTLINE, STEPS, WHERE);
 - `backend/ace/agents/schema.py` (`GROUPS`, `CORE`, with `ast`) and `frontend/src/ace-panels/facts.ts` (`GROUPS`,
   `CORE`, strict regex): the notes' nine entries, in the notes' order, are the nine core agents in the code's order,
-  and the notes' three steps are the page's names for the three core groups;
+  and the notes' three steps are the page's names for the three core groups; the groups outside `CORE` are `ref`
+  and `pce`;
 - the tutor notes' three panel lines, PLAN.md's Architecture table, ADR 2's table of agents and ADR 12's table of
   cards: the same nine names in the same order;
 - every sentence drawn in quotation marks is looked up in its file (`quoted`).
@@ -35,6 +37,7 @@ ADR2 = "docs/adr/0002-engine-grounded-facts.md"
 ADR3 = "docs/adr/0003-langgraph-agent-topology.md"
 ADR12 = "docs/adr/0012-required-checklist.md"
 ADR14 = "docs/adr/0014-optional-reference-cards.md"
+ADR22 = "docs/adr/0022-describe-the-selected-piece.md"
 
 # ---------------------------------------------------------------------------------------------- expectations
 NOTES_TITLE = "Assess, Calculate, Evaluate (ACE)"
@@ -78,15 +81,19 @@ CODE_GROUPS = (
     ("cca", ("checks", "captures", "attacks")),
     ("tps", ("tactics", "plans", "strategies")),
     ("ref", ("opening", "tabiya", "endgame")),
+    ("pce", ("piece",)),
 )
 CODE_CORE = ("mpt", "cca", "tps")
+# the groups outside the checklist: the optional Reference cards (ADR 14) and the selected piece (ADR 22)
+CODE_REFERENCE = "ref"
+CODE_PIECE = "pce"
 # frontend/src/ace-panels/facts.ts: the page's name for each group
-PAGE_NAMES = (("mpt", "Assess"), ("cca", "Calculate"), ("tps", "Evaluate"), ("ref", "Reference"))
-PAGE_CORE = 'export const CORE = GROUPS.filter((group) => group.id !== "ref");'
+PAGE_NAMES = (("mpt", "Assess"), ("cca", "Calculate"), ("tps", "Evaluate"), ("ref", "Reference"), ("pce", "Piece"))
+PAGE_CORE = 'export const CORE = GROUPS.filter((group) => group.id !== "ref" && group.id !== "pce");'
 # PLAN.md, Architecture: the table's first two columns
 PLAN_GROUPS = (
     ("MPT", "Material, Position, Time"), ("CCA", "Checks, Captures, Attacks"), ("TPS", "Tactics, Plans, Strategies"),
-    ("Reference (optional)", "Opening, Tabiya, Endgame"), ("Chat", "Chat window"),
+    ("Reference (optional)", "Opening, Tabiya, Endgame"), ("Piece (on request)", "Piece"), ("Chat", "Chat window"),
     ("Bot opponent", "Play menu"),
 )
 
@@ -228,7 +235,7 @@ def read_facts_ts():
             raise records.RecordError(f"{FACTS_TS}: a line of GROUPS is not a group: {ln!r}")
         groups.append((g.group(1), g.group(2), tuple(re.findall(r'"(\w+)"', g.group(3)))))
     if PAGE_CORE not in src:
-        raise records.RecordError(f"{FACTS_TS}: CORE is no longer every group but ref")
+        raise records.RecordError(f"{FACTS_TS}: CORE is no longer every group but ref and pce")
     return tuple(groups)
 
 
@@ -362,6 +369,8 @@ def build():
     groups, core = read_schema()
     records.expect(f"{SCHEMA}: GROUPS", groups, CODE_GROUPS)
     records.expect(f"{SCHEMA}: CORE", core, CODE_CORE)
+    records.expect(f"{SCHEMA}: the groups outside CORE", tuple(g for g, _ in groups if g not in core),
+                   (CODE_REFERENCE, CODE_PIECE))
     page = read_facts_ts()
     records.expect(f"{FACTS_TS}: GROUPS, ids and panels", tuple((g, p) for g, _, p in page), CODE_GROUPS)
     records.expect(f"{FACTS_TS}: GROUPS, names", tuple((g, n) for g, n, _ in page), PAGE_NAMES)
@@ -373,7 +382,7 @@ def build():
     records.expect("the notes' steps against the page's names for the core groups (facts.ts)",
                    tuple(s for s, _, _e in steps), tuple(page_name[g] for g in core))
     group_of = {e: g for (_, _, es), g in zip(steps, core) for e in es}
-    optional = {a.title() for g, ags in groups if g not in core for a in ags}
+    optional = {a.title() for a in agents_of[CODE_REFERENCE]}
 
     tutor = read_tutor()
     records.expect(f"{TUTOR}: its headings and items", tutor, TUTOR_NOTES)
@@ -408,7 +417,7 @@ def build():
                     has_item("Game Phases", "Endgame", "Tables of solved endgames")), (True, True, True))
 
     adrs = {a["n"]: a for a in records.adrs()}
-    for n in (2, 3, 12, 14):
+    for n in (2, 3, 12, 14, 22):
         if adrs[n]["status"].lower() not in STATUS:
             raise records.RecordError(f"{adrs[n]['file']}: a status the diagram has no pill for")
 
@@ -436,10 +445,13 @@ def build():
                "applies them: nine panels, one agent each, in the notes' order. **The notes are a player's "
                "checklist, not a specification**: the app's panels are named for the nine entries, and most of the "
                "notes' other sections have no panel of their own. The three optional Reference cards are not part "
-               "of the checklist (ADR 14).",
+               "of the checklist (ADR 14), and neither is the Piece card, which describes the piece the player "
+               "clicks (ADR 22).",
                W, f"{NOTES} (every heading and list; it has no table); {TUTOR} (whole); ADR 3 (Context, Decision); "
-               "ADR 12 (Context, What completes an entry, When it is required); ADR 14 (Context, Checklist); ADR 2 "
-               "(Decision, its table; Consequences); PLAN.md (Architecture, its table; phases 2, 3, 6 and 8; Testing; "
+               "ADR 12 (Context, What completes an entry, When it is required); ADR 14 (Context, Checklist); ADR 22 "
+               "(Decision; Checklist); ADR 2 "
+               "(Decision, its table; Consequences); PLAN.md (Architecture, its table; phases 2, 3, 6, 8 and 18; "
+               "Status; Testing; "
                "Open questions); README.md (Add an API key); read as a check: backend/ace/agents/schema.py, "
                "frontend/src/ace-panels/facts.ts")
     X0, X1 = c.x0, c.x1
@@ -456,13 +468,20 @@ def build():
     quoted(PLAN, "| Do OpenRouter, Gemini and OpenAI work? They have been tested only with pretend replies. Groq, "
                  "Anthropic and several Mammouth models were tried on 2026.12.18, and analysis, chat and the bot "
                  "opponent worked with each |")
-    y = status_strip(c, X0, X1, y, [(f"ADR {n}", adrs[n]["status"].lower(), "") for n in (2, 3, 12, 14)] + [
+    quoted(PLAN, "- [x] The page: a click selects a piece, a Piece panel shows its facts, and the checklist covers it")
+    quoted(PLAN, "- [ ] Try it in a browser: select pieces of both colours, hide the panel, and use the checklist")
+    quoted(PLAN, "- [ ] Try the Piece panel's analysis and a chat question about a piece with a real key")
+    quoted(PLAN, "Phase 18 describes the piece you click in a panel of its own; it is built and tested, and not yet "
+                 "tried in a browser or with a real model.")
+    y = status_strip(c, X0, X1, y, [(f"ADR {n}", adrs[n]["status"].lower(), "") for n in (2, 3, 12, 14, 22)] + [
         ("Nine panels of facts (PLAN.md, phase 2)", "built", ""),
         ("Board hints from a panel, with a toggle (PLAN.md, phase 6)", "built", ""),
         ("The required checklist (PLAN.md, phase 8)", "built", ""),
         ("Facts and graph (PLAN.md, Testing)", "tested", "with a fake model"),
         ("AI commentary through Mammouth, Ollama, Groq and Anthropic (README.md)", "tried", ""),
         ("Through OpenRouter, Gemini and OpenAI (PLAN.md, Open questions)", "untested", ""),
+        ("The Piece card (PLAN.md, phase 18)", "tested", "with a fake model"),
+        ("The Piece card (PLAN.md, phase 18)", "untested", "in a browser or with a real model"),
     ])
     y += c.para(X0, y, WW,
                 "The notes and the tutor notes are records, not code: they have no status of their own. **Accepted "
@@ -590,7 +609,7 @@ def build():
                 "\"bb\" and \"ww\" under Pawn box, and none is drawn.", 14, "muted") + 40
 
     # ---- band 6: how the app applies it
-    y = band(c, X0, y, "How the app applies the checklist (ADR 3, ADR 12, ADR 14, ADR 2, PLAN.md)")
+    y = band(c, X0, y, "How the app applies the checklist (ADR 3, ADR 12, ADR 14, ADR 22, ADR 2, PLAN.md)")
     q = quoted
     y += cards_at(c, X0, y, WW, 20, [
         ("Nine panels, one agent each", [
@@ -624,6 +643,15 @@ def build():
             "In the code, `CORE` is the three groups of the checklist and `ref` is outside it (`schema.py`, "
             "`facts.ts`: read when this diagram is built).",
         ], "amber", {"status": "optional"}),
+        ("The Piece card is not part of the checklist either", [
+            f"\"{q(ADR22, 'Clicking a piece describes it in a card of its own, **Piece**.')}\" (ADR 22, Decision). "
+            "It asks the other way round from the nine: what is this piece doing? (ADR 22, Context)",
+            f"\"{q(ADR22, 'While a required entry is still covered, the Piece card is covered too, because its facts would give answers away.')}\""
+            " (ADR 22, Checklist). It can't be required in the checklist (ADR 22, Checklist).",
+            "In the code, `pce` is a fifth group outside `CORE`, with one agent, `piece` (`schema.py`, `facts.ts`: "
+            "read when this diagram is built).",
+            "Not yet tried in a browser or with a real model (PLAN.md, phase 18).",
+        ], "blue", {"status": "tested", "status_extra": "with a fake model; PLAN.md, phase 18"}),
         ("What ADR 14 takes from the notes", [
             "The notes mention all three Reference cards (ADR 14, Context).",
             f"They define a tabiya as a \"{q(ADR14, 'known position with well-studied branches')}\", list "
@@ -636,6 +664,9 @@ def build():
     q(ADR14, '"Tables of solved endgames" under Endgame')
     q(ADR14, "The new cards can't be required in the")
     q(ADR14, "mention all three")
+    q(ADR22, "The Piece card can't be required in the")
+    q(ADR22, "A player often asks the other way round: what is *this* piece doing?")
+    q(ADR22, "A thirteenth agent, `piece`, has its own prompt and policy, in a fifth group, `pce`.")
     q(ADR3, "Agents that pass their pre-check are combined into one call per group.")
     q(ADR3, "Prompts draw on the matching parts of the")
     q(ADR12, "ask for three settings: require the checklist before a turn, require it on each ply, and choose which "

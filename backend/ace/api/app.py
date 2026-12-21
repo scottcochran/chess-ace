@@ -91,9 +91,11 @@ class PositionRequest(BaseModel):
     """The optional reference panels on show."""
     online: bool = False
     """Whether the user allows sending endgame positions to Lichess's tablebase."""
+    piece: str | None = Field(default=None, pattern=r"^[a-h][1-8]$")
+    """The square of the piece the user selected, to describe it (ADR 22)."""
 
     def wanted(self) -> Wanted:
-        return Wanted(tuple(dict.fromkeys(self.cards)), self.online)
+        return Wanted(tuple(dict.fromkeys(self.cards)), self.online, self.piece)
 
 
 class FactsRequest(PositionRequest):
@@ -102,7 +104,9 @@ class FactsRequest(PositionRequest):
 
 
 class AnalysisRequest(PositionRequest):
-    groups: list[Literal["mpt", "cca", "tps", "ref"]] = Field(default_factory=list, max_length=4)
+    groups: list[Literal["mpt", "cca", "tps", "ref", "pce"]] = Field(
+        default_factory=list, max_length=5
+    )
     """Which groups to run. Empty means the three ACE groups."""
     refresh: bool = False
     """Ask the model again instead of using saved commentary."""

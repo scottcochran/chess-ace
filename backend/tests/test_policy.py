@@ -57,7 +57,7 @@ def test_every_agent_has_its_decisions():
     agents = [*AGENTS, "chat", "bot"]
     wanted = {f"ace/agents/{agent}/{check}" for agent in agents for check in ("pre", "post")}
     wanted |= {"ace/agents/chat/marks", "ace/agents/bot/choose"}
-    assert len(wanted) == 30
+    assert len(wanted) == 32
     assert set(bundle.entrypoints()) == wanted
 
 

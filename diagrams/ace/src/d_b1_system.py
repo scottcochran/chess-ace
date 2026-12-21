@@ -26,9 +26,9 @@ S = 14            # body size for the bands
 SP = 13.5         # body size inside the picture
 
 # ---------------------------------------------------------------------------------------------- expectations
-# The status each record's own file states, 2026.12.17.
+# The status each record's own file states, 2026.12.21.
 ADR_STATUS = ((1, "Accepted"), (2, "Accepted"), (3, "Accepted"), (4, "Accepted"), (5, "Accepted"), (6, "Accepted"),
-              (9, "Accepted"), (14, "Accepted"), (20, "Accepted"), (21, "Accepted"))
+              (9, "Accepted"), (14, "Accepted"), (20, "Accepted"), (21, "Accepted"), (22, "Accepted"))
 # The folders in the working tree (directories only, `__pycache__` ignored), sorted.
 BACKEND_PACKAGES = ("agents", "api", "bot", "facts", "games", "graph", "hosted", "policy", "providers", "reference")
 FRONTEND_FOLDERS = ("ace-panels", "app", "board")
@@ -43,8 +43,9 @@ PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "log in the browser's console. Phase 15 adds four bot opponents, each tried in a real "
                "game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for "
                "invited users, published in the image as `app-v0.3.0`, and its description for AWS, which was applied "
-               "once on 2026.12.19, signed in to, and taken down the same day. All twenty-one "
-               "ADRs are accepted. See the [README](README.md) to run the app.")
+               "once on 2026.12.19, signed in to, and taken down the same day. Phase 18 describes the piece you click in "
+               "a panel of its own; it is built and tested, and not yet tried in a browser or with a real model. All "
+               "twenty-two ADRs are accepted. See the [README](README.md) to run the app.")
 # ADR 1, Decision: the paragraph after its Network bullet, a line of the file
 A1_AMENDED = ("**Amended by [ADR 20](0020-docker-image.md):** `127.0.0.1` is now the default, not the only address. "
               "`ACE_HOST` can change it, which the Docker image needs, and the backend warns when it is set outside a "
@@ -75,18 +76,23 @@ A20_SAID = ("**Build one image that holds the backend, the built page, the polic
             "- **Two new settings, `ACE_HOST` and `ACE_PORT`.** The defaults stay `127.0.0.1` and `8000`. The image "
             "sets `ACE_HOST=0.0.0.0`, the only address a published port can reach.")
 # ADR 19 (drawn whole on B7): the sentences quoted here, each in the record word for word
-A5_COUNT = ("There are fourteen: the nine checklist agents, the three optional reference agents of ADR 14, chat, and "
-            "the bot opponent of ADR 19.")
+A5_COUNT = ("There are fifteen: the nine checklist agents, the three optional reference agents of ADR 14, the selected "
+            "piece's agent of ADR 22, chat, and the bot opponent of ADR 19.")
+# ADR 22, AI analysis, policy and chat: the sentence the caption of the plan's table rests on, a part of one line
+A22_ASKED = ("It is asked only by the card's own button, **Analyze this piece**, at one model request per piece.")
 A19_SAID = ("**The bot has its own Stockfish process.**",
             "The engine that works out the facts keeps its full strength, its fixed search and its saved results.",
             "- A second Stockfish process runs while a game against Stockfish is on.",
             "`POST /api/v1/bot/move` takes the position, the earlier positions, and the opponent",
             "the backend holds no game: each call stands alone.")
 PLAN_SKETCH = (
-    "React page (board, move list, 9 panels and 3 optional ones, chat, files, settings, play against a bot)",
+    "React page (board, move list, 9 panels, 3 optional ones and the Piece panel, chat, files, settings, play "
+    "against a bot)",
     "   | REST + server-sent events, 127.0.0.1 only",
     "FastAPI",
     "   |- LangGraph: facts -> pre-checks -> 3 group calls, or 4 with a Reference panel -> post-checks -> panels",
+    "   |- The same graph, on request: facts -> pre-check -> 1 call about the selected piece -> post-check -> Piece "
+    "panel",
     "   |- LangGraph: facts -> bot/pre -> the policy, Stockfish or the model chooses -> bot/post -> the bot's move",
     "   |- python-chess + Stockfish, and a second Stockfish for the bot",
     "   |- OPA policy bundle (Wasm, evaluated in the backend)",
@@ -103,7 +109,7 @@ TABLES = {
     "adr4": ("docs/adr/0004-model-providers-and-keys.md", "## Decision", ["Preset", "Starting model", "Key"], 5),
     "adr5": ("docs/adr/0005-opa-policy-per-agent.md", "### Checks", ["Check", "Question"], 8),
     "adr6": ("docs/adr/0006-analysis-trigger-and-cache.md", "## Decision", ["Cache", "Key"], 3),
-    "plan": ("PLAN.md", "## Architecture", ["Group", "Panels", "Model requests"], 6),
+    "plan": ("PLAN.md", "## Architecture", ["Group", "Panels", "Model requests"], 7),
 }
 ADR14 = "docs/adr/0014-optional-reference-cards.md"
 ADR14_SOURCES_LEAD = "**Two sources.**"
@@ -248,6 +254,8 @@ def build():
     for said in A19_SAID:
         if said not in a19:
             raise records.RecordError(f"ADR 19: no longer says {said!r}")
+    if A22_ASKED not in records.read("docs/adr/0022-describe-the-selected-piece.md"):
+        raise records.RecordError(f"ADR 22: no longer says {A22_ASKED!r}")
     a18 = records.read("docs/adr/0018-log-in-the-browser-console.md")
     for said in ("**The backend offers its log as a stream,", "- **Address:** `GET /api/v1/logs`,"):
         if said not in a18:
@@ -276,7 +284,7 @@ def build():
                "built, tested and tried is in the status strip, as the plan and the README state it.",
                W, "ADR 1, ADR 2, ADR 3, ADR 5 and ADR 6 (whole; ADR 1 and ADR 6 drawn in full, with the tables of "
                "ADR 2, ADR 5 Checks and ADR 6); ADR 4 (its presets table, Keys, Replies and limits); ADR 9 (Import "
-               "by link; the API's version); ADR 20 (Decision, its first sentence; How it runs, its first bullet); ADR 21 (Context, its first paragraph; Decision, “Built, and deployed once”; Hosted mode, the rows Keys and Stockfish); ADR 14 (Endgame: the two sources and their table; AI analysis, "
+               "by link; the API's version); ADR 20 (Decision, its first sentence; How it runs, its first bullet); ADR 21 (Context, its first paragraph; Decision, “Built, and deployed once”; Hosted mode, the rows Keys and Stockfish); ADR 22 (AI analysis, policy and chat, its second bullet); ADR 14 (Endgame: the two sources and their table; AI analysis, "
                "policies and chat; Consequences); PLAN.md (Status line, Architecture with its sketch and table, "
                "Project layout, phases 1 to 10, Testing, Open questions); README.md (Run it, Add an API key, "
                "Develop, Change a policy, Settings); the folders of backend/ace, frontend/src and policies in the "
@@ -438,7 +446,8 @@ def build():
 
     # the browser
     c.card(bx + 20, fy, BRW - 40, "The React page (ADR 1)", [
-        "Board, move list, 9 panels and 3 optional ones, chat, files, settings, play against a bot (PLAN.md, "
+        "Board, move list, 9 panels, 3 optional ones and the Piece panel, chat, files, settings, play against a bot "
+        "(PLAN.md, "
         "Architecture).",
         "Vite, React, TypeScript and `@lichess-org/chessground`, managed with npm (ADR 1).",
         "Opened at `http://127.0.0.1:8000` once the page is built (README, Run it). In development Vite serves it "
@@ -679,8 +688,9 @@ def build():
     ht = c.table(TX, top, [("Group", 220, {"bold": True}), ("Panels", 330), ("Model requests", TW - 550)], t_plan,
                  size=S, anchor="plan-architecture")
     c.para(TX, top + ht + 10, TW, "PLAN.md, Architecture: its table, whole. The Reference row is ADR 14's: 4 "
-           "requests per position instead of 3, and only while a Reference card is shown. The Bot opponent row is "
-           "ADR 19's, which B7 draws.", 13, "muted")
+           "requests per position instead of 3, and only while a Reference card is shown. The Piece row is ADR 22's: "
+           "its agent is asked only by its card's own button, at one model request per piece. The Bot opponent row "
+           "is ADR 19's, which B7 draws.", 13, "muted")
     y = top + max(hl, ht + 54) + 44
 
     # =================================================================================== ADR 5
@@ -689,8 +699,7 @@ def build():
     top = y
     hl = row_cards(c, X0, y, LW, G, [
         ("Decision and packaging (ADR 5)", [
-            "Write one Rego package per agent and a shared library. There are fourteen: the nine checklist "
-            "agents, the three optional reference agents of ADR 14, chat, and the bot opponent of ADR 19. Compile them into a single OPA bundle "
+            "Write one Rego package per agent and a shared library. " + A5_COUNT + " Compile them into a single OPA bundle "
             "containing a Wasm module, and evaluate it inside the backend. **No OPA server runs.**",
             "`opa build` compiles the folder into one `bundle.tar.gz` holding `policy.wasm`, `data.json`, the Rego "
             "source and a manifest.",

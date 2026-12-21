@@ -5,7 +5,7 @@ Reads at build time, strictly (a mismatch raises and the build fails):
   docs/adr/0003-langgraph-agent-topology.md   every section: paragraphs, both text sketches, every bullet
   docs/adr/0006-analysis-trigger-and-cache.md every section, and its cache table
   docs/adr/0011-page-layout-and-colours.md    the table under "Hiding also affects the analysis"
-  docs/adr/0001, 0002, 0005, 0010, 0011, 0014, PLAN.md, README.md   the sentences the picture paraphrases (GUARDS)
+  docs/adr/0001, 0002, 0005, 0010, 0011, 0014, 0022, PLAN.md, README.md   the sentences the picture paraphrases (GUARDS)
                                               and the ones the costs table quotes (COSTS)
   PLAN.md                                     phases 3 to 6 (items and Done when), Testing, the Architecture table
   backend/ace/graph/analysis.py, chat.py      with `ast`: every `graph.add_node`, `add_edge` and
@@ -16,7 +16,10 @@ Reads at build time, strictly (a mismatch raises and the build fails):
 
 The point of the diagram: the order of the steps is drawn from the records, and the two graphs the code builds are
 read back and compared with ADR 3's two sketches (SKETCH_ANALYSIS, SKETCH_CHAT), step by step. From the chat graph's
-edges the build also works out that nothing leads back to the tool's node, which is what ADR 3 claims."""
+edges the build also works out that nothing leads back to the tool's node, which is what ADR 3 claims.
+
+Amended 2026.12.21 for ADR 22: a fifth group, `pce`, with one agent, `piece`, asked only by the Piece card's own
+button; built and tested, not tried (PLAN.md, phase 18). ADR 3's sketch and counts do not name it."""
 import ast
 import re
 
@@ -37,22 +40,25 @@ ADR6 = "docs/adr/0006-analysis-trigger-and-cache.md"
 ADR10 = "docs/adr/0010-marks-shared-with-chat.md"
 ADR11 = "docs/adr/0011-page-layout-and-colours.md"
 ADR14 = "docs/adr/0014-optional-reference-cards.md"
+ADR22 = "docs/adr/0022-describe-the-selected-piece.md"
 ANALYSIS_PY = "backend/ace/graph/analysis.py"
 CHAT_PY = "backend/ace/graph/chat.py"
 SCHEMA_PY = "backend/ace/agents/schema.py"
 
 # ---------------------------------------------------------------------------------------------- what is expected
-# (number, title, status, what follows the status) of the records drawn or cited, as docs/adr says on 2026.12.17
+# (number, title, status, what follows the status) of the records drawn or cited, as docs/adr says on 2026.12.21
 EXPECTED_ADRS = (
     (1, "Build a local web app", "Accepted", "2026-12-17"),
     (2, "Compute facts with python-chess and Stockfish", "Accepted", "2026-12-17"),
     (3, "Run nine agents in three grouped model calls", "Accepted",
-     "2026-12-17). ADR 14 adds three optional agents and a fourth grouped call"),
+     "2026-12-17). ADR 14 adds three optional agents and a fourth grouped call. ADR 22 adds an agent for the "
+     "selected piece and a fifth call, made only on request"),
     (5, "Give every agent its own OPA policy, bundled and evaluated as Wasm", "Accepted", "2026-12-17"),
     (6, "Analyze on request and cache the results", "Accepted", "2026-12-17"),
     (10, "Let the player and the tutor both draw on the board", "Accepted", "2026-12-17"),
     (11, "Give the page to the board and panels, and colour text by source", "Accepted", "2026-12-17"),
     (14, "Add three optional cards for openings, tabiyas and endgames", "Accepted", "2026-12-17"),
+    (22, "Describe the selected piece", "Accepted", "2026-12-21"),
 )
 
 # ADR 3: its sections, its two sketches and how many bullets each part has
@@ -63,7 +69,7 @@ SKETCH_ANALYSIS = (
     "                      -> TPS call ->",
 )
 SKETCH_CHAT = ("facts -> pre-check -> ask -> (analyze_line -> answer) -> post-check -> reply",)
-ADR3_BULLETS = {"analysis": 7, "chat": 6, "## Consequences": 5, "## Alternatives": 2}
+ADR3_BULLETS = {"analysis": 8, "chat": 6, "## Consequences": 5, "## Alternatives": 2}
 ADR3_LEAD = "Build one LangGraph graph for analysis and one for chat."
 
 # ADR 6: its sections, bullets, and its cache table whole
@@ -91,6 +97,7 @@ PLAN_GROUPS = (
     ("TPS", "Tactics, Plans, Strategies", "1"),
     ("Reference (optional)", "Opening, Tabiya, Endgame", "1, and only while one of them is shown and has something "
                                                          "to explain"),
+    ("Piece (on request)", "Piece", "1 for each piece, and only when its own button is pressed"),
     ("Chat", "Chat window", "1 per question, or 2 with an engine lookup"),
     ("Bot opponent", "Play menu", "None for the rules bot, the search bot and Stockfish. 1 per move for the AI model, "
                                   "or 2 after a reply that cannot be used"),
@@ -105,6 +112,7 @@ GROUPS = {
     "cca": ("checks", "captures", "attacks"),
     "tps": ("tactics", "plans", "strategies"),
     "ref": ("opening", "tabiya", "endgame"),
+    "pce": ("piece",),                    # ADR 22: asked only by the Piece card's own button
 }
 CORE = ("mpt", "cca", "tps")
 
@@ -157,10 +165,12 @@ ANALYSIS_METHODS = ("__init__", "_group_graph", "run", "finished", "_facts", "_b
 SKETCH_TO_CODE_ANALYSIS = (
     ("facts", "`facts`", "The same."),
     ("9 pre-checks", "`before`", "One node asks the policy of every agent in the groups asked for: up to 12 with "
-     "the Reference cards on show. The sketch still says 9; ADR 3's last bullet adds the fourth group in words."),
-    ("MPT call, CCA call, TPS call", "`mpt`, `cca`, `tps`, `ref`: in each, `ask`",
-     "The code has a fourth node, `ref`, which the sketch does not draw. `ask` also holds the cache lookup, a step "
-     "the sketch does not have: it comes after the pre-checks, and a refresh skips it."),
+     "the Reference cards on show, or the `piece` agent's when its group is asked. The sketch still says 9; ADR 3's "
+     "last bullet adds the fourth group in words, and ADR 22 the fifth."),
+    ("MPT call, CCA call, TPS call", "`mpt`, `cca`, `tps`, `ref`, `pce`: in each, `ask`",
+     "The code has a fourth node, `ref`, and a fifth, `pce` (ADR 22), which the sketch does not draw. `ask` also "
+     "holds the cache lookup, a step the sketch does not have: it comes after the pre-checks, and a refresh skips "
+     "it."),
     ("9 post-checks", "in each group, `after`", "The sketch draws the post-checks as one step after the three "
      "calls. In the code each group checks its own reply and writes the cache, so its results do not wait for the "
      "other groups."),
@@ -176,7 +186,7 @@ SKETCH_TO_CODE_CHAT = (
     ("reply", "the end of the graph", "The same."),
 )
 # the nodes each sketch names, in order, as the code names them (compared with the graph read from the code)
-CODE_ORDER_ANALYSIS = ("facts", "before", ("mpt", "cca", "tps", "ref"), "ask", "after")
+CODE_ORDER_ANALYSIS = ("facts", "before", ("mpt", "cca", "tps", "ref", "pce"), "ask", "after")
 CODE_ORDER_CHAT = ("facts", "before", "ask", "look_up", "answer", "after")
 
 # Sentences the picture and its keys paraphrase: each must be in its record, once, word for word.
@@ -213,8 +223,8 @@ GUARDS = (
            "once per question. A move it names must be legal now or in the line it looked up, or be stated by a "
            "fact or by an earlier checked reply about the same position."),
     (ADR5, "- Each agent has two entrypoints, `pre` and `post`. Chat has a third, `marks`, for its drawings "
-           "(ADR 10), and the bot has a third, `choose`, which names the best moves (ADR 19). So the bundle has 30: "
-           "twelve agents with two each, chat's three and the bot's three."),
+           "(ADR 10), and the bot has a third, `choose`, which names the best moves (ADR 19). So the bundle has 32: "
+           "thirteen agents with two each, chat's three and the bot's three."),
     (ADR6, "- Facts update on every position change. They use no model requests."),
     (ADR6, "- AI analysis runs when the user presses **Analyze position**."),
     (ADR6, "- Only categories with a panel on show are analyzed (ADR 11)."),
@@ -233,6 +243,17 @@ GUARDS = (
             "made."),
     (ADR14, "- Chat sees the facts of the cards on show. Its prompt, not its policy, tells it to name an opening "
             "only if the facts do."),
+    (ADR22, "- A thirteenth agent, `piece`, has its own prompt and policy, in a fifth group, `pce`. Its policy makes "
+            "the same checks as the nine."),
+    (ADR22, "- Commentary is saved by position and piece, like the other cards' commentary."),
+    (ADR22, "- Chat is given the selected piece's facts, so \"what is this piece doing?\" can be answered. The chat "
+            "policy's topics gain `piece`."),
+    (ADR22, "- The facts appear at once and cost nothing. Selecting a piece leaves the other cards as they are."),
+    ("PLAN.md", "- [x] The facts, analysis and chat requests name the selected piece's square"),
+    ("PLAN.md", "- [x] A `piece` agent in a group of its own, asked only by its own button, with a prompt and a policy"),
+    ("PLAN.md", "- [ ] Try the Piece panel's analysis and a chat question about a piece with a real key"),
+    ("PLAN.md", "Phase 18 describes the piece you click in a panel of its own; it is built and tested, and not yet "
+                "tried in a browser or with a real model."),
     ("PLAN.md", "- [x] Checks before and after each call, with reasons shown in the panel"),
     ("PLAN.md", "- [x] Analyze button, per-group refresh, AI text cache and limit messages"),
     ("README.md", "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far. A key typed into "
@@ -267,6 +288,16 @@ COSTS = (
      "of $0.002 with Mammouth."),
     (ADR14, "ADR 14, Consequences", "Adding policies changes the policy version, so saved commentary is written "
      "again once. That costs requests for positions analyzed before."),
+    (ADR22, "ADR 22, AI analysis, policy and chat", "It is asked only by the card's own button, **Analyze this "
+     "piece**, at one model request per piece. **Analyze position** and **Analyze every position** leave it out, so "
+     "a click never costs a request."),
+    (ADR22, "ADR 22, Consequences", "With no piece selected, nothing changes: no extra facts, requests or cost."),
+    (ADR22, "ADR 22, Consequences", "Each selection makes two small facts requests, one by rule and one with the "
+     "engine's lines, as a position does."),
+    (ADR22, "ADR 22, Consequences", "Adding a policy changes the policy version, so saved commentary is written "
+     "again once."),
+    ("README.md", "README.md, Use the board and panels", "**Analyze this piece** adds AI commentary and uses one "
+     "request."),
     ("README.md", "README.md, Add an API key", "Analyzing a position makes three model requests, which cost about "
      "$0.002 in total with Mammouth's `gpt-6-luna`. A Reference panel on show can add a fourth. Results are saved, "
      "so returning to a position is free. **Analyze every position** does this for each new position you stay on, "
@@ -615,7 +646,8 @@ def build():
                "(Checks: the two rows before the call, the bullets; Packaging: the entrypoints; Consequences); "
                "docs/adr/0001 (Transport); docs/adr/0002 (Decision, Consequences); docs/adr/0010 (as ADR 3 and "
                "ADR 5 cite it); docs/adr/0011 (the table on hiding, Consequences); docs/adr/0014 (AI analysis, "
-               "policies and chat; Consequences); PLAN.md (Architecture's table, phases 3 to 6, Testing, Open "
+               "policies and chat; Consequences); docs/adr/0022 (Facts; AI analysis, policy and chat; "
+               "Consequences); PLAN.md (the Status line, Architecture's table, phases 3 to 6 and 18, Testing, Open "
                "questions); README.md (Add an API key, Use the board and panels); backend/ace/graph/analysis.py and "
                "chat.py (the graphs' nodes and edges, the rule for a model on this computer, the cache lookup and "
                "write); backend/ace/agents/schema.py (GROUPS, CORE)")
@@ -626,20 +658,26 @@ def build():
     # ---- status strip
     items = []
     for a in r["adrs"]:
-        note = "ADR 14 adds a fourth grouped call" if a["n"] == 3 else ""
+        note = "ADR 14 adds a fourth grouped call, ADR 22 a fifth on request" if a["n"] == 3 else ""
         items.append((f"ADR {a['n']}", a["status"].lower(), note))
     items += [
         ("The analysis graph and the chat graph (PLAN.md, phases 3 and 5)", "built", ""),
         ("Graph, cache, invalid JSON, limit errors (PLAN.md, Testing)", "tested", "with a fake model"),
         ("Mammouth, Ollama, Groq and Anthropic (README.md)", "tried", ""),
         ("OpenRouter, Gemini, OpenAI (PLAN.md, Open questions)", "untested", "pretend replies only"),
+        ("The Piece group, asked by its own button (ADR 22; PLAN.md, phase 18)", "tested", "with a fake model"),
+        ("The Piece panel's analysis with a real key (PLAN.md, phase 18, not ticked)", "untested", ""),
     ]
     y = status_strip(c, X0, X1, y, items)
     y += c.para(X0, y, WW,
                 "**Accepted means decided.** What is built is what PLAN.md ticks: every item of phases 3 to 6 is "
                 "ticked. The backend's tests run both graphs with a fake model, so they cost nothing (PLAN.md, "
                 "Testing). README.md says only Mammouth, Ollama, Groq and Anthropic have been run with real "
-                "models; OpenRouter, Gemini and OpenAI have had pretend replies only (PLAN.md, Open questions).", 14.5, "muted") + 34
+                "models; OpenRouter, Gemini and OpenAI have had pretend replies only (PLAN.md, Open questions). "
+                "**The fifth group, Piece (ADR 22), is built and tested, not tried:** PLAN.md's Status line says phase "
+                "18 is \"built and tested, and not yet tried in a browser or with a real model\", and the box \"Try "
+                "the Piece panel's analysis and a chat question about a piece with a real key\" is not ticked.",
+                14.5, "muted") + 34
 
     # ================================================================================== picture 1: one analysis
     y = band(c, X0, y, "One analysis: the steps in order, and the five ways out (ADR 3, ADR 5, ADR 6)")
@@ -660,13 +698,15 @@ def build():
                 "request is skipped. Some cards hidden: no saving, the category is one request (ADR 11).",
                 "The Reference group is asked only while one of its cards is shown and has something to explain "
                 "(ADR 3). If none of the three applies, no request is made (ADR 14).",
+                "The Piece group is asked only by its card's own button; **Analyze position** and **Analyze every "
+                "position** leave it out, so a click never costs a request (ADR 22).",
                 "With every category hidden, **Analyze position** is disabled and **Analyze every position** does "
                 "nothing (ADR 11).",
                 "If the policy bundle is missing or fails to load, AI text is blocked while the board and facts "
                 "keep working (ADR 5)."])
     sk_w = 2 * cw + GAP
-    pcw = (xs[6] + cw - xs[2] - 2 * 22 - 3 * 30) / 4
-    pxs = [xs[2] + 22 + i * (pcw + 30) for i in range(4)]
+    pcw = (xs[6] + cw - xs[2] - 2 * 22 - 4 * 30) / 5
+    pxs = [xs[2] + 22 + i * (pcw + 30) for i in range(5)]
     calls = [
         ("MPT: one request", ["Material, Position, Time (PLAN.md, Architecture)."], "pink", {}),
         ("CCA: one request", ["Checks, Captures, Attacks (PLAN.md, Architecture)."], "pink", {}),
@@ -674,6 +714,10 @@ def build():
         ("Reference: a fourth request", ["Opening, Tabiya, Endgame. Optional: only while one of them is shown and "
                                          "has something to explain (ADR 3; PLAN.md, Architecture)."], "amber",
          {"status": "optional", "dash": "6 4"}),
+        ("Piece: a request of its own", ["The selected piece's agent, `piece`, in a fifth group, `pce`. Only when "
+                                         "the Piece card's own button is pressed: 1 for each piece (ADR 22; PLAN.md, "
+                                         "Architecture). Not tried with a real key (PLAN.md, phase 18)."], "amber",
+         {"status": "untested", "dash": "6 4"}),
     ]
     h_calls = max(c.card(0, 0, pcw, t, b, draw=False, size=S, status=k.get("status")) for t, b, _, k in calls)
     h_top = max(h_calls + 30, c.card(0, 0, sk_w, skipped[0], skipped[1], draw=False, size=S))
@@ -685,7 +729,7 @@ def build():
     reg_bottom = y_top + h_top
 
     # -- middle row: the backend's steps
-    y_fan = reg_bottom + 58                       # the lane where the four calls fan out
+    y_fan = reg_bottom + 58                       # the lane where the five calls fan out
     y_mid = y_fan + 96
     steps = [
         ("① The request arrives",
@@ -695,6 +739,8 @@ def build():
         ("② Facts",
          ["Code computes the facts, and the model only explains them (ADR 2).",
           "They use no model requests (ADR 6).",
+          "With a piece selected, the request names its square (PLAN.md, phase 18), and that piece's facts are "
+          "worked out too (ADR 22).",
           "Only the engine's results come from the cache; the rules' facts are worked out fresh (ADR 6)."],
          "blue", {}),
         ("③ Pre-checks",
@@ -711,6 +757,7 @@ def build():
         ("⑤ One model call per group",
          ["3 requests, or 4 with a Reference card. In parallel, except with a model on this computer: one at a "
           "time (ADR 3).",
+          "The Piece card's button: one model request per piece (ADR 22).",
           "The reply is one JSON object with a section per agent; each section is validated separately (ADR 3).",
           "A model that refuses a schema or tools gets one more request without them (ADR 3)."], "teal", {}),
         ("⑥ Post-checks",
@@ -745,7 +792,9 @@ def build():
           "Or **Analyze every position** is on: off by default, it warns about usage, waits for a pause in "
           "navigation and runs one analysis at a time. It skips positions already analyzed, finished games and "
           "positions where an analysis failed (ADR 6).",
-          "Or presses **Refresh** on one group (ADR 3; PLAN.md, phase 3)."], "brown", {}),
+          "Or presses **Refresh** on one group (ADR 3; PLAN.md, phase 3).",
+          "Or presses **Analyze this piece** on the Piece card: the selected piece's agent alone, in a group of its "
+          "own (ADR 22; PLAN.md, phase 18)."], "brown", {}),
         ("Facts: in the panels before any click",
          ["Facts update on every position change (ADR 6).",
           "They appear in the panels without waiting for a model call (ADR 2).",
@@ -785,8 +834,8 @@ def build():
         c.arrow([(xs[i] + cw, ym), (xs[i + 1], ym)], acc)
     # the click
     c.arrow([(mid[0] + 70, y_bot), (mid[0] + 70, y_mid + h_mid)], "brown", label="the request (ADR 1)", lpos=0.78)
-    # the four calls
-    for px, acc, dash in zip(pxs, ("pink", "pink", "pink", "amber"), (None, None, None, "7 5")):
+    # the five calls
+    for px, acc, dash in zip(pxs, ("pink", "pink", "pink", "amber", "amber"), (None, None, None, "7 5", "7 5")):
         c.arrow([(mid[4], y_mid), (mid[4], y_fan), (px + pcw / 2, y_fan), (px + pcw / 2, reg_bottom - 30)], acc,
                 dash=dash, both=True)
     c.label(mid[4] + 14 + 150, y_fan + 44, "request and reply, once per group", "pink", maxw=280)
@@ -814,9 +863,10 @@ def build():
     y += 38
     key = [
         ["①", "The page asks for an analysis of the position: the player pressed **Analyze position**, the "
-              "**Analyze every position** toggle fired, or the player pressed **Refresh** on one group. Only "
-              "categories with a panel on show are asked for.", "ADR 6; ADR 11; ADR 3 (Refresh works per group); "
-                                                                "ADR 1 (REST)"],
+              "**Analyze every position** toggle fired, the player pressed **Refresh** on one group, or pressed "
+              "**Analyze this piece** on the Piece card, which asks for the Piece group alone. Only categories with "
+              "a panel on show are asked for.", "ADR 6; ADR 11; ADR 3 (Refresh works per group); ADR 1 (REST); "
+                                                "ADR 22 (the Piece card's own button)"],
         ["②", "The facts are computed by code: python-chess and Stockfish. No model request.", "ADR 2; ADR 6"],
         ["③", "Every agent's policy decides before the call. Agents that pass are combined into one call per group; "
               "a card with nothing to say is left out.", "ADR 3; ADR 5, Checks; ADR 14"],
@@ -826,7 +876,7 @@ def build():
          "record says where it falls"],
         ["⑤", "One model request per group: 3, or 4 with a Reference card; in parallel, except one at a time with "
               "a model on this computer. The reply is one JSON object with a section per agent, each validated "
-              "separately.", "ADR 3; ADR 14"],
+              "separately. The Piece card's button makes one request per piece.", "ADR 3; ADR 14; ADR 22"],
         ["⑥", "Every agent's policy decides on its section of the reply.", "ADR 5, Checks"],
         ["⑦", "The group's results are saved, a denial with its reasons.", "ADR 6; ADR 5"],
         ["⑧", "The results go to the page as server-sent events, and the panels show them.",
@@ -877,7 +927,8 @@ def build():
             ["The current position, its facts and any finished panels (ADR 3).",
              "The facts of all nine topics, whatever is hidden (ADR 11), and of the Reference cards on show "
              "(ADR 14).",
-             "The marks on the board (ADR 10)."])
+             "The marks on the board (ADR 10).",
+             "The selected piece's facts (ADR 22). Not tried with a real key (PLAN.md, phase 18)."])
     c.card(k_x[0], y_prov, k_x[1] + cw2 - k_x[0], note[0], note[1], accent="blue", size=S, h=h_prov)
 
     y2 = prov_bottom + 22 + 84
@@ -956,7 +1007,7 @@ def build():
     y += c.para(X0, y, WW,
                 "The build reads every `add_node`, `add_edge` and `add_conditional_edges` call of "
                 "`backend/ace/graph/analysis.py` and `chat.py` and fails if one changes. **The order is the same "
-                "in both sketches and both graphs.** The differences are in the names, in the fourth group, and in "
+                "in both sketches and both graphs.** The differences are in the names, in the fourth and fifth groups, and in "
                 "where the cache and the post-checks sit. The third column is the diagram's, not a record's.",
                 14.5, "muted") + 20
     half = (WW - 40) / 2
@@ -984,7 +1035,8 @@ def build():
 
     # ================================================================================== ADR 3, section by section
     y = band(c, X0, y, "ADR 3, section by section", status=r["adrs"][2]["status"].lower(),
-             extra="ADR 14 adds three optional agents and a fourth grouped call")
+             extra="ADR 14 adds three optional agents and a fourth grouped call. ADR 22 adds an agent for the "
+                   "selected piece and a fifth call, made only on request")
     col3 = (WW - 2 * 36) / 3
     ya = y
     ya += c.card(X0, ya, col3, "Context", [r["3ctx"]], accent="grey", size=S, bullets=False) + 16

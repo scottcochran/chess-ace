@@ -3,10 +3,10 @@ import { readLayout, setHeight, setShare, share, show, shownGroups, shownIn, USU
 
 it("hides a category once all its panels are hidden", () => {
   let layout = show(USUAL, ["checks", "captures"], false);
-  expect(shownGroups(layout)).toEqual(["mpt", "cca", "tps"]);
+  expect(shownGroups(layout)).toEqual(["mpt", "cca", "tps", "pce"]);
   expect(shownIn(layout, "cca")).toEqual(["attacks"]);
   layout = show(layout, ["attacks"], false);
-  expect(shownGroups(layout)).toEqual(["mpt", "tps"]);
+  expect(shownGroups(layout)).toEqual(["mpt", "tps", "pce"]);
   layout = show(layout, ["captures", "captures"], true);
   expect(shownIn(layout, "cca")).toEqual(["captures"]);
 });
@@ -30,7 +30,7 @@ it("survives any saved text", () => {
 });
 
 it("keeps the optional panels off until they are chosen", () => {
-  expect(shownGroups(USUAL)).toEqual(["mpt", "cca", "tps"]);
+  expect(shownGroups(USUAL)).toEqual(["mpt", "cca", "tps", "pce"]);
   // A layout saved before the Reference panels existed.
   const old = readLayout('{"hidden":["time"],"widths":{},"heights":{}}');
   expect(shownIn(old, "ref")).toEqual([]);

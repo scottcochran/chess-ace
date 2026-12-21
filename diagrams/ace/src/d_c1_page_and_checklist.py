@@ -4,8 +4,11 @@ Reads at build time, strictly:
 - docs/adr/0011 and 0012: every section, paragraph, bullet and table, drawn from the file's own words. SHAPE_11 and
   SHAPE_12 hold the sections and how many paragraphs, bullets and table rows each has; a section added, a bullet
   added or removed, or a table that grows fails the build until this diagram is amended.
-- PLAN.md, phases 7 and 8 (their items and "Done when"); README.md, "Use the board and panels" (five of its
+- PLAN.md, phases 7, 8 and 18 (their items and "Done when"); README.md, "Use the board and panels" (six of its
   bullets); docs/Lichess ACE Tutor.md, "Checklist Settings".
+- docs/adr/0022 (the selected piece): the sentences on selecting, on the Piece card's row and on the checklist
+  (A22_*), each looked up word for word. The record is not drawn in full here: the Piece card is one row of the
+  schematic, two rows of its key and one row of what is remembered.
 - frontend/src (TypeScript and CSS, by regex; nothing is run): the keys kept in localStorage, the names
   `checklist.ts` exports and its nine questions, the panel groups of `facts.ts`, the fields of the saved layout and
   checklist, the labels of the page's buttons, and the colours of facts and AI text.
@@ -65,7 +68,24 @@ A18_REMEMBERED = ("It is off by default and remembered in the browser, like the 
 A19_REMEMBERED = ("The opponent, level and side are remembered in the browser. A game in progress is not: the page "
                   "reloads to the same moves with nobody playing.")
 BOT_FIELDS = (("Opponent", ("kind", "level")), ("BotChoice", ("side",)))     # frontend/src/app/bot.ts
-STATUSES = {11: "Accepted", 12: "Accepted", 18: "Accepted"}     # 18 is named here and drawn on B6
+STATUSES = {11: "Accepted", 12: "Accepted", 18: "Accepted", 22: "Accepted"}     # 18 is named here and drawn on B6
+# ADR 22 (the selected piece), named here and not drawn in full: its words on the page's parts
+A22_SELECT = ("A plain click on any piece, of either colour, selects it. Its square gets a blue outline. Clicking "
+              "your own piece still shows its legal moves.")
+A22_CLEAR = ("Clicking an empty square clears the selection. The selection belongs to a position: it is gone after a "
+             "move and back when the player returns, until another game is loaded.")
+A22_TUTOR = ("Nothing is selected for the player. A piece under a green tutor mark is described when the player "
+             "clicks it, and the card's heading then says \"marked by the tutor\".")
+A22_ROW = "A row of its own appears under the other cards. It can be hidden under **Panels**, and hiding it turns selection off."
+A22_FACTS = "The facts appear at once and cost nothing. Selecting a piece leaves the other cards as they are."
+A22_BUTTON = ("It is asked only by the card's own button, **Analyze this piece**, at one model request per piece. "
+              "**Analyze position** and **Analyze every position** leave it out, so a click never costs a request.")
+A22_COVERED = ("While a required entry is still covered, the Piece card is covered too, because its facts would give "
+               "answers away.")
+A22_NOT_REQUIRED = "The Piece card can't be required in the"
+PLAN_STATUS_PIECE = ("Phase 18 describes the piece you click in a panel of its own; it is built and tested, and not "
+                     "yet tried in a browser or with a real model.")
+PIECE_GROUP = "pce"
 # The diagram's own titles for the nine bullets of ADR 11, "Panels that resize and hide", in the file's order
 PANEL_TITLES = ("Width", "Height", "Keys and reset", "Hide", "Maximize", "A category with nothing on show",
                 "Show again", "Narrow screens", "Remembered")
@@ -76,9 +96,18 @@ PHASE_7 = ((True, "Marks from the player, facts and tutor"), (True, "Chat that s
 PHASE_8 = ((True, "Settings: before my turn, on every ply, and which entries"),
            (True, "Cards that ask a question and cover their facts until **Done**"),
            (True, "Moves, stepping forward and automatic analysis wait"))
+# phase 18: the last two, not ticked, are the tries not yet made
+PHASE_18 = ((True, "Facts about one piece, each with a kind"),
+            (True, "The facts, analysis and chat requests name the selected piece's square"),
+            (True, "A `piece` agent in a group of its own"),
+            (True, "Chat is given the selected piece's facts"),
+            (True, "The page: a click selects a piece, a Piece panel shows its facts, and the checklist covers it"),
+            (False, "Try it in a browser: select pieces of both colours, hide the panel, and use the checklist"),
+            (False, "Try the Piece panel's analysis and a chat question about a piece with a real key"))
 # README.md, "Use the board and panels": how the bullets drawn here start
 README_BULLETS = ("Colours show the source", "Drag the lines between and under the panels", "**Checklist** makes you",
-                  "**Reference** panels are optional", "**Load / Export** opens a page")
+                  "**Reference** panels are optional", "**Piece:** click any piece", "**Load / Export** opens a page")
+README_COUNT = 9      # the bullets under "Use the board and panels": six drawn here, three not
 TUTOR_SETTINGS = ("Toggle: require checklist before turn", "Toggle: require checklist each ply",
                   "Toggles: choose which checklist entries are required")
 
@@ -100,8 +129,15 @@ LAYOUT_FIELDS = ("hidden", "extra", "widths", "heights")
 GROUPS = (("mpt", "Assess", ("material", "position", "time")),
           ("cca", "Calculate", ("checks", "captures", "attacks")),
           ("tps", "Evaluate", ("tactics", "plans", "strategies")),
-          ("ref", "Reference", ("opening", "tabiya", "endgame")))
-CORE_LINE = 'export const CORE = GROUPS.filter((group) => group.id !== "ref");'
+          ("ref", "Reference", ("opening", "tabiya", "endgame")),
+          ("pce", "Piece", ("piece",)))
+CORE_LINE = 'export const CORE = GROUPS.filter((group) => group.id !== "ref" && group.id !== "pce");'
+# layout.ts: what "Analyze position" asks for
+ASKED_LINES = ("export const askedGroups = (layout: Layout): Group[] =>",
+               '  shownGroups(layout).filter((id) => id !== "pce");')
+# App.tsx: the selection is state of the page, by position, and no key holds it
+SELECTION_LINE = "  const [selections, setSelections] = useState<Record<string, string | null>>({});"
+PIECE_TEST = "frontend/src/ace-panels/piece.test.ts"
 OPTIONAL_LINE = 'export const OPTIONAL: readonly string[] = GROUPS.find((group) => group.id === "ref")!.panels;'
 # styles.css: (light, dark) of each custom property
 COLOURS = {"fact": ("#1d4f91", "#8ab8f0"), "ai": ("#1f6b3a", "#7fcf9a"),
@@ -274,6 +310,8 @@ def read_code():
         raise records.RecordError(f"{APP}: no line {HELD_WAITS!r}")
     for label, rel, src in (("Load / Export", APP, app), ("Settings", APP, app), ("Analyze every position", APP, app),
                             ("Analyze position", PANELS_TSX, records.read(PANELS_TSX)),
+                            ("Analyze this piece", PANELS_TSX, records.read(PANELS_TSX)),
+                            (SELECTION_LINE, APP, app),
                             ('label={on ? "Checklist (on)" : "Checklist"}',
                              "frontend/src/ace-panels/ChecklistMenu.tsx",
                              records.read("frontend/src/ace-panels/ChecklistMenu.tsx")),
@@ -316,6 +354,9 @@ def read_code():
     for line in (CORE_LINE, OPTIONAL_LINE):
         if line not in facts:
             raise records.RecordError(f"{FACTS_TS}: no line {line!r}")
+    if "\n".join(ASKED_LINES) + "\n" not in records.read(LAYOUT_TS):
+        raise records.RecordError(f"{LAYOUT_TS}: askedGroups is no longer the shown groups other than pce")
+    records.read(PIECE_TEST)
     records.expect(f"{LAYOUT_TS}: Layout", interface(records.read(LAYOUT_TS), LAYOUT_TS, "Layout"), LAYOUT_FIELDS)
 
     css = records.read(STYLES_CSS)
@@ -398,7 +439,7 @@ def title_of(name):
     return name[0].upper() + name[1:]
 
 
-NUM = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮"
+NUM = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰"
 
 
 # ---------------------------------------------------------------------------------------------- picture 1
@@ -427,6 +468,9 @@ def wireframe(c, X0, y, WW, a11, a12, questions):
             if (r + f) % 2:
                 c.rect(bx + f * sq, cy + r * sq, sq, sq, "brown", tint=True, rx=0, sw=0.6)
     c.label(bx + 4 * sq, cy + 4 * sq, "The board", "brown", 15)
+    # a selected piece's square: a blue outline (ADR 22, Selecting)
+    c.rect(bx + 5 * sq, cy + 5 * sq, sq, sq, "blue", tint=False, rx=0, sw=3.2)
+    mark(c, bx + 6 * sq, cy + 5 * sq, NUM[16], "blue")
     mark(c, bx + 8 * sq + 6, cy - 6, NUM[1])
     ly = cy + 8 * sq + 26
     c.rect(ix, ly, LW, 58, "red", tint=True, rx=6, dash="7 5")
@@ -470,9 +514,11 @@ def wireframe(c, X0, y, WW, a11, a12, questions):
     group_marks = {}
     for gid, gname, panels in GROUPS:
         opt = gid == "ref"
+        pce = gid == PIECE_GROUP
         acc = "amber" if opt else "brown"
-        c.text(rx + 18, y0 + 14, gname + ("  (optional: off until chosen under Panels)" if opt else ""), 15, acc,
-               bold=True)
+        c.text(rx + 18, y0 + 14, gname + ("  (optional: off until chosen under Panels)" if opt else
+                                          "  (the piece the player clicked)" if pce else ""),
+               15, acc, bold=True)
         ry = y0 + 26
         for i, name in enumerate(panels):
             x = rx + 18 + i * (cw + gap)
@@ -488,9 +534,14 @@ def wireframe(c, X0, y, WW, a11, a12, questions):
                 c.text(x + 12, ry + 24, title_of(name), 14.5, acc, bold=True)
                 c.text(x + cw - 12, ry + 23, "maximize · hide", 11.5, "faint", anchor="end")
                 c.text(x + 12, ry + 48, "AI", 10.5, "green", bold=True)
-                c.text(x + 40, ry + 48, "summary, points and lines", 12.5, "green")
+                c.text(x + 40, ry + 48, "only from its own button" if pce else "summary, points and lines", 12.5,
+                       "green")
                 c.text(x + 12, ry + 76, "FACTS", 10.5, "blue", bold=True)
-                c.text(x + 62, ry + 76, "from rules and Stockfish", 12.5, "blue")
+                c.text(x + 62, ry + 76, "at once, each with its kind" if pce else "from rules and Stockfish", 12.5,
+                       "blue")
+            if pce:
+                c.pill(x + cw + gap, ry + ch / 2 - 13, "Analyze this piece", "brown", 12.5)
+                group_marks["piece"] = (x + cw, ry)
             if i == 1 and gid == "mpt":
                 group_marks["card"] = (x + cw, ry)
         if gid == "mpt":
@@ -509,7 +560,8 @@ def wireframe(c, X0, y, WW, a11, a12, questions):
             group_marks["cat"] = (rx + 18 + text_width(gname, 15, True) + 26, y0 + 9)
         y0 = ry + ch + 30
     frame_bottom = y0
-    c.region(rx, fy, rw, frame_bottom - fy, "The frame of panels: three categories of three cards, and the optional Reference category", "brown", dash=None,
+    c.region(rx, fy, rw, frame_bottom - fy, "The frame of panels: three categories of three cards, the optional Reference category, and the Piece card",
+             "brown", dash=None,
              sw=1.6, size=13)
     mark(c, *group_marks["card"], NUM[9])
     mark(c, *group_marks["width"], NUM[10])
@@ -517,6 +569,7 @@ def wireframe(c, X0, y, WW, a11, a12, questions):
     mark(c, *group_marks["cat"], NUM[12])
     mark(c, *group_marks["ref"], NUM[13], "amber")
     mark(c, *group_marks["covered"], NUM[14], "red")
+    mark(c, *group_marks["piece"], NUM[15], "blue")
     bottom = max(left_bottom, frame_bottom) + 26
     c.region(X0, top, PW, bottom - top, "The browser page: the board and the panels", "brown")
 
@@ -582,6 +635,16 @@ def wireframe(c, X0, y, WW, a11, a12, questions):
         {"cells": [NUM[14], "A covered card",
                    "A required entry that is not yet done covers its facts and AI analysis and shows its question, "
                    "until **Done** (ADR 12, What completes an entry). Picture 2 follows it."], "accent": "red"},
+        {"cells": [NUM[15], "Piece",
+                   f"\"{A22_ROW}\" (ADR 22, Consequences). \"{A22_FACTS}\" (ADR 22, Facts). Its AI analysis comes "
+                   "only from the card's own button, **Analyze this piece**; **Analyze position** and **Analyze every "
+                   "position** leave it out (ADR 22, AI analysis). It can't be required in the checklist, and "
+                   f"\"{A22_COVERED[0].lower() + A22_COVERED[1:]}\" (ADR 22, Checklist). ADR 11 and ADR 12 do not "
+                   "mention it."], "accent": "blue"},
+        {"cells": [NUM[16], "A selected piece",
+                   f"\"{A22_SELECT}\" Clicking an empty square clears the selection. A piece under a green tutor mark "
+                   "is described when the player clicks it, and the card's heading then says \"marked by the tutor\" "
+                   "(ADR 22, Selecting)."], "accent": "blue"},
     ]
     kh = c.table(KX, ky, [("#", 70, {"bold": True}), ("Part", 190), ("What the record says", KW - 260)], rows,
                  size=13.5, anchor="page-key")
@@ -710,6 +773,15 @@ def build():
         raise records.RecordError("frontend/src/app/bot.ts: no `BotChoice extends Opponent`")
     records.expect("frontend/src/app/bot.ts: BotChoice", tuple(re.findall(r"^  (\w+)\??:", m.group(1), re.M)),
                    BOT_FIELDS[1][1])
+    t22 = records.read("docs/adr/0022-describe-the-selected-piece.md")
+    for said in (A22_SELECT, A22_CLEAR, A22_TUTOR, A22_ROW, A22_FACTS, A22_BUTTON, A22_COVERED, A22_NOT_REQUIRED):
+        if said not in t22:
+            raise records.RecordError(f"ADR 22: no longer says {said!r}")
+    if PLAN_STATUS_PIECE not in records.read("PLAN.md"):
+        raise records.RecordError(f"PLAN.md, Status: no longer says {PLAN_STATUS_PIECE!r}")
+    p18, done18 = phase(18, "The selected piece")
+    records.expect("PLAN.md, phase 18",
+                   tuple((t, next((s for _, s in PHASE_18 if x.startswith(s)), x)) for t, x in p18), PHASE_18)
     p7, done7 = phase(7, "Board marks and page layout")
     p8, done8 = phase(8, "Required checklist")
     records.expect("PLAN.md, phase 7", tuple((t, next((s for _, s in PHASE_7 if x.startswith(s)), x)) for t, x in p7),
@@ -717,6 +789,7 @@ def build():
     records.expect("PLAN.md, phase 8", tuple((t, next((s for _, s in PHASE_8 if x.startswith(s)), x)) for t, x in p8),
                    PHASE_8)
     readme = bullets_under("README.md", "## Use the board and panels")
+    records.expect("README.md, Use the board and panels: its bullets", len(readme), README_COUNT)
     drawn = []
     for start in README_BULLETS:
         hit = [b for b in readme if b.startswith(start)]
@@ -731,6 +804,7 @@ def build():
     qhead, qrows = a12.table("What completes an entry")
     records.expect("ADR 12's questions against QUESTIONS in checklist.ts",
                    tuple((r[0].lower(), r[1]) for r in qrows), questions)
+    records.expect("the last of GROUPS is the piece's", GROUPS[-1][0], PIECE_GROUP)
     records.expect("ADR 12's nine cards against the first three of GROUPS",
                    tuple(r[0].lower() for r in qrows), tuple(p for g in GROUPS[:3] for p in g[2]))
     chead, crows = a11.table("Colour by source")
@@ -754,11 +828,14 @@ def build():
                "covers a card until **Done** and holds the board until every required entry is done (ADR 12). Both "
                "records are drawn in full, in their own words. **The checklist is off until the player turns it on, "
                "and a covered card is the player's own study aid: the app doesn't judge the answer.** A setting, off "
-               "by default, prints the backend's log in the browser's developer console (ADR 18, drawn on B6).",
+               "by default, prints the backend's log in the browser's developer console (ADR 18, drawn on B6). A "
+               "**Piece** card in a row of its own describes the piece the player clicks (ADR 22): built and "
+               "tested, and not yet tried in a browser (PLAN.md, phase 18).",
                W, "docs/adr/0011-page-layout-and-colours.md and docs/adr/0012-required-checklist.md (every section, "
                "bullet and table); ADR 14, Decision and Endgame (the Reference category; the remembered answer); "
-               "ADR 18, The page (the setting's bullet); ADR 19, On the page (one sentence); "
-               "PLAN.md, phases 7 and 8; README.md, Add an API key and Use the board and panels; "
+               "ADR 18, The page (the setting's bullet); ADR 19, On the page (one sentence); ADR 22, Selecting, Facts, "
+               "AI analysis, Checklist and Consequences (the Piece card and the selection); "
+               "PLAN.md, Status and phases 7, 8 and 18; README.md, Add an API key and Use the board and panels; "
                "docs/Lichess ACE Tutor.md, Checklist Settings; read as a check: frontend/src/app/App.tsx and "
                "styles.css, frontend/src/ace-panels/checklist.ts, facts.ts, layout.ts, panels.css, AcePanels.tsx, "
                "ChecklistMenu.tsx and PanelsMenu.tsx; frontend/src/app/bot.ts")
@@ -773,6 +850,9 @@ def build():
         ("PLAN.md, phase 7: the page layout", "built", f"{sum(t for t, _ in p7)} of {len(p7)} items ticked"),
         ("PLAN.md, phase 8: the required checklist", "built", f"{sum(t for t, _ in p8)} of {len(p8)} items ticked"),
         ("Reference category (ADR 14)", "optional", "off until chosen"),
+        ("ADR 22", adrs[22]["status"].lower(), adrs[22]["date"].replace("-", ".")),
+        ("PLAN.md, phase 18: the Piece card", "built", f"{sum(t for t, _ in p18)} of {len(p18)} items ticked"),
+        ("The Piece card, in a browser", "untested", "PLAN.md, phase 18"),
     ])
     y += c.para(X0, y, WW,
                 "**Accepted means decided; built is what PLAN.md ticks.** Neither record needs a model: ADR 12 "
@@ -780,13 +860,17 @@ def build():
                 "says the page's layout or checklist were tested or tried, apart from PLAN.md's Testing line "
                 "\"Browser: panels, highlights, chat and the automatic toggle\"; the rules have test files beside "
                 "them (`layout.test.ts`, `checklist.test.ts`), which is the diagram's own reading of the folder. "
+                "The Piece card and selecting a piece (ADR 22) are, in PLAN.md's Status, \"built and tested, and not "
+                "yet tried in a browser or with a real model\": phase 18 leaves both tries unticked, and "
+                "`piece.test.ts` is beside the rule that selects. "
                 "The diagram ran no browser and no backend. The setting that shows the backend's log in the "
                 "browser's console (ADR 18) is drawn, with what was tested and tried of it, on "
                 + linked(poster_link("B6"), "B6") + ".",
                 14.5, "muted") + 30
 
     # ---- picture 1
-    y = band(c, X0, y, "Picture 1. The page, as a schematic (ADR 11; the checklist's parts from ADR 12)")
+    y = band(c, X0, y, "Picture 1. The page, as a schematic (ADR 11; the checklist's parts from ADR 12; the "
+                       "Piece card from ADR 22)")
     y = wireframe(c, X0, y, WW, a11, a12, questions) + 24
     y += c.legend(X0, y, [
         ("box", "brown", "the page and what the player works"),
@@ -804,7 +888,9 @@ def build():
                 "Solid arrows are what the player does; dashed red arrows return a card to covered, or the board to "
                 "held. **Never waits** (ADR 12, What waits for it): going back, or clicking a move in the list; "
                 "chat, drawing, loading and exporting; **Analyze position**, though its text stays covered on "
-                "unfinished cards.", 14, "muted") + 44
+                "unfinished cards. The Piece card is not one of the nine and can't be required; while a required "
+                "entry is still covered, the Piece card is covered too, because its facts would give answers away "
+                "(ADR 22, Checklist).", 14, "muted") + 44
 
     # ================================================================================== ADR 11, section by section
     G = 30
@@ -946,6 +1032,9 @@ def build():
          "\"It doesn't store which positions were completed.\" A position stays done until another game is loaded "
          "or the page is closed (ADR 12, Consequences; What waits for it).", "—",
          "`Progress`: " + ", ".join(f"`{f}`" for f in PROGRESS_FIELDS) + ", kept in the page only"],
+        ["Which piece is selected", "[[red|Not remembered]]",
+         f"\"{A22_CLEAR.split('. ', 1)[1]}\" (ADR 22, Selecting). The record names no setting or key for it.", "—",
+         "`selections`, by position, kept in the page only"],
         ["Games, questions and keys", "[[red|Never stored]]",
          "\"It stores sizes and hidden cards, never games, questions or keys.\" (ADR 11, Panels that resize and "
          "hide).", "—", "—"],
@@ -967,11 +1056,15 @@ def build():
          {"status": "built"}),
         ("PLAN.md, phase 8: Required checklist",
          [("[[blue|ticked]] " if t else "[[red|open]] ") + x for t, x in p8] + [done8], "red", {"status": "built"}),
-        ("README.md, Use the board and panels: five of its eight bullets", drawn, "brown", {}),
-    ], widths=[(WW - 2 * G) * 0.26, (WW - 2 * G) * 0.26, (WW - 2 * G) * 0.48]) + 16
+        ("PLAN.md, phase 18: The selected piece",
+         [("[[blue|ticked]] " if t else "[[red|open]] ") + x for t, x in p18] + [done18], "blue",
+         {"status": "untested", "status_extra": "built and tested; not yet tried in a browser or with a real model"}),
+        ("README.md, Use the board and panels: six of its nine bullets", drawn, "brown", {}),
+    ], widths=[(WW - 3 * G) * 0.18, (WW - 3 * G) * 0.18, (WW - 3 * G) * 0.26, (WW - 3 * G) * 0.38]) + 16
     y += c.para(X0, y, WW,
                 "Phase 7's first two items (the marks, and chat that sees and draws them) belong to ADR 10 and are "
-                "not drawn here. The README's other three bullets are about drawing, pointing at a fact and the "
+                "not drawn here. Phase 18's facts, agent and chat items belong to the backend, which B3 draws. The README's "
+                "other three bullets are about drawing, pointing at a fact and the "
                 f"**Open in ACE** bookmark ({len(readme)} bullets in all).", 14, "muted") + 44
 
     # ================================================================================== the code, read as a check
@@ -980,16 +1073,18 @@ def build():
     code_rows = [
         ["Panel groups", "`facts.ts`: `GROUPS`, `CORE`, `OPTIONAL`",
          "; ".join(f"`{gid}` {name}: {', '.join(title_of(p) for p in ps)}" for gid, name, ps in GROUPS) +
-         ". `CORE` is the groups other than `ref`; `OPTIONAL` is the panels of `ref`.",
-         "Nine cards in three categories (ADR 11, Show again); a fourth, Reference, with three cards (ADR 14).",
+         ". `CORE` is the groups other than `ref` and `pce`; `OPTIONAL` is the panels of `ref`. In `layout.ts`, "
+         "`askedGroups` is the shown groups other than `pce`.",
+         "Nine cards in three categories (ADR 11, Show again); a fourth, Reference, with three cards (ADR 14); a "
+         "Piece card in a row of its own, which **Analyze position** leaves out (ADR 22).",
          "[[blue|Agrees]]. ADR 11 itself still says the **Panels** button \"lists all nine cards\": with ADR 14 "
-         "it lists twelve."],
+         "it lists twelve, and ADR 22 says the Piece card can be hidden under **Panels** too."],
         ["The checklist's entries", "`checklist.ts`: `ENTRIES`, `OFF`",
          f"`ENTRIES` is the panels of `CORE`, in order: {core}. `OFF` has both requirements off, side white, every "
          "entry required.",
          "\"A checkbox for each of the nine, all on to begin with\"; \"Both requirements are off by default\" "
          "(ADR 12, When it is required).", "[[blue|Agrees]]. Only the nine can be required, never a Reference "
-         "card."],
+         "card (ADR 14) or the Piece card (ADR 22, Checklist)."],
         ["The questions", "`checklist.ts`: `QUESTIONS`", f"{len(questions)} questions, keyed by card.",
          "ADR 12, What completes an entry, the table.", "[[blue|Agrees]], string for string."],
         ["The rules", "`checklist.ts`: its exports",
