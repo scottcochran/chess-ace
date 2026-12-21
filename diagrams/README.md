@@ -343,3 +343,8 @@ and the diagrams that quote them follow. Every footer now says "ADRs 1 to 22" an
 the only change in the other six. No diagram draws ADR 22 in full yet: a link to it opens its row on H1. The
 changed parts were looked at in the light theme, except those of the second pass (ADR 3's bullet on B2, the sketch
 on B1, the status note on H1). Not yet released.
+
+**Amended 2026.12.21** for the tree's version, raised to 0.4.0 in `backend/pyproject.toml` and
+`frontend/package.json` before the tag `app-v0.4.0`. B8 stopped building and now keeps the two apart: the tree
+states 0.4.0, and `compose.yaml` and the README name 0.3.0, the newest release the plan records. It draws 0.4.0 as
+not yet published. Not looked at again.

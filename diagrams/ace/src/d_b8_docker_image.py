@@ -39,7 +39,8 @@ ADR20_STAGES_HEAD = ["Stage", "Starts from", "Does", "Kept in the image"]
 ADR20_RUN = ("docker run --rm -p 127.0.0.1:8000:8000 -v ace-data:/data ghcr.io/scottcochran/chess-ace:0.2.0",)
 ADR21_STATUS = "Accepted"             # ADR 20's Context names it; B9 draws it
 PUBLISHED = "0.2.0"                   # ADR 20's command, and the release PLAN.md's phase 16 records
-VERSION = "0.3.0"                     # backend/pyproject.toml, frontend/package.json, compose.yaml
+VERSION = "0.4.0"                     # backend/pyproject.toml, frontend/package.json: the tree's, not yet published
+LATEST = "0.3.0"                      # compose.yaml and the README: the newest release PLAN.md records (phase 17)
 # PLAN.md, phase 17: the second release
 PLAN_PUBLISHED_2 = ("- [x] Publish `app-v0.3.0`, the first image with the hosted mode: published on 2026.12.18 for both "
                     "processor kinds, its provenance verified, and the published image pulled and tried here on "
@@ -381,7 +382,7 @@ def read():
         raise records.RecordError(f"PLAN.md, phase 17: no longer has the line {PLAN_PUBLISHED_2!r}")
     if A21_NEEDS not in records.read("docs/adr/0021-multi-user-cloud-deployment.md"):
         raise records.RecordError(f"ADR 21: no longer says {A21_NEEDS!r}")
-    if f"`app-v{PUBLISHED}`" not in PLAN_PUBLISHED or f"`app-v{VERSION}`" not in PLAN_PUBLISHED_2:
+    if f"`app-v{PUBLISHED}`" not in PLAN_PUBLISHED or f"`app-v{LATEST}`" not in PLAN_PUBLISHED_2:
         raise records.RecordError("B8: the published and the unpublished version are not the plan's")
     raw20 = records.read(ADR20)
     for said in ADR20_MEASURED:
@@ -421,7 +422,7 @@ def read():
         once("compose.yaml", line)
     once("backend/pyproject.toml", f'version = "{VERSION}"')
     once("frontend/package.json", f'  "version": "{VERSION}",')
-    if COMPOSE_LINES[0] != f"    image: {IMAGE_NAME}:{VERSION}":
+    if COMPOSE_LINES[0] != f"    image: {IMAGE_NAME}:{LATEST}":
         raise records.RecordError("B8: compose.yaml's image is not the app's version")
 
     # ---- the backend, the scripts and the tests
@@ -525,8 +526,9 @@ def build():
         ("Built and tried on one computer, `linux/arm64` (PLAN.md, phase 16)", "tried", ""),
         ("The `image` job on GitHub (PLAN.md, phase 16)", "tried", "2026.12.18"),
         ("Published as `app-v" + PUBLISHED + "`, both processor kinds (PLAN.md, phase 16)", "tried", "2026.12.18"),
-        ("Published again as `app-v" + VERSION + "`, the first with the hosted mode (PLAN.md, phase 17)", "tried",
+        ("Published again as `app-v" + LATEST + "`, the first with the hosted mode (PLAN.md, phase 17)", "tried",
          "2026.12.18"),
+        ("The tree states `" + VERSION + "` (`backend/pyproject.toml`). No record says it is published", "open", ""),
         ("AI analysis and Ollama from inside a container (PLAN.md, phase 16)", "untested", ""),
         ("ADR 21, a hosted copy", ADR21_STATUS.lower(), ""),
     ])
@@ -643,7 +645,7 @@ def build():
 
     # ================================================================================== picture 3: publishing
     y = band(c, X0, y, "From a tag to a published image (ADR 20, Publishing): run for `app-v" + PUBLISHED + "` and `app-v"
-             + VERSION + "`",
+             + LATEST + "`",
              status="tried", extra="2026.12.18")
     y += c.para(X0, y, WW, "The jobs and steps are read from `.github/workflows/image.yml` and `image-trial.yml` "
                 "when this is built. **It has run twice**, as the plan says: PLAN.md, phase 16, ticks " + q(PLAN_PUBLISHED)
@@ -676,8 +678,9 @@ def build():
     y += ph + 16
     y += c.para(X0, y, WW, pub[5] + " (ADR 20, Publishing: This is the app's first release.) ADR 16 and its "
                 "amendment are drawn whole on " + on("H3") + ". Read at build: `backend/pyproject.toml` and "
-                f"`frontend/package.json` both say `{VERSION}`, and `compose.yaml` names `{IMAGE_NAME}:{VERSION}`. "
-                f"**`{VERSION}` is published**, by the plan's phase 17 box above; README.md: " + q(README_SAID[3])
+                f"`frontend/package.json` both say `{VERSION}`, and `compose.yaml` names `{IMAGE_NAME}:{LATEST}`. "
+                f"**`{LATEST}` is published**, by the plan's phase 17 box above; **`{VERSION}` is the tree's version, "
+                "and no record says it is published**. README.md: " + q(README_SAID[3])
                 + " ADR 21, A deploy: " + q(A21_NEEDS) + f" ADR 20's own command still names `{PUBLISHED}`, the "
                 "first release.",
                 14.5, "ink") + 40
