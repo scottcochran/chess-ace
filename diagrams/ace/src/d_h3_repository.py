@@ -17,6 +17,10 @@ Read at build time, each compared both ways with a module-level literal (a diffe
   - counts: ADR files, backend test files, frontend test files, the notes in docs/, the files of policies/
   - backend/pyproject.toml and frontend/package.json: licence, scripts, dependencies; LICENSE's first two lines;
     backend/.python-version; three limits in backend/ace/games; where backend/ace/api/app.py finds the built page
+
+Amended 2026.12.21 for the tries of phase 18 and the second apply of phase 17: PLAN.md's Status line calls the
+selected piece built, tested, and tried, and phase 18's two try boxes are ticked as the operator's report on the
+hosted copy; `deploy/` is drawn applied twice, with phase 17's new box, "Deploy a new version".
 """
 import fnmatch
 import json
@@ -93,8 +97,13 @@ A22_FACTS = "Python works out what the piece is doing"
 A22_AGENT = "A thirteenth agent, `piece`, has its own prompt and policy"
 A22_CARD = "Clicking a piece describes it in a card of its own, **Piece**."
 A5_PIECE = "the selected piece's agent of [ADR 22](0022-describe-the-selected-piece.md)"
-PLAN_PHASE18 = ("Phase 18 describes the piece you click in a panel of its own; it is built and tested, and not yet "
-                "tried in a browser or with a real model.")
+PLAN_PHASE18 = ("Phase 18 describes the piece you click in a panel of its own; it is built, tested, and tried in a "
+                "browser and with a real model on that hosted copy.")
+# phase 18's two tries, as PLAN.md ticks them: what the status strip's "tried" and its date rest on
+PHASE18_TRIED = ("- [x] Try it in a browser: select pieces of both colours, hide the panel, and use the checklist: "
+                 "tried by the operator on 2026.12.21 on the hosted copy running 0.4.1",
+                 "- [x] Try the Piece panel's analysis and a chat question about a piece with a real key: tried by "
+                 "the operator on 2026.12.21 on the hosted copy running 0.4.1, who reported that all pass")
 FRONTEND_TESTS = 14              # *.test.ts* under frontend/src
 DOCS_NOTES = ("Assess Calculate Evaluate(ACE).md", "Lichess ACE Tutor.md", "pawn-structures.md")
 POLICY_FILES = (("agents", 15), ("cases", ("agents.json", "bot.json", "chat.json")), ("config", ("data.json",)),
@@ -149,7 +158,13 @@ PHASE17_BOXES = ("- [x] `deploy/`: the server, sign-in, name, log, alarm and bud
                  "operator signed in and reported that it works, and it was taken down the same day",
                  "- [x] Publish `app-v0.3.0`, the first image with the hosted mode: published on 2026.12.18 for both "
                  "processor kinds, its provenance verified, and the published image pulled and tried here on "
-                 "`linux/arm64`, as the local app and as a hosted copy that lets nobody in")
+                 "`linux/arm64`, as the local app and as a hosted copy that lets nobody in",
+                 "- [x] Deploy a new version: 0.4.1 applied by the operator on 2026.12.21. Signed out, the page "
+                 "answered over HTTPS as `v0.4.1`, named the source at `5c1a9c3`, and refused settings and logs; the "
+                 "operator then signed in and used it",
+                 # still unticked: what the status strip's "never made" rests on
+                 "- [ ] The alarm: the account's organisation refuses an SNS topic in `us-east-1`, so the alarm, its "
+                 "topic and its email were never made. The copy ran without one")
 GAMES_FILES = ("__init__.py", "lichess.py", "models.py", "pgn.py", "position.py")
 
 README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a "
@@ -691,7 +706,8 @@ def build():
                W, "the working tree's top two levels (folders; files at the root); `.gitignore` (whole); README.md "
                "(Status, Run it, Add an API key, Develop, Diagrams, Change a policy, Settings, Licence; every "
                "fenced block; Develop, the sentence on GitHub); PLAN.md (Project layout, Testing, Requirements rows 7, 8 "
-               "and 15 and the sentence under the table, phases 1, 12 and 17, and the Status line's sentence on phase 18); "
+               "and 15 and the sentence under the table, phases 1, 12 and 17, the Status line's sentence on phase 18 and "
+               "phase 18's two tries); "
                "ADR 1 (Decision); ADR 5 (Packaging, and the Decision's sentence that counts the packages); "
                "ADR 22 (three sentences: the card, the facts and the agent); ADR 7 "
                "(whole); ADR 8 (whole); ADR 15 (Context, Layout, What is taken from TOPAK); ADR 16 (whole); "
@@ -720,9 +736,12 @@ def build():
         ("The `deploy` job on GitHub; the image published again as `app-v0.3.0` (PLAN.md, phase 17)", "tried",
          "2026.12.18"),
         ("`deploy/` applied to an AWS account, signed in to, and taken down (PLAN.md, phase 17)", "tried", "2026.12.19"),
+        ("`deploy/` applied again with 0.4.1, and signed in to (PLAN.md, phase 17)", "tried",
+         "the operator, 2026.12.21"),
         ("The alarm of `deploy/watch.tf` (PLAN.md, phase 17)", "untested", "never made"),
         ("The selected piece: its facts, agent, policy and panel (PLAN.md, Status, phase 18)", "tested", ""),
-        ("The selected piece in a browser and with a real model (PLAN.md, Status, phase 18)", "untested", ""),
+        ("The selected piece in a browser and with a real model, on the hosted copy (PLAN.md, Status and phase 18)",
+         "tried", "the operator, 2026.12.21"),
         ("Links to sources at a pinned commit (ADR 16, Still left)", "planned", ""),
     ])
     y += c.para(X0, y, WW,
@@ -929,9 +948,10 @@ def build():
               [("`deploy/`: the description of one AWS server",
                 [f"{len(DEPLOY_FILES)} files (read at build time): " + code_list(DEPLOY_FILES) + ".",
                  "ADR 21, Decision: the description \"" + A21_APPLIED + "\" PLAN.md, phase 17, ticked: \""
-                 + records.plain(PHASE17_BOXES[2][6:]) + "\".",
+                 + records.plain(PHASE17_BOXES[2][6:]) + "\"; and, of the second apply: \""
+                 + records.plain(PHASE17_BOXES[4][6:]) + "\".",
                  "The diagram reads the file names only, and runs no `tofu`."], "amber",
-                {"status": "tried", "status_extra": "applied once, 2026.12.19"}),
+                {"status": "tried", "status_extra": "applied twice: 2026.12.19, 2026.12.21"}),
                ("`deploy/bootstrap`: the state's bucket and key",
                 ["ADR 21: \"" + records.plain(A21_BOOTSTRAP) + "\"",
                  "The tree: " + code_list(BOOTSTRAP_FILES) + ". PLAN.md, phase 17: \"`deploy/bootstrap` and then "
@@ -1048,6 +1068,9 @@ def build():
         quote("docs/adr/0022-describe-the-selected-piece.md", s22)
     quote(F5, A5_PIECE)
     quote("PLAN.md", PLAN_PHASE18)
+    for box in PHASE18_TRIED:
+        if box not in records.read("PLAN.md").split("\n"):
+            raise records.RecordError(f"PLAN.md, phase 18: no longer has the line {box!r}")
     quote("README.md", README_BOT)
     quote("README.md", "Open <http://127.0.0.1:8000>.")
     quote("README.md", "Run these in two terminals, then open <http://127.0.0.1:5173>. The page reloads as you edit "

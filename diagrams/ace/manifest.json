@@ -64,7 +64,7 @@
    "plan-architecture"
   ],
   "links": 39,
-  "links_out": 138,
+  "links_out": 140,
   "links_ext": 0
  },
  "B2": {
@@ -154,7 +154,7 @@
    "within_limits"
   ],
   "links": 36,
-  "links_out": 84,
+  "links_out": 85,
   "links_ext": 0
  },
  "B5": {
@@ -288,7 +288,7 @@
    "waits"
   ],
   "links": 0,
-  "links_out": 43,
+  "links_out": 44,
   "links_ext": 0
  },
  "C2": {

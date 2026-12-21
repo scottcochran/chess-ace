@@ -7,7 +7,10 @@ fails the build until this diagram is amended. Every sentence quoted from anothe
 The code is a check: the chat policy's `marks` decision (`policies/agents/chat.rego`, strict regex), the limit
 (`policies/config/data.json`), the backend's marks (`backend/ace/facts/marks.py` and others, with `ast`) and the
 page's (`frontend/src/ace-panels/marks.ts`, `frontend/src/board/Board.tsx`, strict regex) are read and compared with
-the literals below and with ADR 10's own table."""
+the literals below and with ADR 10's own table.
+
+Amended 2026.12.21 for phase 18's two tries: PLAN.md's Status says the Piece card was tried in a browser and with a
+real model on the hosted copy, so the closing note says tried, with phase 18's two boxes."""
 import ast
 import json
 import re
@@ -135,7 +138,12 @@ QUOTES = {
     "a22.marked": (ADR22, "ADR 22, Selecting", "A piece under a green tutor mark is described when the player "
                    "clicks it, and the card's heading then says \"marked by the tutor\"."),
     "plan.18": ("PLAN.md", "PLAN.md, Status", "Phase 18 describes the piece you click in a panel of its own; it is "
-                "built and tested, and not yet tried in a browser or with a real model."),
+                "built, tested, and tried in a browser and with a real model on that hosted copy."),
+    "plan.18a": ("PLAN.md", "PLAN.md, phase 18", "- [x] Try it in a browser: select pieces of both colours, hide the "
+                 "panel, and use the checklist: tried by the operator on 2026.12.21 on the hosted copy running 0.4.1"),
+    "plan.18b": ("PLAN.md", "PLAN.md, phase 18", "- [x] Try the Piece panel's analysis and a chat question about a "
+                 "piece with a real key: tried by the operator on 2026.12.21 on the hosted copy running 0.4.1, who "
+                 "reported that all pass"),
     "readme.status": ("README.md", "README.md, Status", "The tutor sees what is drawn on the board and can draw "
                       "too."),
     "readme.draw": ("README.md", "README.md, Use the board and panels", "**Draw** squares and arrows by dragging "
@@ -800,6 +808,7 @@ def build():
                           [[QUOTES[k][1], q(k, False)] for k in keys], size=S))
     y += max(hs) + 14
     y += c.para(X0, y, WW, "Each sentence is looked up in its file when the diagram is built. ADR 11's table of text "
-                "colours is in the comparison above. ADR 22's Piece card is built and tested, **not tried**: "
-                + q("plan.18"), 13.5, "muted") + 30
+                "colours is in the comparison above. ADR 22's Piece card is built, tested and **tried**, on 2026.12.21: "
+                + q("plan.18") + "; " + q("plan.18a") + "; " + q("plan.18b") + ". The diagram ran no browser and no "
+                "model.", 13.5, "muted") + 30
     return c

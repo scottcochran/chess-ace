@@ -615,7 +615,7 @@ def draw_adr19(c, X0, WW, y, a):
             "own lines. " + linked(poster_link("B6"), "B6") + " draws both, with ADR 17."], "teal", {"status": "built"}),
         ("Not included (ADR 19), and its amendment", SEC["Not included"]["li"] + SEC["Not included"]["p"] + [
             "The amendment is the record's last paragraph before its Consequences. " + linked(poster_link("B9"), "B9")
-            + " draws ADR 21 and the pools; the hosted copy is tested with a pretend sign-in, and was deployed once; no record says a bot was played on it."],
+            + " draws ADR 21 and the pools; the hosted copy is tested with a pretend sign-in, and was deployed twice; no record says a bot was played on it."],
          "grey", {"dash": "6 4"}),
     ]) + 30
     y += row_cards(c, X0, y, WW, G, [

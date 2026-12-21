@@ -10,10 +10,14 @@ Testing, the Status line) and README.md say.
 
 The diagram runs nothing: no `tofu`, no Trivy, no sign-in, and it reads no AWS account, no GitHub run and no
 registry. It never lists or reads `deploy/.terraform`, `terraform.tfvars` or `backend.hcl`. **Tested** here is the
-automated tests, which use a pretend sign-in provider. **Tried** is three things PLAN.md's phase 17 ticks as run: the
-`deploy` job on GitHub, `app-v0.3.0` published and tried, and the description applied once on 2026.12.19, signed in
-to by the operator and taken down the same day. The alarm was never made, and is drawn so. The diagram draws no
-name, account or address of that copy: no record in the tree states them."""
+automated tests, which use a pretend sign-in provider. **Tried** is four things PLAN.md's phase 17 ticks as run: the
+`deploy` job on GitHub, `app-v0.3.0` published and tried, the description applied on 2026.12.19, signed in to by the
+operator and taken down the same day, and 0.4.1 applied on 2026.12.21. The alarm was never made, and is drawn so.
+The diagram draws no name, account or address of either copy: no record in the tree states them.
+
+Amended 2026.12.21 for the second apply: PLAN.md's phase 17 ticks "Deploy a new version", and ADR 21's Done since,
+deploy/README.md and both Status lines name it, so the applies, the server and the deploy steps are drawn as run
+twice. ADR 21's Decision and README.md's "Host a copy for others" say deployed twice too. No record says whether the second apply used what the first take-down kept, so that stays untested."""
 import json
 import re
 
@@ -56,7 +60,9 @@ DONE_SINCE = ("**Done since:** Trivy first ran on GitHub on 2026-12-18 and found
               "description. `app-v0.3.0`, the first image with the hosted mode, was published the same day. On "
               "2026-12-19 the description was applied in `us-east-2` under a name delegated to Route 53: the page "
               "answered over HTTPS, the operator signed in through Cognito in a real browser, and the copy was taken "
-              "down the same day.")
+              "down the same day. On 2026-12-21 it was applied again with `app-v0.4.1`: signed out, the page answered "
+              "over HTTPS as `v0.4.1` and refused settings and logs, and the operator signed in and used it.")
+SECOND = "2026-12-21"                 # the day of the second apply: ADR 21's Decision names it
 FOUND = "**What the first apply found:**"            # ADR 21, Consequences: how the bullet after Done since begins
 
 # ---- the backend: lines of the code the pictures lean on, each once in its file unless a count is given
@@ -260,8 +266,8 @@ CHECK_LINES = ("        run: tofu fmt -check -recursive -diff deploy",
 # ---- PLAN.md and README.md
 PLAN_REQ20 = ("| 20 | Multi-user cloud deployment, described with OpenTofu | "
               "[ADR 21](docs/adr/0021-multi-user-cloud-deployment.md) | 17 |")
-PLAN_PHASE17 = (True,) * 12 + (False,) * 3
-# the two ticked boxes that state a run
+PLAN_PHASE17 = (True,) * 13 + (False,) * 3
+# the four ticked boxes that state a run
 PLAN_RUN = (
     "The `deploy` job passes on GitHub: it passed on its first run, on 2026.12.18, and Trivy found no HIGH or CRITICAL "
     "mistake in the description",
@@ -272,7 +278,12 @@ PLAN_RUN = (
     "`deploy/` applied on 2026.12.19 in "
     "`us-east-2`, under a name delegated to Route 53. The page answered over HTTPS, the operator signed in and "
     "reported that it works, and it was taken down the same day",
+    "Deploy a new version: 0.4.1 applied by the operator on 2026.12.21. Signed out, the page answered over HTTPS as "
+    "`v0.4.1`, named the source at `5c1a9c3`, and refused settings and logs; the operator then signed in and used it",
 )
+# PLAN.md, phase 18: its ticked box on a real key, typed on the second copy
+PLAN_18_KEY = ("Try the Piece panel's analysis and a chat question about a piece with a real key: tried by the operator "
+               "on 2026.12.21 on the hosted copy running 0.4.1, who reported that all pass")
 PLAN_OPEN = (
     "The alarm: the account's organisation refuses an SNS topic in `us-east-1`, so the alarm, its topic and its email "
     "were never made. The copy ran without one",
@@ -280,16 +291,16 @@ PLAN_OPEN = (
     "Check AWS's prices against the estimate in ADR 21",
 )
 PLAN_STATUS_17 = ("Phase 17 adds a hosted mode for invited users, published in the image as `app-v0.3.0`, and its "
-                  "description for AWS, which was applied once on 2026.12.19, signed in to, and taken down the same "
-                  "day.")
-README_STATUS_17 = "has been applied once, signed in to, and taken down again"      # README.md, its Status line
+                  "description for AWS, which was applied on 2026.12.19, signed in to, and taken down the same day, "
+                  "and applied again on 2026.12.21 with `app-v0.4.1`.")
+README_STATUS_17 = "has been applied twice and signed in to"                        # README.md, its Status line
 PLAN_TESTING = ("- **The hosted mode:** tests with a pretend sign-in provider: two users never see each other's key, "
                 "a signed-out request is refused at every address, and the limits and pools hold. No test reaches AWS.")
 README_HOST = ("The app can also run as a hosted copy for people you invite "
                "([ADR 21](docs/adr/0021-multi-user-cloud-deployment.md)). With `ACE_MODE=hosted`, people sign in, each "
                "brings their own key, and the server never uses yours. [`deploy/`](deploy/README.md) describes one "
                "small AWS server for it with OpenTofu, and says how to apply it. It costs money to run. It has been "
-               "deployed once, signed in to, and taken down again.")
+               "deployed twice and signed in to.")
 README_SETTINGS = (
     "| `ACE_MODE` | `local` (the default) or `hosted`. A hosted copy also needs `ACE_OIDC_ISSUER`, "
     "`ACE_OIDC_CLIENT_ID`, `ACE_OIDC_CLIENT_SECRET` and `ACE_PUBLIC_URL`, and does not start without them. "
@@ -298,9 +309,10 @@ README_SETTINGS = (
     "| `ACE_REQUESTS_PER_MINUTE`, `ACE_ENGINES`, `ACE_BOT_ENGINES` | On a hosted copy: each user's ceiling of requests "
     "a minute (120), and how many Stockfish processes serve analysis and the bot |",
 )
-DEPLOY_README = ("**It has been applied once,** on 2026-12-19, in `us-east-2`. The page answered over HTTPS, the operator "
-                 "signed in through Cognito, and it was taken down the same day. Two things went wrong on the way. A "
-                 "rule's description held a character AWS refuses, which is fixed. And the account's organisation "
+DEPLOY_README = ("**It has been applied twice.** The first time was on 2026-12-19, in `us-east-2`. The page answered over "
+                 "HTTPS, the operator signed in through Cognito, and it was taken down the same day. The second was on "
+                 "2026-12-21, with version 0.4.1, and the operator signed in and used it. Two things went wrong the "
+                 "first time. A rule's description held a character AWS refuses, which is fixed. And the account's organisation "
                  "refused the alarm's topic in `us-east-1`, so that copy ran without an alarm: see step 4. GitHub scans "
                  "the description on every push.")
 # deploy/README.md, Take it down: what stays
@@ -429,6 +441,9 @@ def read():
         raise records.RecordError(f"deploy/README.md: no longer says {DEPLOY_STAYS!r}")
     if NOT_RUN not in rec.p("Decision")[1]:
         raise records.RecordError(f"ADR 21, Decision: its second paragraph no longer says {NOT_RUN!r}")
+    if SECOND not in rec.p("Decision")[1]:
+        raise records.RecordError(f"ADR 21, Decision: its second paragraph no longer names {SECOND}; the diagram says "
+                                  "it names the second apply")
     cons = rec.li("Consequences")
     records.expect("ADR 21, Consequences: the bullets on what is not yet done, and done since", tuple(cons[-4:-2]),
                    (NOT_DONE, DONE_SINCE))
@@ -505,8 +520,10 @@ def read():
     items, done = phase(17, "A hosted copy for invited users")
     records.expect("PLAN.md, phase 17: its boxes", tuple(t for t, _ in items), PLAN_PHASE17)
     records.expect("PLAN.md, phase 17: its open boxes", tuple(x for t, x in items if not t), PLAN_OPEN)
-    records.expect("PLAN.md, phase 17: its three ticked boxes that state a run", tuple(x for t, x in items[9:12] if t),
+    records.expect("PLAN.md, phase 17: its four ticked boxes that state a run", tuple(x for t, x in items[9:13] if t),
                    PLAN_RUN)
+    records.expect("PLAN.md, phase 18: its ticked box on a real key",
+                   (True, PLAN_18_KEY) in phase(18, "The selected piece")[0], True)
     status = [ln for ln in plan if ln.startswith("**Status:**")]
     records.expect("PLAN.md: its Status line says " + repr(PLAN_STATUS_17),
                    len(status) == 1 and PLAN_STATUS_17 in status[0], True)
@@ -592,13 +609,14 @@ def build():
                "A third way to run the same code (ADR 21). With `ACE_MODE=hosted` the backend lets in only people who "
                "have signed in, keeps a provider, a model and keys for each of them, holds each to limits, and "
                "refuses what would let one user see or spend another's. `deploy/` describes one small AWS server "
-               "for it with OpenTofu. **Built, tested with a pretend sign-in provider, and deployed once**: the "
+               "for it with OpenTofu. **Built, tested with a pretend sign-in provider, and deployed twice**: the "
                "description was applied to an AWS account on 2026.12.19, the operator signed in through Cognito, and "
-               "it was taken down the same day. It ran without its alarm, which was never made. The local app is "
+               "it was taken down the same day; it was applied again on 2026.12.21 with 0.4.1, and the operator "
+               "signed in and used it. The first copy ran without its alarm, which was never made. The local app is "
                "unchanged.",
                W, "ADR 21 (whole: every section, its three tables, every bullet); PLAN.md (phase 17, every box; "
                "Requirements, row 20; Testing, The hosted mode; the Status line); README.md (Host a copy for others; "
-               "Settings, two rows); deploy/README.md (the paragraph “It has not been applied”). Read as a check: "
+               "Settings, two rows); deploy/README.md (the paragraph “It has been applied twice”). Read as a check: "
                "`backend/ace/hosted/` (config.py, gate.py, limits.py, signin.py), `backend/ace/api/app.py`, "
                "`backend/ace/engine.py` (the pools), `backend/ace/api/security.py` and `backend/ace/games/lichess.py` "
                "(one line each), `backend/tests/test_hosted.py` (test names and their count), "
@@ -615,10 +633,12 @@ def build():
         ("The hosted mode in the backend and the page (PLAN.md, phase 17)", "built", ""),
         (f"`test_hosted.py`, {HOSTED_TESTS} test functions (PLAN.md, Testing)", "tested", "a pretend sign-in provider"),
         ("`deploy/`, \"formatted and valid\" (PLAN.md, phase 17)", "built", ""),
-        ("Applied to an AWS account (PLAN.md, phase 17; ADR 21)", "tried", "once, 2026.12.19; taken down"),
-        ("A sign-in through Cognito in a real browser", "tried", "the operator's report"),
+        ("Applied to an AWS account (PLAN.md, phase 17; ADR 21)", "tried",
+         "2026.12.19, taken down; again 2026.12.21"),
+        ("A new version deployed: 0.4.1 (PLAN.md, phase 17)", "tried", "2026.12.21"),
+        ("A sign-in through Cognito in a real browser", "tried", "the operator's report, 2026.12.19"),
         ("The alarm (PLAN.md, phase 17)", "untested", "never made"),
-        ("A second apply on what was kept (deploy/README.md)", "untested", ""),
+        ("An apply that uses what a take-down kept (deploy/README.md)", "untested", "the record: \"not been tried\""),
         ("The `deploy` job on GitHub, and Trivy (PLAN.md, phase 17)", "tried", "2026.12.18"),
         ("`app-v0.3.0` published, and tried as a hosted copy that lets nobody in (PLAN.md, phase 17)", "tried",
          "2026.12.18"),
@@ -627,10 +647,12 @@ def build():
     ])
     y += c.para(X0, y, WW,
                 "**Accepted means decided.** **Built** is what PLAN.md ticks in phase 17: its first nine boxes. **Tested** is the "
-                "automated tests: " + q(records.plain(PLAN_TESTING[2:])) + " (PLAN.md, Testing). **Tried** is what three "
-                "more ticked boxes state: " + q(PLAN_RUN[0]) + "; " + q(PLAN_RUN[1]) + "; " + q(PLAN_RUN[2])
-                + ". The sign-in is the operator's report; no record says a key was typed or a position analysed on "
-                "that copy. ADR 21, Decision: " + q(rec.p("Decision")[1]) + " The plan leaves three boxes "
+                "automated tests: " + q(records.plain(PLAN_TESTING[2:])) + " (PLAN.md, Testing). **Tried** is what four "
+                "more ticked boxes state: " + q(PLAN_RUN[0]) + "; " + q(PLAN_RUN[1]) + "; " + q(PLAN_RUN[2]) + "; "
+                + q(PLAN_RUN[3]) + ". The sign-ins are the operator's reports. No record says a key was typed or a "
+                "position analysed on the first copy; of the second, PLAN.md's phase 18 ticks: " + q(PLAN_18_KEY)
+                + ". ADR 21, Decision: " + q(rec.p("Decision")[1]) + " That paragraph names the second "
+                "apply, and so does ADR 21's Done since, below. The plan leaves three boxes "
                 "open, drawn below as not done. The diagram ran no test, no `tofu` and no scan, and read no account, "
                 "run or registry.", 14.5,
                 "muted") + 12
@@ -638,12 +660,14 @@ def build():
 
     # ================================================================================== picture 1: a request
     y = band(c, X0, y, "A request on a hosted copy: who is let in, and what is each user's own (ADR 21, Hosted mode)",
-             status="tested", extra="a pretend sign-in provider; and run once on a server, 2026.12.19")
+             status="tested", extra="a pretend sign-in provider; and run on a server, 2026.12.19 and 2026.12.21")
     y += c.para(X0, y, WW, "Left to right, the layers a request passes. The order of the three in the backend is read "
                 "from `api/app.py` when this is built: the log, the check of `Host` and `Origin`, then the sign-in "
                 "gate. Dashed red arrows are refusals, with the status each gives. Caddy and the server are ADR 21's "
-                "description; they ran once, on 2026.12.19, when \"the page answered over HTTPS\" (PLAN.md, phase "
-                "17). No record says a limit was reached or a session ran out on that copy.", 14, "muted") + 26
+                "description; they ran on 2026.12.19, when \"the page answered over HTTPS\", and on 2026.12.21, when, "
+                "signed out, it \"answered over HTTPS as `v0.4.1` and refused settings and logs\" (ADR 21, Done "
+                "since; PLAN.md, phase 17). No record says a limit was reached or a session ran out on either copy.",
+                14, "muted") + 26
     top = y + 10
     BW, AG = 330, 76                                  # the browser's card; the gap an arrow crosses
     sx = X0 + BW + AG                                 # the server region
@@ -699,7 +723,7 @@ def build():
         c.card(x, ry, cw, t, b, accent=acc, h=h1, size=S, anchor="request-" + t[0])
     c.card(X0, top + 44, BW, browser[0], browser[1], accent="brown", h=h1 + 40, size=S)
     c.card(sx + SP, top + 44, CW, caddy[0], caddy[1], accent="grey", h=h1 + 40, size=S, status="tried",
-           status_extra="once, 2026.12.19")
+           status_extra="2026.12.19 and 2026.12.21")
     ay = ry + 34
     c.arrow([(X0 + BW, ay), (sx + SP, ay)], "brown", label="HTTPS")
     c.arrow([(sx + SP + CW, ay), (xs[0], ay)], "brown", label="HTTP")
@@ -755,7 +779,7 @@ def build():
     c.region(kx, ry - 40, KW, pbot - ry + 40, "The backend, `ACE_MODE=hosted`: the image of ADR 20, one process", "teal")
     sbot = pbot + SP
     c.region(sx, top, SWID, sbot - top, "The server: one EC2 instance, two containers (ADR 21, The server) · described, "
-             "ran once, 2026.12.19", "grey")
+             "ran on 2026.12.19 and on 2026.12.21", "grey")
     y = sbot + 18
     y += c.para(X0, y, WW, "**Source:** " + mode["Source"] + ". Read at build: the `Dockerfile` sets `ACE_REVISION`, "
                 "`hosted/config.py` makes the link `…/tree/<commit>` from it, and both the sign-in page and the "
@@ -766,12 +790,12 @@ def build():
                 "the limits counted. Sign-out calls it when the session was the user's last. The gate calls it too: "
                 "at the top of a request, at most once in `SWEEP_SECONDS = 60`, for each user `Sessions.ended()` "
                 "names, those whose last session ran out. So a key goes when the last session ends, by signing out "
-                "or by running out, as the record's row says; the sweep is tested; no record says a session ran out on the real copy.", 14,
+                "or by running out, as the record's row says; the sweep is tested; no record says a session ran out on either real copy.", 14,
                 "muted") + 40
 
     # ================================================================================== picture 2: the sign-in
     y = band(c, X0, y, "The sign-in: the backend does the exchange, and the page never sees a token (ADR 21, Sign-in)",
-             status="tried", extra="one real sign-in, the operator's report; the tests use a pretend provider")
+             status="tried", extra="real sign-ins by the operator, 2026.12.19 and 2026.12.21; the tests use a pretend provider")
     top = y + 6
     PW = 1500                                         # the sequence picture
     lx = [X0 + 110, X0 + PW / 2, X0 + PW - 110]
@@ -849,12 +873,14 @@ def build():
 
     # ================================================================================== picture 3: AWS
     y = band(c, X0, y, "What OpenTofu describes in the AWS account, and how the state is kept (ADR 21; `deploy/`)",
-             status="tried", extra="applied once, 2026.12.19; taken down; no alarm")
+             status="tried", extra="applied 2026.12.19, no alarm, taken down; applied again 2026.12.21 with 0.4.1")
     y += c.para(X0, y, WW, "Every box in the account is a description in `deploy/`: the resources of each file are "
-                "read when this is built. **It was applied once, and taken down**: the description \"" + NOT_RUN + "\" (ADR 21, "
-                "Decision.) " + cons[-2] + " (ADR 21, Consequences.) deploy/README.md, Take it down: " + q(DEPLOY_STAYS)
-                + " the data disk and its key, and the user pool; the state's bucket and key stay too. The diagram "
-                "ran no `tofu` and read no account.", 14, "muted") + 26
+                "read when this is built. **It was applied on 2026.12.19 and taken down, and applied again on 2026.12.21 with "
+                "0.4.1.** The first: the description \"" + NOT_RUN + "\" (ADR 21, Decision.) " + cons[-2]
+                + " (ADR 21, Consequences.) The second: " + q(PLAN_RUN[3]) + " (PLAN.md, phase 17.) deploy/README.md, "
+                "Take it down: " + q(DEPLOY_STAYS) + " the data disk and its key, and the user pool; the state's "
+                "bucket and key stay too. No record says whether the second apply used them, or whether the second "
+                "copy has an alarm. The diagram ran no `tofu` and read no account.", 14, "muted") + 26
     top = y + 10
     OW = 520                                          # the operator's column
     ax = X0 + OW + 90
@@ -947,7 +973,8 @@ def build():
         c.card(x, oy, acw, t, b, accent=acc, h=ho, size=S, dash="6 4" if acc == "amber" else None)
     c.region(ax + APD - 12, ny - 36, AW - 2 * APD + 24, hn + 36 + 14, "One EC2 instance in a network of its own", "teal")
     abot = oy + ho + APD
-    c.region(ax, top, AW, abot - top, "The AWS account · described in `deploy/`, applied once on 2026.12.19 and taken down", "grey")
+    c.region(ax, top, AW, abot - top, "The AWS account · described in `deploy/`, applied on 2026.12.19 and taken down, and "
+             "applied again on 2026.12.21", "grey")
     ob = stack(c, X0, top + 44, OW, ospecs, gap=22)
     c.arrow([(X0 + OW, top + 44 + 60), (ax, top + 44 + 60)], "brown", dash="6 4", label="tofu apply")
     y = max(abot, ob) + 20
@@ -959,10 +986,12 @@ def build():
                 + "; ".join(describes[0][1]) + ".", 14, "muted") + 26
     y += row_cards(c, X0, y, WW, G, [
         ("A deploy (ADR 21): its five steps", rec.p("A deploy") + [
-            "Steps 1 to 3 were done once, for 0.3.0 (PLAN.md, phase 17, its boxes on publishing and applying). "
-            + on("B8") + " draws how a tag becomes a published image. No record says a second version was "
-            "deployed, an instance replaced, or a deploy taken back."], "grey",
-         {"bullets": False, "status": "tried", "status_extra": "the first, 2026.12.19"}),
+            "Steps 1 to 3 were done for 0.3.0, applied on 2026.12.19 and taken down the same day, and a new "
+            "version, 0.4.1, was applied on 2026.12.21 (PLAN.md, phase 17, its boxes on publishing, applying and "
+            "deploying a new version). " + on("B8") + " draws how a tag becomes a published image, and 0.4.1's. No "
+            "record says whether that apply replaced a running instance or made a new one, or that a deploy was "
+            "taken back."], "grey",
+         {"bullets": False, "status": "tried", "status_extra": "0.3.0, 2026.12.19; 0.4.1, 2026.12.21"}),
         ("deploy/README.md, and README.md", [
             q(records.plain(DEPLOY_README)) + " (deploy/README.md)",
             q(records.plain(README_HOST)) + " (README.md, Host a copy for others.) Its Status line says the description \""
@@ -1007,7 +1036,7 @@ def build():
     rb = stack(c, X0 + MW + 40, top, WW - MW - 40, [
         ("Under the table (ADR 21, Hosted mode): every point", hosted_li, "violet", {}),
         ("The server (ADR 21's table, whole)", [f"**{p}:** {ch}" for p, ch in r["server"]], "teal",
-         {"status": "tried", "status_extra": "ran once, 2026.12.19; no alarm"}),
+         {"status": "tried", "status_extra": "ran 2026.12.19, no alarm; and 2026.12.21"}),
     ], size=S)
     y = max(top + hm, rb) + 40
 
@@ -1043,9 +1072,11 @@ def build():
             cons[-2] + " (ADR 21, Consequences.)",
             "PLAN.md, the Status line: " + q(PLAN_STATUS_17),
             "PLAN.md, Requirements, row 20: \"" + PLAN_REQ20.split(" | ")[1] + "\", ADR 21, phase 17.",
-            "So what is drawn **tried** is the `deploy` job, the published image, and one apply with one sign-in, "
-            "the operator's. **Untested**: the alarm, two people at once, the bookmark on the hosted page, and a "
-            "second apply. What is **tested** is the backend's hosted mode, with a pretend sign-in provider and a fake model. "
+            "So what is drawn **tried** is the `deploy` job, the published image, and two applies, each signed in to "
+            "by the operator: on 2026.12.19, taken down the same day, and on 2026.12.21 with 0.4.1. **Untested**: "
+            "the alarm, two people at once, the bookmark on the hosted page, and an apply that uses what a "
+            "take-down kept, which deploy/README.md says \"has not been tried\"; no record says whether the second "
+            "apply did. What is **tested** is the backend's hosted mode, with a pretend sign-in provider and a fake model. "
             "`deploy/` has no test of its own: the plan says it is \"formatted and valid\" and that GitHub's job "
             "passed, neither of which the diagram checked.",
         ], "red", {}),

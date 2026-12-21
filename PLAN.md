@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, a Piece panel describes the piece you click, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all eighteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for invited users, published in the image as `app-v0.3.0`, and its description for AWS, which was applied once on 2026.12.19, signed in to, and taken down the same day. Phase 18 describes the piece you click in a panel of its own; it is built and tested, and not yet tried in a browser or with a real model. All twenty-two ADRs are accepted. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all eighteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for invited users, published in the image as `app-v0.3.0`, and its description for AWS, which was applied on 2026.12.19, signed in to, and taken down the same day, and applied again on 2026.12.21 with `app-v0.4.1`. Phase 18 describes the piece you click in a panel of its own; it is built, tested, and tried in a browser and with a real model on that hosted copy. All twenty-two ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -259,6 +259,7 @@ This replaces the Lichess extension planned earlier.
 - [x] The `deploy` job passes on GitHub: it passed on its first run, on 2026.12.18, and Trivy found no HIGH or CRITICAL mistake in the description
 - [x] Publish `app-v0.3.0`, the first image with the hosted mode: published on 2026.12.18 for both processor kinds, its provenance verified, and the published image pulled and tried here on `linux/arm64`, as the local app and as a hosted copy that lets nobody in
 - [x] Apply the description to an AWS account, and sign in through Cognito in a real browser: `deploy/bootstrap` and then `deploy/` applied on 2026.12.19 in `us-east-2`, under a name delegated to Route 53. The page answered over HTTPS, the operator signed in and reported that it works, and it was taken down the same day
+- [x] Deploy a new version: 0.4.1 applied by the operator on 2026.12.21. Signed out, the page answered over HTTPS as `v0.4.1`, named the source at `5c1a9c3`, and refused settings and logs; the operator then signed in and used it
 - [ ] The alarm: the account's organisation refuses an SNS topic in `us-east-1`, so the alarm, its topic and its email were never made. The copy ran without one
 - [ ] Two real people use it at once, each with their own key
 - [ ] Check AWS's prices against the estimate in ADR 21
@@ -272,8 +273,8 @@ This replaces the Lichess extension planned earlier.
 - [x] A `piece` agent in a group of its own, asked only by its own button, with a prompt and a policy
 - [x] Chat is given the selected piece's facts
 - [x] The page: a click selects a piece, a Piece panel shows its facts, and the checklist covers it
-- [ ] Try it in a browser: select pieces of both colours, hide the panel, and use the checklist
-- [ ] Try the Piece panel's analysis and a chat question about a piece with a real key
+- [x] Try it in a browser: select pieces of both colours, hide the panel, and use the checklist: tried by the operator on 2026.12.21 on the hosted copy running 0.4.1
+- [x] Try the Piece panel's analysis and a chat question about a piece with a real key: tried by the operator on 2026.12.21 on the hosted copy running 0.4.1, who reported that all pass
 - [x] Publish `app-v0.4.1`, the first image with the Piece panel: published on 2026.12.21 for both processor kinds, its provenance verified, and the published image pulled and tried here on `linux/arm64`, where it gave a piece's facts. `app-v0.4.0` was tagged before the version was raised, so it has no image
 
 **Done when** clicking a pinned piece says what pins it, and its own button adds commentary that passes the policy.

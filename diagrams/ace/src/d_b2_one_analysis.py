@@ -19,7 +19,10 @@ read back and compared with ADR 3's two sketches (SKETCH_ANALYSIS, SKETCH_CHAT),
 edges the build also works out that nothing leads back to the tool's node, which is what ADR 3 claims.
 
 Amended 2026.12.21 for ADR 22: a fifth group, `pce`, with one agent, `piece`, asked only by the Piece card's own
-button; built and tested, not tried (PLAN.md, phase 18). ADR 3's sketch and counts do not name it."""
+button; built and tested, not tried (PLAN.md, phase 18). ADR 3's sketch and counts do not name it.
+Amended 2026.12.21 again: PLAN.md ticks phase 18's try of the Piece panel's analysis and of a chat question with a
+real key, made by the operator on the hosted copy running 0.4.1, so the Piece group is drawn as tried. This build
+ran no browser and no model."""
 import ast
 import re
 
@@ -189,6 +192,10 @@ SKETCH_TO_CODE_CHAT = (
 CODE_ORDER_ANALYSIS = ("facts", "before", ("mpt", "cca", "tps", "ref", "pce"), "ask", "after")
 CODE_ORDER_CHAT = ("facts", "before", "ask", "look_up", "answer", "after")
 
+# PLAN.md, phase 18: the try of the Piece group with a real key, what the plan says was done, and its Status line
+PIECE_TRY = "- [x] Try the Piece panel's analysis and a chat question about a piece with a real key"
+PIECE_TRIED = "tried by the operator on 2026.12.21 on the hosted copy running 0.4.1, who reported that all pass"
+PIECE_STATUS = "built, tested, and tried in a browser and with a real model on that hosted copy"
 # Sentences the picture and its keys paraphrase: each must be in its record, once, word for word.
 GUARDS = (
     (ADR1, "- **Transport:** REST for requests and server-sent events for panel updates."),
@@ -251,9 +258,8 @@ GUARDS = (
     (ADR22, "- The facts appear at once and cost nothing. Selecting a piece leaves the other cards as they are."),
     ("PLAN.md", "- [x] The facts, analysis and chat requests name the selected piece's square"),
     ("PLAN.md", "- [x] A `piece` agent in a group of its own, asked only by its own button, with a prompt and a policy"),
-    ("PLAN.md", "- [ ] Try the Piece panel's analysis and a chat question about a piece with a real key"),
-    ("PLAN.md", "Phase 18 describes the piece you click in a panel of its own; it is built and tested, and not yet "
-                "tried in a browser or with a real model."),
+    ("PLAN.md", PIECE_TRY + ": " + PIECE_TRIED),
+    ("PLAN.md", "Phase 18 describes the piece you click in a panel of its own; it is " + PIECE_STATUS + "."),
     ("PLAN.md", "- [x] Checks before and after each call, with reasons shown in the panel"),
     ("PLAN.md", "- [x] Analyze button, per-group refresh, AI text cache and limit messages"),
     ("README.md", "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far. A key typed into "
@@ -666,7 +672,8 @@ def build():
         ("Mammouth, Ollama, Groq and Anthropic (README.md)", "tried", ""),
         ("OpenRouter, Gemini, OpenAI (PLAN.md, Open questions)", "untested", "pretend replies only"),
         ("The Piece group, asked by its own button (ADR 22; PLAN.md, phase 18)", "tested", "with a fake model"),
-        ("The Piece panel's analysis with a real key (PLAN.md, phase 18, not ticked)", "untested", ""),
+        ("The Piece panel's analysis and a chat question with a real key (PLAN.md, phase 18)", "tried",
+         "2026.12.21"),
     ]
     y = status_strip(c, X0, X1, y, items)
     y += c.para(X0, y, WW,
@@ -674,9 +681,9 @@ def build():
                 "ticked. The backend's tests run both graphs with a fake model, so they cost nothing (PLAN.md, "
                 "Testing). README.md says only Mammouth, Ollama, Groq and Anthropic have been run with real "
                 "models; OpenRouter, Gemini and OpenAI have had pretend replies only (PLAN.md, Open questions). "
-                "**The fifth group, Piece (ADR 22), is built and tested, not tried:** PLAN.md's Status line says phase "
-                "18 is \"built and tested, and not yet tried in a browser or with a real model\", and the box \"Try "
-                "the Piece panel's analysis and a chat question about a piece with a real key\" is not ticked.",
+                "**The fifth group, Piece (ADR 22), is built, tested and tried:** PLAN.md's Status line says phase "
+                f"18 is \"{PIECE_STATUS}\", and the box \"{PIECE_TRY[6:]}\" is ticked: \"{PIECE_TRIED}\". The box "
+                "names no provider and no model. This diagram ran neither a browser nor a model.",
                 14.5, "muted") + 34
 
     # ================================================================================== picture 1: one analysis
@@ -716,8 +723,8 @@ def build():
          {"status": "optional", "dash": "6 4"}),
         ("Piece: a request of its own", ["The selected piece's agent, `piece`, in a fifth group, `pce`. Only when "
                                          "the Piece card's own button is pressed: 1 for each piece (ADR 22; PLAN.md, "
-                                         "Architecture). Not tried with a real key (PLAN.md, phase 18)."], "amber",
-         {"status": "untested", "dash": "6 4"}),
+                                         "Architecture). Tried with a real key on 2026.12.21 (PLAN.md, phase 18)."],
+         "amber", {"status": "tried", "status_extra": "2026.12.21", "dash": "6 4"}),
     ]
     h_calls = max(c.card(0, 0, pcw, t, b, draw=False, size=S, status=k.get("status")) for t, b, _, k in calls)
     h_top = max(h_calls + 30, c.card(0, 0, sk_w, skipped[0], skipped[1], draw=False, size=S))
@@ -928,7 +935,8 @@ def build():
              "The facts of all nine topics, whatever is hidden (ADR 11), and of the Reference cards on show "
              "(ADR 14).",
              "The marks on the board (ADR 10).",
-             "The selected piece's facts (ADR 22). Not tried with a real key (PLAN.md, phase 18)."])
+             "The selected piece's facts (ADR 22). A chat question about a piece was tried with a real key on "
+             "2026.12.21 (PLAN.md, phase 18)."])
     c.card(k_x[0], y_prov, k_x[1] + cw2 - k_x[0], note[0], note[1], accent="blue", size=S, h=h_prov)
 
     y2 = prov_bottom + 22 + 84

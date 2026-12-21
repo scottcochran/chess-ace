@@ -14,8 +14,11 @@ this diagram must agree:
 - `backend/ace/agents/prompts/`: one `.md` file per agent, and the two others
 - `backend/ace/facts/*.py`: which builders mark a fact `aside=True`
 - ADR 2's table, ADR 14's table of cards, ADR 22's table of facts, PLAN.md's Architecture table and the boxes of
-  phases 2, 3, 5, 10 and 18 (phase 18's two unticked boxes are expected unticked: the tries not yet made)
+  phases 2, 3, 5, 10 and 18 (phase 18's two tries are expected ticked, word for word)
 - `backend/tests/test_analysis.py`, `test_reference.py` and `test_piece.py`: the tests the word *tested* rests on
+
+Amended 2026.12.21: PLAN.md ticks phase 18's two tries, made by the operator on the hosted copy running 0.4.1, so
+the piece agent is drawn as tried in a browser and with a real key. This build ran no browser and no model.
 """
 import ast
 import re
@@ -49,14 +52,19 @@ FRONT_NAMES = (("mpt", "Assess"), ("cca", "Calculate"), ("tps", "Evaluate"), ("r
 OTHER_PROMPTS = ("bot", "chat", "common")     # bot: the opponent of ADR 19, drawn on B7
 # the only facts module whose builders mark a fact aside=True, and how many times
 ASIDE = (("reference.py", 5),)
-# PLAN.md: phase -> (title, boxes ticked, boxes not ticked). Only phase 18 has unticked boxes: its two tries
+# PLAN.md: phase -> (title, boxes ticked, boxes not ticked). No phase here has an unticked box: phase 18's two
+# tries were ticked on 2026.12.21
 PHASES = ((2, "Facts", 4, 0), (3, "Agents", 4, 0), (5, "Chat", 3, 0), (10, "Reference cards", 6, 0),
-          (18, "The selected piece", 6, 2))
-# phase 18's unticked boxes, word for word: what has not been tried
-PIECE_UNTRIED = ("- [ ] Try it in a browser: select pieces of both colours, hide the panel, and use the checklist",
-                 "- [ ] Try the Piece panel's analysis and a chat question about a piece with a real key")
-PLAN_STATUS_PIECE = ("Phase 18 describes the piece you click in a panel of its own; it is built and tested, and not "
-                     "yet tried in a browser or with a real model.")
+          (18, "The selected piece", 8, 0))
+# phase 18's two tries, word for word: what each asks, and what the plan says was done
+PIECE_TRIES = ("Try it in a browser: select pieces of both colours, hide the panel, and use the checklist",
+               "Try the Piece panel's analysis and a chat question about a piece with a real key")
+PIECE_TRIED_WORDS = "tried by the operator on 2026.12.21 on the hosted copy running 0.4.1"
+PIECE_PASS_WORDS = "who reported that all pass"       # said of the second try only
+PIECE_TRIED = (f"- [x] {PIECE_TRIES[0]}: {PIECE_TRIED_WORDS}",
+               f"- [x] {PIECE_TRIES[1]}: {PIECE_TRIED_WORDS}, {PIECE_PASS_WORDS}")
+PIECE_STATUS_WORDS = "built, tested, and tried in a browser and with a real model on that hosted copy"
+PLAN_STATUS_PIECE = f"Phase 18 describes the piece you click in a panel of its own; it is {PIECE_STATUS_WORDS}."
 PLAN_GROUPS = ("MPT", "CCA", "TPS", "Reference (optional)", "Piece (on request)", "Chat", "Bot opponent")
 # the tests "tested" rests on (they run with a fake model)
 TESTS = (
@@ -289,9 +297,9 @@ def build():
     records.expect(f"{PROMPTS}: the prompt files", prompt_files(), tuple(sorted(agents + OTHER_PROMPTS)))
     records.expect(f"{FACTS}: the modules that mark a fact aside=True", aside_sites(), ASIDE)
     records.expect("PLAN.md: phases 2, 3, 5, 10 and 18, their boxes ticked and not ticked", plan_phases(), PHASES)
-    for box in PIECE_UNTRIED:
+    for box in PIECE_TRIED:
         if records.read("PLAN.md").split("\n").count(box) != 1:
-            raise records.RecordError(f"PLAN.md, phase 18: expected the unticked box {box!r} once")
+            raise records.RecordError(f"PLAN.md, phase 18: expected the ticked box {box!r} once")
     quoted("PLAN.md", PLAN_STATUS_PIECE)
     check_tests()
 
@@ -392,17 +400,18 @@ def build():
         ("Reference cards", "optional", "ADR 14"),
         ("The piece agent", "built", "PLAN.md, phase 18"),
         ("The same, with a fake model", "tested", "test_piece.py"),
-        ("The piece agent, in a browser or with a real key", "untested", "PLAN.md, phase 18"),
+        ("The piece agent, in a browser and with a real key", "tried", "PLAN.md, phase 18 · 2026.12.21"),
     ])
     y += c.para(X0, y, WW,
                 "**Accepted means decided.** What is built is what PLAN.md ticks in phases 2, 3, 5 and 10, and the "
-                "five boxes it ticks in phase 18. **Tested** "
+                "first five boxes of phase 18. **Tested** "
                 "means the automated tests, which use a fake model. **Tried** is PLAN.md, phase 3: \"Test Mammouth "
                 "with a real key\", and phase 10: \"Try all three cards with a real key\", four analyses through "
                 "Mammouth. **" + README_TRIED[:-1].replace("tested", "tried").replace(" so far", "")
-                + "** (README.md). **Untested** is the piece agent: phase 18 leaves two boxes unticked, a try in a "
-                "browser and a try of its analysis and a chat question with a real key, and PLAN.md's Status says "
-                "it is \"built and tested, and not yet tried in a browser or with a real model\".", 14.5, "muted") + 34
+                + "** (README.md). **Tried** too is the piece agent: phase 18 ticks its two tries, one in a "
+                "browser and one of its analysis and a chat question with a real key, each "
+                f"\"{PIECE_TRIED_WORDS}\", and PLAN.md's Status says it is \"{PIECE_STATUS_WORDS}\". Neither box "
+                "names a provider or a model. This diagram ran neither a browser nor a model.", 14.5, "muted") + 34
 
     # =================================================================== the picture
     y = band(c, X0, y, "From facts to panels: four grouped requests, the piece's own request, and chat apart "
@@ -436,8 +445,8 @@ def build():
                   "**Analyze position** and **Analyze every position** leave it out, so a click never costs a "
                   "request. Its policy makes the same checks as the nine. The facts appear at once and cost nothing; "
                   "with no piece selected, nothing changes: no extra facts, requests or cost (ADR 22).\n"
-                  "Built and tested with a fake model (`test_piece.py`). **Not yet tried in a browser or with a real "
-                  "model** (PLAN.md, phase 18).")
+                  "Built and tested with a fake model (`test_piece.py`). **Tried in a browser and with a real key "
+                  "on 2026.12.21**, on the hosted copy running 0.4.1 (PLAN.md, phase 18).")
     PIECE_FACTS = ("What the piece is doing, in facts of four kinds, each only when true: "
                    + ", ".join(cell(r[0]) for r in rows22) + " (ADR 22, Facts; its table is drawn below)")
 
@@ -655,7 +664,7 @@ def build():
 
     # =================================================================== the selected piece
     y = band(c, X0, y, "The Piece card: a thirteenth agent in a group of its own, asked only on request (ADR 22)",
-             "teal", status="tested", extra="with a fake model · not yet tried in a browser or with a real model")
+             "teal", status="tried", extra="in a browser and with a real key, 2026.12.21 · tested with a fake model")
     y += row_cards(c, X0, y, WW, 28, [
         ("Facts at once, from code", [
             "Python works out what the piece is doing, with fact IDs such as `piece.3`. Each fact has a kind, shown "
@@ -690,14 +699,15 @@ def build():
             "**Facts only, no agent:** nothing to pay for, but no explanation of which role matters most. "
             "**Commentary on every click:** immediate, but each click would cost a request (ADR 22, Alternatives).",
         ], "grey", {}),
-        ("In the code, and what is not yet tried", [
+        ("In the code, and what was tried", [
             f"`GROUPS[\"{PIECE_GROUP}\"]` holds the one agent, and `CORE` leaves `{PIECE_GROUP}` out, in "
             "`schema.py` and in `facts.ts`. `PIECE` in `facts/service.py` names its panel, and `Kind` in "
             "`facts/models.py` its four kinds (this diagram's own reading, checked at build time).",
-            "PLAN.md, phase 18, ticks five boxes and leaves two: \"Try it in a browser: select pieces of both "
-            "colours, hide the panel, and use the checklist\" and \"Try the Piece panel's analysis and a chat "
-            "question about a piece with a real key\".",
-        ], "amber", {"status": "untested", "status_extra": "in a browser or with a real key", "dash": "4 3"}),
+            f"PLAN.md, phase 18, ticks all eight of its boxes. Two are tries: \"{PIECE_TRIES[0]}\" and "
+            f"\"{PIECE_TRIES[1]}\". Of each it says \"{PIECE_TRIED_WORDS}\", and of the second, "
+            f"\"{PIECE_PASS_WORDS}\".",
+            "This diagram's build ran no browser and no model: the word *tried* rests on those two boxes.",
+        ], "green", {"status": "tried", "status_extra": "in a browser and with a real key, 2026.12.21"}),
     ]) + 26
     c.text(X0, y + 16, "ADR 22's table of the piece's facts, whole", 16, "ink", bold=True)
     y += 30
