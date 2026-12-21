@@ -4,7 +4,11 @@ Reads docs/adr/0014-optional-reference-cards.md section by section at build time
 table), and the numbers it states. The same numbers are read from the code (`reference.py`, `evaluate.py`,
 `tablebase.py`, `openings.tsv`, `App.tsx` and a few more) and held below as literals; the thresholds table draws
 what the record says beside what the code says. A constant added, removed or changed fails the build until this
-diagram is amended."""
+diagram is amended.
+
+The selected piece's group, `pce` (ADR 22), is not a Reference card and is not drawn here. It is read because the
+record's "4 requests per position instead of 3" is compared with the code's groups: `pce` is in `GROUPS` and is left
+out of what **Analyze position** asks for (`askedGroups` in `layout.ts`, and ADR 22's own sentence)."""
 import ast
 import re
 
@@ -31,10 +35,12 @@ TREE_TS = "frontend/src/app/tree.ts"
 API_PY = "backend/ace/api/app.py"
 LICHESS_PY = "backend/ace/games/lichess.py"
 SCHEMA_PY = "backend/ace/agents/schema.py"
+LAYOUT_TS = "frontend/src/ace-panels/layout.ts"
+ADR22 = "docs/adr/0022-describe-the-selected-piece.md"
 TESTS_PY = "backend/tests/test_reference.py"
 
 # ------------------------------------------------------------------------------------- what the diagram expects
-EXPECTED_ADRS = ((2, "Accepted"), (5, "Accepted"), (14, "Accepted"))
+EXPECTED_ADRS = ((2, "Accepted"), (5, "Accepted"), (14, "Accepted"), (22, "Accepted"))
 
 # ADR 14: its headings, and the shape of each section (p paragraph, b bullet, q quotation, n numbered, t table)
 SHAPE = (
@@ -97,7 +103,16 @@ LOOKUPS = ("allow", "refuse")         # App.tsx; null until the player has answe
 NOTICE_PIECES = 7                     # App.tsx: "Allow that for endgames with 7 or fewer pieces?"
 REF_GROUP = ("opening", "tabiya", "endgame")
 CORE_GROUPS = ("mpt", "cca", "tps")
-ALL_GROUPS = ("mpt", "cca", "tps", "ref")
+ALL_GROUPS = ("mpt", "cca", "tps", "ref", "pce")
+PIECE_GROUP = "pce"                   # ADR 22: the selected piece, asked only by its card's own button
+POSITION_GROUPS = ("mpt", "cca", "tps", "ref")      # what analyzing a position can ask for: every group but `pce`
+# layout.ts: what "Analyze position" asks for
+ASKED_LINES = ("export const askedGroups = (layout: Layout): Group[] =>",
+               '  shownGroups(layout).filter((id) => id !== "pce");')
+# ADR 22, AI analysis, policy and chat: the piece's request is not one of a position's
+ADR22_ASKED = ("It is asked only by the card's own button, **Analyze this piece**, at one model request per piece. "
+               "**Analyze position** and **Analyze every position** leave it out, so a click never costs a request.")
+ADR22_GROUP = "A thirteenth agent, `piece`, has its own prompt and policy, in a fifth group, `pce`."
 OPENING_CHECK_AGENTS = ("endgame", "opening", "tabiya")               # policies that use `openings_known`
 REFERENCE_TESTS = 34                  # test functions in backend/tests/test_reference.py
 # What each card says when it has nothing for the model to explain (`aside=True` in reference.py)
@@ -135,7 +150,7 @@ PHASE10_DONE = ("**Done when** a Najdorf game names its opening and where it lef
 PLAN_TESTING = (
     "**Backend:** `uv run pytest` with a fake model, so tests cost nothing. Covers facts, graph, cache, invalid "
     "JSON, limit errors, PGN round trips and Lichess import.",
-    "**Policies:** `opa test policies/`, with allow and deny cases for all fourteen policies. The same cases also "
+    "**Policies:** `opa test policies/`, with allow and deny cases for all fifteen policies. The same cases also "
     "run through the built Wasm bundle.",
 )
 README_PANELS = (
@@ -293,7 +308,7 @@ def read_all():
     r = {}
     adrs = {a["n"]: a for a in records.adrs()}
     r["adrs"] = [adrs[n] for n, _ in EXPECTED_ADRS]
-    records.expect("docs/adr: ADR 2, 5 and 14", tuple((a["n"], a["status"]) for a in r["adrs"]), EXPECTED_ADRS)
+    records.expect("docs/adr: ADR 2, 5, 14 and 22", tuple((a["n"], a["status"]) for a in r["adrs"]), EXPECTED_ADRS)
 
     # ---- ADR 14, whole
     t = records.read(ADR14)
@@ -391,6 +406,13 @@ def read_all():
     groups = re.findall(r'^    "(\w+)": \(([^)]*)\),$', must(SCHEMA_PY, sch, r"GROUPS: [^\n]*\{\n((?:    .*\n)+)\}")
                         .group(1), re.M)
     records.expect(f"{SCHEMA_PY}: the groups", tuple(g for g, _ in groups), ALL_GROUPS)
+    records.expect("the groups other than the piece's", tuple(g for g in ALL_GROUPS if g != PIECE_GROUP),
+                   POSITION_GROUPS)
+    if "\n".join(ASKED_LINES) + "\n" not in records.read(LAYOUT_TS):
+        raise records.RecordError(f"{LAYOUT_TS}: askedGroups is no longer the shown groups other than pce")
+    for sentence in (ADR22_ASKED, ADR22_GROUP):
+        if sentence not in records.read(ADR22):
+            raise records.RecordError(f"{ADR22}: no longer says {sentence!r}")
     records.expect(f"{SCHEMA_PY}: the Reference group", tuple(re.findall(r'"(\w+)"', dict(groups)["ref"])), REF_GROUP)
     records.expect(f"{SCHEMA_PY}: CORE", tuple(re.findall(r'"(\w+)"', must(SCHEMA_PY, sch, r"\nCORE = \(([^)]*)\)\n")
                                                           .group(1))), CORE_GROUPS)
@@ -457,7 +479,8 @@ def build():
                "second paragraph; D1 draws the rest); PLAN.md, phase 10 and Testing; README.md, the Reference "
                f"panels paragraph, the cost paragraph and the `ACE_SYZYGY` setting. Checked against {REF_PY}, "
                f"{EVAL_PY}, {TOOLS_PY}, {TB_PY}, {TSV}, {LICHESS_PY}, {API_PY}, {SCHEMA_PY}, {APP_TSX}, {TREE_TS}, "
-               f"policies/agents/*.rego, policies/lib/common.rego and {TESTS_PY}")
+               f"policies/agents/*.rego, policies/lib/common.rego and {TESTS_PY}. ADR 22 (AI analysis, policy and chat: "
+               f"two sentences on the selected piece's own request), checked against {LAYOUT_TS}")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
@@ -638,7 +661,10 @@ def build():
             "A card with nothing to say is left out of the request. **If none of the three applies, no request is "
             "made.**",
             f"In the code: the group `ref` holds {', '.join(f'`{a}`' for a in REF_GROUP)}; the checklist's groups "
-            f"are {', '.join(f'`{g}`' for g in CORE_GROUPS)}."], "green")
+            f"are {', '.join(f'`{g}`' for g in CORE_GROUPS)}.",
+            f"A fifth group, `{PIECE_GROUP}`, holds the selected piece's agent. It is asked only by its card's own "
+            "button, and **Analyze position** leaves it out (ADR 22), so a position still takes 3 requests, or 4 "
+            "with a Reference card."], "green")
     POL = ("The policy of each new agent",
            ["Blocks a reply that names an opening missing from the facts. **Code finds the names and the policy "
             "decides**, as with illegal moves (ADR 14, AI analysis).",
@@ -825,8 +851,10 @@ def build():
          f"`MAX_HISTORY = {MAX_HISTORY}`; the page's `history(…, limit = {MAX_HISTORY})`",
          f"`{API_PY}`; `{TREE_TS}`", agree(n["history"][1][0], MAX_HISTORY)],
         ["Model requests per position", f"\"{n['requests'][0]}\"",
-         f"{len(ALL_GROUPS)} groups in `GROUPS`, {len(CORE_GROUPS)} of them in `CORE`",
-         f"`{SCHEMA_PY}`", agree(n["requests"][1], (len(ALL_GROUPS), len(CORE_GROUPS)))],
+         f"{len(ALL_GROUPS)} groups in `GROUPS`, {len(CORE_GROUPS)} of them in `CORE`. One, `{PIECE_GROUP}`, is "
+         f"the selected piece's, which **Analyze position** leaves out (ADR 22; `askedGroups`): "
+         f"{len(POSITION_GROUPS)} are left for a position",
+         f"`{SCHEMA_PY}`; `{LAYOUT_TS}`", agree(n["requests"][1], (len(POSITION_GROUPS), len(CORE_GROUPS)))],
         ["Pawn structures", f"\"{n['structures'][0]}\", and {STRUCTURES} names in the list it quotes",
          f"{STRUCTURES} entries in `docs/pawn-structures.md`; D1 checks them against `structures.py`",
          f"`{STRUCTS}`", "[[blue|agree]]"],

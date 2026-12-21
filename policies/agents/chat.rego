@@ -9,7 +9,7 @@ topics := {
 	"checks", "captures", "attacks",
 	"tactics", "plans", "strategies",
 	"opening", "tabiya", "endgame",
-	"question", "board",
+	"piece", "question", "board",
 }
 
 default pre_allow := false

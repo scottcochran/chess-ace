@@ -1,11 +1,13 @@
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Any, Literal
 
 import chess
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SerializerFunctionWrapHandler, model_serializer
 
 from ace.engine import Line, Score
 from ace.reference.tablebase import TableView
+
+Kind = Literal["material", "tactical", "positional", "engine"]
 
 
 class Fact(BaseModel):
@@ -15,8 +17,17 @@ class Fact(BaseModel):
     text: str
     squares: list[str] = Field(default_factory=list)
     arrows: list[tuple[str, str]] = Field(default_factory=list)
+    kind: Kind | None = None
+    """For a selected piece's facts: what sort of role this is (ADR 22)."""
     aside: bool = Field(default=False, exclude=True)
     """Says why a panel has nothing to explain here. Not worth a model's comment."""
+
+    @model_serializer(mode="wrap")
+    def _without_an_unset_kind(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if data.get("kind") is None:
+            data.pop("kind", None)
+        return data
 
 
 class FactSheet(BaseModel):
@@ -48,6 +59,8 @@ class Wanted:
     """Reference panels on show."""
     online: bool = False
     """Whether positions may be sent to Lichess's tablebase."""
+    piece: str | None = None
+    """The square of the selected piece, such as "f3" (ADR 22)."""
 
 
 NO_EXTRAS = Wanted()

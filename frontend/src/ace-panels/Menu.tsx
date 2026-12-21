@@ -6,6 +6,14 @@ interface Props {
   ref?: Ref<{ focus: () => void }>;
 }
 
+/** Closes the menu that holds an element, and puts the focus back on the menu's button. */
+export function closeMenu(inside: Element) {
+  const menu = inside.closest<HTMLDetailsElement>("details.ace-menu");
+  if (!menu) return;
+  menu.open = false;
+  menu.querySelector("summary")?.focus();
+}
+
 /** A button that opens a list of options. Closes on Escape, or when the user goes elsewhere. */
 export function Menu({ label, children, ref }: Props) {
   const menu = useRef<HTMLDetailsElement>(null);

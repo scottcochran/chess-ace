@@ -20,6 +20,7 @@ import {
   SHARE,
   share,
   show,
+  askedGroups,
   shownGroups,
   shownIn,
   width,
@@ -46,6 +47,8 @@ interface Props {
   /** Entries the player has yet to think about. They show a question instead of the answer. */
   covered: string[];
   onDone: (name: string) => void;
+  /** The selected piece, such as "White knight on f3", and a note on it. Null if none is. */
+  piece: { name: string; note?: string } | null;
   /** Shown next to the Analyze button, such as the model's name. */
   children?: ReactNode;
   /** A message above the panels, such as a question for the user. */
@@ -71,6 +74,9 @@ export function AcePanels(props: Props) {
   }, [hovered, focused, covered, sheet, results]);
   useEffect(() => onPoint(marks), [marks, onPoint]);
   const groups = shownGroups(layout);
+  const heading = (name: string) => (name === "piece" && props.piece ? props.piece.name : title(name));
+  // The selected piece's facts would give the checklist's answers away.
+  const pieceCovered = covered.length > 0;
   // Hiding the panel from the menu also ends this.
   const maximized = large && !layout.hidden.includes(large.panel) ? large : null;
   const inFrame = (group: Group) =>
@@ -118,9 +124,10 @@ export function AcePanels(props: Props) {
   });
   const analyzed = Object.values(results).some((result) => result.section);
   // A blocked panel is finished: only Refresh asks the model for something new.
+  const asking = askedGroups(layout);
   const missing = GROUPS.some(
     (group) =>
-      groups.includes(group.id) &&
+      asking.includes(group.id) &&
       // Every panel of an ACE group is written, shown or not. Reference panels only if shown.
       (group.id === "ref" ? shownIn(layout, group.id) : group.panels).some(
         (name) => !results[name]?.section && !results[name]?.denied && !results[name]?.idle,
@@ -144,7 +151,7 @@ export function AcePanels(props: Props) {
         >
           {running.length
             ? "Analyzing…"
-            : missing || !groups.length
+            : missing || !asking.length
               ? "Analyze position"
               : "Analyzed"}
         </button>
@@ -197,6 +204,20 @@ export function AcePanels(props: Props) {
               <h2>
                 {group.name}
                 {busy && <span className="ace-pending">Writing…</span>}
+                {group.id === "pce" &&
+                  !asked &&
+                  !busy &&
+                  !pieceCovered &&
+                  (sheet?.panels.piece?.length ?? 0) > 0 && (
+                    <button
+                      type="button"
+                      className="quiet"
+                      title="Ask the model about this piece (uses one request)"
+                      onClick={() => onAnalyze(group.id)}
+                    >
+                      Analyze this piece
+                    </button>
+                  )}
                 {asked && !busy && (
                   <button
                     type="button"
@@ -250,7 +271,12 @@ export function AcePanels(props: Props) {
                     >
                       <div className="ace-head">
                         {turner(-1)}
-                        <h3 id={`panel-${name}`}>{title(name)}</h3>
+                        <h3 id={`panel-${name}`}>
+                          {heading(name)}
+                          {name === "piece" && props.piece?.note && (
+                            <span className="ace-pending">{props.piece.note}</span>
+                          )}
+                        </h3>
                         {turner(1)}
                         <button
                           type="button"
@@ -291,7 +317,13 @@ export function AcePanels(props: Props) {
                         role="group"
                         aria-labelledby={`panel-${name}`}
                       >
-                        {covered.includes(name) ? (
+                        {name === "piece" && (pieceCovered || !props.piece) ? (
+                          <p className="ace-hint">
+                            {pieceCovered
+                              ? "Finish the checklist first. What this piece is doing would give answers away."
+                              : "Click a piece on the board to see what it is doing."}
+                          </p>
+                        ) : covered.includes(name) ? (
                           <div className="ace-think">
                             <p>{QUESTIONS[name]}</p>
                             <button
@@ -396,10 +428,14 @@ function PanelBody({ facts, result, pinned, onPin }: BodyProps) {
                   title="Keep this fact's marks on the board"
                   onClick={() => onPin(fact.text, marks)}
                 >
+                  {fact.kind && <span className="ace-kind">{fact.kind}</span>}
                   {fact.text}
                 </button>
               ) : (
-                fact.text
+                <>
+                  {fact.kind && <span className="ace-kind">{fact.kind}</span>}
+                  {fact.text}
+                </>
               )}
             </li>
           );

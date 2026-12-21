@@ -28,6 +28,7 @@ ADR9 = "docs/adr/0009-lichess-readiness.md"
 ADR11 = "docs/adr/0011-page-layout-and-colours.md"
 ADR12 = "docs/adr/0012-required-checklist.md"
 ADR13 = "docs/adr/0013-open-in-ace.md"
+ADR22 = "docs/adr/0022-describe-the-selected-piece.md"
 NOTES = "docs/Lichess ACE Tutor.md"
 REGO = "policies/agents/chat.rego"
 DATA = "policies/config/data.json"
@@ -66,7 +67,7 @@ FEW_MARKS = "count(input.marks) <= data.config.limits.marks"
 MARKS_REASONS = ("It marks something that is not a square: ", "It draws an arrow that is not possible here: ",
                  "It draws more than allowed.")
 TOPICS = ("material", "position", "time", "checks", "captures", "attacks", "tactics", "plans", "strategies",
-          "opening", "tabiya", "endgame", "question", "board")
+          "opening", "tabiya", "endgame", "piece", "question", "board")     # `piece` since ADR 22, 2026.12.21
 # policies/config/data.json, limits
 LIMIT_MARKS, LIMIT_SQUARES = 6, 6
 # policies/cases/chat.json: the cases of the `marks` check, (name, allow)
@@ -86,7 +87,7 @@ ITEM_RE = r"[A-Z]?([a-h][1-8])(?:-?([a-h][1-8]))?"
 POSSIBLE_DOC = "Whether an arrow is a move either side could make, or an attack or defence."
 # backend/ace/agents/schema.py: one agent's commentary; backend/ace/facts/models.py: one fact
 SECTION_FIELDS = ("summary", "points", "lines", "squares")
-FACT_FIELDS = ("id", "text", "squares", "arrows", "aside")
+FACT_FIELDS = ("id", "text", "squares", "arrows", "kind", "aside")      # `kind` since ADR 22: a selected piece's facts
 # backend/ace/graph/chat.py
 REPLY_FIELDS = ("reply", "error", "denied", "looked_up", "marks", "marks_denied")
 AFTER_ORDER = ("read_drawing", "after_chat", "drawing")     # in `_after`: the text is checked before the drawing
@@ -113,10 +114,10 @@ QUOTES = {
     "a3.tools": (ADR3, "ADR 3, Consequences", "With a model that doesn't support tool calls, chat still works but "
                  "cannot look up new lines."),
     "a5.third": (ADR5, "ADR 5, Packaging", "Chat has a third, `marks`, for its drawings (ADR 10), and the bot has a "
-                 "third, `choose`, which names the best moves (ADR 19). So the bundle has 30: twelve agents with two "
+                 "third, `choose`, which names the best moves (ADR 19). So the bundle has 32: thirteen agents with two "
                  "each, chat's three and the bot's three."),
-    "a5.before": (ADR5, "ADR 5, Packaging", "There were 21 before ADR 14 added three agents, and 27 before ADR 19 added "
-                  "the bot."),
+    "a5.before": (ADR5, "ADR 5, Packaging", "There were 21 before ADR 14 added three agents, 27 before ADR 19 added the "
+                  "bot, and 30 before ADR 22 added the selected piece."),
     "a5.deny": (ADR5, "ADR 5, Checks", "**Deny by default.** Only an explicit `allow: true` lets a call or its "
                 "output through. A missing decision, an error or exceeding the execution limit counts as a denial."),
     "a5.python": (ADR5, "ADR 5, Checks", "Python works out the inputs, such as whether a line is legal. Rego makes "
@@ -130,6 +131,11 @@ QUOTES = {
             "the answer away."),
     "a13": (ADR13, "ADR 13, Consequences", "Arrows drawn on Lichess don't come across, and marks from ACE don't "
             "appear there."),
+    "a22.topics": (ADR22, "ADR 22, AI analysis, policy and chat", "The chat policy's topics gain `piece`."),
+    "a22.marked": (ADR22, "ADR 22, Selecting", "A piece under a green tutor mark is described when the player "
+                   "clicks it, and the card's heading then says \"marked by the tutor\"."),
+    "plan.18": ("PLAN.md", "PLAN.md, Status", "Phase 18 describes the piece you click in a panel of its own; it is "
+                "built and tested, and not yet tried in a browser or with a real model."),
     "readme.status": ("README.md", "README.md, Status", "The tutor sees what is drawn on the board and can draw "
                       "too."),
     "readme.draw": ("README.md", "README.md, Use the board and panels", "**Draw** squares and arrows by dragging "
@@ -149,7 +155,7 @@ QUOTES = {
     "plan.7done": ("PLAN.md", "PLAN.md, phase 7", "**Done when** \"What does my arrow show?\" gets a correct answer, "
                    "and the tutor can answer with a drawing."),
     "plan.policies": ("PLAN.md", "PLAN.md, Testing", "**Policies:** `opa test policies/`, with allow and deny cases "
-                      "for all fourteen policies. The same cases also run through the built Wasm bundle."),
+                      "for all fifteen policies. The same cases also run through the built Wasm bundle."),
     "plan.browser": ("PLAN.md", "PLAN.md, Testing", "**Browser:** panels, highlights, chat and the automatic "
                      "toggle."),
     "notes.hover": (NOTES, "docs/Lichess ACE Tutor.md, Board Hints", "Hover or focus a panel to highlight board "
@@ -422,8 +428,8 @@ def build():
                "good idea** (ADR 10, Consequences). Saving marks with a game is not part of the decision.",
                W, "docs/adr/0010 (every section, its table and bullets, read at build time); docs/adr/0003 (Decision, "
                "Consequences); docs/adr/0005 (Checks, Packaging, Consequences); docs/adr/0009, 0011 (Colour by "
-               "source), 0012, 0013; README.md (Status, Use the board and panels); PLAN.md (Requirements, phases 6 "
-               "and 7, Testing); docs/Lichess ACE Tutor.md (Board Hints). Checked against policies/agents/chat.rego, "
+               "source), 0012, 0013, 0022 (Selecting; AI analysis, policy and chat); README.md (Status, Use the "
+               "board and panels); PLAN.md (Status, Requirements, phases 6 and 7, Testing); docs/Lichess ACE Tutor.md (Board Hints). Checked against policies/agents/chat.rego, "
                "policies/config/data.json, policies/cases/chat.json, backend/ace/facts/marks.py, "
                "backend/ace/agents/schema.py, backend/ace/graph/chat.py, backend/ace/api/app.py, "
                "backend/ace/agents/prompts/chat.md, frontend/src/ace-panels/marks.ts, frontend/src/board/Board.tsx, "
@@ -615,7 +621,7 @@ def build():
          "(`Chat.tsx`)."],
         ["③", "Python puts each mark into words", D[8],
          "`board_facts` (`marks.py`) numbers them `board.1`, `board.2`, … `board` is one of the " + str(len(TOPICS)) +
-         " topics chat's `pre` decision knows (`chat.rego`)."],
+         " topics chat's `pre` decision knows (`chat.rego`). " + q("a22.topics")],
         ["④", "The model is asked", f"{cons[0][1]} {cons[1][1]}",
          "The facts go into the prompt under \"Marks on the board now\" (`prompts.py`)."],
         ["⑤", "The reply ends with its marks", f"{D[11].split(' Python removes')[0]} {D[13]}",
@@ -784,7 +790,7 @@ def build():
     # ---- the other records
     y = band(c, X0, y, "What the other records say of marks (the diagram's own collection)")
     order = ["a3.section", "a3.marks", "a3.whole", "a5.third", "a5.python", "a5.deny", "a9", "a11.label", "a12", "a13",
-             "readme.status", "readme.draw", "readme.point", "readme.colours", "plan.req", "plan.6", "plan.7a",
+             "a22.marked", "readme.status", "readme.draw", "readme.point", "readme.colours", "plan.req", "plan.6", "plan.7a",
              "plan.7b", "notes.hover", "notes.toggle"]
     half = (len(order) + 1) // 2
     colw = (WW - 36) / 2
@@ -794,5 +800,6 @@ def build():
                           [[QUOTES[k][1], q(k, False)] for k in keys], size=S))
     y += max(hs) + 14
     y += c.para(X0, y, WW, "Each sentence is looked up in its file when the diagram is built. ADR 11's table of text "
-                "colours is in the comparison above.", 13.5, "muted") + 30
+                "colours is in the comparison above. ADR 22's Piece card is built and tested, **not tried**: "
+                + q("plan.18"), 13.5, "muted") + 30
     return c

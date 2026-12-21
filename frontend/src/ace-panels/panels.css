@@ -359,3 +359,17 @@
   margin: 0;
   padding-left: 1rem;
 }
+/* The selected piece's panel (ADR 22). */
+.ace-kind {
+  display: inline-block;
+  margin-right: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.ace-hint {
+  margin: 0;
+  color: var(--muted, inherit);
+}

@@ -3,13 +3,16 @@ check on drawings. The bot opponent's policy (ADR 19) is one of the packages cou
 log in which every policy invocation appears (ADR 17) is drawn on B6. Both were bands of this diagram until 2026.12.17.
 
 Amended 2026.12.18 for ADR 21: the mode in every check before a call, `modes` in the config, and the new cases.
+Amended 2026.12.21 for ADR 22: a fifteenth package, `piece`, and 32 entrypoints; built and tested, not tried.
 
 Reads at build time, strictly (a mismatch raises and the build fails):
   docs/adr/0005-opa-policy-per-agent.md   every section: its paragraphs, bullets, the Checks table, the folder listing,
                                           the build command, and the entrypoint counts it states
   docs/adr/0014-optional-reference-cards.md  the bullets of "AI analysis, policies and chat"
   docs/adr/0010-marks-shared-with-chat.md    the entrypoint counts it states
-  PLAN.md                                 phases 4, 5, 7 (the policy items), Testing (the policies line), Architecture
+  docs/adr/0022-describe-the-selected-piece.md  the bullets of "AI analysis, policy and chat", the entrypoint counts
+  PLAN.md                                 phases 4, 5, 7 (the policy items), Testing (the policies line), Architecture,
+                                          phase 18 (the `piece` agent's item and the try with a real key, unticked)
   policies/agents/*.rego                  the file names, each file's package and its decisions (pre, post, marks)
   policies/lib/common.rego                its rules, in the file's order
   policies/config/data.json               providers, tools, limits
@@ -35,16 +38,18 @@ S = 14
 ADR5 = "docs/adr/0005-opa-policy-per-agent.md"
 ADR10 = "docs/adr/0010-marks-shared-with-chat.md"
 ADR14 = "docs/adr/0014-optional-reference-cards.md"
+ADR22 = "docs/adr/0022-describe-the-selected-piece.md"
 BUNDLE_PY = "backend/ace/policy/bundle.py"
 COMMON = "policies/lib/common.rego"
 CHESS = "policies/lib/chess.rego"
 
 # ---------------------------------------------------------------------------------------------- what is expected
-# (number, title, status, what follows the status) of the three records drawn, as docs/adr says on 2026.12.17
+# (number, title, status, what follows the status) of the four records drawn, as docs/adr says on 2026.12.21
 EXPECTED_ADRS = (
     (5, "Give every agent its own OPA policy, bundled and evaluated as Wasm", "Accepted", "2026-12-17"),
     (10, "Let the player and the tutor both draw on the board", "Accepted", "2026-12-17"),
     (14, "Add three optional cards for openings, tabiyas and endgames", "Accepted", "2026-12-17"),
+    (22, "Describe the selected piece", "Accepted", "2026-12-21"),
 )
 
 # policies/agents/*.rego, sorted: (file stem, the decisions its package defines)
@@ -57,6 +62,7 @@ PACKAGES = (
     ("endgame", ("pre", "post")),
     ("material", ("pre", "post")),
     ("opening", ("pre", "post")),
+    ("piece", ("pre", "post")),              # the selected piece's agent of ADR 22
     ("plans", ("pre", "post")),
     ("position", ("pre", "post")),
     ("strategies", ("pre", "post")),
@@ -64,14 +70,15 @@ PACKAGES = (
     ("tactics", ("pre", "post")),
     ("time", ("pre", "post")),
 )
-ENTRYPOINTS = 30                      # 12 agents x 2, chat's 3 and the bot's 3
-# "So the bundle has 30: …"; "lists all 30 entrypoints. There were 21 before ADR 14 added three agents, and 27
-# before ADR 19 added the bot"
-ADR5_COUNTS = (30, 30, 21, 27)
+ENTRYPOINTS = 32                      # 13 agents x 2, chat's 3 and the bot's 3
+# "So the bundle has 32: …"; "lists all 32 entrypoints. There were 21 before ADR 14 added three agents, 27
+# before ADR 19 added the bot, and 30 before ADR 22 added the selected piece"
+ADR5_COUNTS = (32, 32, 21, 27, 30)
 # the decisions of the two packages that have three, as bundle.py lists them
 THREE = {"chat": ("pre", "post", "marks"), "bot": ("pre", "choose", "post")}
 BOT_CHOOSE = 'choose := {"moves": scored, "best": best}'       # policies/agents/bot.rego: the decision that is no guard
 ADR10_COUNTS = (20, 21)               # "The bundle grows from 20 entrypoints to 21"
+ADR22_COUNTS = (30, 32)               # "The bundle grows from 30 entrypoints to 32"
 
 # the three lines of bundle.py that make the list of entrypoints
 BUNDLE_LINES = (
@@ -132,7 +139,7 @@ TREE = (
     ("lib/common.rego", "shared checks"),
     ("lib/chess.rego", "the rules of chess, for the bot (ADR 19)"),
     ("agents/captures.rego", "package ace.agents.captures"),
-    ("agents/...", "eleven more agents, plus chat and the bot"),
+    ("agents/...", "twelve more agents, plus chat and the bot"),
     ("config/data.json", "allowed providers and models, the providers each mode offers, length limits, the bot's "
                          "weights and rays"),
     ("cases/agents.json", "allow and deny cases, shared by both test runs"),
@@ -143,6 +150,7 @@ TREE = (
 # how many bullets each section of ADR 5 has, and ADR 14's "AI analysis, policies and chat"
 BULLETS = {"### Checks": 5, "### Packaging": 5, "### Evaluation": 4, "## Consequences": 12, "## Alternatives": 3}
 ADR14_BULLETS = 5
+ADR22_BULLETS = 4                     # ADR 22, "AI analysis, policy and chat"
 
 # policies/config/data.json
 PROVIDERS = ("anthropic", "custom", "gemini", "groq", "mammouth", "ollama", "openai", "openrouter")
@@ -189,22 +197,26 @@ PHASE4_DONE = ("**Done when** an illegal cited line is blocked with a reason, an
                "while facts still show.")
 PHASE5_ITEM = (True, "Chat policy and tests")
 PHASE7_ITEM = (True, "Chat that sees and draws marks, with a policy check on drawings")
-PLAN_TESTING = ("- **Policies:** `opa test policies/`, with allow and deny cases for all fourteen policies. The same "
+PLAN_TESTING = ("- **Policies:** `opa test policies/`, with allow and deny cases for all fifteen policies. The same "
                 "cases also run through the built Wasm bundle.")
 PLAN_PATH = ("   |- LangGraph: facts -> pre-checks -> 3 group calls, or 4 with a Reference panel -> post-checks "
              "-> panels")
 PHASE10_ITEM = (True, "Try all three cards with a real key: four analyses through Mammouth passed the policies and "
                       "read correctly")
+# PLAN.md, phase 18: the `piece` agent is built; trying it with a real key is not ticked
+PHASE18_ITEM = (True, "A `piece` agent in a group of its own, asked only by its own button, with a prompt and a policy")
+PHASE18_TRY = (False, "Try the Piece panel's analysis and a chat question about a piece with a real key")
 # PLAN.md, Architecture: the group each panel is in
 GROUPS = (
     ("MPT", ("material", "position", "time")),
     ("CCA", ("checks", "captures", "attacks")),
     ("TPS", ("tactics", "plans", "strategies")),
     ("Reference (optional)", ("opening", "tabiya", "endgame")),
+    ("Piece (on request)", ("piece",)),
     ("Chat", ("chat",)),
     ("Bot opponent", ("bot",)),              # its Panels cell is "Play menu"
 )
-WORDS = {9: "nine", 12: "twelve", 13: "thirteen", 14: "fourteen"}
+WORDS = {9: "nine", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen"}
 
 # ---------------------------------------------------------------------------------------------- strict reads
 def section(text, rel, heading):
@@ -284,7 +296,7 @@ def read_all():
     # ---- the records' statuses
     adrs = {a["n"]: a for a in records.adrs()}
     r["adrs"] = [adrs[n] for n, *_ in EXPECTED_ADRS]
-    records.expect("docs/adr: ADR 5, 10 and 14",
+    records.expect("docs/adr: ADR 5, 10, 14 and 22",
                    tuple((a["n"], a["title"], a["status"], a["status_note"]) for a in r["adrs"]), EXPECTED_ADRS)
 
     # ---- ADR 5, whole
@@ -313,15 +325,21 @@ def read_all():
     after = [ln for ln in section(t5, ADR5, "### Packaging") if ln.startswith("The real build script")]
     records.expect(f"{ADR5}: the sentence under the build command", len(after), 1)
     r["after_command"] = records.plain(after[0])
-    numbers(t5, ADR5, r"So the bundle has (\d+): twelve agents with two each, chat's three and the bot's three\."
+    numbers(t5, ADR5, r"So the bundle has (\d+): thirteen agents with two each, chat's three and the bot's three\."
             r"[\s\S]*lists all (\d+) entrypoints\. There were (\d+) before \[ADR 14\]\([^)]*\) added three agents, "
-            r"and (\d+) before \[ADR 19\]\([^)]*\) added the bot\.", ADR5_COUNTS)
+            r"(\d+) before \[ADR 19\]\([^)]*\) added the bot, and (\d+) before \[ADR 22\]\([^)]*\) added the "
+            r"selected piece\.", ADR5_COUNTS)
     records.expect(f"{ADR5}: the number of entrypoints it states the bundle has", ADR5_COUNTS[:2],
                    (ENTRYPOINTS, ENTRYPOINTS))
 
     # ---- ADR 10 and ADR 14
     numbers(records.read(ADR10), ADR10, r"The bundle grows from (\d+) entrypoints to (\d+)\.", ADR10_COUNTS)
     r["adr14"] = bullets(records.read(ADR14), ADR14, "### AI analysis, policies and chat", ADR14_BULLETS)
+    t22 = records.read(ADR22)
+    numbers(t22, ADR22, r"The bundle grows from (\d+) entrypoints to (\d+)\.", ADR22_COUNTS)
+    records.expect(f"{ADR22}: the entrypoints it states against ADR 5's", ADR22_COUNTS,
+                   (ADR5_COUNTS[4], ADR5_COUNTS[0]))
+    r["adr22"] = bullets(t22, ADR22, "### AI analysis, policy and chat", ADR22_BULLETS)
 
     # ---- the Rego packages: the file names, then each file's package and decisions
     files = sorted(p.name for p in (records.ROOT / "policies/agents").glob("*.rego"))
@@ -433,6 +451,9 @@ def read_all():
                    PHASE7_ITEM in plan_items(plan, "### 7. Board marks and page layout"), True)
     records.expect("PLAN.md, phase 10: the try with a real key",
                    PHASE10_ITEM in plan_items(plan, "### 10. Reference cards"), True)
+    p18 = plan_items(plan, "### 18. The selected piece")
+    records.expect("PLAN.md, phase 18: the `piece` agent, and the try with a real key",
+                   (PHASE18_ITEM in p18, PHASE18_TRY in p18), (True, True))
     records.expect("PLAN.md, Testing: the policies line", section(plan, "PLAN.md", "## Testing").count(PLAN_TESTING), 1)
     records.expect("PLAN.md, Architecture: the path", section(plan, "PLAN.md", "## Architecture").count(PLAN_PATH), 1)
     head, rows = records.md_table("PLAN.md", "## Architecture")
@@ -526,8 +547,8 @@ def build():
                "opponent's (ADR 19, drawn on B7).",
                W, "ADR 5, every section (Context, Decision, Checks and its table, Packaging with its folder listing "
                "and build command, Evaluation, Consequences, Alternatives, Trial result); ADR 14, AI analysis, "
-               "policies and chat; ADR 10, Policy, How chat draws and Consequences; PLAN.md, Architecture, phases 4, "
-               "5, 7 and 10, Testing. Read as a check: policies/agents/*.rego, policies/lib/common.rego, "
+               "policies and chat; ADR 22, AI analysis, policy and chat, and Consequences; ADR 10, Policy, How chat "
+               "draws and Consequences; PLAN.md, Architecture, phases 4, 5, 7, 10 and 18, Testing. Read as a check: policies/agents/*.rego, policies/lib/common.rego, "
                "policies/config/data.json, policies/cases/agents.json and chat.json, policies/tests/agents_test.rego, "
                "policies/cases/bot.json, backend/ace/policy/bundle.py; policies/lib/chess.rego (that it is there). "
                "ADR 17 and ADR 19: their status lines only")
@@ -544,6 +565,8 @@ def build():
         (f"{n_files} policy files in `policies/agents`", "built", ""),
         ("Allow and deny cases, with OPA and through the Wasm bundle (PLAN.md, Testing)", "tested", ""),
         ("The mode in every check before a call (ADR 21; PLAN.md, phase 17)", "tested", ""),
+        ("The `piece` agent's policy (ADR 22; PLAN.md, phase 18)", "tested", ""),
+        ("The Piece panel's analysis with a real key (PLAN.md, phase 18, not ticked)", "untested", ""),
         ("The three Reference cards with a real key, four analyses through Mammouth (PLAN.md, phase 10)", "tried", ""),
         ("`build/bundle.tar.gz`", ("A build output, not committed · ADR 5", "grey", "2 3"), ""),
     ]
@@ -553,7 +576,8 @@ def build():
                 "tests, which use a fake model; **tried** means run for real: PLAN.md, phase 10 says of the "
                 "three Reference cards that \"four analyses through Mammouth passed the policies and read correctly\". "
                 "ADR 5's own trial was of a small bundle with one agent policy, not "
-                f"of these {WORDS[n_files]}. What was tried of the bot opponents is on "
+                f"of these {WORDS[n_files]}. **The `piece` agent's policy (ADR 22) is built and tested, not tried**: "
+                f"PLAN.md, phase 18 leaves \"{PHASE18_TRY[1]}\" unticked. What was tried of the bot opponents is on "
                 + linked(poster_link("B7"), "B7") + " (ADR 19), and of the log on " + linked(poster_link("B6"), "B6")
                 + " (ADR 17).", 14.5, "muted") + 30
 
@@ -566,7 +590,7 @@ def build():
          [f"**{n_files} files** in `policies/agents`: {WORDS[n_agents]} agents plus chat and the bot, one package "
           "each, and two shared libraries, `common.rego` and `chess.rego`.",
           f"ADR 5's Decision counts the same {WORDS[n_files]}: the nine checklist agents, the three optional "
-          "reference agents of ADR 14, chat, and the bot opponent of ADR 19.",
+          "reference agents of ADR 14, the selected piece's agent of ADR 22, chat, and the bot opponent of ADR 19.",
           "What the bot's package decides, and `chess.rego`, are drawn on " + linked(poster_link("B7"), "B7")
           + " (ADR 19)."], "grey", {}),
     ]) + 44
@@ -743,6 +767,8 @@ def build():
         ("Under the table (ADR 5, Checks): every line", r["### Checks"], "violet", {}),
         ("The reference agents and chat (ADR 14, AI analysis, policies and chat): every line", r["adr14"], "violet",
          {}),
+        ("The selected piece's agent and chat (ADR 22, AI analysis, policy and chat): every line", r["adr22"],
+         "violet", {"status": "tested"}),
     ])
     y = max(yl, yr) + 44
 
@@ -814,10 +840,12 @@ def build():
           "**From the build script:** `backend/ace/policy/bundle.py` lists `ace/agents/<file>/<check>` for every "
           "file in `policies/agents`, with `marks` for chat only and `choose` for the bot only. The two lists are "
           "the same.",
-          f"**ADR 5**, Packaging: \"So the bundle has {ADR5_COUNTS[0]}: twelve agents with two each, chat's three "
+          f"**ADR 5**, Packaging: \"So the bundle has {ADR5_COUNTS[0]}: thirteen agents with two each, chat's three "
           f"and the bot's three\" (a bullet), and \"There were {ADR5_COUNTS[2]} before ADR 14 added three agents, "
-          f"and {ADR5_COUNTS[3]} before ADR 19 added the bot\" (under the command).",
-          f"**ADR 10**, Consequences: \"The bundle grows from {ADR10_COUNTS[0]} entrypoints to {ADR10_COUNTS[1]}.\""],
+          f"{ADR5_COUNTS[3]} before ADR 19 added the bot, and {ADR5_COUNTS[4]} before ADR 22 added the selected "
+          "piece\" (under the command).",
+          f"**ADR 10**, Consequences: \"The bundle grows from {ADR10_COUNTS[0]} entrypoints to {ADR10_COUNTS[1]}.\"",
+          f"**ADR 22**, Consequences: \"The bundle grows from {ADR22_COUNTS[0]} entrypoints to {ADR22_COUNTS[1]}.\""],
          "teal", {"status": "built"}),
     ])
     y = max(yl, yr) + 44
@@ -837,6 +865,8 @@ def build():
             "opening": "ADR 5, Checks; ADR 14: no opening named that the facts do not name",
             "tabiya": "ADR 5, Checks; ADR 14: no opening named that the facts do not name",
             "endgame": "ADR 5, Checks; ADR 14: no opening named that the facts do not name",
+            "piece": "Nothing more. ADR 22: its policy makes the same checks as the nine. Built and tested, not tried "
+                     "(PLAN.md, phase 18)",
             "chat": "ADR 5, Checks: its own rules. ADR 10: `marks_allow` requires ",
             "bot": "ADR 19: between the two checks, `choose` names the best moves. It is no guard: it has no "
                    "`choose_allow`. " + linked(poster_link("B7"), "B7") + " draws it"}
@@ -906,7 +936,7 @@ def build():
                  "means ADR 5, 10, 14 and 19 state no number.", 13.5, "muted") + 20
     yy = stack(c, rxx, yy, rww, [
         ("The cases and the two test runs",
-         ["`opa test policies/`, with allow and deny cases for all fourteen policies. The same cases also run "
+         ["`opa test policies/`, with allow and deny cases for all fifteen policies. The same cases also run "
           "through the built Wasm bundle (PLAN.md, Testing).",
           "`opa test` uses OPA's own evaluator rather than Wasm, so the backend's tests run the same cases through "
           "the built bundle (ADR 5, Consequences).",

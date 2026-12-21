@@ -69,3 +69,20 @@ def test_facts_refuse_bad_history(api):
     assert api.post("/api/v1/facts", json={"fen": start, "history": ["x"]}).status_code == 422
     long = {"fen": start, "history": [start] * 401}
     assert api.post("/api/v1/facts", json=long).status_code == 422
+
+
+def test_a_selected_piece_gets_a_panel_of_its_own(api):
+    start = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+    body = {"fen": start, "engine": False}
+    sheet = api.post("/api/v1/facts", json=body | {"piece": "g1"}).json()
+    assert len(sheet["panels"]) == 10
+    assert sheet["panels"]["piece"][0] == {
+        "id": "piece.1",
+        "text": "White's knight on g1 is worth 3 points by the usual count.",
+        "squares": ["g1"],
+        "arrows": [],
+        "kind": "material",
+    }
+    assert "piece" not in api.post("/api/v1/facts", json=body | {"piece": "e4"}).json()["panels"]
+    for bad in ("i9", "g", "g1 ", "Ng1"):
+        assert api.post("/api/v1/facts", json=body | {"piece": bad}).status_code == 422

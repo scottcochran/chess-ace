@@ -4,7 +4,8 @@ Until 2026.12.17 ADR 19 was drawn as a band of B4; it was moved here, with every
 
 Reads at build time, strictly (a mismatch raises and the build fails):
   docs/adr/0019-bot-opponent.md           every section: its paragraphs, bullets, three tables and the fenced sketch
-  docs/adr/0005-opa-policy-per-agent.md   the number of entrypoints it states (B4 compares it with the files)
+  docs/adr/0005-opa-policy-per-agent.md   the numbers of entrypoints it states, now and before ADR 19 and ADR 22 (B4
+                                          compares the number with the files), and the number of packages
   policies/agents/bot.rego                its package, its three decisions, what `pre_allow` and `post_allow`
                                           require, what `counted` adds up, and exact lines
   policies/lib/chess.rego                 its rules, by name and in the file's order, and exact lines
@@ -77,6 +78,10 @@ BOT_OPPONENTS = (
 ADR19_IDEAS = ("Movement is data", "Nothing recurses", "One definition of attack", "Legal means safe afterwards",
                "Special moves are separate sets", "A forced outcome is a property of the position")
 ADR19_GROWS = (27, 30)                # "so the bundle grows from 27 entrypoints to 30"
+# ADR 5, Packaging, since ADR 22 (2026.12.21): "So the bundle has 32: thirteen agents with two each, …", and "27 before
+# ADR 19 added the bot, and 30 before ADR 22 added the selected piece"
+ADR5_NOW = 32
+ADR5_PACKAGES = "There are fifteen: "       # ADR 5, Decision: the packages, the bot's among them
 # policies/config/data.json, "bot"
 BOT_DATA_KEYS = ["castling", "centre", "develops", "opponents", "pieces", "topics", "values", "weights"]
 BOT_WEIGHTS = (("mate", 1000000), ("material", 1000), ("capture", 100), ("hang", -100), ("save", 90),
@@ -247,11 +252,18 @@ def read_adr19(adrs):
     records.expect(f"{ADR19}, One path: the sketch", SEC["One path for every bot move"]["code"][0], ADR19_PATH)
     numbers("\n".join(lines), ADR19, r"so the bundle grows from (\d+) entrypoints to (\d+)\.", ADR19_GROWS)
     # ADR 5 states how many entrypoints the bundle has; B4 compares that number with the Rego files and bundle.py
-    m5 = re.search(r"So the bundle has (\d+): twelve agents with two each, chat's three and the bot's three\.",
-                   records.read(ADR5))
+    t5 = records.read(ADR5)
+    m5 = re.search(r"So the bundle has (\d+): thirteen agents with two each, chat's three and the bot's three\.", t5)
     if not m5:
         raise records.RecordError(f"{ADR5}: no sentence stating how many entrypoints the bundle has")
-    records.expect("ADR 19's 30 entrypoints against the number ADR 5 states", ADR19_GROWS[1], int(m5.group(1)))
+    records.expect(f"{ADR5}: the number of entrypoints it states the bundle has", int(m5.group(1)), ADR5_NOW)
+    b5 = re.search(r"(\d+) before \[ADR 19\]\([^)]*\) added the bot, and (\d+) before \[ADR 22\]\([^)]*\) added "
+                   r"the selected piece\.", t5)
+    if not b5:
+        raise records.RecordError(f"{ADR5}: no sentence stating the entrypoints before ADR 19 and before ADR 22")
+    records.expect("ADR 19's 27 and 30 entrypoints against the numbers ADR 5 states, before ADR 19 and before ADR 22",
+                   ADR19_GROWS, tuple(int(g) for g in b5.groups()))
+    records.expect(f"{ADR5}, Decision: the words {ADR5_PACKAGES!r}", t5.count(ADR5_PACKAGES), 1)
 
     # ---- the data
     bot = json.loads(records.read("policies/config/data.json"))["bot"]
@@ -491,8 +503,9 @@ def draw_adr19(c, X0, WW, y, a):
         ("ADR 19's sketch of the path, whole", [code_text(ln) for ln in ADR19_PATH if ln], "grey",
          {"bullets": False}),
         ("A fourteenth agent (ADR 19, One path for every bot move)", path["p"] + [
-            f"Read at build: `bot.rego` defines {code_list(BOT_DECISIONS)}, and ADR 5 states that the bundle has "
-            f"{ADR19_GROWS[1]} entrypoints. " + linked(poster_link("B4"), "B4") + " counts them, from the Rego files "
+            f"Read at build: `bot.rego` defines {code_list(BOT_DECISIONS)}. ADR 5 states that the bundle has "
+            f"{ADR5_NOW} entrypoints today: {ADR19_GROWS[0]} before ADR 19 added the bot, and {ADR19_GROWS[1]} before "
+            "ADR 22 added the selected piece. " + linked(poster_link("B4"), "B4") + " counts them, from the Rego files "
             "and from the build script.",
             "PLAN.md, Architecture, has the same path, `" + PLAN_BOT_PATH.split("LangGraph: ")[1] + "`, and a row "
             "for the bot in its table: \"" + PLAN_BOT_ROW[2] + "\"."], "violet", {"status": "built"}),
@@ -629,8 +642,8 @@ def build():
                "Rego rules, finds the legal moves, and ranks them. **python-chess stays the judge**: a move it does "
                "not list never reaches the board. The record is drawn in full, in its own words; the columns marked "
                "as the code's, the data's or the tests' are read when this is built.",
-               W, "docs/adr/0019-bot-opponent.md (every section, bullet, table and the sketch); ADR 5, Packaging (the "
-               "number of entrypoints); PLAN.md, the Status line (one sentence), Requirements row 18, phase 15, Testing (The bot's chess), "
+               W, "docs/adr/0019-bot-opponent.md (every section, bullet, table and the sketch); ADR 5, Decision (the "
+               "number of packages) and Packaging (the numbers of entrypoints); PLAN.md, the Status line (one sentence), Requirements row 18, phase 15, Testing (The bot's chess), "
                "Architecture (the bot's path and row); README.md, Play against a bot (one sentence). Read as a "
                "check: policies/agents/bot.rego, policies/lib/chess.rego, policies/config/data.json (bot), "
                "backend/ace/policy/guard.py and wasm.py, engine.py, bot/search.py, graph/bot.py, api/app.py, "
@@ -652,7 +665,8 @@ def build():
                 + PLAN_PHASE15_TRIED + "\", and \"" + PLAN_PHASE15_MODEL + "\". The diagram "
                 "draws as tried only what those two boxes say; the tries are the plan's record. The diagram runs no "
                 "policy, no engine, no test and no game. Until 2026.12.17 this record was drawn on "
-                + linked(poster_link("B4"), "B4") + ", which still draws the bot's package among the fourteen and "
-                "its three entrypoints among the 30.", 14.5, "muted") + 30
+                + linked(poster_link("B4"), "B4") + ", which still draws the bot's package and its three entrypoints. "
+                "ADR 19 counts fourteen packages and 30 entrypoints, as they were when it was decided; ADR 5 has "
+                f"counted fifteen and {ADR5_NOW} since ADR 22 added the selected piece's agent.", 14.5, "muted") + 30
     draw_adr19(c, X0, WW, y, a)
     return c

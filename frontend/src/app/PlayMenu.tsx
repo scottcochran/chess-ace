@@ -1,4 +1,4 @@
-import { Menu } from "../ace-panels/Menu";
+import { closeMenu, Menu } from "../ace-panels/Menu";
 import { type BotChoice, type Kind, kindLabel, KINDS, levelLabel, LEVELS, withKind } from "./bot";
 
 interface Props {
@@ -83,11 +83,22 @@ export function PlayMenu({ choice, onChange, model, paid, stockfish, canPlayOn, 
           type="button"
           className="primary"
           disabled={unavailable}
-          onClick={() => onStart(true)}
+          onClick={(event) => {
+            // The choice is made, so the menu gets out of the board's way.
+            closeMenu(event.currentTarget);
+            onStart(true);
+          }}
         >
           New game
         </button>
-        <button type="button" disabled={unavailable || !canPlayOn} onClick={() => onStart(false)}>
+        <button
+          type="button"
+          disabled={unavailable || !canPlayOn}
+          onClick={(event) => {
+            closeMenu(event.currentTarget);
+            onStart(false);
+          }}
+        >
           Play on from here
         </button>
       </div>

@@ -9,7 +9,7 @@ Each agent needs explicit rules about what it may use and what it may say. Keepi
 
 ## Decision
 
-Write one Rego package per agent and a shared library. There are fourteen: the nine checklist agents, the three optional reference agents of [ADR 14](0014-optional-reference-cards.md), chat, and the bot opponent of [ADR 19](0019-bot-opponent.md). Compile them into a single OPA bundle containing a Wasm module, and evaluate it inside the backend. No OPA server runs.
+Write one Rego package per agent and a shared library. There are fifteen: the nine checklist agents, the three optional reference agents of [ADR 14](0014-optional-reference-cards.md), the selected piece's agent of [ADR 22](0022-describe-the-selected-piece.md), chat, and the bot opponent of [ADR 19](0019-bot-opponent.md). Compile them into a single OPA bundle containing a Wasm module, and evaluate it inside the backend. No OPA server runs.
 
 ### Checks
 
@@ -39,7 +39,7 @@ policies/
   lib/common.rego             shared checks
   lib/chess.rego              the rules of chess, for the bot (ADR 19)
   agents/captures.rego        package ace.agents.captures
-  agents/...                  eleven more agents, plus chat and the bot
+  agents/...                  twelve more agents, plus chat and the bot
   config/data.json            allowed providers and models, the providers each mode offers, length limits, the bot's weights and rays
   cases/agents.json           allow and deny cases, shared by both test runs
   cases/chat.json             the same for chat
@@ -49,7 +49,7 @@ policies/
 
 - `opa build` compiles the folder into one `bundle.tar.gz` holding `policy.wasm`, `data.json`, the Rego source and a manifest. The `cases` and `tests` folders are left out.
 - `uv run ace-policies` checks and tests the policies, then builds the bundle. It stops if a test fails.
-- Each agent has two entrypoints, `pre` and `post`. Chat has a third, `marks`, for its drawings ([ADR 10](0010-marks-shared-with-chat.md)), and the bot has a third, `choose`, which names the best moves ([ADR 19](0019-bot-opponent.md)). So the bundle has 30: twelve agents with two each, chat's three and the bot's three.
+- Each agent has two entrypoints, `pre` and `post`. Chat has a third, `marks`, for its drawings ([ADR 10](0010-marks-shared-with-chat.md)), and the bot has a third, `choose`, which names the best moves ([ADR 19](0019-bot-opponent.md)). So the bundle has 32: thirteen agents with two each, chat's three and the bot's three.
 - The build sets the bundle's revision to a hash of the policy and data files. That revision is the policy version in the [cache key](0006-analysis-trigger-and-cache.md).
 - The bundle is a build output and is not committed to git.
 
@@ -60,7 +60,7 @@ opa build -t wasm \
   -o build/bundle.tar.gz policies
 ```
 
-The real build script lists all 30 entrypoints. There were 21 before [ADR 14](0014-optional-reference-cards.md) added three agents, and 27 before [ADR 19](0019-bot-opponent.md) added the bot.
+The real build script lists all 32 entrypoints. There were 21 before [ADR 14](0014-optional-reference-cards.md) added three agents, 27 before [ADR 19](0019-bot-opponent.md) added the bot, and 30 before [ADR 22](0022-describe-the-selected-piece.md) added the selected piece.
 
 ### Evaluation
 

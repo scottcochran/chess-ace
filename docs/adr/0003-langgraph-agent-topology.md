@@ -1,6 +1,6 @@
 # 3. Run nine agents in three grouped model calls
 
-- **Status:** Accepted (2026-12-17). [ADR 14](0014-optional-reference-cards.md) adds three optional agents and a fourth grouped call
+- **Status:** Accepted (2026-12-17). [ADR 14](0014-optional-reference-cards.md) adds three optional agents and a fourth grouped call. [ADR 22](0022-describe-the-selected-piece.md) adds an agent for the selected piece and a fifth call, made only on request
 - **Date:** 2026-12-17
 
 ## Context
@@ -24,6 +24,7 @@ facts -> 9 pre-checks -> MPT call -> 9 post-checks -> panels
 - Prompts draw on the matching parts of the [ACE notes](../Assess%20Calculate%20Evaluate%28ACE%29.md).
 - Refresh works per group.
 - The optional Reference group of [ADR 14](0014-optional-reference-cards.md) is a fourth call of the same kind, with three more agents. It is made only while one of its cards is shown and has something to explain.
+- The Piece group of [ADR 22](0022-describe-the-selected-piece.md) is a fifth call, with one agent. It is made only when the player asks for it, about the one piece they selected.
 
 **Chat** is a separate agent, with its own graph and policy. It sees the current position, its facts and any finished panels. It has one read-only tool, `analyze_line`, which plays out a line and returns the engine's view. It may use the tool once per question. Its replies are checked before display, so they arrive whole.
 

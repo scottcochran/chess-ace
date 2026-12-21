@@ -41,7 +41,7 @@
    "plan-architecture"
   ],
   "links": 9,
-  "links_out": 34,
+  "links_out": 41,
   "links_ext": 0
  },
  "B1": {
@@ -64,7 +64,7 @@
    "plan-architecture"
   ],
   "links": 39,
-  "links_out": 134,
+  "links_out": 138,
   "links_ext": 0
  },
  "B2": {
@@ -81,7 +81,7 @@
    "hiding"
   ],
   "links": 0,
-  "links_out": 104,
+  "links_out": 123,
   "links_ext": 0
  },
  "B3": {
@@ -91,10 +91,11 @@
   "anchors": [
    "agents",
    "analyze_line",
+   "piece-facts",
    "reference-cards"
   ],
   "links": 0,
-  "links_out": 98,
+  "links_out": 133,
   "links_ext": 0
  },
  "B4": {
@@ -134,6 +135,7 @@
    "over",
    "owns",
    "packages",
+   "piece.rego",
    "plans.rego",
    "point_characters",
    "points",
@@ -152,7 +154,7 @@
    "within_limits"
   ],
   "links": 36,
-  "links_out": 73,
+  "links_out": 84,
   "links_ext": 0
  },
  "B5": {
@@ -227,7 +229,7 @@
    "save"
   ],
   "links": 2,
-  "links_out": 26,
+  "links_out": 29,
   "links_ext": 0
  },
  "B8": {
@@ -286,7 +288,7 @@
    "waits"
   ],
   "links": 0,
-  "links_out": 27,
+  "links_out": 43,
   "links_ext": 0
  },
  "C2": {
@@ -303,7 +305,7 @@
    "three-sides"
   ],
   "links": 1,
-  "links_out": 34,
+  "links_out": 39,
   "links_ext": 0
  },
  "C3": {
@@ -369,12 +371,12 @@
    "thresholds"
   ],
   "links": 0,
-  "links_out": 23,
+  "links_out": 27,
   "links_ext": 0
  },
  "H1": {
   "file": "H1-adr-map-2026.12.17.svg",
-  "title": "Twenty-one decision records: the ADR map",
+  "title": "Twenty-two decision records: the ADR map",
   "records": [],
   "anchors": [
    "ADR-1",
@@ -391,6 +393,7 @@
    "ADR-2",
    "ADR-20",
    "ADR-21",
+   "ADR-22",
    "ADR-3",
    "ADR-4",
    "ADR-5",
@@ -401,13 +404,13 @@
    "records",
    "requirements"
   ],
-  "links": 162,
+  "links": 174,
   "links_out": 19,
   "links_ext": 0
  },
  "H2": {
   "file": "H2-plan-2026.12.17.svg",
-  "title": "The plan: seventeen phases, what is built, what is untested",
+  "title": "The plan: eighteen phases, what is built, what is untested",
   "records": [],
   "anchors": [
    "boxes",
@@ -422,6 +425,7 @@
    "phase-15",
    "phase-16",
    "phase-17",
+   "phase-18",
    "phase-2",
    "phase-3",
    "phase-4",
@@ -431,8 +435,8 @@
    "phase-8",
    "phase-9"
   ],
-  "links": 19,
-  "links_out": 60,
+  "links": 20,
+  "links_out": 62,
   "links_ext": 0
  },
  "H3": {
@@ -459,7 +463,7 @@
    "testing"
   ],
   "links": 21,
-  "links_out": 104,
+  "links_out": 111,
   "links_ext": 0
  }
 }

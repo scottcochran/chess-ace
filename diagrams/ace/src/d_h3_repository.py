@@ -34,8 +34,8 @@ S = 14
 
 # ------------------------------------------------------------------------------------------- what the diagram expects
 ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"), (16, "Accepted"),
-              (17, "Accepted"), (18, "Accepted"), (19, "Accepted"), (20, "Accepted"), (21, "Accepted"))
-ADR_COUNT = 21
+              (17, "Accepted"), (18, "Accepted"), (19, "Accepted"), (20, "Accepted"), (21, "Accepted"), (22, "Accepted"))
+ADR_COUNT = 22
 
 GITIGNORE = (".env", "*.key", ".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/", "node_modules/", "dist/",
              "build/", "*.tsbuildinfo", ".DS_Store", "backend/data/", "deploy/**/.terraform/", "deploy/**/*.tfvars",
@@ -75,7 +75,7 @@ PLAN_PATHS = (
 )
 PLAN_ROOT_LINE = "Dockerfile, compose.yaml, docker/"      # the one line of the layout that names files
 BACKEND_TESTS = ("test_analysis.py", "test_api.py", "test_bot.py", "test_chat.py", "test_diagrams.py", "test_engine.py",
-                 "test_facts.py", "test_games.py", "test_hosted.py", "test_lichess.py", "test_logs.py", "test_marks.py", "test_policy.py",
+                 "test_facts.py", "test_games.py", "test_hosted.py", "test_lichess.py", "test_logs.py", "test_marks.py", "test_piece.py", "test_policy.py",
                  "test_reference.py", "test_settings.py", "test_start.py")
 # README.md, Play against a bot, its first words; and the files of ADR 19's bot the cards name (existence read)
 README_BOT = "**Play**, under the board, starts a game against one of four opponents"
@@ -85,9 +85,19 @@ BOT_FILES = ("backend/ace/bot/rules.py", "backend/ace/bot/search.py", "backend/a
              "policies/cases/bot.json")
 LOG_FILES = ("backend/ace/logs.py", "backend/ace/api/logged.py", "backend/tests/test_logs.py",     # ADR 17's
              "frontend/src/app/backendLog.ts", "frontend/src/app/backendLog.test.ts")              # ADR 18's
-FRONTEND_TESTS = 13              # *.test.ts* under frontend/src
+# the files of ADR 22's selected piece the cards name (existence read), and the sentences the cards quote
+PIECE_FILES = ("backend/ace/facts/piece.py", "backend/ace/agents/prompts/piece.md", "backend/tests/test_piece.py",
+               "frontend/src/ace-panels/piece.ts", "frontend/src/ace-panels/piece.test.ts",
+               "policies/agents/piece.rego")
+A22_FACTS = "Python works out what the piece is doing"
+A22_AGENT = "A thirteenth agent, `piece`, has its own prompt and policy"
+A22_CARD = "Clicking a piece describes it in a card of its own, **Piece**."
+A5_PIECE = "the selected piece's agent of [ADR 22](0022-describe-the-selected-piece.md)"
+PLAN_PHASE18 = ("Phase 18 describes the piece you click in a panel of its own; it is built and tested, and not yet "
+                "tried in a browser or with a real model.")
+FRONTEND_TESTS = 14              # *.test.ts* under frontend/src
 DOCS_NOTES = ("Assess Calculate Evaluate(ACE).md", "Lichess ACE Tutor.md", "pawn-structures.md")
-POLICY_FILES = (("agents", 14), ("cases", ("agents.json", "bot.json", "chat.json")), ("config", ("data.json",)),
+POLICY_FILES = (("agents", 15), ("cases", ("agents.json", "bot.json", "chat.json")), ("config", ("data.json",)),
                 ("lib", ("chess.rego", "common.rego")), ("tests", ("agents_test.rego",)))
 # the records (README.md, PLAN.md, the ADRs) that link or name each note
 NOTE_LINKS = (
@@ -226,7 +236,7 @@ ADR5_LISTING = (
     "  lib/common.rego             shared checks",
     "  lib/chess.rego              the rules of chess, for the bot (ADR 19)",
     "  agents/captures.rego        package ace.agents.captures",
-    "  agents/...                  eleven more agents, plus chat and the bot",
+    "  agents/...                  twelve more agents, plus chat and the bot",
     "  config/data.json            allowed providers and models, the providers each mode offers, length limits, the "
     "bot's weights and rays",
     "  cases/agents.json           allow and deny cases, shared by both test runs",
@@ -681,7 +691,9 @@ def build():
                W, "the working tree's top two levels (folders; files at the root); `.gitignore` (whole); README.md "
                "(Status, Run it, Add an API key, Develop, Diagrams, Change a policy, Settings, Licence; every "
                "fenced block; Develop, the sentence on GitHub); PLAN.md (Project layout, Testing, Requirements rows 7, 8 "
-               "and 15 and the sentence under the table, phases 1, 12 and 17); ADR 1 (Decision); ADR 5 (Packaging); ADR 7 "
+               "and 15 and the sentence under the table, phases 1, 12 and 17, and the Status line's sentence on phase 18); "
+               "ADR 1 (Decision); ADR 5 (Packaging, and the Decision's sentence that counts the packages); "
+               "ADR 22 (three sentences: the card, the facts and the agent); ADR 7 "
                "(whole); ADR 8 (whole); ADR 15 (Context, Layout, What is taken from TOPAK); ADR 16 (whole); "
                "ADR 20 (the workflows it names; Consequences, the sentence on Dependabot); PLAN.md, phase 16 (three "
                "boxes); ADR 21 (four sentences on `deploy/`, its job and what has not been run; the sentence on "
@@ -709,6 +721,8 @@ def build():
          "2026.12.18"),
         ("`deploy/` applied to an AWS account, signed in to, and taken down (PLAN.md, phase 17)", "tried", "2026.12.19"),
         ("The alarm of `deploy/watch.tf` (PLAN.md, phase 17)", "untested", "never made"),
+        ("The selected piece: its facts, agent, policy and panel (PLAN.md, Status, phase 18)", "tested", ""),
+        ("The selected piece in a browser and with a real model (PLAN.md, Status, phase 18)", "untested", ""),
         ("Links to sources at a pinned commit (ADR 16, Still left)", "planned", ""),
     ])
     y += c.para(X0, y, WW,
@@ -788,6 +802,8 @@ def build():
                   "`hosted` holds the hosted mode of ADR 21: " + code_list(HOSTED_FILES[1:]) + ". B9 draws it.",
                   "`bot` holds the search and the rule-found facts of the bot opponents (ADR 19; README.md, Play against "
                   "a bot: \"" + README_BOT + "\"), which B7 draws.",
+                  "In `facts`, `piece.py`, and in `agents/prompts`, `piece.md`: the selected piece of ADR 22 (\""
+                  + A22_FACTS + "\"; \"" + records.plain(A22_AGENT) + "\").",
                   "Beside them, `logs.py`, and `api/logged.py` in `api`: the console log of ADR 17, which B6 "
                   "draws.",
                   "`pyproject.toml` gives it two commands: " + ", ".join(f"`{k}` (`{v}`)" for k, v in SCRIPTS_BACKEND)
@@ -817,6 +833,8 @@ def build():
                    "which B7 draws.",
                    "In `app`, `Gate.tsx`, `session.ts` and its test: the sign-in page of a hosted copy (ADR 21), "
                    "which B9 draws.",
+                   "In `ace-panels`, `piece.ts` and its test: the Piece card of ADR 22 (\"" + records.plain(A22_CARD)
+                   + "\").",
                    "C1 and C2 draw the page."], "brown", {"status": "built"}),
                  ("`frontend/node_modules`: installed packages",
                   ["No record names it. `.gitignore` has `node_modules/`, and README.md, Run it runs `npm install`.",
@@ -833,9 +851,10 @@ def build():
                   ["ADR 5, Packaging: `lib/common.rego`, \"shared checks\"; `lib/chess.rego`, \"the rules of chess, for "
                    "the bot (ADR 19)\". The tree: " + code_list(files("policies/lib")) + "."], "violet", {}),
                  ("`policies/agents`: one package per agent",
-                  ["ADR 5, Packaging: `agents/captures.rego`, \"package ace.agents.captures\", and \"eleven more "
+                  ["ADR 5, Packaging: `agents/captures.rego`, \"package ace.agents.captures\", and \"twelve more "
                    f"agents, plus chat and the bot\". The tree: {POLICY_FILES[0][1]} files, one of them `bot.rego`, the "
-                   "bot opponent's (ADR 19)."], "violet", {}),
+                   "bot opponent's (ADR 19), and one `piece.rego`, \"" + records.plain(A5_PIECE)
+                   + "\" (ADR 5, Decision)."], "violet", {}),
                  ("`policies/config`: providers, models, limits",
                   ["ADR 5, Packaging: `config/data.json`, \"allowed providers and models, the providers each mode "
                    "offers, length limits, the bot's weights and rays\"."], "violet", {}),
@@ -1015,7 +1034,7 @@ def build():
     if "scripts/regen_check.py" not in dr or "scripts/render.py B3" not in dr:
         raise records.RecordError("diagrams/README.md: no longer gives the skill's two commands")
     quote(F15, "--generator diagrams/gen-ace-family.py --family-dir diagrams/ace --python 3.13")
-    quote("PLAN.md", "- **Policies:** `opa test policies/`, with allow and deny cases for all fourteen policies.")
+    quote("PLAN.md", "- **Policies:** `opa test policies/`, with allow and deny cases for all fifteen policies.")
     quote("README.md", "You need [uv](https://docs.astral.sh/uv/), Node.js, Stockfish and OPA (`brew install "
           "stockfish opa`).")
     quote("README.md", "`TRACE` adds whole prompts, replies, policy input and results, and request bodies, so it puts "
@@ -1023,8 +1042,12 @@ def build():
     quote("README.md", "No API key is logged at any level.")
     quote("README.md", "To read the same lines in the browser, turn on **Show the backend's log in the browser "
           "console** under **Settings** and open the developer console")
-    for rel in LOG_FILES + BOT_FILES:
+    for rel in LOG_FILES + BOT_FILES + PIECE_FILES:
         records.read(rel)
+    for s22 in (A22_FACTS, A22_AGENT, A22_CARD):
+        quote("docs/adr/0022-describe-the-selected-piece.md", s22)
+    quote(F5, A5_PIECE)
+    quote("PLAN.md", PLAN_PHASE18)
     quote("README.md", README_BOT)
     quote("README.md", "Open <http://127.0.0.1:8000>.")
     quote("README.md", "Run these in two terminals, then open <http://127.0.0.1:5173>. The page reloads as you edit "
@@ -1077,7 +1100,7 @@ def build():
          "policy input and results, and request bodies, so it puts your games and questions on the console\". "
          "\"No API key is logged at any level.\"", "README.md, Read the log; ADR 17, drawn whole on B6",
          "`backend/ace/logs.py` is there; the diagram does not run it"],
-        ["`opa test policies/`", "The policies' own tests, \"with allow and deny cases for all fourteen policies\".",
+        ["`opa test policies/`", "The policies' own tests, \"with allow and deny cases for all fifteen policies\".",
          "PLAN.md, Testing (Policies)", f"{POLICY_FILES[0][1]} files in `policies/agents`; the diagram does not run "
          "`opa`"],
         [f"`{dia[0]}`", "Regenerates every diagram, from the repository root. \"`uv run pytest` fails when one is "

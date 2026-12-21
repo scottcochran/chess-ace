@@ -7,6 +7,7 @@ agents := {
 	"checks", "captures", "attacks",
 	"tactics", "plans", "strategies",
 	"opening", "tabiya", "endgame",
+	"piece",
 }
 
 # Each run is one agent with one case. AGENT stands for the agent's name.

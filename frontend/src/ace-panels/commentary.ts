@@ -20,7 +20,7 @@ export interface PanelResult {
 }
 
 export type Results = Record<string, PanelResult>;
-export type Group = "mpt" | "cca" | "tps" | "ref";
+export type Group = "mpt" | "cca" | "tps" | "ref" | "pce";
 
 /** The ACE checklist's groups. The Reference group runs only when it is asked for. */
 export const ALL_GROUPS: Group[] = ["mpt", "cca", "tps"];
@@ -88,8 +88,9 @@ export class Commentator {
     private readonly changed: () => void,
   ) {}
 
-  static key(fen: string, history: string[]): string {
-    return [fen, ...history].join("|");
+  /** `tag` keeps commentary about one thing in a position apart, such as a selected piece. */
+  static key(fen: string, history: string[], tag = ""): string {
+    return [fen, ...history, ...(tag ? [`#${tag}`] : [])].join("|");
   }
 
   get(key: string): Commentary {
@@ -102,8 +103,9 @@ export class Commentator {
     groups = ALL_GROUPS,
     refresh = false,
     extras: Extras = NO_EXTRAS,
+    tag = "",
   ): Promise<void> {
-    const key = Commentator.key(fen, history);
+    const key = Commentator.key(fen, history, tag);
     const entries = this.entries;
     const wanted = groups.filter((group) => !this.get(key).running.includes(group));
     if (!wanted.length) return;

@@ -35,6 +35,10 @@ export function shownGroups(layout: Layout): Group[] {
   return GROUPS.map(({ id }) => id).filter((id) => shownIn(layout, id).length > 0);
 }
 
+/** The categories that "Analyze position" asks for. A selected piece is asked about on its own. */
+export const askedGroups = (layout: Layout): Group[] =>
+  shownGroups(layout).filter((id) => id !== "pce");
+
 export function show(layout: Layout, names: readonly string[], shown: boolean): Layout {
   const usual = names.filter((name) => !OPTIONAL.includes(name));
   const hidden = layout.hidden.filter((name) => !usual.includes(name));

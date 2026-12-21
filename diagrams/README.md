@@ -10,7 +10,7 @@ The method is TOPAK's diagram family and its `generating-corpus-diagrams` skill,
 Open a diagram in a browser to follow its links and to see the dark theme. Most file viewers show an SVG as a plain
 image.
 
-[![Diagram B3, the agents: twelve agents in four grouped requests, the facts each receives, the three optional ones, and chat](ace/B3-agents-2026.12.17.svg)](ace/B3-agents-2026.12.17.svg)
+[![Diagram B3, the agents: thirteen agents in five groups of requests, the facts each receives, the three optional ones, the selected piece's, and chat](ace/B3-agents-2026.12.17.svg)](ace/B3-agents-2026.12.17.svg)
 
 ## The ACE diagram family (2026.12.17)
 
@@ -19,7 +19,7 @@ image.
 | A1 | [The ACE checklist](ace/A1-ace-checklist-2026.12.17.svg) | The ACE notes drawn whole: three steps, nine entries, every list; and how the app applies them | The notes' headings and lists; the nine agents in the backend and the frontend, in the notes' order |
 | B1 | [The system](ace/B1-system-2026.12.17.svg) | The parts of the running app, where each runs, and what moves between them; ADRs 1 and 6 in full | The package folders of `backend/ace`, `frontend/src` and `policies`, against the plan's layout |
 | B2 | [One analysis](ace/B2-one-analysis-2026.12.17.svg) | The steps from the click to the panels and the five ways out, then one chat question; ADR 3 in full | Every node and edge of the two LangGraph graphs; the one-at-a-time rule for a local model |
-| B3 | [The agents](ace/B3-agents-2026.12.17.svg) | Twelve agents in four grouped requests, the facts each receives, the three optional ones, and chat | The agent groups in the backend and the frontend, the prompt files, the facts builders, the plan's phases |
+| B3 | [The agents](ace/B3-agents-2026.12.17.svg) | Thirteen agents in five groups of requests, the facts each receives, the three optional ones, the selected piece's, and chat | The agent groups in the backend and the frontend, the prompt files, the facts builders, the plan's phases |
 | B4 | [The policies](ace/B4-policies-2026.12.17.svg) | ADR 5 in full: the two check points, the bundle, every policy package and its entrypoints, the shared library, the limits and the cases | The Rego files, the build script's entrypoints (30), the shared library's rules, the limits, the cases |
 | B5 | [Providers and keys](ace/B5-providers-and-keys-2026.12.17.svg) | ADR 4 in full: where a key lives, where it goes and where it never goes; the presets and which were tried | The presets in `settings.py`, the providers the policy allows, the `.gitignore` lines for keys |
 | B6 | [Logging](ace/B6-logging-2026.12.17.svg) | ADRs 17 and 18 in full: one line of the log from the backend to the terminal and to the browser's console; the five levels, what is logged, how keys are kept out; the stream, its readers and the setting | The log's constants and levels, the lines of `guard.py` that log a decision, the stream's limits, address and fields, the console method for each level, the setting's label, the tests' names |
@@ -32,7 +32,7 @@ image.
 | D1 | [Twelve pawn structures](ace/D1-pawn-structures-2026.12.17.svg) | `docs/pawn-structures.md` drawn whole: each structure, how it is recognised, each side's plans, every change | The document and `structures.py`: the same structures, pawns and changes on both sides |
 | D2 | [The Reference cards](ace/D2-reference-cards-2026.12.17.svg) | ADR 14 in full: each card from its source to what it shows, and every threshold | The thresholds in the code against the numbers ADR 14 states; the openings file's counts |
 | H1 | [The ADR map](ace/H1-adr-map-2026.12.17.svg) | Every decision record, its status, the records it links to, and the plan's requirement it answers | Every ADR's title, status and links; the plan's Requirements table |
-| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: seventeen phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line; every ADR's status; the jobs of `checks.yml` and `diagrams.yml`; the log's tests |
+| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: eighteen phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line; every ADR's status; the jobs of `checks.yml` and `diagrams.yml`; the log's tests |
 | H3 | [The repository](ace/H3-repository-2026.12.17.svg) | What each folder holds, the commands, what git does not keep; ADRs 7, 8 and 16 in full | The tree's top two levels against the plan's layout; `.gitignore`; the declared dependencies; the workflows' jobs and the rulesets' files against ADR 16 |
 
 **Drawn 2026.12.17**, the first five (B1, B3, B4, D1, H1), against ADRs 1 to 15, `PLAN.md` and the code on `main`. H1
@@ -329,3 +329,17 @@ again, and not yet released.
 **Released 2026.12.20:** `diagrams-v0.9.0`, at commit `2cc19ec`, release run 50653147930: a minor release, in which B4
 lists the two rules that give a reason for each length limit passed. The release's 20 files were downloaded, the
 checksums matched, each SVG equals the tree's at the tag, and the site serves the tag and the same B4.
+
+**Amended 2026.12.21** for [ADR 22](../docs/adr/0022-describe-the-selected-piece.md), which describes the piece the
+player selects in a card of its own, and for phase 18 of `PLAN.md`. Twelve diagrams stopped building and were
+amended, by one agent for each group of them. A1, B3, C1 and D2 have the fifth group, `pce`, and its one agent: B3
+draws it as a fifth region with ADR 22's Facts table whole, and C1 draws the Piece row and the outlined square on
+the page. B2 draws the piece's request as a fifth call, made only on request, and ADR 3's new bullet. B4 has the
+fifteenth package and 32 entrypoints, B7 says what ADR 5 counts today, and C2 has chat's fifteenth topic and the
+"marked by the tutor" note. B1 has the plan's new sketch and Piece row. H1 has the twenty-second record and
+requirement 21, H2 has phase 18 with its seven boxes, and H3 has the new files. The piece is drawn as built and
+tested, and not tried in a browser or with a real model, as phase 18 says. ADRs 2, 3 and 5 were amended for ADR 22,
+and the diagrams that quote them follow. Every footer now says "ADRs 1 to 22" and "amended 2026.12.21", which is
+the only change in the other six. No diagram draws ADR 22 in full yet: a link to it opens its row on H1. The
+changed parts were looked at in the light theme, except those of the second pass (ADR 3's bullet on B2, the sketch
+on B1, the status note on H1). Not yet released.

@@ -49,12 +49,16 @@ export interface BoardProps {
   marks: BoardMark[];
   /** Whether a plain drag draws, for screens without a right button. */
   drawing: boolean;
+  /** The square of the piece being described, which is outlined. */
+  selected: string | null;
+  /** Told each square the player clicks, with or without a piece on it. */
+  onSelect: (square: string) => void;
   /** Resolves to false if the move could not be played. */
   onMove: (uci: string) => Promise<boolean>;
 }
 
 export function Board(props: BoardProps) {
-  const { fen, orientation, turn, check, dests, lastMove, drawn, marks, drawing } = props;
+  const { fen, orientation, turn, check, dests, lastMove, drawn, marks, drawing, selected } = props;
   const element = useRef<HTMLDivElement>(null);
   const ground = useRef<Api | null>(null);
   const latest = useRef(props);
@@ -75,6 +79,7 @@ export function Board(props: BoardProps) {
         color: now.dests ? now.turn : undefined,
         dests: new Map(Object.entries(now.dests ?? {})) as Map<Key, Key[]>,
       },
+      highlight: { custom: new Map(now.selected ? [[now.selected as Key, "described"]] : []) },
       // Setting a position erases what is drawn, unless it is given again.
       drawable: { shapes: now.drawn.map(toShape) },
     });
@@ -89,6 +94,7 @@ export function Board(props: BoardProps) {
 
   useEffect(() => {
     const api = Chessground(element.current!, {
+      events: { select: (square) => latest.current.onSelect(square) },
       movable: {
         free: false,
         showDests: true,
@@ -123,6 +129,12 @@ export function Board(props: BoardProps) {
     setPromoting(null);
     sync();
   }, [fen, orientation, turn, check, dests, lastMove, sync]);
+
+  useEffect(() => {
+    ground.current?.set({
+      highlight: { custom: new Map(selected ? [[selected as Key, "described"]] : []) },
+    });
+  }, [selected]);
 
   useEffect(() => {
     ground.current?.setShapes(drawn.map(toShape));

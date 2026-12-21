@@ -5,6 +5,8 @@ export interface Fact {
   text: string;
   squares: string[];
   arrows: [string, string][];
+  /** For a selected piece's facts: material, tactical, positional or engine. */
+  kind?: string;
 }
 
 export interface FactSheet {
@@ -21,10 +23,11 @@ export const GROUPS = [
   { id: "cca", name: "Calculate", panels: ["checks", "captures", "attacks"] },
   { id: "tps", name: "Evaluate", panels: ["tactics", "plans", "strategies"] },
   { id: "ref", name: "Reference", panels: ["opening", "tabiya", "endgame"] },
+  { id: "pce", name: "Piece", panels: ["piece"] },
 ] as const;
 
 /** The ACE checklist. The Reference panels are optional, and hidden until chosen. */
-export const CORE = GROUPS.filter((group) => group.id !== "ref");
+export const CORE = GROUPS.filter((group) => group.id !== "ref" && group.id !== "pce");
 export const OPTIONAL: readonly string[] = GROUPS.find((group) => group.id === "ref")!.panels;
 
 /** The optional parts of a position's facts. */
@@ -33,6 +36,8 @@ export interface Extras {
   cards: string[];
   /** Whether endgame positions may be sent to Lichess's tablebase. */
   online: boolean;
+  /** The square of the selected piece, to describe it (ADR 22). */
+  piece?: string | null;
 }
 
 export const NO_EXTRAS: Extras = { cards: [], online: false };
@@ -66,7 +71,7 @@ export class FactLoader {
     extras: Extras = NO_EXTRAS,
   ): Promise<void> {
     this.cancel();
-    const key = [fen, extras.online, ...extras.cards, ...history].join("|");
+    const key = [fen, extras.online, extras.piece ?? "", ...extras.cards, ...history].join("|");
     const known = this.known.get(key);
     if (known) {
       show(known);
