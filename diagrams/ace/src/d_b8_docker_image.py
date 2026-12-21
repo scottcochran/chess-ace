@@ -17,7 +17,10 @@ step.
 
 Amended 2026.12.21 for the third release: the tree's version, 0.4.1, is published as PLAN.md's phase 18 says
 (SECOND is 0.3.0, phase 17's; LATEST is 0.4.1, which `compose.yaml` and the README name). `app-v0.4.0` has no image,
-in that box's words."""
+in that box's words.
+
+Amended 2026.12.21 again: the tree's version is 0.4.2, raised for the next release. VERSION may now be LATEST or
+newer; when it is newer the diagram draws it as not yet published."""
 import json
 import re
 
@@ -43,7 +46,7 @@ ADR20_STAGES_HEAD = ["Stage", "Starts from", "Does", "Kept in the image"]
 ADR20_RUN = ("docker run --rm -p 127.0.0.1:8000:8000 -v ace-data:/data ghcr.io/scottcochran/chess-ace:0.2.0",)
 ADR21_STATUS = "Accepted"             # ADR 20's Context names it; B9 draws it
 PUBLISHED = "0.2.0"                   # ADR 20's command, and the release PLAN.md's phase 16 records
-VERSION = "0.4.1"                     # backend/pyproject.toml, frontend/package.json: the tree's
+VERSION = "0.4.2"                     # backend/pyproject.toml, frontend/package.json: the tree's, not yet published
 SECOND = "0.3.0"                      # the second release, the first with the hosted mode (PLAN.md, phase 17)
 LATEST = "0.4.1"                      # compose.yaml and the README: the newest release PLAN.md records (phase 18)
 # PLAN.md, phase 17: the second release
@@ -395,8 +398,8 @@ def read():
     if PLAN_PUBLISHED_3 not in records.read("PLAN.md").split("\n"):
         raise records.RecordError(f"PLAN.md, phase 18: no longer has the line {PLAN_PUBLISHED_3!r}")
     if (f"`app-v{PUBLISHED}`" not in PLAN_PUBLISHED or f"`app-v{SECOND}`" not in PLAN_PUBLISHED_2
-            or f"- [x] Publish `app-v{LATEST}`" not in PLAN_PUBLISHED_3 or VERSION != LATEST):
-        raise records.RecordError("B8: the three published versions are not the plan's, or the tree's is not the last")
+            or f"- [x] Publish `app-v{LATEST}`" not in PLAN_PUBLISHED_3):
+        raise records.RecordError("B8: the three published versions are not the plan's")
     raw20 = records.read(ADR20)
     for said in ADR20_MEASURED:
         if said not in raw20:
@@ -543,6 +546,8 @@ def build():
          "2026.12.18"),
         ("Published a third time as `app-v" + LATEST + "`, the first with the Piece panel (PLAN.md, phase 18)",
          "tried", "2026.12.21"),
+    ] + ([("The tree states `" + VERSION + "` (`backend/pyproject.toml`). No record says it is published", "open", "")]
+         if VERSION != LATEST else []) + [
         ("AI analysis and Ollama from inside a container (PLAN.md, phase 16)", "untested", ""),
         ("ADR 21, a hosted copy", ADR21_STATUS.lower(), ""),
     ])
@@ -694,8 +699,10 @@ def build():
     y += c.para(X0, y, WW, pub[5] + " (ADR 20, Publishing: This is the app's first release.) ADR 16 and its "
                 "amendment are drawn whole on " + on("H3") + ". Read at build: `backend/pyproject.toml` and "
                 f"`frontend/package.json` both say `{VERSION}`, and `compose.yaml` names `{IMAGE_NAME}:{LATEST}`. "
-                f"**`{LATEST}` is published**, by the plan's phase 18 box above, **and it is the tree's version**. "
-                "README.md: " + q(README_SAID[3])
+                f"**`{LATEST}` is published**, by the plan's phase 18 box above, "
+                + ("**and it is the tree's version**. " if VERSION == LATEST else
+                   f"**and `{VERSION}` is the tree's version, which no record says is published**. ")
+                + "README.md: " + q(README_SAID[3])
                 + " ADR 21, A deploy: " + q(A21_NEEDS) + f" ADR 20's own command still names `{PUBLISHED}`, the "
                 "first release.",
                 14.5, "ink") + 40
