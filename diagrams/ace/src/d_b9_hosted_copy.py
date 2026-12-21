@@ -75,7 +75,7 @@ CODE_LINES = (
     (HOSTED + "signin.py", '            if not isinstance(endpoint, str) or urlsplit(endpoint).scheme != "https":'),
     ("backend/ace/providers/settings.py", 'HOSTED_PROVIDERS = frozenset(PRESETS) - {"ollama", "custom"}'),
     ("backend/ace/api/logged.py", 'HEALTH = "/api/v1/health"'),
-    (HOSTED + "config.py", "REQUESTS_A_MINUTE = 120"),
+    (HOSTED + "config.py", "REQUESTS_A_MINUTE = 360"),
     (HOSTED + "config.py", 'SOURCE = "https://github.com/scottcochran/chess-ace"'),
     (HOSTED + "config.py", '    names = ("ACE_OIDC_ISSUER", "ACE_OIDC_CLIENT_ID", "ACE_OIDC_CLIENT_SECRET", "ACE_PUBLIC_URL")'),
     (HOSTED + "config.py", '        raise NotConfigured(f"A hosted copy needs {\', \'.join(missing)}.")'),
@@ -216,7 +216,7 @@ DEPLOY_LINES = (
     ("versions.tf", "      enforced = true", 2),
     ("variables.tf", '  default     = "t4g.small"'),
     ("variables.tf", "  default     = 30"),
-    ("variables.tf", "  default     = 120"),
+    ("variables.tf", "  default     = 360"),
     ("network.tf", '  cidr_block           = "10.20.0.0/24"'),
     ("network.tf", "  from_port         = 443", 2),
     ("network.tf", "  from_port         = 80"),
@@ -307,7 +307,7 @@ README_SETTINGS = (
     "`ACE_OIDC_SIGNED_OUT_URL` is optional: the provider's own sign-out page, where signing out then sends the browser. See "
     "[`deploy/`](deploy/README.md) |",
     "| `ACE_REQUESTS_PER_MINUTE`, `ACE_ENGINES`, `ACE_BOT_ENGINES` | On a hosted copy: each user's ceiling of requests "
-    "a minute (120), and how many Stockfish processes serve analysis and the bot |",
+    "a minute (360), and how many Stockfish processes serve analysis and the bot |",
 )
 DEPLOY_README = ("**It has been applied twice.** The first time was on 2026-12-19, in `us-east-2`. The page answered over "
                  "HTTPS, the operator signed in through Cognito, and it was taken down the same day. The second was on "
@@ -694,7 +694,7 @@ def build():
         ("3 · Within the limits?", [
             "**Limits:** " + mode["Limits"] + " (ADR 21, Hosted mode.)",
             hosted_li[5] + " " + hosted_li[4],
-            "Read at build: `REQUESTS_A_MINUTE = 120` in a window of 60 seconds, counted in the gate; one each of "
+            "Read at build: `REQUESTS_A_MINUTE = 360` in a window of 60 seconds, counted in the gate; one each of "
             + code_list(k for k, _ in BUSY) + ", taken in the route; `STALE_SECONDS = 300`.",
         ], "violet"),
         ("4 · The user's own settings", [
@@ -1019,7 +1019,7 @@ def build():
         "Log level": "`logs.py` (B6): `TRACE` becomes `DEBUG`; `u:` and the first 8 hex digits of a SHA-256 of the "
                      "user's ID.",
         "Health in the log": "`api/logged.py`: `HEALTH`, passed as `quiet` (B6).",
-        "Limits": "`hosted/limits.py`: 120 a minute, a window of 60 seconds; `BUSY` has " + code_list(k for k, _ in BUSY)
+        "Limits": "`hosted/limits.py`: 360 a minute, a window of 60 seconds; `BUSY` has " + code_list(k for k, _ in BUSY)
                   + ". 429 with `Retry-After`.",
         "Stockfish": "`engine.py`: `EnginePool`, `BotPool`. A request borrows one and gives it back in a `finally`.",
         "Lichess": "`games/lichess.py`: `COOLDOWN_SECONDS = 60`. The diagram did not read its queue.",

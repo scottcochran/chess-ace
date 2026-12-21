@@ -370,3 +370,9 @@ key: phase 18's two tries are ticked, and its eight boxes are all ticked. Twelve
 B7, B8, B9, C1, C2, H2 and H3. The selected piece is now drawn tried where it was drawn untested, and the hosted copy
 as applied twice. Still drawn as not done or not on record: the alarm, two people at once, an apply that uses what a
 take-down kept, and which provider the try used. Not looked at again.
+
+**Amended 2026.12.21** for the hosted copy's ceiling, raised from 120 to 360 requests a minute after a quick game
+against the rules bot reached it, and for the page, which now waits and asks again when it is told to
+(`frontend/src/app/patience.ts`). ADR 21's Limits row says both. B9 reads the new ceiling in `config.py` and
+`deploy/variables.tf` and draws the amended row; B5 quotes the README's settings row; H3 counts fifteen test files in
+the page. No record says the wait was tried on a hosted copy. Not looked at again.

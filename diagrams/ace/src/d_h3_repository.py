@@ -104,7 +104,7 @@ PHASE18_TRIED = ("- [x] Try it in a browser: select pieces of both colours, hide
                  "tried by the operator on 2026.12.21 on the hosted copy running 0.4.1",
                  "- [x] Try the Piece panel's analysis and a chat question about a piece with a real key: tried by "
                  "the operator on 2026.12.21 on the hosted copy running 0.4.1, who reported that all pass")
-FRONTEND_TESTS = 14              # *.test.ts* under frontend/src
+FRONTEND_TESTS = 15              # *.test.ts* under frontend/src
 DOCS_NOTES = ("Assess Calculate Evaluate(ACE).md", "Lichess ACE Tutor.md", "pawn-structures.md")
 POLICY_FILES = (("agents", 15), ("cases", ("agents.json", "bot.json", "chat.json")), ("config", ("data.json",)),
                 ("lib", ("chess.rego", "common.rego")), ("tests", ("agents_test.rego",)))

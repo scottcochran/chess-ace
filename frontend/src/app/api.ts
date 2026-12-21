@@ -3,6 +3,7 @@ import { type Group, readEvents, type Results } from "../ace-panels/commentary";
 import type { Mark } from "../ace-panels/marks";
 import type { Extras, FactSheet } from "../ace-panels/facts";
 import type { BotMove, Opponent } from "./bot";
+import { patiently } from "./patience";
 import { readVisitor, type Visitor } from "./session";
 import type { Game, PlayedMove } from "./tree";
 
@@ -66,19 +67,25 @@ export function onSignedOut(listener: () => void): () => void {
   return () => void signedOut.delete(listener);
 }
 
-async function request(path: string, body?: unknown, signal?: AbortSignal): Promise<Response> {
-  let response: Response;
-  try {
-    response = await fetch(`/api/v1${path}`, {
-      method: body === undefined ? "GET" : "POST",
-      headers: body === undefined ? {} : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal,
-    });
-  } catch (error) {
-    if (signal?.aborted) throw error;
-    throw new Error("The backend isn't responding. Check that it is running.");
-  }
+/**
+ * ``patient`` waits and asks again when a hosted copy says the user is over a limit. It is for requests that can
+ * be sent twice without harm; a question or an analysis shows the refusal instead.
+ */
+async function request(path: string, body?: unknown, signal?: AbortSignal, patient = false): Promise<Response> {
+  const send = async () => {
+    try {
+      return await fetch(`/api/v1${path}`, {
+        method: body === undefined ? "GET" : "POST",
+        headers: body === undefined ? {} : { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal,
+      });
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      throw new Error("The backend isn't responding. Check that it is running.");
+    }
+  };
+  const response = patient ? await patiently(send, signal) : await send();
   if (!response.ok) {
     if (response.status === 401) signedOut.forEach((listener) => listener());
     const data = await response.json().catch(() => null);
@@ -91,15 +98,15 @@ async function request(path: string, body?: unknown, signal?: AbortSignal): Prom
   return response;
 }
 
-async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
-  return (await request(path, body, signal)).json();
+async function post<T>(path: string, body: unknown, signal?: AbortSignal, patient = false): Promise<T> {
+  return (await request(path, body, signal, patient)).json();
 }
 
 export const api = {
-  position: (fen: string, signal?: AbortSignal) => post<Position>("/positions", { fen }, signal),
-  play: (fen: string, uci: string) => post<PlayedMove>("/positions/play", { fen, uci }),
+  position: (fen: string, signal?: AbortSignal) => post<Position>("/positions", { fen }, signal, true),
+  play: (fen: string, uci: string) => post<PlayedMove>("/positions/play", { fen, uci }, undefined, true),
   facts: (fen: string, history: string[], engine: boolean, signal: AbortSignal, extras: Extras) =>
-    post<FactSheet>("/facts", { fen, history, engine, ...extras }, signal),
+    post<FactSheet>("/facts", { fen, history, engine, ...extras }, signal, true),
   analyze: async (
     fen: string,
     history: string[],
@@ -121,7 +128,7 @@ export const api = {
   ) => post<ChatReply>("/chat", { fen, history, question, turns, marks, ...extras }),
   /** One move for a bot opponent. The backend holds no game, so each call stands alone. */
   botMove: (fen: string, history: string[], { kind, level }: Opponent, signal: AbortSignal) =>
-    post<BotMove>("/bot/move", { fen, history, opponent: kind, level }, signal),
+    post<BotMove>("/bot/move", { fen, history, opponent: kind, level }, signal, true),
   health: async (): Promise<Health> => (await request("/health")).json(),
   /** Whether this is the local app or a hosted copy, and who is signed in. */
   visitor: async (): Promise<Visitor> => readVisitor(await (await request("/session")).json()),

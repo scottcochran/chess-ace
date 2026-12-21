@@ -85,7 +85,7 @@ variable "monthly_budget_usd" {
 variable "requests_per_minute" {
   description = "The ceiling on one user's requests each minute."
   type        = number
-  default     = 120
+  default     = 360
 }
 
 variable "log_level" {
