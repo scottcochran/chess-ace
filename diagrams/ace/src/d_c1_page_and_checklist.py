@@ -15,7 +15,10 @@ Reads at build time, strictly:
 Each is compared with a module-level literal, and the questions and colours with ADR 12's and ADR 11's tables.
 - docs/adr/0018 (the backend's log in the browser's console): only the setting's name and the sentence on what is
   remembered (A18_SETTING, A18_REMEMBERED). The record was a band of this diagram until 2026.12.17 and is drawn in
-  full on B6."""
+  full on B6.
+
+Amended 2026.12.21 for phase 18's two tries: PLAN.md ticks both, made by the operator on the hosted copy running
+0.4.1, so the Piece card is drawn tried, in a browser and with a real key. The diagram ran no browser."""
 import re
 
 import records
@@ -83,8 +86,9 @@ A22_BUTTON = ("It is asked only by the card's own button, **Analyze this piece**
 A22_COVERED = ("While a required entry is still covered, the Piece card is covered too, because its facts would give "
                "answers away.")
 A22_NOT_REQUIRED = "The Piece card can't be required in the"
-PLAN_STATUS_PIECE = ("Phase 18 describes the piece you click in a panel of its own; it is built and tested, and not "
-                     "yet tried in a browser or with a real model.")
+PLAN_STATUS_PIECE = ("Phase 18 describes the piece you click in a panel of its own; it is built, tested, and tried "
+                     "in a browser and with a real model on that hosted copy.")
+PIECE_TRIED = "2026.12.21"            # PLAN.md, phase 18: the day of both tries
 PIECE_GROUP = "pce"
 # The diagram's own titles for the nine bullets of ADR 11, "Panels that resize and hide", in the file's order
 PANEL_TITLES = ("Width", "Height", "Keys and reset", "Hide", "Maximize", "A category with nothing on show",
@@ -96,14 +100,16 @@ PHASE_7 = ((True, "Marks from the player, facts and tutor"), (True, "Chat that s
 PHASE_8 = ((True, "Settings: before my turn, on every ply, and which entries"),
            (True, "Cards that ask a question and cover their facts until **Done**"),
            (True, "Moves, stepping forward and automatic analysis wait"))
-# phase 18: the two not ticked are the tries not yet made; the last is the image's publication (2026.12.21)
+# phase 18: the two tries are ticked (PIECE_TRIED); the last is the image's publication (2026.12.21)
 PHASE_18 = ((True, "Facts about one piece, each with a kind"),
             (True, "The facts, analysis and chat requests name the selected piece's square"),
             (True, "A `piece` agent in a group of its own"),
             (True, "Chat is given the selected piece's facts"),
             (True, "The page: a click selects a piece, a Piece panel shows its facts, and the checklist covers it"),
-            (False, "Try it in a browser: select pieces of both colours, hide the panel, and use the checklist"),
-            (False, "Try the Piece panel's analysis and a chat question about a piece with a real key"),
+            (True, "Try it in a browser: select pieces of both colours, hide the panel, and use the checklist: tried "
+                   "by the operator on 2026.12.21 on the hosted copy running 0.4.1"),
+            (True, "Try the Piece panel's analysis and a chat question about a piece with a real key: tried by the "
+                   "operator on 2026.12.21 on the hosted copy running 0.4.1, who reported that all pass"),
             (True, "Publish `app-v0.4.1`, the first image with the Piece panel"))
 # README.md, "Use the board and panels": how the bullets drawn here start
 README_BULLETS = ("Colours show the source", "Drag the lines between and under the panels", "**Checklist** makes you",
@@ -830,8 +836,9 @@ def build():
                "records are drawn in full, in their own words. **The checklist is off until the player turns it on, "
                "and a covered card is the player's own study aid: the app doesn't judge the answer.** A setting, off "
                "by default, prints the backend's log in the browser's developer console (ADR 18, drawn on B6). A "
-               "**Piece** card in a row of its own describes the piece the player clicks (ADR 22): built and "
-               "tested, and not yet tried in a browser (PLAN.md, phase 18).",
+               "**Piece** card in a row of its own describes the piece the player clicks (ADR 22): built, tested, "
+               "and tried in a browser and with a real key on the hosted copy on " + PIECE_TRIED
+               + " (PLAN.md, phase 18).",
                W, "docs/adr/0011-page-layout-and-colours.md and docs/adr/0012-required-checklist.md (every section, "
                "bullet and table); ADR 14, Decision and Endgame (the Reference category; the remembered answer); "
                "ADR 18, The page (the setting's bullet); ADR 19, On the page (one sentence); ADR 22, Selecting, Facts, "
@@ -853,17 +860,19 @@ def build():
         ("Reference category (ADR 14)", "optional", "off until chosen"),
         ("ADR 22", adrs[22]["status"].lower(), adrs[22]["date"].replace("-", ".")),
         ("PLAN.md, phase 18: the Piece card", "built", f"{sum(t for t, _ in p18)} of {len(p18)} items ticked"),
-        ("The Piece card, in a browser", "untested", "PLAN.md, phase 18"),
+        ("The Piece card, in a browser and with a real key (PLAN.md, phase 18)", "tried", PIECE_TRIED),
     ])
     y += c.para(X0, y, WW,
                 "**Accepted means decided; built is what PLAN.md ticks.** Neither record needs a model: ADR 12 "
                 "\"all happens in the page\", with no new model requests, policies or backend changes. No record "
                 "says the page's layout or checklist were tested or tried, apart from PLAN.md's Testing line "
-                "\"Browser: panels, highlights, chat and the automatic toggle\"; the rules have test files beside "
+                "\"Browser: panels, highlights, chat and the automatic toggle\" and phase 18's try, which used the "
+                "checklist; the rules have test files beside "
                 "them (`layout.test.ts`, `checklist.test.ts`), which is the diagram's own reading of the folder. "
-                "The Piece card and selecting a piece (ADR 22) are, in PLAN.md's Status, \"built and tested, and not "
-                "yet tried in a browser or with a real model\": phase 18 leaves both tries unticked, and "
-                "`piece.test.ts` is beside the rule that selects. "
+                "The Piece card and selecting a piece (ADR 22) are, in PLAN.md's Status, \"built, tested, and tried "
+                "in a browser and with a real model on that hosted copy\": phase 18 ticks both tries, \""
+                + p18[5][1] + "\" and \"" + p18[6][1] + "\" (" + linked(poster_link("B9"), "B9") + " draws that "
+                "copy), and `piece.test.ts` is beside the rule that selects. "
                 "The diagram ran no browser and no backend. The setting that shows the backend's log in the "
                 "browser's console (ADR 18) is drawn, with what was tested and tried of it, on "
                 + linked(poster_link("B6"), "B6") + ".",
@@ -1059,7 +1068,7 @@ def build():
          [("[[blue|ticked]] " if t else "[[red|open]] ") + x for t, x in p8] + [done8], "red", {"status": "built"}),
         ("PLAN.md, phase 18: The selected piece",
          [("[[blue|ticked]] " if t else "[[red|open]] ") + x for t, x in p18] + [done18], "blue",
-         {"status": "untested", "status_extra": "built and tested; not yet tried in a browser or with a real model"}),
+         {"status": "tried", "status_extra": PIECE_TRIED + ", in a browser and with a real key, on the hosted copy"}),
         ("README.md, Use the board and panels: six of its nine bullets", drawn, "brown", {}),
     ], widths=[(WW - 3 * G) * 0.18, (WW - 3 * G) * 0.18, (WW - 3 * G) * 0.26, (WW - 3 * G) * 0.38]) + 16
     y += c.para(X0, y, WW,

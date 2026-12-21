@@ -4,7 +4,7 @@ This folder describes one small AWS server that runs the ACE chess tutor for peo
 
 **It costs money.** Applying it creates a server, an address, two disks, two keys and a health check: $20 to $25 a month, by an estimate that has not been checked against AWS's price pages. Taking it down removes all but the data disk and the user pool, which are protected: see [Take it down](#take-it-down).
 
-**It has been applied once,** on 2026-12-19, in `us-east-2`. The page answered over HTTPS, the operator signed in through Cognito, and it was taken down the same day. Two things went wrong on the way. A rule's description held a character AWS refuses, which is fixed. And the account's organisation refused the alarm's topic in `us-east-1`, so that copy ran without an alarm: see step 4. GitHub scans the description on every push.
+**It has been applied twice.** The first time was on 2026-12-19, in `us-east-2`. The page answered over HTTPS, the operator signed in through Cognito, and it was taken down the same day. The second was on 2026-12-21, with version 0.4.1, and the operator signed in and used it. Two things went wrong the first time. A rule's description held a character AWS refuses, which is fixed. And the account's organisation refused the alarm's topic in `us-east-1`, so that copy ran without an alarm: see step 4. GitHub scans the description on every push.
 
 ## What you need
 
@@ -67,7 +67,7 @@ This folder describes one small AWS server that runs the ACE chess tutor for peo
 
 5. **Turn on the cost tag**, so the budget counts: in Billing, under Cost allocation tags, activate `project`. It appears there up to a day after the first apply.
 
-6. **Wait a few minutes** for the server to start and Caddy to get its certificate, then open the address. You should see the sign-in page. On the one apply so far the page answered about four minutes after the server was made.
+6. **Wait a few minutes** for the server to start and Caddy to get its certificate, then open the address. You should see the sign-in page. On the first apply the page answered about four minutes after the server was made.
 
 ### A name from a domain kept elsewhere
 

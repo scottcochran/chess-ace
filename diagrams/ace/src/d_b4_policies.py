@@ -4,6 +4,8 @@ log in which every policy invocation appears (ADR 17) is drawn on B6. Both were 
 
 Amended 2026.12.18 for ADR 21: the mode in every check before a call, `modes` in the config, and the new cases.
 Amended 2026.12.21 for ADR 22: a fifteenth package, `piece`, and 32 entrypoints; built and tested, not tried.
+Amended 2026.12.21 again: PLAN.md ticks phase 18's try of the Piece panel's analysis with a real key, made by the
+operator on the hosted copy running 0.4.1, so it is drawn as tried. This build ran no browser and no model.
 
 Reads at build time, strictly (a mismatch raises and the build fails):
   docs/adr/0005-opa-policy-per-agent.md   every section: its paragraphs, bullets, the Checks table, the folder listing,
@@ -12,7 +14,7 @@ Reads at build time, strictly (a mismatch raises and the build fails):
   docs/adr/0010-marks-shared-with-chat.md    the entrypoint counts it states
   docs/adr/0022-describe-the-selected-piece.md  the bullets of "AI analysis, policy and chat", the entrypoint counts
   PLAN.md                                 phases 4, 5, 7 (the policy items), Testing (the policies line), Architecture,
-                                          phase 18 (the `piece` agent's item and the try with a real key, unticked)
+                                          phase 18 (the `piece` agent's item and the try with a real key, ticked)
   policies/agents/*.rego                  the file names, each file's package and its decisions (pre, post, marks)
   policies/lib/common.rego                its rules, in the file's order
   policies/config/data.json               providers, tools, limits
@@ -203,9 +205,10 @@ PLAN_PATH = ("   |- LangGraph: facts -> pre-checks -> 3 group calls, or 4 with a
              "-> panels")
 PHASE10_ITEM = (True, "Try all three cards with a real key: four analyses through Mammouth passed the policies and "
                       "read correctly")
-# PLAN.md, phase 18: the `piece` agent is built; trying it with a real key is not ticked
+# PLAN.md, phase 18: the `piece` agent is built; trying it with a real key is ticked, with what was done
 PHASE18_ITEM = (True, "A `piece` agent in a group of its own, asked only by its own button, with a prompt and a policy")
-PHASE18_TRY = (False, "Try the Piece panel's analysis and a chat question about a piece with a real key")
+PHASE18_TRY = (True, "Try the Piece panel's analysis and a chat question about a piece with a real key: tried by "
+                     "the operator on 2026.12.21 on the hosted copy running 0.4.1, who reported that all pass")
 # PLAN.md, Architecture: the group each panel is in
 GROUPS = (
     ("MPT", ("material", "position", "time")),
@@ -566,7 +569,7 @@ def build():
         ("Allow and deny cases, with OPA and through the Wasm bundle (PLAN.md, Testing)", "tested", ""),
         ("The mode in every check before a call (ADR 21; PLAN.md, phase 17)", "tested", ""),
         ("The `piece` agent's policy (ADR 22; PLAN.md, phase 18)", "tested", ""),
-        ("The Piece panel's analysis with a real key (PLAN.md, phase 18, not ticked)", "untested", ""),
+        ("The Piece panel's analysis with a real key (PLAN.md, phase 18)", "tried", "2026.12.21"),
         ("The three Reference cards with a real key, four analyses through Mammouth (PLAN.md, phase 10)", "tried", ""),
         ("`build/bundle.tar.gz`", ("A build output, not committed · ADR 5", "grey", "2 3"), ""),
     ]
@@ -576,8 +579,10 @@ def build():
                 "tests, which use a fake model; **tried** means run for real: PLAN.md, phase 10 says of the "
                 "three Reference cards that \"four analyses through Mammouth passed the policies and read correctly\". "
                 "ADR 5's own trial was of a small bundle with one agent policy, not "
-                f"of these {WORDS[n_files]}. **The `piece` agent's policy (ADR 22) is built and tested, not tried**: "
-                f"PLAN.md, phase 18 leaves \"{PHASE18_TRY[1]}\" unticked. What was tried of the bot opponents is on "
+                f"of these {WORDS[n_files]}. **The `piece` agent's policy (ADR 22) is built and tested, and the Piece "
+                f"panel's analysis was tried with a real key**: PLAN.md, phase 18 ticks \"{PHASE18_TRY[1]}\". The "
+                "box does not name the policies, a provider or a model, and this diagram ran no model. What was "
+                "tried of the bot opponents is on "
                 + linked(poster_link("B7"), "B7") + " (ADR 19), and of the log on " + linked(poster_link("B6"), "B6")
                 + " (ADR 17).", 14.5, "muted") + 30
 
@@ -865,8 +870,8 @@ def build():
             "opening": "ADR 5, Checks; ADR 14: no opening named that the facts do not name",
             "tabiya": "ADR 5, Checks; ADR 14: no opening named that the facts do not name",
             "endgame": "ADR 5, Checks; ADR 14: no opening named that the facts do not name",
-            "piece": "Nothing more. ADR 22: its policy makes the same checks as the nine. Built and tested, not tried "
-                     "(PLAN.md, phase 18)",
+            "piece": "Nothing more. ADR 22: its policy makes the same checks as the nine. Built and tested; the "
+                     "Piece panel's analysis was tried with a real key on 2026.12.21 (PLAN.md, phase 18)",
             "chat": "ADR 5, Checks: its own rules. ADR 10: `marks_allow` requires ",
             "bot": "ADR 19: between the two checks, `choose` names the best moves. It is no guard: it has no "
                    "`choose_allow`. " + linked(poster_link("B7"), "B7") + " draws it"}

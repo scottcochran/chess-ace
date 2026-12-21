@@ -362,3 +362,11 @@ looked at again.
 and phase 18 (the selected piece) and for the app's third published image, 0.4.1. All 18 SVGs differ from 0.9.0, five
 of them in the footer alone. The release's 20 files were downloaded, the checksums matched, each SVG equals the
 tree's at the tag, and the site serves the tag and the same 18 SVGs.
+
+**Amended 2026.12.21** after `diagrams-v0.10.0`, for two things the operator did that day. Version 0.4.1 was deployed
+to AWS, the second apply of `deploy/`: PLAN.md's phase 17 has a ticked box for it, and ADR 21, the README and
+`deploy/README.md` say deployed twice. And the Piece panel was tried on that hosted copy, in a browser and with a real
+key: phase 18's two tries are ticked, and its eight boxes are all ticked. Twelve diagrams follow: A1, B1, B2, B3, B4,
+B7, B8, B9, C1, C2, H2 and H3. The selected piece is now drawn tried where it was drawn untested, and the hosted copy
+as applied twice. Still drawn as not done or not on record: the alarm, two people at once, an apply that uses what a
+take-down kept, and which provider the try used. Not looked at again.

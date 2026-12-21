@@ -12,6 +12,9 @@ Reads at build time, and fails the build when one moves:
   - README.md: the sentence on which providers were run with real models (README_TRIED)
   - the working tree: the folders of backend/ace, frontend/src and policies (BACKEND_PACKAGES, FRONTEND_FOLDERS,
     POLICY_FOLDERS)
+
+Amended 2026.12.21 for the second apply: PLAN.md's Status line and ADR 21's "Done since" say the description was
+applied again on 2026.12.21 with `app-v0.4.1`, and the Status line says phase 18 was tried on that hosted copy.
 """
 import re
 
@@ -43,8 +46,9 @@ PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "log in the browser's console. Phase 15 adds four bot opponents, each tried in a real "
                "game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for "
                "invited users, published in the image as `app-v0.3.0`, and its description for AWS, which was applied "
-               "once on 2026.12.19, signed in to, and taken down the same day. Phase 18 describes the piece you click in "
-               "a panel of its own; it is built and tested, and not yet tried in a browser or with a real model. All "
+               "on 2026.12.19, signed in to, and taken down the same day, and applied again on 2026.12.21 with "
+               "`app-v0.4.1`. Phase 18 describes the piece you click in a panel of its own; it is built, tested, and "
+               "tried in a browser and with a real model on that hosted copy. All "
                "twenty-two ADRs are accepted. See the [README](README.md) to run the app.")
 # ADR 1, Decision: the paragraph after its Network bullet, a line of the file
 A1_AMENDED = ("**Amended by [ADR 20](0020-docker-image.md):** `127.0.0.1` is now the default, not the only address. "
@@ -57,7 +61,7 @@ A1_AMENDED_21 = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** 
 A6_AMENDED = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** on a hosted copy the cache is shared by "
               "all users and records nobody's name, and the button to clear it is not offered.")
 # ADR 21 (drawn whole on B9): the sentences quoted here, each in the record word for word
-A21_SAID = ("**Built, and deployed once.** The hosted mode is tested with a pretend sign-in provider, and the published "
+A21_SAID = ("**Built, and deployed twice.** The hosted mode is tested with a pretend sign-in provider, and the published "
             "image starts as a hosted copy that lets nobody in.",
             "was applied to an AWS account on 2026-12-19, the operator signed in through Cognito, and it was taken "
             "down the same day.",
@@ -67,7 +71,9 @@ A21_SAID = ("**Built, and deployed once.** The hosted mode is tested with a pret
             "backend restarts or the user's last session ends, by signing out or by running out. A session that runs "
             "out is noticed within a minute |",
             "[ADR 1](0001-local-web-app.md) built the app for one person on one machine and said: \"Hosting the app "
-            "later would need new decisions on accounts, key storage and cost.\" This record makes them.")
+            "later would need new decisions on accounts, key storage and cost.\" This record makes them.",
+            "On 2026-12-21 it was applied again with `app-v0.4.1`: signed out, the page answered over HTTPS as "
+            "`v0.4.1` and refused settings and logs, and the operator signed in and used it.")
 A1_NETWORK = ("- **Network:** the backend listens on `127.0.0.1` only and rejects requests whose `Host` or `Origin` "
               "header is not on its allowed list.")
 # ADR 20 (drawn whole on B8): the sentences quoted here, each in the record word for word
@@ -284,7 +290,7 @@ def build():
                "built, tested and tried is in the status strip, as the plan and the README state it.",
                W, "ADR 1, ADR 2, ADR 3, ADR 5 and ADR 6 (whole; ADR 1 and ADR 6 drawn in full, with the tables of "
                "ADR 2, ADR 5 Checks and ADR 6); ADR 4 (its presets table, Keys, Replies and limits); ADR 9 (Import "
-               "by link; the API's version); ADR 20 (Decision, its first sentence; How it runs, its first bullet); ADR 21 (Context, its first paragraph; Decision, “Built, and deployed once”; Hosted mode, the rows Keys and Stockfish); ADR 22 (AI analysis, policy and chat, its second bullet); ADR 14 (Endgame: the two sources and their table; AI analysis, "
+               "by link; the API's version); ADR 20 (Decision, its first sentence; How it runs, its first bullet); ADR 21 (Context, its first paragraph; Decision, “Built, and deployed twice”; Consequences, “Done since”, its last sentence; Hosted mode, the rows Keys and Stockfish); ADR 22 (AI analysis, policy and chat, its second bullet); ADR 14 (Endgame: the two sources and their table; AI analysis, "
                "policies and chat; Consequences); PLAN.md (Status line, Architecture with its sketch and table, "
                "Project layout, phases 1 to 10, Testing, Open questions); README.md (Run it, Add an API key, "
                "Develop, Change a policy, Settings); the folders of backend/ace, frontend/src and policies in the "
@@ -299,7 +305,8 @@ def build():
         ("Facts, graph, cache, Lichess import (PLAN.md, Testing)", "tested", "with a fake model"),
         ("Mammouth, Ollama, Groq, Anthropic (README)", "tried", "real models"),
         ("OpenRouter, Gemini, OpenAI (PLAN.md, Open questions)", "untested", "only pretend replies"),
-        ("A hosted copy (ADR 21; PLAN.md, phase 17)", "tried", "applied once, 2026.12.19, and taken down"),
+        ("A hosted copy (ADR 21; PLAN.md, phase 17)", "tried",
+         "applied 2026.12.19 and taken down; applied again 2026.12.21 with app-v0.4.1"),
     ])
     y += c.para(X0, y, WW,
                 "Every part in the picture is **built**: PLAN.md ticks every item of phases 1 to 8 and 10, which "
@@ -308,7 +315,9 @@ def build():
                 "plan's Open questions say which were run with real models. The records do not say whether the "
                 "Lichess game import or the tablebase lookup was run from the app against Lichess, so neither is "
                 "drawn tried. **The hosted copy** of ADR 21 is built and tested with a pretend sign-in provider, and "
-                "its description \"" + A21_SAID[1] + "\" (ADR 21, Decision); " + on("B9") + " draws it.", 14.5, "muted") + 34
+                "its description \"" + A21_SAID[1] + "\" (ADR 21, Decision). \"" + A21_SAID[5] + "\" (ADR 21, "
+                "Consequences, Done since); " + on("B9") + " draws it. PLAN.md's Status line says phase 18, the Piece "
+                "panel, was \"tried in a browser and with a real model on that hosted copy\".", 14.5, "muted") + 34
 
     # =================================================================================== the picture
     y = band(c, X0, y, "The mechanism: what runs where, and what moves (PLAN.md, Architecture; ADRs 1 to 6, 9, 14)")
@@ -339,8 +348,9 @@ def build():
         "bundle and Stockfish\" (ADR 20; " + on("B8") + " draws it). \"" + A20_SAID[1][2:].replace("**", "") + "\"",
         "**A third way** is a hosted copy, `ACE_MODE=hosted`, \"where every request to the API needs a signed-in "
         "user as well as an allowed `Host` and `Origin`. The local app is unchanged.\" (ADR 1, amended by ADR 21; "
-        + on("B9") + " draws it). Built, and deployed once: applied on 2026.12.19, signed in to, "
-        "and taken down the same day (ADR 21, Decision).",
+        + on("B9") + " draws it). Built, and applied twice: on 2026.12.19, signed in to, and taken down the same "
+        "day (ADR 21, Decision), and again on 2026.12.21 with `app-v0.4.1` (ADR 21, Consequences, Done since; "
+        "PLAN.md, Status).",
     ], "teal", size=SP)
 
     # row 1 of the backend, and the two Lichess cards beside it

@@ -16,7 +16,10 @@ Read at build time, and compared both ways with the literals below:
   cards: the same nine names in the same order;
 - every sentence drawn in quotation marks is looked up in its file (`quoted`).
 A heading, an entry or an item added to, removed from or moved in the notes fails the build until this diagram is
-amended."""
+amended.
+
+Amended 2026.12.21 for phase 18's two tries: PLAN.md ticks both, on the hosted copy running 0.4.1, so the Piece card
+is drawn tried, in a browser and with a real key."""
 import ast
 import re
 
@@ -469,10 +472,12 @@ def build():
                  "Anthropic and several Mammouth models were tried on 2026.12.18, and analysis, chat and the bot "
                  "opponent worked with each |")
     quoted(PLAN, "- [x] The page: a click selects a piece, a Piece panel shows its facts, and the checklist covers it")
-    quoted(PLAN, "- [ ] Try it in a browser: select pieces of both colours, hide the panel, and use the checklist")
-    quoted(PLAN, "- [ ] Try the Piece panel's analysis and a chat question about a piece with a real key")
-    quoted(PLAN, "Phase 18 describes the piece you click in a panel of its own; it is built and tested, and not yet "
-                 "tried in a browser or with a real model.")
+    quoted(PLAN, "- [x] Try it in a browser: select pieces of both colours, hide the panel, and use the checklist: "
+                 "tried by the operator on 2026.12.21 on the hosted copy running 0.4.1\n")
+    quoted(PLAN, "- [x] Try the Piece panel's analysis and a chat question about a piece with a real key: tried by "
+                 "the operator on 2026.12.21 on the hosted copy running 0.4.1, who reported that all pass\n")
+    quoted(PLAN, "Phase 18 describes the piece you click in a panel of its own; it is built, tested, and tried in a "
+                 "browser and with a real model on that hosted copy.")
     y = status_strip(c, X0, X1, y, [(f"ADR {n}", adrs[n]["status"].lower(), "") for n in (2, 3, 12, 14, 22)] + [
         ("Nine panels of facts (PLAN.md, phase 2)", "built", ""),
         ("Board hints from a panel, with a toggle (PLAN.md, phase 6)", "built", ""),
@@ -481,7 +486,7 @@ def build():
         ("AI commentary through Mammouth, Ollama, Groq and Anthropic (README.md)", "tried", ""),
         ("Through OpenRouter, Gemini and OpenAI (PLAN.md, Open questions)", "untested", ""),
         ("The Piece card (PLAN.md, phase 18)", "tested", "with a fake model"),
-        ("The Piece card (PLAN.md, phase 18)", "untested", "in a browser or with a real model"),
+        ("The Piece card (PLAN.md, phase 18)", "tried", "in a browser and with a real key, 2026.12.21"),
     ])
     y += c.para(X0, y, WW,
                 "The notes and the tutor notes are records, not code: they have no status of their own. **Accepted "
@@ -650,8 +655,11 @@ def build():
             " (ADR 22, Checklist). It can't be required in the checklist (ADR 22, Checklist).",
             "In the code, `pce` is a fifth group outside `CORE`, with one agent, `piece` (`schema.py`, `facts.ts`: "
             "read when this diagram is built).",
-            "Not yet tried in a browser or with a real model (PLAN.md, phase 18).",
-        ], "blue", {"status": "tested", "status_extra": "with a fake model; PLAN.md, phase 18"}),
+            "Tried by the operator on 2026.12.21, on the hosted copy running 0.4.1: in a browser, with pieces of "
+            "both colours, hiding the panel and using the checklist; and its analysis and a chat question about a "
+            "piece with a real key, \"who reported that all pass\" (PLAN.md, phase 18). The tests use a fake model "
+            "(PLAN.md, Testing).",
+        ], "blue", {"status": "tried", "status_extra": "2026.12.21, on the hosted copy; PLAN.md, phase 18"}),
         ("What ADR 14 takes from the notes", [
             "The notes mention all three Reference cards (ADR 14, Context).",
             f"They define a tabiya as a \"{q(ADR14, 'known position with well-studied branches')}\", list "
