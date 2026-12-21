@@ -357,3 +357,8 @@ for both processor kinds, its provenance verified against the tag, and the publi
 README now name 0.4.1. B8 draws three published releases, each by its box in the plan, and no longer draws the tree's
 version as unpublished. B3, C1 and H2 stopped on the new box and now expect it; B3's drawing did not change. Not
 looked at again.
+
+**Released 2026.12.21:** `diagrams-v0.10.0`, at commit `fa62db3`, release run 50887533700: a minor release, for ADR 22
+and phase 18 (the selected piece) and for the app's third published image, 0.4.1. All 18 SVGs differ from 0.9.0, five
+of them in the footer alone. The release's 20 files were downloaded, the checksums matched, each SVG equals the
+tree's at the tag, and the site serves the tag and the same 18 SVGs.
