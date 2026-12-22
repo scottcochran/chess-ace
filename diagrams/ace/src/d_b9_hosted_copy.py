@@ -266,7 +266,7 @@ CHECK_LINES = ("        run: tofu fmt -check -recursive -diff deploy",
 # ---- PLAN.md and README.md
 PLAN_REQ20 = ("| 20 | Multi-user cloud deployment, described with OpenTofu | "
               "[ADR 21](docs/adr/0021-multi-user-cloud-deployment.md) | 17 |")
-PLAN_PHASE17 = (True,) * 13 + (False,) * 3
+PLAN_PHASE17 = (True,) * 13 + (False,) * 3 + (True,)   # the last is the publication of app-v0.4.2
 # the four ticked boxes that state a run
 PLAN_RUN = (
     "The `deploy` job passes on GitHub: it passed on its first run, on 2026.12.18, and Trivy found no HIGH or CRITICAL "

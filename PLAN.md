@@ -263,6 +263,7 @@ This replaces the Lichess extension planned earlier.
 - [ ] The alarm: the account's organisation refuses an SNS topic in `us-east-1`, so the alarm, its topic and its email were never made. The copy ran without one
 - [ ] Two real people use it at once, each with their own key
 - [ ] Check AWS's prices against the estimate in ADR 21
+- [x] Publish `app-v0.4.2`, with a ceiling of 360 requests a minute and a page that waits when it is over a limit: published on 2026.12.21 for both processor kinds, its provenance verified, and the published image pulled and tried here on `linux/arm64` as the local app. The wait is not yet tried on a hosted copy
 
 **Done when** an invited person can sign in at the hosted address, analyze a position with their own key, and see nothing of anyone else's.
 
