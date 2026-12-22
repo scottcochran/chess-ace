@@ -43,7 +43,7 @@ PHASES = (
     (14, "The log in the browser's console", 6, 0),
     (15, "Bot opponents", 11, 0),
     (16, "Docker image", 10, 1),
-    (17, "A hosted copy for invited users", 13, 3),
+    (17, "A hosted copy for invited users", 14, 3),
     (18, "The selected piece", 8, 0),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).

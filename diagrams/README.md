@@ -379,3 +379,9 @@ the page. No record says the wait was tried on a hosted copy. Not looked at agai
 
 **Amended 2026.12.21** for the tree's version, raised to 0.4.2 before the tag `app-v0.4.2`. B8 draws 0.4.2 as the
 tree's version and not yet published, beside the three published releases. Not looked at again.
+
+**Amended 2026.12.22** for the publication of `app-v0.4.2`, at commit `eb9bc31`, image run 50900228440: published for
+both processor kinds, its provenance verified against the tag, and the published image pulled and tried on
+`linux/arm64` as the local app. PLAN.md's phase 17 has a ticked box for it, its last, and `compose.yaml` and the
+README name 0.4.2. B8 draws four published releases; B9 and H2 expect the new box. The page's wait is not yet tried
+on a hosted copy, as the box says. Not looked at again.
