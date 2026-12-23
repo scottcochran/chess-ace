@@ -732,9 +732,6 @@ header .visitor {
     min-height: 2.75rem;
     margin-bottom: 0.5rem;
   }
-  header button {
-    min-height: 2.25rem;
-  }
   .study {
     grid-template-columns:
       minmax(12rem, min(46%, calc(100dvh - var(--tap) - 2.75rem)))

@@ -158,8 +158,8 @@
 }
 @media (pointer: coarse) {
   .ace-head button {
-    min-width: 2.5rem;
-    min-height: 2.5rem;
+    min-width: var(--tap);
+    min-height: var(--tap);
     font-size: 0.85rem;
   }
   .ace-facts button {
@@ -295,7 +295,7 @@
 }
 @media (pointer: coarse) {
   .ace-menu label {
-    min-height: 2.5rem;
+    min-height: var(--tap);
   }
 }
 .ace-menu-panel {
@@ -375,7 +375,7 @@
 }
 @media (pointer: coarse) {
   .ace-group h2 button {
-    min-height: 2.25rem;
+    min-height: var(--tap);
   }
 }
 .ace-note {
@@ -550,4 +550,11 @@
 .ace-hint {
   margin: 0;
   color: var(--muted, inherit);
+}
+/* On a touch screen the chat's small buttons are as tall as any other. */
+@media (pointer: coarse) {
+  .ace-chat h3 button,
+  .ace-draw {
+    min-height: var(--tap);
+  }
 }
