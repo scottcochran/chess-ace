@@ -121,6 +121,8 @@ And how it is kept:
 4. The instance is replaced. The app is away for a few minutes, and users sign in and enter their keys again.
 5. Going back is the same steps with the old digest.
 
+**Amended by [ADR 23](0023-deploy-from-github.md):** GitHub can deploy a published release, after the custodian approves it. It signs in as a role that can replace the server and nothing else, so "GitHub has no access to the AWS account" no longer holds for a new image. Every other change to the description is still applied from the operator's computer, and the steps above are still how to deploy by hand.
+
 ## Consequences
 
 - People can use the app with a browser and a key of their own, and nothing installed.

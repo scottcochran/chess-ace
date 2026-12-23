@@ -59,6 +59,7 @@ The admin bypass on 01 and 02 lets the custodian go on merging on their own comp
 - **Only the diagrams are released.** The app has no release: it is run from the tree. A tag is prefixed `diagrams-` so that it can't be read as a version of the app.
 - **Amended by [ADR 20](0020-docker-image.md):** the app is now released too, as a Docker image, under tags prefixed `app-`. `checks.yml` gained a third job, `image`, and `image.yml` publishes on such a tag.
 - **Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** `checks.yml` gained a fourth job, `deploy`, which checks the OpenTofu description of the hosted copy without touching an AWS account. OpenTofu and Trivy come from their release pages, each checked against a recorded SHA-256.
+- **Amended by [ADR 23](0023-deploy-from-github.md):** a fifth workflow, `deploy.yml`, deploys a published release to the hosted copy after the custodian approves it. GitHub signs in to AWS with a short-lived token and no stored key. "No secret is stored on GitHub" now reads: no credential is. Two environments each hold a role's name and a region as secrets, because a role's name holds the account's number.
 - **`proof-posters.toml`** is in `diagrams/`, and tells `check-links.py` and the other proof-posters scripts where the family's parts are.
 
 ### First release

@@ -109,6 +109,51 @@ Remove someone with `admin-delete-user`. Their session here lasts until it ends,
 
 The server is replaced. The app is away for a few minutes, everyone is signed out, and they enter their keys again. Going back is the same steps with the old digest.
 
+## Deploy from GitHub
+
+GitHub can do steps 2 and 3 above for a published release, after you approve it ([ADR 23](../docs/adr/0023-deploy-from-github.md)). It is built, and not yet tried against an account. It can replace the server and nothing else: any other change to this description is still yours to apply from your computer.
+
+### Set it up, once
+
+1. **The roles.** In `bootstrap/`, `tofu plan -out ace.tfplan`, read it, `tofu apply ace.tfplan`. It adds GitHub as an identity provider and two roles. `tofu output plan_role` and `tofu output deploy_role` print their names.
+
+2. **The private values.** Write one file, `deploy/values.tfvars.json`, which git ignores. It holds what `backend.hcl` and `terraform.tfvars` hold, all but the image:
+
+   ```json
+   {
+     "backend": { "bucket": "…", "region": "…" },
+     "variables": { "region": "…", "state_key": "…", "name": "…", "operator_email": "…" }
+   }
+   ```
+
+   Put in `variables` every value your `terraform.tfvars` sets. Then store it, encrypted, and delete the file:
+
+   ```sh
+   aws ssm put-parameter --name /ace/deploy/values --type SecureString \
+     --key-id alias/ace-state --value file://values.tfvars.json --overwrite
+   rm values.tfvars.json
+   ```
+
+   Do this again whenever you change a value in `terraform.tfvars`, or GitHub's plan will want to change it back.
+
+3. **The environments.** On GitHub, in the repository's settings, make two environments:
+
+   | Environment | Required reviewers | Secret `AWS_ROLE` | Secret `AWS_REGION` |
+   |---|---|---|---|
+   | `hosted-plan` | none | `plan_role` | the region |
+   | `hosted` | you | `deploy_role` | the region |
+
+   Neither secret is a credential: a role's name holds the account's number, which stays out of the log this way. Limit both environments to the branch `main` and to tags named `app-v*`.
+
+### A deploy
+
+1. Tag `app-vX.Y.Z`; GitHub builds and publishes the image.
+2. Start the deploy from `main` with the version: `gh workflow run deploy.yml -f version=X.Y.Z`.
+3. Its plan step checks that the image was built here from that tag, and lists the resources that would change. Read the list in the run's summary.
+4. Approve the `hosted` environment. The apply step plans again, stops if the list differs, applies, and waits until the app answers as the new version and the alarm is back to OK.
+
+A plan that would change more than the server stops at step 3: apply that change by hand first. Going back is a deploy of the old version.
+
 ## Look at it
 
 ```sh
@@ -145,4 +190,5 @@ The state's bucket and key from `bootstrap/` stay too. To remove the disk or the
 | `server.tf` | The key, the secret, the role, the data disk and the server |
 | `start.sh.tftpl` | What the server runs once when it starts |
 | `watch.tf` | The log, the alarm and the budget |
-| `bootstrap/` | The state's bucket and key, made once |
+| `bootstrap/` | The state's bucket and key, and GitHub's identity provider and two roles, made once |
+| `github/` | The scripts GitHub's deploy runs: install OpenTofu, sign in, read the private values, plan |

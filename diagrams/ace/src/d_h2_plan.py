@@ -1,4 +1,4 @@
-"""H2 — The plan: eighteen phases, what is built, what is untested.
+"""H2 — The plan: nineteen phases, what is built, what is untested.
 
 Draws PLAN.md whole: its Status line, the phases as a timeline with every checkbox line and every "Done when", the
 Architecture and Project layout sections, Testing, Not in the first version and the Open questions table. The
@@ -20,7 +20,12 @@ the heartbeat alarm", is its last, so it has 16 ticked boxes and 2 unticked; the
 times and the alarm tried, as the operator's report; two people at once and AWS's prices stay untested.
 
 Amended 2026.12.23 for ADR 23, a proposal to deploy the hosted copy from GitHub: the Status line now says ADRs 1 to
-22 are accepted and ADR 23 is proposed, and the strip has ADR 23 with its own status. The plan gives it no phase."""
+22 are accepted and ADR 23 is proposed, and the strip has ADR 23 with its own status. The plan gives it no phase.
+
+Amended 2026.12.23 again, ADR 23 accepted and phase 19 added: the plan has a nineteenth phase, Deploy from GitHub,
+with three ticked boxes and five unticked, a twenty-second requirement that names it, and a Status line that says it
+is built and not yet applied or tried and that all twenty-three ADRs are accepted. H2 gains the phase's card, a
+paragraph on what its boxes say, and two entries in the strip: built, and untested on GitHub and against an account."""
 import re
 
 import records
@@ -52,10 +57,11 @@ PHASES = (
     (16, "Docker image", 10, 1),
     (17, "A hosted copy for invited users", 17, 2),
     (18, "The selected piece", 8, 0),
+    (19, "Deploy from GitHub", 3, 5),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
 UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 16: "AI analysis in a container not tried",
-                 17: "Two at once, prices: not tried"}
+                 17: "Two at once, prices: not tried", 19: "Not applied, not tried"}
 # The pill of a phase whose boxes are all ticked and which the Status line does not call built: the Status line's
 # own words for it (the diagram's wording) and an accent: phase 12 in that of *tried*, since the records state runs on
 # GitHub; phase 13 in that of the backend, since no record states a real run; phase 14 in that of *tried*, since its
@@ -75,8 +81,9 @@ STATUS_LINE = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "on 2026.12.19, signed in to, and taken down the same day, and applied again on 2026.12.21 with "
                "`app-v0.4.1` and on 2026.12.22 with `app-v0.4.2` and a heartbeat alarm, whose emails arrived. Phase 18 "
                "describes the piece you click in a panel of its own; it is built, tested, and "
-               "tried in a browser and with a real model on that hosted copy. ADRs 1 to 22 "
-               "are accepted, and ADR 23, to deploy the hosted copy from GitHub after an approval, is proposed. "
+               "tried in a browser and with a real model on that hosted copy. Phase 19 deploys a release to the hosted "
+               "copy from GitHub after an approval; it is built, and not yet applied or tried. All twenty-three ADRs "
+               "are accepted. "
                "See the [README](README.md) to run the app.")
 # What the Status line says of the phases, sentence by sentence (each must be in STATUS_LINE).
 STATUS_BUILT = re.compile(r"phases (\d+) to (\d+) and (\d+) are built\.")
@@ -87,7 +94,9 @@ STATUS_OTHER = (re.compile(r"Phase (\d+) (has all eighteen diagrams, with some f
                            r"`app-v0\.3\.0`, and its description for AWS, which was applied on 2026\.12\.19, signed "
                            r"in to, and taken down the same day, and applied again on 2026\.12\.21 with "
                            r"`app-v0\.4\.1` and on 2026\.12\.22 with `app-v0\.4\.2` and a heartbeat alarm, whose "
-                           r"emails arrived)\."))
+                           r"emails arrived)\."),
+                re.compile(r"Phase (\d+) (deploys a release to the hosted copy from GitHub after an approval; it is "
+                           r"built, and not yet applied or tried)\."))
 # The phase the Status line calls built, tested, and tried: its boxes are all ticked, and its card has the three pills.
 STATUS_TRIED = re.compile(r"Phase (\d+) (describes the piece you click in a panel of its own; it is (built, tested, "
                           r"and tried in a browser and with a real model on that hosted copy))\.")
@@ -105,6 +114,8 @@ QUOTED_BOXES = (
     (17, 15, False, ("Check AWS's prices against the estimate in ADR 21",)),
     (17, 17, True, ("Deploy 0.4.2 with the heartbeat alarm: applied by the operator on 2026.12.22", "`v0.4.2`",
                     "`eb9bc31`")),
+    (19, 2, True, ("The plan step's summary and its check that only the server changes",
+                   "tried here against made-up plans")),
     (18, 5, True, ("Try it in a browser:", "tried by the operator on 2026.12.21 on the hosted copy running 0.4.1")),
     (18, 6, True, ("Try the Piece panel's analysis and a chat question about a piece with a real key",
                    "tried by the operator on 2026.12.21 on the hosted copy running 0.4.1", "all pass")),
@@ -115,8 +126,9 @@ STATUS_PUBLISHED = (re.compile(r"Phase (\d+) (has published the repository, its 
                     re.compile(r", and phase (\d+) (shows the log in the browser's console)\."),
                     re.compile(r"Phase (\d+) (adds four bot opponents, each tried in a real game)\."))
 # checked against each record's own status
-STATUS_ADRS = "ADRs 1 to 22 are accepted, and ADR 23, to deploy the hosted copy from GitHub after an approval, is proposed."
-ADR_STATUSES = ("Accepted",) * 22 + ("Proposed",)
+STATUS_ADRS = "All twenty-three ADRs are accepted."
+ADR_STATUSES = ("Accepted",) * 23
+TESTING_NO_DEPLOY = "nothing tests the deploy from GitHub"     # words of PLAN.md's Testing section
 HOSTED_TESTS = 60                      # test functions in backend/tests/test_hosted.py
 LOG_TESTS = 27                         # test functions in backend/tests/test_logs.py
 # What the records say of the first release (phase 12's unticked box), each a sentence of the file named.
@@ -138,7 +150,7 @@ README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are bu
                  "applied three times and signed in to. Phase 18 describes the piece you click, and has been tried "
                  "in a browser and with a real model.")
 README_REAL = "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far."
-REQUIREMENTS = 21                      # rows of PLAN.md's Requirements table
+REQUIREMENTS = 22                      # rows of PLAN.md's Requirements table
 REQ_NOT_A_PHASE = (("7", "Done"),)    # rows whose Phase cell is not a list of phase numbers
 OPEN_QUESTIONS = 3                     # rows of PLAN.md's Open questions table
 NOT_IN_FIRST = 3                       # bullets of "Not in the first version"
@@ -468,6 +480,8 @@ def build():
     agree = ((said_built | said_published | said_tried) == all_ticked and (said_untried | said_other) == not_ticked
              and not unmentioned)
     by_n = {p["n"]: p for p in phases}
+    if TESTING_NO_DEPLOY not in records.read("PLAN.md").split("\n## Testing\n")[1].split("\n## ")[0]:
+        raise records.RecordError(f"PLAN.md, Testing: no longer says {TESTING_NO_DEPLOY!r}")
     for pn, k, want, words in QUOTED_BOXES:
         got, line = by_n[pn]["boxes"][k]
         if got != want or not all(w in line for w in words):
@@ -562,14 +576,14 @@ def build():
     ticked = sum(1 for p in phases for t, _ in p["boxes"] if t)
     boxes = sum(len(p["boxes"]) for p in phases)
 
-    c = Canvas(ID, "The plan: eighteen phases, what is built, what is untested",
+    c = Canvas(ID, "The plan: nineteen phases, what is built, what is untested",
                "PLAN.md drawn whole. Each phase with its state, every checkbox line as the plan ticks it, and its "
                "“Done when”; the requirements each phase answers; then how the plan says the app is tested, what "
                "is left out of the first version, and the questions still open. **A ticked box is the plan's own "
                "statement that something is built or was done; this diagram runs nothing.** The ticks and the "
                "counts are read from PLAN.md when the diagram is built.",
                W, "PLAN.md (every section: the opening paragraph, Status, Requirements (the # and Phase columns; the "
-               "table whole is on H1), Architecture, Project layout, Phases 1 to 18, Testing, Not in the first "
+               "table whole is on H1), Architecture, Project layout, Phases 1 to 19, Testing, Not in the first "
                "version, Open questions); README.md (the Status line's first six sentences; Add an API key, “Only "
                "Mammouth and Ollama …”); docs/adr/0001 to 0023 (each file's Status line); docs/adr/0015 (First diagrams, the "
                "row count); docs/adr/0016 (Workflows; Rulesets, row 03; First release; Consequences); diagrams/README.md (the note "
@@ -608,6 +622,8 @@ def build():
         ("Two people at once; AWS's prices", "untested", ""),
         ("The selected piece (phase 18)", "tested", "a fake model"),
         ("in a browser; with a real key", "tried", "the operator, 2026.12.21"),
+        ("The deploy from GitHub (phase 19)", "built", ""),
+        ("on GitHub; against an account", "untested", ""),
         ("Mammouth, Ollama, Groq, Anthropic", "tried", ""),
         ("OpenRouter, Gemini, OpenAI", "untested", ""),
         ("Open questions", "open", str(len(questions))),
@@ -633,15 +649,14 @@ def build():
     own += (f" The README's Status sentence names phases {phase_list(readme_named)}"
             + (f" and [[amber|says nothing of phase{'s' if len(readme_silent) > 1 else ''} "
                f"{phase_list(readme_silent)}]], which the plan's Status line does." if readme_silent else "."))
-    own += (f" The Status line says “{STATUS_ADRS}” **Checked when this is built:** of the {len(adrs)} files in "
-            f"`docs/adr`, {sum(1 for a in adrs.values() if a['status'] == 'Accepted')} state Accepted and ADR 23's "
-            "states Proposed: a proposal, with no phase and no box in this plan.")
+    own += (f" The Status line says “{STATUS_ADRS}” **Checked when this is built:** each of the {len(adrs)} files in "
+            "`docs/adr` states Accepted.")
     own += (" The README's “tested with real models” is this family's word **tried**: here *tested* means the "
             "automated tests, which use a fake model (ADR 15, Vocabulary).")
     y += c.para(X0, y, WW, own, 14.5, "muted") + 40
 
     # ---- band 1: the timeline
-    y = band(c, X0, y, "The eighteen phases, in the plan's order (PLAN.md, Phases)")
+    y = band(c, X0, y, "The nineteen phases, in the plan's order (PLAN.md, Phases)")
     y += c.para(X0, y, WW, f"“{PHASES_INTRO}” Each card: the phase's number and title; **Built** where the Status "
                 "line says so, and its own word where it uses another; the count of its boxes; an unticked box, as written; its “Done when”, whole. The "
                 "arrows are the plan's numbering and nothing more: the plan states no other dependency between "
@@ -807,7 +822,17 @@ def build():
            + " and ".join(answers[18]) + " names phase 18, "
            f"and ADR 22's own file states **{adrs[22]['status']}**. The tries are the plan's record; the diagram ran "
            "no browser and no model.")
-    y += c.para(X0, y, WW, p18, 14.5, "muted") + 44
+    y += c.para(X0, y, WW, p18, 14.5, "muted") + 10
+    b19 = by_n[19]["boxes"]
+    p19 = (f"**Phase 19's {sum(1 for t, _ in b19 if not t)} unticked boxes** are “"
+           + "”; “".join(records.plain(x) for t, x in b19 if not t)
+           + f"”. Its {sum(1 for t, _ in b19 if t)} ticked boxes say what is written, and one of them what was "
+           "checked: “" + records.plain(b19[2][1]) + "”. So the deploy from GitHub is drawn **built** and "
+           "**untested**: the plan records no run of it on GitHub and none against an account, and its Testing "
+           "section says “" + TESTING_NO_DEPLOY + "”. The Status line: “" + records.plain(mo[3].group(2))
+           + "”. Requirement " + " and ".join(answers[19]) + " names phase 19, and ADR 23's own file states "
+           f"**{adrs[23]['status']}**. The diagram ran no workflow and reached no account.")
+    y += c.para(X0, y, WW, p19, 14.5, "muted") + 44
 
     # ---- band 3: testing
     y = band(c, X0, y, "How the plan says the app is tested (PLAN.md, Testing)")

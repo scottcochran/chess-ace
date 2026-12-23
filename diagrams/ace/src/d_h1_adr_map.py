@@ -37,9 +37,9 @@ EXPECTED = (
     (20, "Offer the app as a Docker image", "Accepted"),
     (21, "Host a copy for invited users, described with OpenTofu", "Accepted"),
     (22, "Describe the selected piece", "Accepted"),
-    (23, "Deploy the hosted copy from GitHub, after an approval", "Proposed"),
+    (23, "Deploy the hosted copy from GitHub, after an approval", "Accepted"),
 )
-REQUIREMENTS = 21          # rows of PLAN.md's Requirements table
+REQUIREMENTS = 22          # rows of PLAN.md's Requirements table
 # What a record's status line says after its status: a later record that adds to it or replaces part of it.
 STATUS_NOTES = {17: "ADR 18 lets the page show this log in the browser's console",
                 3: "ADR 14 adds three optional agents and a fourth grouped call. ADR 22 adds an agent for the selected piece and a fifth "

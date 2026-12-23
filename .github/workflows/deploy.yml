@@ -1,0 +1,202 @@
+# A deploy of the hosted copy (ADR 23): a published release of the app, put on the one AWS server that deploy/
+# describes (ADR 21), after the custodian approves it. Two jobs, with the approval between them:
+#
+#   plan    in the environment `hosted-plan`, which needs no review. It finds the version's image by digest, checks
+#           GitHub's signed statement that this repository built it from the tag, signs in to AWS as a role that can
+#           only read, and asks OpenTofu what would change. It prints each resource's address and what would happen
+#           to it, and no value. It fails if anything would change but the server, its disk's attachment and its
+#           address's association: such a change is the operator's to apply by hand.
+#   apply   in the environment `hosted`, which needs the custodian's review. It signs in as the role that can
+#           replace the server, plans again, fails if that plan is not the one that was approved, applies it, and
+#           then waits for the app to answer as the new version and for the alarm to return to OK.
+#
+# No AWS key is stored on GitHub. Each job asks GitHub for a short-lived token that names this repository and the
+# job's environment, and exchanges it at AWS for credentials that last an hour. Each role trusts one environment
+# (deploy/bootstrap). The repository allows GitHub-owned actions only, so the exchange is written out, in
+# deploy/github/signin.sh. The steps both jobs take are the scripts in that folder.
+#
+# Each environment holds two secrets, AWS_ROLE and AWS_REGION. Neither is a credential: they are kept as secrets
+# because a role's full name holds the account's number, which stays out of this public repository and its logs
+# (ADR 21). The copy's name, the operator's address and the account's other identifiers are read from Parameter
+# Store after signing in, and every one is masked in the log.
+#
+# Started by hand from main with a version, to deploy a release again or to go back to an earlier one. It can also
+# be called by another workflow; image.yml will call it after publishing, once this has been tried (ADR 23, How it
+# is built and tried).
+#
+# OpenTofu comes from its release page, checked against the sha256 below, which checks.yml also states: the two
+# move together.
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The published version to deploy, such as 0.5.1"
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      version:
+        description: "The published version to deploy, such as 0.5.1"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  IMAGE: ghcr.io/scottcochran/chess-ace
+  VERSION: ${{ inputs.version }}
+  VALUES: /ace/deploy/values
+  ALARM: ace-down
+  TOFU_VERSION: "1.13.12"
+  TOFU_SHA256: 8b3aaaedb04ee0744419d9af85b19f86f7c2e9573c1624bb6cadd3d7ed4634db # tofu_1.13.12_linux_amd64.zip
+  # What a deploy changes, and nothing else: the server is replaced, and the data disk and the address move to it.
+  MAY_CHANGE: aws_instance.ace aws_volume_attachment.data aws_eip_association.ace
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: hosted-plan
+    permissions:
+      contents: read
+      packages: read
+      attestations: read
+      id-token: write
+    outputs:
+      digest: ${{ steps.image.outputs.digest }}
+      commit: ${{ steps.image.outputs.commit }}
+      summary: ${{ steps.plan.outputs.summary }}
+      changes: ${{ steps.plan.outputs.changes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The version is a published image, built here from its tag
+        id: image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] \
+            || { echo "::error::deploy: $VERSION is not a version, MAJOR.MINOR.PATCH"; exit 1; }
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          digest=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{.Manifest.Digest}}') \
+            || { echo "::error::deploy: $IMAGE:$VERSION is not published"; exit 1; }
+          docker logout ghcr.io
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::deploy: no digest for $IMAGE:$VERSION"; exit 1; }
+          # GitHub's signed statement of what built the image: this repository, from this version's tag.
+          gh attestation verify "oci://$IMAGE@$digest" --repo "$GITHUB_REPOSITORY" \
+            --source-ref "refs/tags/app-v$VERSION" --deny-self-hosted-runners
+          # The commit the tag names, which the running copy states as its source.
+          git fetch --quiet --no-tags origin "refs/tags/app-v$VERSION:refs/tags/app-v$VERSION"
+          commit=$(git rev-parse "app-v$VERSION^{commit}")
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Deploy $VERSION"
+            echo
+            echo "- image: \`$IMAGE@$digest\`"
+            echo "- commit: \`$commit\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Install OpenTofu
+        run: bash deploy/github/install.sh
+      - name: Sign in to AWS, as the role that can only read
+        env:
+          AWS_ROLE: ${{ secrets.AWS_ROLE }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+        run: bash deploy/github/signin.sh
+      - name: Read the private values, and mask them
+        run: bash deploy/github/values.sh
+      - name: Plan, and say what would change
+        id: plan
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: bash deploy/github/plan.sh
+  apply:
+    needs: plan
+    if: ${{ needs.plan.outputs.changes == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    # The custodian approves here, having read the plan job's summary.
+    environment: hosted
+    # One deploy changes the account at a time. The state's lock stands behind this.
+    concurrency:
+      group: deploy-hosted
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install OpenTofu
+        run: bash deploy/github/install.sh
+      - name: Sign in to AWS, as the role that can replace the server
+        env:
+          AWS_ROLE: ${{ secrets.AWS_ROLE }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+        run: bash deploy/github/signin.sh
+      - name: Read the private values, and mask them
+        run: bash deploy/github/values.sh
+      - name: Plan again
+        id: plan
+        env:
+          DIGEST: ${{ needs.plan.outputs.digest }}
+        run: bash deploy/github/plan.sh
+      - name: The plan is the one that was approved
+        env:
+          APPROVED: ${{ needs.plan.outputs.summary }}
+        run: |
+          set -euo pipefail
+          if [ "$APPROVED" != "$(cat "$RUNNER_TEMP/summary.txt")" ]; then
+            echo "::error::deploy: the plan is no longer the one that was approved. Start the deploy again"
+            exit 1
+          fi
+      - name: Apply it
+        run: |
+          set -euo pipefail
+          tofu -chdir=deploy apply -input=false -lock-timeout=10m ace.tfplan \
+            > "$RUNNER_TEMP/apply.out" 2> "$RUNNER_TEMP/apply.err" \
+            || { cat "$RUNNER_TEMP/apply.err"; echo "::error::deploy: the apply failed. What it made is kept (deploy/README.md)"; exit 1; }
+          echo "Applied." | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The app answers, as the new version
+        env:
+          COMMIT: ${{ needs.plan.outputs.commit }}
+        run: |
+          set -euo pipefail
+          name=$(jq -r .variables.name "$RUNNER_TEMP/values.json")
+          # The new server starts, fetches the image, and Caddy takes up its certificate: a few minutes.
+          for attempt in $(seq 60); do
+            if curl -fsS --max-time 10 "https://$name/api/v1/health" 2>/dev/null | jq -e '.status == "ok"' >/dev/null 2>&1; then
+              source=$(curl -fsS --max-time 10 "https://$name/api/v1/session" | jq -r '.source // ""')
+              # The copy names its source at the commit its image was built from.
+              if [[ "$source" == *"$COMMIT"* ]]; then
+                echo "The app answers, and names its source at \`$COMMIT\`." | tee -a "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            fi
+            sleep 15
+          done
+          echo "::error::deploy: after fifteen minutes the app does not answer as $VERSION. To go back, deploy the earlier version"
+          exit 1
+      - name: The alarm is back to OK
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 40); do
+            state=$(aws cloudwatch describe-alarms --alarm-names "$ALARM" --query 'MetricAlarms[0].StateValue' --output text)
+            if [ "$state" = OK ]; then
+              echo "The alarm \`$ALARM\` reads OK." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::deploy: after ten minutes the alarm $ALARM reads $state"
+          exit 1

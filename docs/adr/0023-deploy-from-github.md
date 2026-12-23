@@ -1,6 +1,6 @@
 # 23. Deploy the hosted copy from GitHub, after an approval
 
-- **Status:** Proposed (2026-12-23)
+- **Status:** Accepted (2026-12-23)
 - **Date:** 2026-12-23
 
 ## Context
@@ -46,6 +46,7 @@ A deploy also has a price that ADR 21 names: the server is replaced, the app is 
 - **It stops if the plan does more than a deploy does.** A deploy replaces `aws_instance.ace` and re-makes `aws_volume_attachment.data` and `aws_eip_association.ace`. Anything else means the description or the account has changed, and that is the operator's to apply by hand.
 - **The custodian reads the summary and approves,** in GitHub's own review of the `hosted` environment.
 - **The apply step plans again,** checks that its summary is the one that was approved, and applies that plan. No plan file passes between the two steps, so none is stored on GitHub.
+- **A plan that changes nothing ends there.** The copy already runs that image, and no approval is asked for.
 
 ### How GitHub signs in to AWS
 
@@ -55,12 +56,13 @@ A deploy also has a price that ADR 21 names: the server is replaced, the app is 
 | Role | Trusts the token whose subject is | May |
 |---|---|---|
 | `ace-deploy-plan` | `repo:scottcochran/chess-ace:environment:hosted-plan` | Read what the description describes, read and decrypt the state |
-| `ace-deploy` | `repo:scottcochran/chess-ace:environment:hosted` | What the description needs in order to be applied |
+| `ace-deploy` | `repo:scottcochran/chess-ace:environment:hosted` | The same, and what a deploy changes: replace the server, move the data disk and the address to the new one, and write the state |
 
 - Both also require the token's audience to be `sts.amazonaws.com`. No branch, pull request or fork can run in either environment, so none can take either role.
-- **The exchange is written out in the workflow:** `curl` asks GitHub for the token, and the runner's AWS CLI calls `sts assume-role-with-web-identity`. This is what AWS's own action does, without adding an action that is not GitHub's.
+- **The exchange is written out,** in a script the workflow runs: `curl` asks GitHub for the token, and the runner's AWS CLI calls `sts assume-role-with-web-identity`. This is what AWS's own action does, without adding an action that is not GitHub's.
+- **`ace-deploy` cannot apply a change to the description.** It may start a server, stop and end one that carries the project's tag, move that disk and that address, and hand the new server its role. It may not make or change a network, a role, a key, the sign-in or the alarm.
 - **The identity provider and the two roles are made once by `deploy/bootstrap`,** from the operator's computer, beside the state's bucket and key. A deploy from GitHub can't change its own rights.
-- **`ace-deploy` is refused** the deletion of the state's bucket and key, and any change to the identity provider or to either role.
+- **`ace-deploy` is refused outright** the deletion of the state's bucket and key, and any change to the identity provider or to either role, whatever else it is later allowed.
 
 ### The environments on GitHub
 
@@ -70,9 +72,9 @@ A deploy also has a price that ADR 21 names: the server is replaced, the app is 
 
 ### Private values
 
-- **The values of `terraform.tfvars`, all but the image, and of `backend.hcl` move to one encrypted entry in Parameter Store,** `/ace/deploy/values`. The operator writes it once, by hand. Both roles may read it.
+- **The values of `terraform.tfvars`, all but the image, and of `backend.hcl` are copied to one encrypted entry in Parameter Store,** `/ace/deploy/values`. The operator writes it once, by hand, and again when a value changes. Both roles may read it.
 - **Each job reads the entry after it has signed in,** and tells GitHub to mask every value in its log.
-- **GitHub holds three values:** the two roles' names in full and the region. A role's full name contains the account's number, which ADR 21 keeps private, so they are stored as environment secrets and GitHub masks them. **None of the three is a credential:** knowing a role's name lets nobody take the role. ADR 16's rule is kept in what it guards against, though not in its wording, and this record amends that wording: no credential is stored on GitHub.
+- **GitHub holds three values:** the two roles' names in full and the region, as the secrets `AWS_ROLE` and `AWS_REGION` of each environment. A role's full name contains the account's number, which ADR 21 keeps private, so they are stored as environment secrets and GitHub masks them. **None of the three is a credential:** knowing a role's name lets nobody take the role. ADR 16's rule is kept in what it guards against, though not in its wording, and this record amends that wording: no credential is stored on GitHub.
 - The operator's own two files still work as before, for applying by hand.
 
 ### After the apply
@@ -95,8 +97,8 @@ The apply step waits, then checks three things. If one fails the run is red:
 ### How it is built and tried
 
 1. This record, and the amendments to ADR 16 and ADR 21.
-2. `deploy/bootstrap`: the identity provider, the two roles, and the entry in Parameter Store. Applied once by the operator.
-3. The two environments, on GitHub.
+2. `deploy/bootstrap`: the identity provider and the two roles. Applied once by the operator, who also writes the entry in Parameter Store.
+3. The two environments and their secrets, on GitHub.
 4. `deploy.yml` with the plan step alone, started by hand. This shows whether signing in, the private values and the summary work, before anything can change.
 5. The apply step and the three checks after it.
 6. The last step of `image.yml`.
@@ -107,7 +109,8 @@ The apply step waits, then checks three things. If one fails the run is red:
 - A release reaches the hosted copy with one approval, from any computer or phone.
 - GitHub's list of deployments records each deploy, the tag, who approved it and when. CloudTrail records each time a role is taken, with the run's number.
 - **GitHub can now change the AWS account.** Before, a mistake or a break-in on GitHub could publish a bad image but not run it. Now whoever can both change `main` or cut a tag and approve the environment can deploy. That is the custodian's GitHub account, so it must be kept as carefully as the AWS account.
-- **`ace-deploy` is a broad role.** The description makes roles, a network and a sign-in client, so the role that applies it may too. It is narrowed by service, and by the project's tag where AWS allows that. The approval is the real limit.
+- **`ace-deploy` can replace the server and no more.** It can still start a server of any kind in the region, because starting one names parts that share no tag. The approval, and the check that a plan changes only the server, stand in front of that.
+- **Both roles' rights were written without the account.** A right that is missing shows as a failed plan or a failed apply, and is then added in `deploy/bootstrap`. The first runs are for finding these.
 - **`ace-deploy-plan` reads the state,** which holds the sign-in client's secret, without an approval. It can change nothing, and only a run in `hosted-plan` from `main` or an `app-v` tag can take it.
 - **A change to `deploy.yml` on `main` changes what runs with these roles.** It goes through the same review as any change. It deserves a closer one.
 - **The approval is the custodian's own.** It does not add a second person. It separates "published" from "everyone is signed out", which is what it is for.

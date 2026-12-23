@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, a Piece panel describes the piece you click, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all eighteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for invited users, published in the image as `app-v0.3.0`, and its description for AWS, which was applied on 2026.12.19, signed in to, and taken down the same day, and applied again on 2026.12.21 with `app-v0.4.1` and on 2026.12.22 with `app-v0.4.2` and a heartbeat alarm, whose emails arrived. Phase 18 describes the piece you click in a panel of its own; it is built, tested, and tried in a browser and with a real model on that hosted copy. ADRs 1 to 22 are accepted, and ADR 23, to deploy the hosted copy from GitHub after an approval, is proposed. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all eighteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for invited users, published in the image as `app-v0.3.0`, and its description for AWS, which was applied on 2026.12.19, signed in to, and taken down the same day, and applied again on 2026.12.21 with `app-v0.4.1` and on 2026.12.22 with `app-v0.4.2` and a heartbeat alarm, whose emails arrived. Phase 18 describes the piece you click in a panel of its own; it is built, tested, and tried in a browser and with a real model on that hosted copy. Phase 19 deploys a release to the hosted copy from GitHub after an approval; it is built, and not yet applied or tried. All twenty-three ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -29,6 +29,7 @@ A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evalu
 | 19 | Docker containerization | [ADR 20](docs/adr/0020-docker-image.md) | 16 |
 | 20 | Multi-user cloud deployment, described with OpenTofu | [ADR 21](docs/adr/0021-multi-user-cloud-deployment.md) | 17 |
 | 21 | Describe the roles, tasks and value of a piece when it is selected on the board | [ADR 22](docs/adr/0022-describe-the-selected-piece.md) | 18 |
+| 22 | Continuous deployment of a release to the hosted copy, after an approval | [ADR 23](docs/adr/0023-deploy-from-github.md) | 19 |
 
 The app's form and licence are covered by [ADR 1](docs/adr/0001-local-web-app.md) and [ADR 8](docs/adr/0008-licensing.md).
 
@@ -67,7 +68,7 @@ frontend/src/{board,ace-panels,app}/
 docs/adr/
 diagrams/ace/{src}/
 Dockerfile, compose.yaml, docker/
-deploy/{bootstrap}/
+deploy/{bootstrap,github}/
 .github/{workflows,rulesets}/
 ```
 
@@ -283,6 +284,19 @@ This replaces the Lichess extension planned earlier.
 
 **Done when** clicking a pinned piece says what pins it, and its own button adds commentary that passes the policy.
 
+### 19. Deploy from GitHub
+
+- [x] `deploy/bootstrap`: GitHub's identity provider and two roles, each trusting one environment; formatted and valid
+- [x] `deploy.yml`: a plan step that can only read and prints addresses and actions alone, then an apply step behind an approval, with three checks after it
+- [x] The plan step's summary and its check that only the server changes, tried here against made-up plans
+- [ ] Apply `deploy/bootstrap` to the account, and write the private values to Parameter Store
+- [ ] Make the two environments on GitHub, with their secrets and the custodian's review
+- [ ] Try the plan step alone, started by hand
+- [ ] Try a deploy from GitHub: approve it, and see the three checks pass
+- [ ] `image.yml` calls `deploy.yml` after it publishes
+
+**Done when** a pushed `app-v` tag ends with the hosted copy running that release, after one approval and nothing done by hand.
+
 ## Testing
 
 - **Backend:** `uv run pytest` with a fake model, so tests cost nothing. Covers facts, graph, cache, invalid JSON, limit errors, PGN round trips and Lichess import.
@@ -290,7 +304,7 @@ This replaces the Lichess extension planned earlier.
 - **The bot's chess:** the policy's legal moves are compared with python-chess's, and each rule is broken on purpose to see that the comparison fails.
 - **Diagrams:** `uv run pytest` regenerates the diagrams and fails if a committed one is out of date.
 - **On GitHub:** every push to `main` and every pull request runs the backend, policy, page and diagram checks, and fails if a test is skipped. It also tries the image and checks the hosted copy's description.
-- **The hosted mode:** tests with a pretend sign-in provider: two users never see each other's key, a signed-out request is refused at every address, and the limits and pools hold. No test reaches AWS.
+- **The hosted mode:** tests with a pretend sign-in provider: two users never see each other's key, a signed-out request is refused at every address, and the limits and pools hold. No test reaches AWS, and nothing tests the deploy from GitHub.
 - **The image:** GitHub builds it on every push, starts a container and asks it for the page, the facts, policy decisions and bot moves. It also checks that no key and no build tool is inside.
 - **Keys:** a test that a key never appears in logs, the cache, API responses or OPA input.
 - **Logging:** tests of what each level shows, and that a key is hidden at every level, in the console and in the stream to the page.
