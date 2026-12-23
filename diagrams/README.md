@@ -438,3 +438,11 @@ beside the four published releases. Not looked at again.
 was pushed on the commit before 0.5.0's version was raised, so the image run stopped at its first job (run
 51439542351) and no image was published; tags are never moved (ADR 16). B8 draws 0.5.1 as the tree's version and
 not yet published. It does not draw the tag without an image, which no record states yet. Not looked at again.
+
+**Amended 2026.12.23** for [ADR 23](../docs/adr/0023-deploy-from-github.md), a proposal to deploy the hosted copy
+from GitHub after an approval. It is Proposed: nothing of it is built, and ADRs 16 and 21, which it would amend, are
+unchanged until it is accepted. H1 has the twenty-third record, drawn as a proposal that the plan's Requirements
+table gives no phase. H2 expects the plan's new Status sentence, "ADRs 1 to 22 are accepted, and ADR 23 ... is
+proposed", and has ADR 23 in its strip. H3 counts twenty-three files in `docs/adr`. B1 holds the Status line. Every
+footer now says "ADRs 1 to 23" and "amended 2026.12.23", which is the only change in the other fourteen. H1's new
+row was looked at in the dark theme and H2's strip in the light.

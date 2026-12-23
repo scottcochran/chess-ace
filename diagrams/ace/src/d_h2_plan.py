@@ -17,7 +17,10 @@ phase 17 has a new ticked box, "Deploy a new version", and is drawn applied twic
 
 Amended 2026.12.22 for the third apply of phase 17: its alarm box is ticked and a new ticked box, "Deploy 0.4.2 with
 the heartbeat alarm", is its last, so it has 16 ticked boxes and 2 unticked; the hosted copy is drawn applied three
-times and the alarm tried, as the operator's report; two people at once and AWS's prices stay untested."""
+times and the alarm tried, as the operator's report; two people at once and AWS's prices stay untested.
+
+Amended 2026.12.23 for ADR 23, a proposal to deploy the hosted copy from GitHub: the Status line now says ADRs 1 to
+22 are accepted and ADR 23 is proposed, and the strip has ADR 23 with its own status. The plan gives it no phase."""
 import re
 
 import records
@@ -72,8 +75,9 @@ STATUS_LINE = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "on 2026.12.19, signed in to, and taken down the same day, and applied again on 2026.12.21 with "
                "`app-v0.4.1` and on 2026.12.22 with `app-v0.4.2` and a heartbeat alarm, whose emails arrived. Phase 18 "
                "describes the piece you click in a panel of its own; it is built, tested, and "
-               "tried in a browser and with a real model on that hosted copy. All "
-               "twenty-two ADRs are accepted. See the [README](README.md) to run the app.")
+               "tried in a browser and with a real model on that hosted copy. ADRs 1 to 22 "
+               "are accepted, and ADR 23, to deploy the hosted copy from GitHub after an approval, is proposed. "
+               "See the [README](README.md) to run the app.")
 # What the Status line says of the phases, sentence by sentence (each must be in STATUS_LINE).
 STATUS_BUILT = re.compile(r"phases (\d+) to (\d+) and (\d+) are built\.")
 STATUS_ALSO_BUILT = re.compile(r"Phase (\d+) is built but not yet tried on Lichess\.")
@@ -111,8 +115,8 @@ STATUS_PUBLISHED = (re.compile(r"Phase (\d+) (has published the repository, its 
                     re.compile(r", and phase (\d+) (shows the log in the browser's console)\."),
                     re.compile(r"Phase (\d+) (adds four bot opponents, each tried in a real game)\."))
 # checked against each record's own status
-STATUS_ADRS = "All twenty-two ADRs are accepted."
-ADR_STATUSES = ("Accepted",) * 22
+STATUS_ADRS = "ADRs 1 to 22 are accepted, and ADR 23, to deploy the hosted copy from GitHub after an approval, is proposed."
+ADR_STATUSES = ("Accepted",) * 22 + ("Proposed",)
 HOSTED_TESTS = 60                      # test functions in backend/tests/test_hosted.py
 LOG_TESTS = 27                         # test functions in backend/tests/test_logs.py
 # What the records say of the first release (phase 12's unticked box), each a sentence of the file named.
@@ -567,7 +571,7 @@ def build():
                W, "PLAN.md (every section: the opening paragraph, Status, Requirements (the # and Phase columns; the "
                "table whole is on H1), Architecture, Project layout, Phases 1 to 18, Testing, Not in the first "
                "version, Open questions); README.md (the Status line's first six sentences; Add an API key, “Only "
-               "Mammouth and Ollama …”); docs/adr/0001 to 0022 (each file's Status line); docs/adr/0015 (First diagrams, the "
+               "Mammouth and Ollama …”); docs/adr/0001 to 0023 (each file's Status line); docs/adr/0015 (First diagrams, the "
                "row count); docs/adr/0016 (Workflows; Rulesets, row 03; First release; Consequences); diagrams/README.md (the note "
                "“Released 2026.12.17”); the tree (the folders "
                "Project layout names, `policies/agents/*.rego`, `backend/tests/test_analysis.py`, "
@@ -588,6 +592,7 @@ def build():
         ("ADR 20", adrs[20]["status"].lower(), ""),
         ("ADR 21", adrs[21]["status"].lower(), ""),
         ("ADR 22", adrs[22]["status"].lower(), ""),
+        ("ADR 23", adrs[23]["status"].lower(), ""),
         (f"Phases {phase_list(said_built)}", "built", ""),
         (f"Phase {phase_list(said_untried)}", "built", ""),
         ("on lichess.org", "untested", ""),
@@ -628,8 +633,9 @@ def build():
     own += (f" The README's Status sentence names phases {phase_list(readme_named)}"
             + (f" and [[amber|says nothing of phase{'s' if len(readme_silent) > 1 else ''} "
                f"{phase_list(readme_silent)}]], which the plan's Status line does." if readme_silent else "."))
-    own += (f" The Status line says “{STATUS_ADRS}” **Checked when this is built:** each of the {len(adrs)} files in "
-            "`docs/adr` states Accepted.")
+    own += (f" The Status line says “{STATUS_ADRS}” **Checked when this is built:** of the {len(adrs)} files in "
+            f"`docs/adr`, {sum(1 for a in adrs.values() if a['status'] == 'Accepted')} state Accepted and ADR 23's "
+            "states Proposed: a proposal, with no phase and no box in this plan.")
     own += (" The README's “tested with real models” is this family's word **tried**: here *tested* means the "
             "automated tests, which use a fake model (ADR 15, Vocabulary).")
     y += c.para(X0, y, WW, own, 14.5, "muted") + 40

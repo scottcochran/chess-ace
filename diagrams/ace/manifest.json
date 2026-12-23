@@ -382,7 +382,7 @@
  },
  "H1": {
   "file": "H1-adr-map-2026.12.17.svg",
-  "title": "Twenty-two decision records: the ADR map",
+  "title": "Twenty-three decision records: the ADR map",
   "records": [],
   "anchors": [
    "ADR-1",
@@ -400,6 +400,7 @@
    "ADR-20",
    "ADR-21",
    "ADR-22",
+   "ADR-23",
    "ADR-3",
    "ADR-4",
    "ADR-5",
@@ -410,7 +411,7 @@
    "records",
    "requirements"
   ],
-  "links": 174,
+  "links": 180,
   "links_out": 19,
   "links_ext": 0
  },
@@ -442,7 +443,7 @@
    "phase-9"
   ],
   "links": 20,
-  "links_out": 62,
+  "links_out": 66,
   "links_ext": 0
  },
  "H3": {

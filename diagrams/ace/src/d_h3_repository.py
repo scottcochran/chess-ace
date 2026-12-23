@@ -25,7 +25,10 @@ hosted copy; `deploy/` is drawn applied twice, with phase 17's new box, "Deploy 
 Amended 2026.12.22 for the third apply of phase 17: PLAN.md ticks the alarm's box and a new one, "Deploy 0.4.2 with
 the heartbeat alarm", and ADR 21 says deployed three times; `deploy/` is drawn applied three times, and the heartbeat
 alarm of `deploy/watch.tf` tried, as the operator's report.
-"""
+
+
+Amended 2026.12.23 for ADR 23, a proposal: `docs/adr` has twenty-three files. The record is not drawn here; H1 has
+its row."""
 import fnmatch
 import json
 import re
@@ -43,7 +46,7 @@ S = 14
 # ------------------------------------------------------------------------------------------- what the diagram expects
 ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"), (16, "Accepted"),
               (17, "Accepted"), (18, "Accepted"), (19, "Accepted"), (20, "Accepted"), (21, "Accepted"), (22, "Accepted"))
-ADR_COUNT = 22
+ADR_COUNT = 23
 
 GITIGNORE = (".env", "*.key", ".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/", "node_modules/", "dist/",
              "build/", "*.tsbuildinfo", ".DS_Store", "backend/data/", "deploy/**/.terraform/", "deploy/**/*.tfvars",
