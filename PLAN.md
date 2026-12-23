@@ -265,6 +265,7 @@ This replaces the Lichess extension planned earlier.
 - [ ] Check AWS's prices against the estimate in ADR 21
 - [x] Publish `app-v0.4.2`, with a ceiling of 360 requests a minute and a page that waits when it is over a limit: published on 2026.12.21 for both processor kinds, its provenance verified, and the published image pulled and tried here on `linux/arm64` as the local app. The wait is not yet tried on a hosted copy
 - [x] Deploy 0.4.2 with the heartbeat alarm: applied by the operator on 2026.12.22. Signed out, the page answered over HTTPS as `v0.4.2`, named the source at `eb9bc31`, and refused settings and logs
+- [x] A quick game against the rules bot plays through on the hosted copy running 0.4.2: the operator's report of 2026.12.23. The report does not say whether the ceiling was reached, so the page's wait may not have run
 
 **Done when** an invited person can sign in at the hosted address, analyze a position with their own key, and see nothing of anyone else's.
 

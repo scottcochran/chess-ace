@@ -404,3 +404,8 @@ on a hosted copy. The strips of B1, H2 and H3 were looked at once; the rest was 
 selected piece drawn as tried, the hosted copy's three applies and its heartbeat alarm, the ceiling of 360, and the
 app's four published images. Thirteen SVGs differ from 0.10.0. The release's 20 files were downloaded, the checksums
 matched, each SVG equals the tree's at the tag, and the site serves the tag and the same 18 SVGs.
+
+**Amended 2026.12.23** after `diagrams-v0.11.0`: the operator reported that a quick game against the rules bot plays
+through on the hosted copy running 0.4.2, where the same kind of game was stopped at the old ceiling. PLAN.md's
+phase 17 has a ticked box for it, which says the report does not tell whether the ceiling was reached. B9 draws the
+game as tried and the page's wait still as untested; H2 expects the new box. Not looked at again.
