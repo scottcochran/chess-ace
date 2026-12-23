@@ -29,7 +29,11 @@ Amended 2026.12.22 again for the third apply: ADR 21 now says "deployed three ti
 longer phase 17's last, so it is named by its version.
 
 Amended 2026.12.23: the tree's version is 0.5.0, raised for the next release, with the board colours and the page
-for laptops and phones. It is drawn as not yet published; LATEST stays 0.4.2."""
+for laptops and phones. It is drawn as not yet published; LATEST stays 0.4.2.
+
+Amended 2026.12.23 again: the tree's version is 0.5.1. The tag `app-v0.5.0` was pushed on the commit before the
+version was raised, so its image run stopped at the first job and it has no image; a tag is never moved. No record
+says so yet, and the diagram does not draw the tag: it reads no GitHub."""
 import json
 import re
 
@@ -55,7 +59,7 @@ ADR20_STAGES_HEAD = ["Stage", "Starts from", "Does", "Kept in the image"]
 ADR20_RUN = ("docker run --rm -p 127.0.0.1:8000:8000 -v ace-data:/data ghcr.io/scottcochran/chess-ace:0.2.0",)
 ADR21_STATUS = "Accepted"             # ADR 20's Context names it; B9 draws it
 PUBLISHED = "0.2.0"                   # ADR 20's command, and the release PLAN.md's phase 16 records
-VERSION = "0.5.0"                     # backend/pyproject.toml, frontend/package.json: the tree's, not yet published
+VERSION = "0.5.1"                     # backend/pyproject.toml, frontend/package.json: the tree's, not yet published
 SECOND = "0.3.0"                      # the second release, the first with the hosted mode (PLAN.md, phase 17)
 THIRD = "0.4.1"                       # the third release, the first with the Piece panel (PLAN.md, phase 18)
 LATEST = "0.4.2"                      # compose.yaml and the README: the newest release PLAN.md records (phase 17)

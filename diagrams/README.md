@@ -433,3 +433,8 @@ both themes.
 **Amended 2026.12.23** for the tree's version, raised to 0.5.0 before the tag `app-v0.5.0`: a minor version, for the
 board colours and the page for laptops and phones. B8 draws 0.5.0 as the tree's version and not yet published,
 beside the four published releases. Not looked at again.
+
+**Amended 2026.12.23** for the tree's version, raised to 0.5.1 before the tag `app-v0.5.1`. The tag `app-v0.5.0`
+was pushed on the commit before 0.5.0's version was raised, so the image run stopped at its first job (run
+51439542351) and no image was published; tags are never moved (ADR 16). B8 draws 0.5.1 as the tree's version and
+not yet published. It does not draw the tag without an image, which no record states yet. Not looked at again.
