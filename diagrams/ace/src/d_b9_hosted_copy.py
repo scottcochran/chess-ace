@@ -352,7 +352,7 @@ CHECK_LINES = ("        run: tofu fmt -check -recursive -diff deploy",
 PLAN_REQ20 = ("| 20 | Multi-user cloud deployment, described with OpenTofu | "
               "[ADR 21](docs/adr/0021-multi-user-cloud-deployment.md) | 17 |")
 # the two open boxes are two people at once and AWS's prices; after them, app-v0.4.2 published, then applied
-PLAN_PHASE17 = (True,) * 14 + (False,) * 2 + (True,) * 2
+PLAN_PHASE17 = (True,) * 14 + (False,) * 2 + (True,) * 3
 # the four ticked boxes that state a run
 PLAN_RUN = (
     "The `deploy` job passes on GitHub: it passed on its first run, on 2026.12.18, and Trivy found no HIGH or CRITICAL "
@@ -381,6 +381,10 @@ PLAN_THIRD = ("Deploy 0.4.2 with the heartbeat alarm: applied by the operator on
               + THIRD_ANSWERED)
 # PLAN.md, phase 17: how its box on the publication of app-v0.4.2 ends
 PLAN_WAIT = "The wait is not yet tried on a hosted copy"
+# PLAN.md, phase 17, its last box: a game on the copy running 0.4.2. It does not say the wait ran
+PLAN_GAME = ("A quick game against the rules bot plays through on the hosted copy running 0.4.2: the operator's report "
+             "of 2026.12.23. The report does not say whether the ceiling was reached, so the page's wait may not have "
+             "run")
 PLAN_OPEN = (
     "Two real people use it at once, each with their own key",
     "Check AWS's prices against the estimate in ADR 21",
@@ -646,9 +650,10 @@ def read():
     records.expect("PLAN.md, phase 17: its four ticked boxes that state a run", tuple(x for t, x in items[9:13] if t),
                    PLAN_RUN)
     records.expect("PLAN.md, phase 17: its fourteenth box, the alarm", items[13], (True, PLAN_ALARM))
-    records.expect("PLAN.md, phase 17: its last box, the third apply", items[-1], (True, PLAN_THIRD))
+    records.expect("PLAN.md, phase 17: its last box, the game against the rules bot", items[-1], (True, PLAN_GAME))
+    records.expect("PLAN.md, phase 17: its last box but one, the third apply", items[-2], (True, PLAN_THIRD))
     records.expect("PLAN.md, phase 17: its box on app-v0.4.2 ends " + repr(PLAN_WAIT),
-                   items[-2][0] and items[-2][1].startswith("Publish `app-v0.4.2`") and items[-2][1].endswith(PLAN_WAIT),
+                   items[-3][0] and items[-3][1].startswith("Publish `app-v0.4.2`") and items[-3][1].endswith(PLAN_WAIT),
                    True)
     records.expect("PLAN.md, phase 18: its ticked box on a real key",
                    (True, PLAN_18_KEY) in phase(18, "The selected piece")[0], True)
@@ -776,8 +781,10 @@ def build():
         ("The first alarm, from `us-east-1` (PLAN.md, phase 17)", "superseded",
          "never made; the first two copies ran without one"),
         ("An apply that uses what a take-down kept (deploy/README.md)", "untested", "the record: \"not been tried\""),
+        ("A quick game against the rules bot, on the copy running 0.4.2 (PLAN.md, phase 17)", "tried",
+         "the operator's report, 2026.12.23"),
         ("The page's wait over a limit, on a hosted copy (PLAN.md, phase 17)", "untested",
-         "the plan: \"not yet tried on a hosted copy\""),
+         "the plan: \"may not have run\""),
         ("The `deploy` job on GitHub, and Trivy (PLAN.md, phase 17)", "tried", "2026.12.18"),
         ("`app-v0.3.0` published, and tried as a hosted copy that lets nobody in (PLAN.md, phase 17)", "tried",
          "2026.12.18"),
@@ -797,6 +804,7 @@ def build():
                 "ticked, so the heartbeat alarm is drawn tried: the records say it was applied, read OK, and that "
                 "both of its emails arrived when the operator set it off by hand. No record says it has fired "
                 "because the app or the server stopped. The box on `app-v0.4.2` ends: " + q(PLAN_WAIT) + ". The "
+                "last box: " + q(PLAN_GAME) + ". So the game is drawn tried and the wait untested. The "
                 "diagram ran no test, no `tofu` and no scan, and read no account, run or registry.", 14.5,
                 "muted") + 12
     y += c.para(X0, y, WW, "**Decision (ADR 21):** " + rec.p("Decision")[0], 15, "ink") + 34
