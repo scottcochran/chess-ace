@@ -22,8 +22,11 @@ in that box's words.
 Amended 2026.12.21 again: the tree's version is 0.4.2, raised for the next release. VERSION may now be LATEST or
 newer; when it is newer the diagram draws it as not yet published.
 
-Amended 2026.12.22 for the fourth release: 0.4.2 is published as PLAN.md's phase 17 says in its last box (THIRD is
-0.4.1, phase 18's; LATEST is 0.4.2)."""
+Amended 2026.12.22 for the fourth release: 0.4.2 is published as PLAN.md's phase 17 says in its `app-v0.4.2` box (THIRD
+is 0.4.1, phase 18's; LATEST is 0.4.2).
+
+Amended 2026.12.22 again for the third apply: ADR 21 now says "deployed three times", and the `app-v0.4.2` box is no
+longer phase 17's last, so it is named by its version."""
 import json
 import re
 
@@ -62,7 +65,7 @@ PLAN_PUBLISHED_3 = ("- [x] Publish `app-v0.4.1`, the first image with the Piece 
                     "processor kinds, its provenance verified, and the published image pulled and tried here on "
                     "`linux/arm64`, where it gave a piece's facts. `app-v0.4.0` was tagged before the version was "
                     "raised, so it has no image")
-# PLAN.md, phase 17, its last box: the fourth release
+# PLAN.md, phase 17, its `app-v0.4.2` box: the fourth release
 PLAN_PUBLISHED_4 = ("- [x] Publish `app-v0.4.2`, with a ceiling of 360 requests a minute and a page that waits when it "
                     "is over a limit: published on 2026.12.21 for both processor kinds, its provenance verified, and "
                     "the published image pulled and tried here on `linux/arm64` as the local app. The wait is not yet "
@@ -714,7 +717,7 @@ def build():
     y += c.para(X0, y, WW, pub[5] + " (ADR 20, Publishing: This is the app's first release.) ADR 16 and its "
                 "amendment are drawn whole on " + on("H3") + ". Read at build: `backend/pyproject.toml` and "
                 f"`frontend/package.json` both say `{VERSION}`, and `compose.yaml` names `{IMAGE_NAME}:{LATEST}`. "
-                f"**`{LATEST}` is published**, by the plan's last box above, "
+                f"**`{LATEST}` is published**, by the last of the plan's four boxes quoted above, "
                 + ("**and it is the tree's version**. " if VERSION == LATEST else
                    f"**and `{VERSION}` is the tree's version, which no record says is published**. ")
                 + "README.md: " + q(README_SAID[3])
@@ -762,7 +765,7 @@ def build():
              extra=a["date"].replace("-", "."))
     y += row_cards(c, X0, y, WW, G, [
         ("Context (ADR 20)", body(rec, "Context") + [
-            "ADR 21 is now **" + ADR21_STATUS + "**, built, and deployed twice: " + on("B9") + " draws it. Its "
+            "ADR 21 is now **" + ADR21_STATUS + "**, built, and deployed three times: " + on("B9") + " draws it. Its "
             "hosted copy runs this image, \"named by digest\" (ADR 21, The server)."], "grey", {}),
         ("Consequences (ADR 20)", rec.li("Consequences"), "blue", {}),
         ("Alternatives (ADR 20)", rec.li("Alternatives"), "grey", {"dash": "4 3"}),

@@ -20,7 +20,10 @@ Reads at build time, strictly (a mismatch raises and the build fails):
 
 The point of the diagram: every bot move takes one path, facts -> bot/pre -> choose -> bot/post, whoever chooses;
 and the policy that chooses for two of the four opponents finds the legal moves itself, with python-chess as the
-judge of every move."""
+judge of every move.
+
+Amended 2026.12.22 for the third apply: ADR 21 now says the hosted copy was "deployed three times". No record says
+a bot was played on it."""
 import json
 import re
 
@@ -615,7 +618,7 @@ def draw_adr19(c, X0, WW, y, a):
             "own lines. " + linked(poster_link("B6"), "B6") + " draws both, with ADR 17."], "teal", {"status": "built"}),
         ("Not included (ADR 19), and its amendment", SEC["Not included"]["li"] + SEC["Not included"]["p"] + [
             "The amendment is the record's last paragraph before its Consequences. " + linked(poster_link("B9"), "B9")
-            + " draws ADR 21 and the pools; the hosted copy is tested with a pretend sign-in, and was deployed twice; no record says a bot was played on it."],
+            + " draws ADR 21 and the pools; the hosted copy is tested with a pretend sign-in, and was deployed three times; no record says a bot was played on it."],
          "grey", {"dash": "6 4"}),
     ]) + 30
     y += row_cards(c, X0, y, WW, G, [

@@ -13,7 +13,11 @@ adding a phase fails the build until this diagram is amended.
 
 Amended 2026.12.21 for the tries of phase 18 and the second apply of phase 17: phase 18's two try boxes are ticked,
 as the operator's report on the hosted copy running 0.4.1, so the selected piece is drawn built, tested and tried;
-phase 17 has a new ticked box, "Deploy a new version", and is drawn applied twice, still with no alarm."""
+phase 17 has a new ticked box, "Deploy a new version", and is drawn applied twice, still with no alarm.
+
+Amended 2026.12.22 for the third apply of phase 17: its alarm box is ticked and a new ticked box, "Deploy 0.4.2 with
+the heartbeat alarm", is its last, so it has 16 ticked boxes and 2 unticked; the hosted copy is drawn applied three
+times and the alarm tried, as the operator's report; two people at once and AWS's prices stay untested."""
 import re
 
 import records
@@ -25,7 +29,7 @@ W = 4660
 S = 14
 
 # ------------------------------------------------------------------------------------------------ expectations
-# (number, title, ticked boxes, unticked boxes) of every phase, as PLAN.md says on 2026.12.21
+# (number, title, ticked boxes, unticked boxes) of every phase, as PLAN.md says on 2026.12.22
 PHASES = (
     (1, "Board and files", 4, 0),
     (2, "Facts", 4, 0),
@@ -43,12 +47,12 @@ PHASES = (
     (14, "The log in the browser's console", 6, 0),
     (15, "Bot opponents", 11, 0),
     (16, "Docker image", 10, 1),
-    (17, "A hosted copy for invited users", 14, 3),
+    (17, "A hosted copy for invited users", 16, 2),
     (18, "The selected piece", 8, 0),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
 UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 16: "AI analysis in a container not tried",
-                 17: "Applied twice; no alarm"}
+                 17: "Two at once, prices: not tried"}
 # The pill of a phase whose boxes are all ticked and which the Status line does not call built: the Status line's
 # own words for it (the diagram's wording) and an accent: phase 12 in that of *tried*, since the records state runs on
 # GitHub; phase 13 in that of the backend, since no record states a real run; phase 14 in that of *tried*, since its
@@ -66,7 +70,8 @@ STATUS_LINE = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for "
                "invited users, published in the image as `app-v0.3.0`, and its description for AWS, which was applied "
                "on 2026.12.19, signed in to, and taken down the same day, and applied again on 2026.12.21 with "
-               "`app-v0.4.1`. Phase 18 describes the piece you click in a panel of its own; it is built, tested, and "
+               "`app-v0.4.1` and on 2026.12.22 with `app-v0.4.2` and a heartbeat alarm, whose emails arrived. Phase 18 "
+               "describes the piece you click in a panel of its own; it is built, tested, and "
                "tried in a browser and with a real model on that hosted copy. All "
                "twenty-two ADRs are accepted. See the [README](README.md) to run the app.")
 # What the Status line says of the phases, sentence by sentence (each must be in STATUS_LINE).
@@ -77,7 +82,8 @@ STATUS_OTHER = (re.compile(r"Phase (\d+) (has all eighteen diagrams, with some f
                 re.compile(r"Phase (\d+) (adds a hosted mode for invited users, published in the image as "
                            r"`app-v0\.3\.0`, and its description for AWS, which was applied on 2026\.12\.19, signed "
                            r"in to, and taken down the same day, and applied again on 2026\.12\.21 with "
-                           r"`app-v0\.4\.1`)\."))
+                           r"`app-v0\.4\.1` and on 2026\.12\.22 with `app-v0\.4\.2` and a heartbeat alarm, whose "
+                           r"emails arrived)\."))
 # The phase the Status line calls built, tested, and tried: its boxes are all ticked, and its card has the three pills.
 STATUS_TRIED = re.compile(r"Phase (\d+) (describes the piece you click in a panel of its own; it is (built, tested, "
                           r"and tried in a browser and with a real model on that hosted copy))\.")
@@ -88,8 +94,13 @@ QUOTED_BOXES = (
     (17, 10, True, ("Publish `app-v0.3.0`", "2026.12.18")),
     (17, 11, True, ("Apply the description to an AWS account", "2026.12.19", "taken down the same day")),
     (17, 12, True, ("Deploy a new version: 0.4.1 applied by the operator on 2026.12.21",)),
-    (17, 13, False, ("The alarm:", "never made")),
+    (17, 13, True, ("The alarm:", "the first alarm was never made and the first two copies ran without one",
+                    "Since 2026.12.22 a heartbeat alarm in the copy's own region replaces it", "it read OK",
+                    "when the operator set it off by hand both of its emails arrived")),
     (17, 14, False, ("Two real people use it at once",)),
+    (17, 15, False, ("Check AWS's prices against the estimate in ADR 21",)),
+    (17, 17, True, ("Deploy 0.4.2 with the heartbeat alarm: applied by the operator on 2026.12.22", "`v0.4.2`",
+                    "`eb9bc31`")),
     (18, 5, True, ("Try it in a browser:", "tried by the operator on 2026.12.21 on the hosted copy running 0.4.1")),
     (18, 6, True, ("Try the Piece panel's analysis and a chat question about a piece with a real key",
                    "tried by the operator on 2026.12.21 on the hosted copy running 0.4.1", "all pass")),
@@ -120,8 +131,8 @@ README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are bu
                  "repository, its checks and the first release of the diagrams. Phase 13 logs to the console, and "
                  "phase 14 shows that log in the browser's console. Phase 15 adds bot opponents, and phase 16 a Docker "
                  "image. Phase 17 adds a hosted mode for invited users and its description for AWS, which has been "
-                 "applied twice and signed in to. Phase 18 describes the piece you click, and has been tried in a "
-                 "browser and with a real model.")
+                 "applied three times and signed in to. Phase 18 describes the piece you click, and has been tried "
+                 "in a browser and with a real model.")
 README_REAL = "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far."
 REQUIREMENTS = 21                      # rows of PLAN.md's Requirements table
 REQ_NOT_A_PHASE = (("7", "Done"),)    # rows whose Phase cell is not a list of phase numbers
@@ -152,8 +163,9 @@ TESTING = (
      "The diagram runs nothing and reads no run on GitHub."),
     ("The hosted mode", ("tested", "tried"),
      "**Tested**: automated tests, with a pretend sign-in provider and a fake model; the bullet's last sentence says "
-     "no test reaches AWS. **Tried**: phase 17's boxes say the description was applied on 2026.12.19 and again on "
-     "2026.12.21, and that the operator signed in each time. Its unticked boxes say what was not."),
+     "no test reaches AWS. **Tried**: phase 17's boxes say the description was applied on 2026.12.19, on "
+     "2026.12.21 and on 2026.12.22, that the operator signed in on the first two, and that on the third the alarm "
+     "read OK and both of its emails arrived. Its unticked boxes say what was not."),
     ("The image", ("built", "tried"),
      "**Built**: the job is in `checks.yml`. **Tried**: phase 16's ninth box says it passed on GitHub, quoted below. "
      "The diagram reads no run on GitHub."),
@@ -586,8 +598,9 @@ def build():
         ("Automated tests", "tested", "a fake model"),
         ("The four bot opponents (phase 15)", "tried", ""),
         ("The hosted mode (phase 17)", "tested", "a pretend sign-in"),
-        ("on AWS", "tried", "applied 2026.12.19 and 2026.12.21"),
-        ("The alarm; two people at once", "untested", ""),
+        ("on AWS", "tried", "applied 2026.12.19, 12.21 and 12.22"),
+        ("The heartbeat alarm", "tried", "the operator, 2026.12.22"),
+        ("Two people at once; AWS's prices", "untested", ""),
         ("The selected piece (phase 18)", "tested", "a fake model"),
         ("in a browser; with a real key", "tried", "the operator, 2026.12.21"),
         ("Mammouth, Ollama, Groq, Anthropic", "tried", ""),
@@ -765,11 +778,14 @@ def build():
     p17 = (f"**Phase 17's {sum(1 for t, _ in b17 if not t)} unticked boxes** are “"
            + "”; “".join(records.plain(x) for t, x in b17 if not t)
            + "”. So the hosted copy is drawn **built**, **tested** for what the Testing bullet says (a pretend sign-in "
-           "provider, and no test that reaches AWS), and **tried** for what four of its ticked boxes state: “"
+           "provider, and no test that reaches AWS), and **tried** for what six of its ticked boxes state: “"
            + records.plain(b17[9][1]) + "”; “" + records.plain(b17[10][1]) + "”; “" + records.plain(b17[11][1])
-           + "”; “" + records.plain(b17[12][1]) + "”. So it was applied twice: on 2026.12.19, and taken down the "
-           "same day, and again on 2026.12.21 with 0.4.1. Both sign-ins, and the second apply, are the operator's "
-           "report. No box says an alarm was made on either apply, so the alarm stays **untested**. The Status line: “"
+           + "”; “" + records.plain(b17[12][1]) + "”; “" + records.plain(b17[17][1]) + "”; “"
+           + records.plain(b17[13][1]) + "”. So it was applied three times: on 2026.12.19, and taken down the "
+           "same day, again on 2026.12.21 with 0.4.1, and again on 2026.12.22 with 0.4.2 and the heartbeat alarm. "
+           "Both sign-ins, and the second and third applies, are the operator's report; no box says anyone signed in "
+           "on the third. The alarm is drawn **tried**, for what its box says and no more: it read OK, and both "
+           "emails arrived when the operator set it off by hand, not when the copy failed. The Status line: “"
            + records.plain(mo[2].group(2))
            + "”. Requirement 20 names phase 17. The diagram applied nothing and reached no account. B9 draws ADR 21 "
            "whole.")

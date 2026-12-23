@@ -4,7 +4,7 @@ This folder describes one small AWS server that runs the ACE chess tutor for peo
 
 **It costs money.** Applying it creates a server, an address, two disks, two keys and an alarm: $20 to $25 a month, by an estimate that has not been checked against AWS's price pages. Taking it down removes all but the data disk and the user pool, which are protected: see [Take it down](#take-it-down).
 
-**It has been applied twice.** The first time was on 2026-12-19, in `us-east-2`. The page answered over HTTPS, the operator signed in through Cognito, and it was taken down the same day. The second was on 2026-12-21, with version 0.4.1, and the operator signed in and used it. Two things went wrong the first time. A rule's description held a character AWS refuses, which is fixed. And the account's organisation refused the alarm's topic in `us-east-1`, so that copy ran without an alarm. The alarm has since moved to the copy's own region, which has not been applied yet: see step 4. GitHub scans the description on every push.
+**It has been applied three times.** The first time was on 2026-12-19, in `us-east-2`. The page answered over HTTPS, the operator signed in through Cognito, and it was taken down the same day. The second was on 2026-12-21, with version 0.4.1, and the operator signed in and used it. Two things went wrong the first time. A rule's description held a character AWS refuses, which is fixed. And the account's organisation refused the alarm's topic in `us-east-1`, so that copy ran without an alarm. The alarm has since moved to the copy's own region: see step 4. The third apply, on 2026-12-22 with version 0.4.2, made that alarm, and when it was set off by hand both of its emails arrived. GitHub scans the description on every push.
 
 ## What you need
 
