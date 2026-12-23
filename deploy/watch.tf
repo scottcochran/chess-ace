@@ -1,4 +1,4 @@
-# What tells the operator that something is wrong: the log, an alarm on the app's health, and a budget (ADR 21).
+# What tells the operator that something is wrong: the log, an alarm on the app's heartbeat, and a budget (ADR 21).
 
 locals {
   log_group = "/ace/hosted"
@@ -10,39 +10,33 @@ resource "aws_cloudwatch_log_group" "ace" {
   kms_key_id        = aws_kms_key.ace.arn
 }
 
-# Route 53 asks the app's own health address over HTTPS, under the app's name, from outside.
-resource "aws_route53_health_check" "ace" {
-  fqdn              = var.name
-  type              = "HTTPS"
-  port              = 443
-  resource_path     = "/api/v1/health"
-  request_interval  = 30
-  failure_threshold = 3
-
-  tags = { Name = "ace" }
+# The server asks the app for its health once a minute, through Caddy and under the app's own name, and reports the
+# answer as this metric: 1 when it answered, 0 when it did not (start.sh.tftpl). Everything is in the copy's own
+# region. An earlier alarm watched a Route 53 health check, whose metric exists in us-east-1 only, and an
+# organisation that refuses that region refused its topic.
+locals {
+  heartbeat_namespace = "ACE/Hosted"
+  heartbeat_metric    = "Healthy"
 }
 
-# Not encrypted with a key of its own: CloudWatch cannot publish to a topic under SNS's default key, and a second
-# key in us-east-1 would cost as much as the address. A message says only that the alarm changed state.
-#trivy:ignore:AVD-AWS-0095
+# Encrypted with the copy's own key, which lets CloudWatch use it for this (server.tf).
 resource "aws_sns_topic" "alarm" {
-  provider = aws.us_east_1
-  name     = "ace-alarm"
+  name              = "ace-alarm"
+  kms_master_key_id = aws_kms_key.ace.arn
 }
 
 resource "aws_sns_topic_subscription" "operator" {
-  provider  = aws.us_east_1
   topic_arn = aws_sns_topic.alarm.arn
   protocol  = "email"
   endpoint  = var.operator_email
 }
 
+# Three minutes of 0, or of no report at all: the app is down, or the server is.
 resource "aws_cloudwatch_metric_alarm" "down" {
-  provider            = aws.us_east_1
   alarm_name          = "ace-down"
-  alarm_description   = "The ACE hosted copy has not answered its health check for three minutes."
-  namespace           = "AWS/Route53"
-  metric_name         = "HealthCheckStatus"
+  alarm_description   = "The ACE hosted copy has not reported good health for three minutes."
+  namespace           = local.heartbeat_namespace
+  metric_name         = local.heartbeat_metric
   statistic           = "Minimum"
   period              = 60
   evaluation_periods  = 3
@@ -51,10 +45,6 @@ resource "aws_cloudwatch_metric_alarm" "down" {
   treat_missing_data  = "breaching"
   alarm_actions       = [aws_sns_topic.alarm.arn]
   ok_actions          = [aws_sns_topic.alarm.arn]
-
-  dimensions = {
-    HealthCheckId = aws_route53_health_check.ace.id
-  }
 }
 
 resource "aws_budgets_budget" "month" {

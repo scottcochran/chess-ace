@@ -2,9 +2,9 @@
 
 This folder describes one small AWS server that runs the ACE chess tutor for people you invite ([ADR 21](../docs/adr/0021-multi-user-cloud-deployment.md)). It is written for [OpenTofu](https://opentofu.org/) 1.13 or later.
 
-**It costs money.** Applying it creates a server, an address, two disks, two keys and a health check: $20 to $25 a month, by an estimate that has not been checked against AWS's price pages. Taking it down removes all but the data disk and the user pool, which are protected: see [Take it down](#take-it-down).
+**It costs money.** Applying it creates a server, an address, two disks, two keys and an alarm: $20 to $25 a month, by an estimate that has not been checked against AWS's price pages. Taking it down removes all but the data disk and the user pool, which are protected: see [Take it down](#take-it-down).
 
-**It has been applied twice.** The first time was on 2026-12-19, in `us-east-2`. The page answered over HTTPS, the operator signed in through Cognito, and it was taken down the same day. The second was on 2026-12-21, with version 0.4.1, and the operator signed in and used it. Two things went wrong the first time. A rule's description held a character AWS refuses, which is fixed. And the account's organisation refused the alarm's topic in `us-east-1`, so that copy ran without an alarm: see step 4. GitHub scans the description on every push.
+**It has been applied twice.** The first time was on 2026-12-19, in `us-east-2`. The page answered over HTTPS, the operator signed in through Cognito, and it was taken down the same day. The second was on 2026-12-21, with version 0.4.1, and the operator signed in and used it. Two things went wrong the first time. A rule's description held a character AWS refuses, which is fixed. And the account's organisation refused the alarm's topic in `us-east-1`, so that copy ran without an alarm. The alarm has since moved to the copy's own region, which has not been applied yet: see step 4. GitHub scans the description on every push.
 
 ## What you need
 
@@ -23,7 +23,7 @@ This folder describes one small AWS server that runs the ACE chess tutor for peo
 | Disks | The system disk, and a data disk for the cache and the certificate that outlives the server. Both encrypted |
 | Sign-in | A Cognito user pool that only you can add people to, and its client |
 | Secret | The client's secret in Parameter Store. The server's role can read that and nothing else |
-| Watching | The log in CloudWatch for 30 days, an alarm by email when the app stops answering, and a monthly budget |
+| Watching | The log in CloudWatch for 30 days, an alarm by email when the server stops reporting that the app answers, and a monthly budget |
 
 ## The first time
 
@@ -61,9 +61,15 @@ This folder describes one small AWS server that runs the ACE chess tutor for peo
    tofu apply ace.tfplan
    ```
 
-   The plan makes 32 things. If the apply stops partway, what it made is kept: fix the cause, then plan and apply again.
+   The plan makes 31 things. If the apply stops partway, what it made is kept: fix the cause, then plan and apply again.
 
-4. **Confirm the alarm's email.** AWS sends one message to the operator's address; the alarm stays silent until its link is followed. The alarm lives in `us-east-1`, the one region where Route 53 reports its health checks. If your organisation's policy refuses that region, `tofu apply` stops on the topic with everything else made, and the copy runs without an alarm.
+4. **Confirm the alarm's email, then try the alarm.** AWS sends one message to the operator's address; the alarm stays silent until its link is followed. Everything is in the copy's own region. Once a minute the server asks the app for its health, through Caddy and under the app's name, and reports 1 or 0 to CloudWatch. Three minutes of 0, or of no report, and the alarm emails you; it emails again when the app is back. To see that an email arrives, set the alarm off by hand. It corrects itself within a few minutes:
+
+   ```sh
+   aws cloudwatch set-alarm-state --region REGION --alarm-name ace-down --state-value ALARM --state-reason "A try"
+   ```
+
+   The alarm sees the app and the server stop. It does not see what only shows from outside, such as the name no longer pointing at the server. Replacing the server sets it off for a few minutes.
 
 5. **Turn on the cost tag**, so the budget counts: in Billing, under Cost allocation tags, activate `project`. It appears there up to a day after the first apply.
 
@@ -121,7 +127,7 @@ tofu plan -destroy -exclude=aws_ebs_volume.data -out destroy.tfplan
 tofu apply destroy.tfplan
 ```
 
-This removes the server, its address, the network, the name's record, the health check, the secret, the log and the budget. Three things stay, at about $2 a month, and the next `tofu apply` is meant to use them again, which has not been tried:
+This removes the server, its address, the network, the name's record, the alarm and its topic, the secret, the log and the budget. Three things stay, at about $2 a month, and the next `tofu apply` is meant to use them again, which has not been tried:
 
 - **The data disk** and **the key** it is encrypted with.
 - **The user pool,** which has deletion protection, with the people you invited. Its delete fails, and the rest is still removed.

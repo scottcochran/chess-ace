@@ -260,7 +260,7 @@ This replaces the Lichess extension planned earlier.
 - [x] Publish `app-v0.3.0`, the first image with the hosted mode: published on 2026.12.18 for both processor kinds, its provenance verified, and the published image pulled and tried here on `linux/arm64`, as the local app and as a hosted copy that lets nobody in
 - [x] Apply the description to an AWS account, and sign in through Cognito in a real browser: `deploy/bootstrap` and then `deploy/` applied on 2026.12.19 in `us-east-2`, under a name delegated to Route 53. The page answered over HTTPS, the operator signed in and reported that it works, and it was taken down the same day
 - [x] Deploy a new version: 0.4.1 applied by the operator on 2026.12.21. Signed out, the page answered over HTTPS as `v0.4.1`, named the source at `5c1a9c3`, and refused settings and logs; the operator then signed in and used it
-- [ ] The alarm: the account's organisation refuses an SNS topic in `us-east-1`, so the alarm, its topic and its email were never made. The copy ran without one
+- [ ] The alarm: the account's organisation refuses an SNS topic in `us-east-1`, so the alarm, its topic and its email were never made. The copy ran without one. Since 2026.12.22 the description has a heartbeat alarm in the copy's own region instead, valid and not yet applied
 - [ ] Two real people use it at once, each with their own key
 - [ ] Check AWS's prices against the estimate in ADR 21
 - [x] Publish `app-v0.4.2`, with a ceiling of 360 requests a minute and a page that waits when it is over a limit: published on 2026.12.21 for both processor kinds, its provenance verified, and the published image pulled and tried here on `linux/arm64` as the local app. The wait is not yet tried on a hosted copy

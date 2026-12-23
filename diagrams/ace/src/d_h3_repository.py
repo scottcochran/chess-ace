@@ -162,9 +162,10 @@ PHASE17_BOXES = ("- [x] `deploy/`: the server, sign-in, name, log, alarm and bud
                  "- [x] Deploy a new version: 0.4.1 applied by the operator on 2026.12.21. Signed out, the page "
                  "answered over HTTPS as `v0.4.1`, named the source at `5c1a9c3`, and refused settings and logs; the "
                  "operator then signed in and used it",
-                 # still unticked: what the status strip's "never made" rests on
+                 # still unticked: what the status strip's "not yet applied" rests on
                  "- [ ] The alarm: the account's organisation refuses an SNS topic in `us-east-1`, so the alarm, its "
-                 "topic and its email were never made. The copy ran without one")
+                 "topic and its email were never made. The copy ran without one. Since 2026.12.22 the description has "
+                 "a heartbeat alarm in the copy's own region instead, valid and not yet applied")
 GAMES_FILES = ("__init__.py", "lichess.py", "models.py", "pgn.py", "position.py")
 
 README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a "
@@ -738,7 +739,7 @@ def build():
         ("`deploy/` applied to an AWS account, signed in to, and taken down (PLAN.md, phase 17)", "tried", "2026.12.19"),
         ("`deploy/` applied again with 0.4.1, and signed in to (PLAN.md, phase 17)", "tried",
          "the operator, 2026.12.21"),
-        ("The alarm of `deploy/watch.tf` (PLAN.md, phase 17)", "untested", "never made"),
+        ("The heartbeat alarm of `deploy/watch.tf` (PLAN.md, phase 17)", "untested", "not yet applied"),
         ("The selected piece: its facts, agent, policy and panel (PLAN.md, Status, phase 18)", "tested", ""),
         ("The selected piece in a browser and with a real model, on the hosted copy (PLAN.md, Status and phase 18)",
          "tried", "the operator, 2026.12.21"),

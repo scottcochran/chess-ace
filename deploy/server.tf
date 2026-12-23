@@ -12,9 +12,9 @@ data "aws_ssm_parameter" "system_image" {
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64"
 }
 
-# One key of the account's own, for the two disks, the secret and the log.
+# One key of the account's own, for the two disks, the secret, the log and the alarm's topic.
 resource "aws_kms_key" "ace" {
-  description             = "ACE hosted copy: disks, the sign-in secret, the log"
+  description             = "ACE hosted copy: disks, the sign-in secret, the log, the alarm"
   enable_key_rotation     = true
   deletion_window_in_days = 30
   policy                  = data.aws_iam_policy_document.key.json
@@ -53,6 +53,18 @@ data "aws_iam_policy_document" "key" {
       values   = ["arn:${data.aws_partition.here.partition}:logs:${var.region}:${data.aws_caller_identity.me.account_id}:log-group:${local.log_group}"]
     }
   }
+
+  # CloudWatch publishes the alarm's change of state to a topic encrypted with this key.
+  statement {
+    sid       = "TheAlarmWritesToItsEncryptedTopic"
+    actions   = ["kms:Decrypt", "kms:GenerateDataKey*"]
+    resources = ["*"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["cloudwatch.amazonaws.com"]
+    }
+  }
 }
 
 # The sign-in client's secret, where the server can read it and nothing else can.
@@ -64,7 +76,8 @@ resource "aws_ssm_parameter" "client_secret" {
   value       = aws_cognito_user_pool_client.ace.client_secret
 }
 
-# What the server may do: be reached through Systems Manager, write its log, and read that one secret.
+# What the server may do: be reached through Systems Manager, write its log, read that one secret, and report its
+# heartbeat.
 resource "aws_iam_role" "server" {
   name               = "ace-server"
   assume_role_policy = data.aws_iam_policy_document.assume.json
@@ -110,6 +123,19 @@ data "aws_iam_policy_document" "server" {
       values   = [aws_ssm_parameter.client_secret.arn]
     }
   }
+
+  # PutMetricData names no resource, so the namespace is what limits it.
+  statement {
+    sid       = "ReportItsHeartbeat"
+    actions   = ["cloudwatch:PutMetricData"]
+    resources = ["*"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "cloudwatch:namespace"
+      values   = [local.heartbeat_namespace]
+    }
+  }
 }
 
 resource "aws_iam_role_policy" "server" {
@@ -151,6 +177,8 @@ locals {
     log_group      = local.log_group
     log_level      = var.log_level
     per_minute     = var.requests_per_minute
+    namespace      = local.heartbeat_namespace
+    metric         = local.heartbeat_metric
     data_volume    = replace(aws_ebs_volume.data.id, "-", "")
   })
 }
