@@ -1,3 +1,4 @@
+import { Logo } from "./icons";
 import { Version } from "./Version";
 import { useEffect, useState } from "react";
 import { App } from "./App";
@@ -33,6 +34,7 @@ function SignIn({ visitor }: { visitor: Visitor }) {
     <div className="app sign-in">
       <header>
         <h1>
+          <Logo />
           ACE Chess Tutor <Version />
         </h1>
       </header>

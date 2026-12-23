@@ -2,15 +2,37 @@
   color-scheme: light dark;
   --page: light-dark(#f4f2ee, #1d1b19);
   --card: light-dark(#ffffff, #282522);
+  --raised: light-dark(#faf8f5, #201e1b);
   --text: light-dark(#23201d, #ece8e2);
   --muted: light-dark(#655e56, #aaa299);
-  --line: light-dark(#d9d3ca, #423d38);
+  --line: light-dark(#e2dcd3, #3b3632);
+  --line-strong: light-dark(#cfc8bd, #504a44);
   --accent: light-dark(#8a4f1d, #e0a66e);
   --on-accent: light-dark(#ffffff, #231a12);
   --fact: light-dark(#1d4f91, #8ab8f0);
   --ai: light-dark(#1f6b3a, #7fcf9a);
   --error: light-dark(#a32a20, #f39a8f);
-  font: 16px/1.5 system-ui, sans-serif;
+  --tint: color-mix(in srgb, var(--accent) 10%, transparent);
+  --shadow-sm: 0 1px 2px light-dark(rgb(60 45 30 / 6%), rgb(0 0 0 / 30%));
+  --shadow-md:
+    0 1px 2px light-dark(rgb(60 45 30 / 6%), rgb(0 0 0 / 30%)),
+    0 8px 24px light-dark(rgb(60 45 30 / 10%), rgb(0 0 0 / 40%));
+  --radius: 12px;
+  --radius-sm: 8px;
+  /* The space at the page's edges, and the smallest size of anything pressed. */
+  --pad: clamp(0.75rem, 2.5vw, 1.5rem);
+  --tap: 2.25rem;
+  --header: 3.5rem;
+  /* How far down the page things stay put while the rest scrolls. */
+  --stick: var(--header);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+/* Fingers need more room than a mouse pointer. */
+@media (pointer: coarse) {
+  :root {
+    --tap: 2.75rem;
+  }
 }
 * {
   box-sizing: border-box;
@@ -19,6 +41,11 @@ body {
   margin: 0;
   background: var(--page);
   color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+/* Backgrounds that run to the window's edges must not make the page scroll sideways. */
+#root {
+  overflow-x: clip;
 }
 h1,
 h2,
@@ -27,7 +54,8 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
 }
 h2 {
   font-size: 1.1rem;
@@ -37,62 +65,195 @@ label {
   font-size: 0.95rem;
   font-weight: 600;
 }
-.app {
-  min-height: 100vh;
-  max-width: 1500px;
-  margin: 0 auto;
-  padding: 1rem;
-}
 [hidden] {
   display: none !important;
 }
+.icon {
+  flex: none;
+}
+
+/* The page */
+.app {
+  min-height: 100dvh;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 0 max(var(--pad), env(safe-area-inset-right)) max(var(--pad), env(safe-area-inset-bottom))
+    max(var(--pad), env(safe-area-inset-left));
+}
 header {
+  position: relative;
+  z-index: 30;
+  min-height: var(--header);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 1rem;
+  padding-top: env(safe-area-inset-top);
 }
-.files-page {
-  display: grid;
-  gap: 1rem;
-  max-width: 44rem;
-  margin-inline: auto;
-}
-.board-draw {
+/* The header's background runs to both edges of the window, however wide. */
+header::before {
+  content: "";
   position: absolute;
-  inset: 0;
-  z-index: 200;
-  cursor: crosshair;
-  touch-action: none;
+  inset: 0 -100vmax;
+  z-index: -1;
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
+}
+header h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  white-space: nowrap;
+}
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.3rem;
+  line-height: 1;
+  font-weight: 400;
+}
+/* Which build this is, after the title. */
+h1 .version {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+header > button {
+  flex: none;
+}
+
+/* Buttons */
+button,
+a.button,
+.ace-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: var(--tap);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.8rem;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s,
+    color 0.12s;
+}
+button:hover:not(:disabled),
+.ace-menu > summary:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, var(--card));
+}
+button:active:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button.primary,
+a.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+button.primary:hover:not(:disabled),
+a.button.primary:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+button.quiet {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+button.quiet:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--tint);
 }
 button[aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent);
+  background: var(--tint);
 }
+a.button {
+  text-decoration: none;
+  padding-inline: 1.2rem;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 0.15em;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* The board and what is beside it */
 .study {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
   align-items: start;
 }
-.board-column {
-  width: 100%;
-  display: grid;
-  gap: 0.75rem;
-}
+.board-column,
 .game-column {
   display: grid;
-  gap: 1rem;
+  gap: 0.75rem;
   min-width: 0;
+}
+.board-dock {
+  /* The board never takes so much of a tall, narrow screen that nothing else shows. */
+  --board: min(100%, 52svh);
+  position: relative;
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  container: dock / inline-size;
 }
 .board {
   position: relative;
+  width: var(--board);
   aspect-ratio: 1;
+  border-radius: 6px;
+  box-shadow: var(--shadow-md);
 }
 .board-squares {
   width: 100%;
   height: 100%;
+}
+.board cg-board {
+  border-radius: 6px;
 }
 /* Keep each file letter inside its own square at any board size. */
 .board .cg-wrap coords.files {
@@ -103,6 +264,17 @@ button[aria-pressed="true"] {
   flex-basis: 0;
   padding-inline-end: 3px;
 }
+.board-draw {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  cursor: crosshair;
+  touch-action: none;
+}
+/* The piece being described in the Piece panel (ADR 22). */
+.board cg-board square.described {
+  box-shadow: inset 0 0 0 4px #1f5fb0;
+}
 .promotion {
   position: absolute;
   inset: 0;
@@ -112,45 +284,82 @@ button[aria-pressed="true"] {
   gap: 0.5rem;
   align-content: center;
   justify-content: center;
-  background: rgb(0 0 0 / 55%);
-}
-button {
-  font: inherit;
-  font-size: 0.9rem;
-  color: inherit;
-  background: var(--card);
-  border: 1px solid var(--line);
+  padding: 1rem;
   border-radius: 6px;
-  padding: 0.35rem 0.75rem;
-  cursor: pointer;
+  background: rgb(0 0 0 / 60%);
+  backdrop-filter: blur(2px);
 }
-button:hover:not(:disabled) {
-  border-color: var(--accent);
+.promotion button {
+  min-height: 2.75rem;
+  padding-inline: 1.1rem;
 }
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
+.promotion button.quiet {
+  color: #fff;
 }
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
-button.quiet {
-  border-color: transparent;
-}
+
 .controls,
 .row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
-.controls button:last-child {
+.controls {
+  flex-wrap: nowrap;
+  width: var(--board);
+}
+.controls > button:last-child {
   margin-inline-start: auto;
+}
+/* Start, back, forward and end, as one control. */
+.stepper {
+  display: flex;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+.stepper button {
+  min-width: 2.6rem;
+  padding-inline: 0.5rem;
+  border-radius: 0;
+  box-shadow: none;
+}
+.stepper button + button {
+  margin-inline-start: -1px;
+}
+.stepper button:first-child {
+  border-start-start-radius: var(--radius-sm);
+  border-end-start-radius: var(--radius-sm);
+}
+.stepper button:last-child {
+  border-start-end-radius: var(--radius-sm);
+  border-end-end-radius: var(--radius-sm);
+}
+.stepper button:hover:not(:disabled),
+.stepper button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+/* Under a narrow board the buttons keep their drawings and lose their words. */
+@container dock (max-width: 34rem) {
+  .controls .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .controls > button {
+    min-width: var(--tap);
+    padding-inline: 0.6rem;
+  }
+  .stepper {
+    flex: 1;
+    max-width: 16rem;
+  }
+  .stepper button {
+    flex: 1;
+  }
 }
 .wide {
   flex-basis: 100%;
@@ -161,58 +370,105 @@ button.quiet {
 .option {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.9rem;
+  gap: 0.45rem;
+  font-size: 0.875rem;
   font-weight: 400;
+  cursor: pointer;
 }
+/* Whose move it is, or how the game ended. */
 .status {
-  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-inline-start: auto;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.status[data-turn]::before {
+  content: "";
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  background: #fff;
+}
+.status[data-turn="black"]::before {
+  background: #151311;
+}
+.players h2 {
+  font-size: 1.05rem;
 }
 .players p,
 .hint {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 .result {
   color: var(--muted);
   font-weight: 400;
 }
+
+/* Cards, moves and forms */
 .card,
 .moves {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 0.75rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
 }
 .card {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.7rem;
+  padding: 1rem;
 }
 .moves {
-  height: 6rem;
+  min-height: 3.1rem;
+  max-height: 8.5rem;
   overflow-y: auto;
+  padding: 0.6rem 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.75;
+  scrollbar-width: thin;
 }
 .moves .variation {
   font-size: 0.92rem;
-  border-inline-start: 2px solid var(--line);
+  border-inline-start: 2px solid var(--line-strong);
   padding-inline-start: 0.5rem;
 }
 .move {
   white-space: nowrap;
 }
 .move button {
+  display: inline;
+  min-height: 0;
   background: none;
   border: 0;
-  border-radius: 4px;
-  padding: 0.05rem 0.25rem;
+  border-radius: 5px;
+  box-shadow: none;
+  padding: 0.1rem 0.3rem;
   font-size: inherit;
+  font-weight: 500;
+  line-height: inherit;
 }
-.move button:hover {
-  background: var(--line);
+.move button:hover:not(:disabled) {
+  background: var(--tint);
 }
 .move button[aria-current] {
   background: var(--accent);
   color: var(--on-accent);
+}
+@media (pointer: coarse) {
+  .moves {
+    line-height: 2.2;
+  }
+  .move button {
+    padding: 0.3rem 0.45rem;
+  }
 }
 .number {
   color: var(--muted);
@@ -223,39 +479,87 @@ button.quiet {
   overflow-wrap: anywhere;
 }
 textarea,
-dialog input,
+dialog input:not([type="checkbox"], [type="radio"]),
 dialog select {
   width: 100%;
   resize: vertical;
   font: 0.85rem/1.4 ui-monospace, monospace;
   color: inherit;
-  background: var(--page);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 0.5rem;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.65rem;
+  transition: border-color 0.12s;
+}
+dialog input:not([type="checkbox"], [type="radio"]),
+dialog select {
+  min-height: var(--tap);
+}
+textarea:focus-visible,
+dialog input:focus-visible,
+select:focus-visible {
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+select {
+  font: inherit;
+  font-size: 0.875rem;
+  color: inherit;
+}
+/* A phone's browser zooms in on any field whose text is smaller than this. */
+@media (pointer: coarse) {
+  textarea,
+  dialog input:not([type="checkbox"], [type="radio"]),
+  select,
+  dialog select {
+    font-size: 1rem;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
 }
 dialog {
-  width: min(30rem, calc(100vw - 2rem));
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
   color: inherit;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 1.25rem;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-md);
+  overscroll-behavior: contain;
 }
 dialog::backdrop {
-  background: rgb(0 0 0 / 45%);
+  background: rgb(20 15 10 / 50%);
+  backdrop-filter: blur(3px);
 }
 dialog form {
   display: grid;
   gap: 0.6rem;
 }
-a {
-  color: var(--accent);
+dialog h2 {
+  font-size: 1.25rem;
+}
+dialog label:not(.option) {
+  margin-top: 0.35rem;
+}
+dialog .row {
+  margin-top: 0.5rem;
+}
+code {
+  font-size: 0.9em;
 }
 .fen {
   font-size: 0.82rem;
   overflow-wrap: anywhere;
   color: var(--muted);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.65rem;
 }
 .notice {
   display: flex;
@@ -264,19 +568,41 @@ a {
   gap: 0.5rem;
   border: 1px solid var(--line);
   border-inline-start: 4px solid var(--accent);
-  border-radius: 6px;
-  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.85rem;
   background: var(--card);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.9rem;
+}
+.notice > div {
+  display: grid;
+  gap: 0.5rem;
 }
 .notice.error {
   border-inline-start-color: var(--error);
   color: var(--error);
 }
+
+/* Load and export, on a page of their own */
+.files-page {
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+  margin-inline: auto;
+}
+.files-page > h2 {
+  font-size: 1.4rem;
+  letter-spacing: -0.01em;
+}
 .bookmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   border: 1px dashed var(--accent);
-  border-radius: 6px;
-  padding: 0.35rem 0.75rem;
-  font-size: 0.9rem;
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.8rem;
+  font-size: 0.875rem;
+  font-weight: 500;
   text-decoration: none;
   cursor: grab;
 }
@@ -284,39 +610,39 @@ a {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 18rem;
+  max-height: min(24rem, 60dvh);
   overflow-y: auto;
   display: grid;
-  gap: 0.35rem;
+  gap: 0.4rem;
 }
 .choices button {
+  display: block;
   width: 100%;
+  padding-block: 0.5rem;
   text-align: start;
+  font-weight: 400;
+  line-height: 1.4;
 }
 .choices .hint {
   display: block;
 }
-@media (max-width: 900px) {
-  .study {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 
 /* A game against a bot (ADR 19) */
-.play {
-  align-items: center;
+.play .hint {
+  flex: 1 1 10rem;
 }
 .bot-said {
   font-size: 0.9rem;
   display: grid;
   gap: 0.25rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.75rem;
 }
 .bot-said ul {
   margin: 0;
   padding-inline-start: 1.2rem;
-}
-.ace-menu select {
-  font: inherit;
 }
 
 /* A hosted copy (ADR 21): who is signed in, the sign-in page, and the source link. */
@@ -325,47 +651,170 @@ header .visitor {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-size: 0.9rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
 }
-
+.visitor-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .app > footer {
-  padding: 0.4rem 1rem;
+  margin-top: 2rem;
+  padding: 1rem 0 0.25rem;
+  border-top: 1px solid var(--line);
   font-size: 0.8rem;
-  opacity: 0.8;
+  color: var(--muted);
 }
-
 .sign-in main {
   max-width: 40rem;
   margin: 2rem auto;
-  padding: 0 1rem;
-  line-height: 1.5;
+  display: grid;
+  gap: 1rem;
+  line-height: 1.55;
 }
-
 .sign-in h2 {
   font-size: 1rem;
-  margin-top: 2rem;
+  margin-top: 1rem;
+}
+.sign-in ul {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.sign-in a.button {
+  min-height: 2.75rem;
 }
 
-a.button.primary {
-  background: var(--accent);
-  color: var(--on-accent);
+/*
+ * A wide window, or a phone on its side: the board stays put on the left
+ * while the moves and panels scroll on the right.
+ */
+@media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
+  header {
+    position: sticky;
+    top: 0;
+  }
+  .study {
+    /* The board is as large as lets its buttons fit under it in the window. */
+    grid-template-columns:
+      minmax(15rem, min(42%, calc(100dvh - var(--stick) - 9.5rem)))
+      minmax(0, 1fr);
+    gap: clamp(1rem, 2vw, 1.75rem);
+  }
+  .board-dock {
+    --board: 100%;
+  }
+  .board-column {
+    position: sticky;
+    top: calc(var(--stick) + 1rem);
+    max-height: calc(100dvh - var(--stick) - 1rem);
+    overflow-y: auto;
+    align-content: start;
+    /* Room for the outline of whatever has the focus at the column's edge. */
+    margin: -4px;
+    padding: 4px;
+    scrollbar-width: thin;
+  }
+  .game-column {
+    gap: 1rem;
+  }
 }
-
-a.button {
-  display: inline-block;
-  padding: 0.5rem 1.2rem;
-  border-radius: 0.3rem;
-  text-decoration: none;
-  font-weight: 600;
+/* A window too short to spare any height: the header scrolls away. */
+@media (max-height: 520px) and (orientation: landscape) and (min-width: 640px) {
+  :root {
+    --stick: 0rem;
+  }
+  header {
+    position: relative;
+    min-height: 2.75rem;
+    margin-bottom: 0.5rem;
+  }
+  header button {
+    min-height: 2.25rem;
+  }
+  .study {
+    grid-template-columns:
+      minmax(12rem, min(46%, calc(100dvh - var(--tap) - 2.75rem)))
+      minmax(0, 1fr);
+  }
+  .board-column {
+    top: 0.5rem;
+    max-height: calc(100dvh - 0.5rem);
+  }
 }
-/* The piece being described in the Piece panel (ADR 22). */
-.board cg-board square.described {
-  box-shadow: inset 0 0 0 4px #1f5fb0;
+/*
+ * One column. Everything is a row of the page, so that the moves can sit
+ * right under the board, and the board can stay in view above all of it.
+ */
+@media not ((min-width: 900px) or ((orientation: landscape) and (min-width: 640px))) {
+  header {
+    margin-bottom: 0.5rem;
+  }
+  .board-column,
+  .game-column {
+    display: contents;
+  }
+  .board-dock {
+    order: -2;
+  }
+  .players,
+  .moves {
+    order: -1;
+  }
+  .moves {
+    max-height: 5.8rem;
+  }
+  h1 .built {
+    display: none;
+  }
 }
-/* Which build this is, after the title. */
-h1 .version {
-  margin-left: 0.4rem;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 400;
+@media not ((min-width: 900px) or ((orientation: landscape) and (min-width: 640px))) {
+  @media (min-height: 600px) {
+    /* The board and its buttons stay at the top while the rest scrolls under them. */
+    .board-dock {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding-block: max(0.5rem, env(safe-area-inset-top)) 0.5rem;
+      margin-block: -0.5rem 0;
+    }
+    .board-dock::before {
+      content: "";
+      position: absolute;
+      inset: 0 -100vmax;
+      z-index: -1;
+      background: var(--page);
+      border-bottom: 1px solid var(--line);
+    }
+  }
+}
+@media (max-width: 600px) {
+  .visitor-name {
+    display: none;
+  }
+  header > button .icon {
+    display: none;
+  }
+  /* Settings come up from the bottom, where a thumb reaches. */
+  dialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 18px 18px 0 0;
+    padding: 1.25rem max(1rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom))
+      max(1rem, env(safe-area-inset-left));
+  }
+  dialog .row .apart {
+    margin-inline-start: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
