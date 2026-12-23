@@ -281,6 +281,7 @@
    "ADR-12"
   ],
   "anchors": [
+   "board-colours",
    "board-states",
    "card-states",
    "checklist-settings",
@@ -293,7 +294,7 @@
    "waits"
   ],
   "links": 0,
-  "links_out": 44,
+  "links_out": 47,
   "links_ext": 0
  },
  "C2": {

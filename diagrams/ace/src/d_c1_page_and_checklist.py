@@ -4,15 +4,21 @@ Reads at build time, strictly:
 - docs/adr/0011 and 0012: every section, paragraph, bullet and table, drawn from the file's own words. SHAPE_11 and
   SHAPE_12 hold the sections and how many paragraphs, bullets and table rows each has; a section added, a bullet
   added or removed, or a table that grows fails the build until this diagram is amended.
-- PLAN.md, phases 7, 8 and 18 (their items and "Done when"); README.md, "Use the board and panels" (six of its
-  bullets); docs/Lichess ACE Tutor.md, "Checklist Settings".
+- PLAN.md, phases 7, 8 and 18 (their items and "Done when") and requirement 11's row; README.md, "Use the board
+  and panels" (seven of its bullets); docs/Lichess ACE Tutor.md, "Checklist Settings".
 - docs/adr/0022 (the selected piece): the sentences on selecting, on the Piece card's row and on the checklist
   (A22_*), each looked up word for word. The record is not drawn in full here: the Piece card is one row of the
   schematic, two rows of its key and one row of what is remembered.
 - frontend/src (TypeScript and CSS, by regex; nothing is run): the keys kept in localStorage, the names
   `checklist.ts` exports and its nine questions, the panel groups of `facts.ts`, the fields of the saved layout and
-  checklist, the labels of the page's buttons, and the colours of facts and AI text.
-Each is compared with a module-level literal, and the questions and colours with ADR 12's and ADR 11's tables.
+  checklist, the labels of the page's buttons, the colours of facts and AI text, and the board's colours: the six
+  pairs of `themes.ts`, the menu of `BoardColours.tsx`, where `App.tsx` puts it, the two properties `Board.tsx`
+  sets, the rule of `styles.css` that draws the squares, and the names of the tests in `themes.test.ts`; and the
+  custom pair: its id, its threshold and how it is read back in `themes.ts`, its radio button, its field and its
+  note in `BoardColours.tsx`, the wheel and its slider in `ColourWheel.tsx`, and the wheel's two rules in
+  `styles.css`.
+Each is compared with a module-level literal, and the questions, colours and pairs with ADR 12's and ADR 11's
+tables.
 - docs/adr/0018 (the backend's log in the browser's console): only the setting's name and the sentence on what is
   remembered (A18_SETTING, A18_REMEMBERED). The record was a band of this diagram until 2026.12.17 and is drawn in
   full on B6.
@@ -20,14 +26,30 @@ Each is compared with a module-level literal, and the questions and colours with
 Amended 2026.12.21 for phase 18's two tries: PLAN.md ticks both, made by the operator on the hosted copy running
 0.4.1, so the Piece card is drawn tried, in a browser and with a real key. The diagram ran no browser.
 
+Amended 2026.12.23 for the board colours: ADR 11 gained "Board colours" (a paragraph, five bullets and a table of six
+pairs) and one more consequence, PLAN.md's phase 7 a sixth ticked box and README.md a tenth bullet. The section is
+drawn in full with a swatch of each pair, and the pairs are compared with `themes.ts`. It is drawn built and tested,
+and looked at once in a browser at the starting position, not with marks drawn (PLAN.md, phase 7). The diagram ran
+no test and no browser.
+
+Amended again on 2026.12.23 for the custom pair: "Board colours" now has seven bullets (a seventh choice,
+**Custom**, mixed on a colour wheel with a brightness slider, and the wheel's arrow keys), its tests bullet ends
+with what a custom pair is held to, and there is a seventh consequence. PLAN.md's box and README.md's bullet name
+the wheel and the slider, and `App.tsx` remembers the pair under a seventh key. The wheel is drawn from the two
+rules of `styles.css`, with what the code says of it beside it. It is drawn built, and tested as far as the names
+of four tests in `themes.test.ts` go: the pair's remembered form and the wheel's colour arithmetic. No record says
+the wheel was tried in a browser, and the diagram does not say so either.
+
 Amended 2026.12.23 for ADR 11's added part, The board stays in view: its paragraph and five bullets are drawn in
 their own words beside a schematic of the one-column page, and the widths, heights and sizes the record states are
 compared with `styles.css` (LAYOUT_CSS). The record does not say the layout was tested or tried, so it is drawn
-built. `App.tsx` now wraps the board's buttons' words in a span, each still on a line of its own."""
+built. `App.tsx` now wraps the board's buttons' words in a span, each still on a line of its own.
+Merged with the board colours the same day: the part is drawn after "Board colours", as the record has it."""
+import math
 import re
 
 import records
-from lib import Canvas, STATUS, linked, poster_link, text_width
+from lib import Canvas, STATUS, fs, linked, poster_link, sonly, text_width
 
 ID, SLUG = "C1", "page-and-checklist"
 RECORDS = ("ADR-11", "ADR-12")     # drawn in full here: every section, table and bullet
@@ -46,17 +68,23 @@ FACTS_TS = "frontend/src/ace-panels/facts.ts"
 LAYOUT_TS = "frontend/src/ace-panels/layout.ts"
 PANELS_CSS = "frontend/src/ace-panels/panels.css"
 STYLES_CSS = "frontend/src/app/styles.css"
+THEMES_TS = "frontend/src/board/themes.ts"
+THEMES_TEST = "frontend/src/board/themes.test.ts"
+COLOURS_TSX = "frontend/src/board/BoardColours.tsx"
+BOARD_TSX = "frontend/src/board/Board.tsx"
+WHEEL_TSX = "frontend/src/board/ColourWheel.tsx"
 
 # ---------------------------------------------------------------------------------------------- expectations
-# (heading, paragraphs, bullets, rows of each table) of every section, as the files say on 2026.12.17
+# (heading, paragraphs, bullets, rows of each table) of every section, as the files say on 2026.12.23
 SHAPE_11 = (
     ("Context", 0, 3, ()),
     ("Decision", 0, 0, ()),
     ("Load and export on their own page", 0, 4, ()),
     ("Panels that resize and hide", 2, 9, (2,)),
     ("Colour by source", 0, 3, (2,)),
+    ("Board colours", 1, 7, (6,)),
     ("The board stays in view", 1, 5, ()),
-    ("Consequences", 0, 5, ()),
+    ("Consequences", 0, 7, ()),
     ("Alternatives", 0, 4, ()),
 )
 SHAPE_12 = (
@@ -119,7 +147,46 @@ FIELD_RULE = ("  textarea,\n  dialog input:not([type=\"checkbox\"], [type=\"radi
 # PLAN.md: (ticked, how the item starts) for phases 7 and 8
 PHASE_7 = ((True, "Marks from the player, facts and tutor"), (True, "Chat that sees and draws marks"),
            (True, "Load / Export page"), (True, "Panels that resize, maximize and hide"),
-           (True, "Blue facts and green AI analysis"))
+           (True, "Blue facts and green AI analysis"),
+           (True, "Board colours: six pairs to choose from, and a custom pair mixed on a colour wheel with a "
+                  "brightness slider, remembered by the browser. Looked at once in a browser at the starting "
+                  "position, and not yet with marks drawn"))
+# PLAN.md, Requirements: row 11, whole
+REQ_11 = ("| 11 | Load and export on their own page; panels that resize and hide; facts in blue, AI analysis in green; "
+          "a choice of board colours | [ADR 11](docs/adr/0011-page-layout-and-colours.md) | 7 |")
+# ADR 11, Board colours: its one paragraph, the table's columns, and the words the diagram's own sentences rest on
+BOARD_AMENDED = "Amended 2026-12-23."
+BOARD_DAY = "2026.12.23"
+BOARD_HEAD = ["Name", "Light squares", "Dark squares"]
+BOARD_USUAL = ", the usual one"            # what the table adds to the name of the usual pair
+BOARD_MENU = "A **Board colours** menu under the board, after **Flip board**, offers six pairs of square colours:"
+# how each of its seven bullets starts, in the file's order: the menu, Custom, the arrow keys, what is remembered,
+# what changes, how the squares are drawn, the tests
+BOARD_BULLETS = ("A **Board colours** menu", "A seventh choice, **Custom**, is a pair the player mixes.",
+                 "The wheel also works with the arrow keys.", "The browser remembers the choice and the custom pair",
+                 "Only the squares change.", "The page draws the squares itself",
+                 "Tests hold three rules for each of the six pairs:")
+BOARD_RULES = ("the two squares differ in brightness by at least 2 to 1", "at least 4.5 to 1 against the dark squares",
+               "than the closest is on brown (1.10 to 1)")
+# the custom pair (the second, third and fourth bullets, and the end of the last)
+BOARD_CUSTOM_SAID = ("It opens a colour wheel for the light squares or the dark squares: the angle is the hue, the "
+                     "distance from the middle is how strong the colour is, and a slider under it is the brightness.",
+                     "The colour can also be typed as `#rrggbb`.",
+                     "The first custom pair starts from the colours then on the board, and the pair is kept when "
+                     "another choice is made.")
+BOARD_KEYS = "The wheel also works with the arrow keys. It is the page's own, with no new library."
+BOARD_KEPT = ("The browser remembers the choice and the custom pair between visits, with the layout. The backend is "
+              "not told.")
+BOARD_FAINT = ("A custom pair is held to no rule: the menu only says so when its two colours are hard to tell apart, "
+               "below 1.3 to 1.")
+# ADR 11, Consequences: the bullet on the custom pair, whole
+BOARD_HIDE = ("A custom pair can hide the pieces or the marks. That is the player's choice, and one click on another "
+              "pair undoes it.")
+# README.md, the Board colours bullet: its sentence on Custom
+README_CUSTOM = ("**Custom** opens a colour wheel and a brightness slider, to mix the light and the dark squares "
+                 "yourself.")
+# ADR 11, Consequences, the bullet on the marks: how far they were looked at
+BOARD_LOOKED = "were looked at on the six boards only at the starting position, with no mark drawn."
 PHASE_8 = ((True, "Settings: before my turn, on every ply, and which entries"),
            (True, "Cards that ask a question and cover their facts until **Done**"),
            (True, "Moves, stepping forward and automatic analysis wait"))
@@ -136,8 +203,9 @@ PHASE_18 = ((True, "Facts about one piece, each with a kind"),
             (True, "Publish `app-v0.4.1`, the first image with the Piece panel"))
 # README.md, "Use the board and panels": how the bullets drawn here start
 README_BULLETS = ("Colours show the source", "Drag the lines between and under the panels", "**Checklist** makes you",
-                  "**Reference** panels are optional", "**Piece:** click any piece", "**Load / Export** opens a page")
-README_COUNT = 9      # the bullets under "Use the board and panels": six drawn here, three not
+                  "**Reference** panels are optional", "**Board colours**, under the board",
+                  "**Piece:** click any piece", "**Load / Export** opens a page")
+README_COUNT = 10     # the bullets under "Use the board and panels": seven drawn here, three not
 TUTOR_SETTINGS = ("Toggle: require checklist before turn", "Toggle: require checklist each ply",
                   "Toggles: choose which checklist entries are required")
 
@@ -145,7 +213,9 @@ TUTOR_SETTINGS = ("Toggle: require checklist before turn", "Toggle: require chec
 # every call on localStorage under frontend/src (tests left out): (file, method, argument)
 STORAGE_CALLS = ((APP, "getItem", "key"), (APP, "setItem", "key"))
 # the keys, sorted, with the constant that names each and the function that reads it back
-STORAGE_KEYS = (("ace.bot", "BOT_KEY", "readBot"),        # the bot opponent of ADR 19, drawn on B7
+STORAGE_KEYS = (("ace.board", "BOARD_KEY", "readBoardTheme"),     # the board's colours, since 2026.12.23
+                ("ace.board.custom", "BOARD_CUSTOM_KEY", "readCustom"),     # the custom pair, since 2026.12.23
+                ("ace.bot", "BOT_KEY", "readBot"),        # the bot opponent of ADR 19, drawn on B7
                 ("ace.checklist", "CHECKLIST_KEY", "readChecklist"),
                 ("ace.layout", "LAYOUT_KEY", "readLayout"),
                 ("ace.log", "LOG_KEY", None),             # read back in place: `(saved) => saved === "true"`
@@ -183,6 +253,112 @@ CONTRASTS = {("fact", "light", "card"): 8.14, ("fact", "light", "page"): 7.28,
              ("fact", "dark", "card"): 7.4, ("fact", "dark", "page"): 8.34,
              ("ai", "light", "card"): 6.52, ("ai", "light", "page"): 5.83,
              ("ai", "dark", "card"): 8.2, ("ai", "dark", "page"): 9.23}
+# ---- the board's colours (ADR 11, Board colours)
+# themes.ts: BOARD_THEMES in order, as (id, name, light squares, dark squares); the first is USUAL_THEME
+BOARD_THEMES = (("brown", "Brown", "#f0d9b5", "#b58863"), ("green", "Green", "#ecebd3", "#86a666"),
+                ("blue", "Blue", "#e3e9ee", "#86a3bf"), ("purple", "Purple", "#ebe4f0", "#8c74ad"),
+                ("grey", "Grey", "#e6e6e6", "#9a9a9a"), ("contrast", "High contrast", "#ffffff", "#7a7a7a"))
+# themes.ts: MARK_COLOURS, what each source draws its marks in (ADR 10, which C2 draws)
+MARK_COLOURS = (("player", "#d96b00"), ("facts", "#1f5fb0"), ("tutor", "#1c7f3f"))
+# themes.ts: how what the browser remembered becomes a theme's id
+# and how the remembered pair becomes the custom theme's, or no pair
+THEME_LINES = ("export function boardTheme(id: unknown, custom: Pair | null = null): BoardTheme {\n"
+               '  if (id === CUSTOM && custom) return { id: CUSTOM, name: "Custom", ...custom };\n'
+               "  return BOARD_THEMES.find((theme) => theme.id === id) ?? USUAL_THEME;\n}\n",
+               '    const id: unknown = JSON.parse(saved ?? "null");\n'
+               "    return id === CUSTOM ? CUSTOM : boardTheme(id).id;\n",
+               "const HEX = /^#[0-9a-f]{6}$/;\n"
+               "export const isColour = (text: unknown): text is string => "
+               'typeof text === "string" && HEX.test(text);\n',
+               "    return pair && isColour(pair.light) && isColour(pair.dark) "
+               "? { light: pair.light, dark: pair.dark } : null;\n")
+CUSTOM_ID = "custom"                 # themes.ts: CUSTOM, the id of the pair the player mixes
+PAIR_FIELDS = ("light", "dark")      # themes.ts: Pair, what is remembered of it
+FAINT = 1.3                          # themes.ts: FAINT; ADR 11, Board colours: "below 1.3 to 1"
+# themes.test.ts: the names of its tests, in order, and the three floors ADR 11 names
+THEME_TESTS = ("the usual theme is brown, and every theme has its own id and name",
+               "what the browser remembered is a theme's id, or the usual one",
+               "contrast is 1 for one colour and 21 for black on white",
+               "the two squares of a theme can be told apart",
+               "a black piece stands out on every dark square",
+               "no theme hides a mark more than the brown board does",
+               "the custom theme is the player's pair, and brown until there is one",
+               "a remembered pair is used only when both are colours",
+               "the wheel's colours are the usual ones",
+               "a colour goes to the wheel and back unchanged")
+RULE_TESTS = 6                       # the first six are of the six pairs; the rest are of the custom pair
+BOARD_TEST_FILES = ("themes.test.ts",)       # every test file in frontend/src/board: the wheel has none of its own
+# themes.test.ts, "the wheel's colours are the usual ones": what `toHex` gives round the rim, by its angle in degrees
+WHEEL_HUES = ((0, "#ff0000"), (60, "#ffff00"), (120, "#00ff00"), (180, "#00ffff"), (240, "#0000ff"),
+              (300, "#ff00ff"), (360, "#ff0000"))
+THEME_FLOORS = ("    expect(contrast(light, dark), id).toBeGreaterThanOrEqual(2);",
+                '  for (const { id, dark } of BOARD_THEMES) expect(contrast("#000000", dark), id)'
+                ".toBeGreaterThanOrEqual(4.5);",
+                "  for (const theme of BOARD_THEMES) expect(worst(theme), theme.id).toBeGreaterThanOrEqual(brown);")
+SQUARES_FLOOR, PIECE_FLOOR = 2, 4.5          # ADR 11, Board colours: "at least 2 to 1", "at least 4.5 to 1"
+# the three ratios this diagram computes for each pair, to two places: the two squares; a black piece (#000000) on
+# the dark squares; and the mark closest in brightness to either square, with which mark and which square it is
+BOARD_CONTRASTS = {"brown": (2.29, 6.67, 1.1, "player", "dark"), "green": (2.27, 7.66, 1.27, "player", "dark"),
+                   "blue": (2.14, 8.0, 1.32, "player", "dark"), "purple": (3.24, 5.22, 1.16, "player", "dark"),
+                   "grey": (2.25, 7.46, 1.23, "player", "dark"), "contrast": (4.29, 4.89, 1.18, "tutor", "dark")}
+# BoardColours.tsx: the menu, its six pairs and that one is chosen at a time
+MENU_LINES = ('    <Menu label="Board colours">', "        {BOARD_THEMES.map(({ id, name, light, dark }) => (",
+              '            <input type="radio" name="board-colours" checked={id === theme.id} '
+              "onChange={() => onChange(id)} />")
+# BoardColours.tsx: the seventh radio button, where the first pair comes from, what opens under it, the field
+# and the note
+FAINT_NOTE = "These two colours are hard to tell apart."
+CUSTOM_LINES = ("            checked={custom}\n",
+                "              if (own) onChange(CUSTOM);\n              else onCustom(pair);\n",
+                "          Custom\n        </label>\n      </fieldset>\n      {custom && (\n"
+                '        <div className="board-custom">\n'
+                '          <div role="radiogroup" aria-label="Which squares to colour">\n',
+                '                {which === "light" ? "Light squares" : "Dark squares"}\n',
+                '          <ColourWheel label={square === "light" ? "Light squares" : "Dark squares"} colour={mark} '
+                "onChange={mix} />\n",
+                '          <label className="board-hex">\n            Colour\n            <input\n'
+                '              type="text"\n',
+                "                if (!isColour(text)) return;\n",
+                "          {contrast(theme.light, theme.dark) < FAINT && (\n"
+                '            <p className="ace-menu-note" role="status">\n'
+                "              " + FAINT_NOTE + "\n")
+# ColourWheel.tsx: the wheel's role, focus and label; where a pointer picks; the arrow keys' steps; the shade; and
+# the slider under it
+WHEEL_LINES = ('        className="colour-wheel"\n        role="group"\n        tabIndex={0}\n'
+               "        aria-label={`${label}: hue ${Math.round(hue)} degrees, strength "
+               "${Math.round(saturation * 100)}%. Arrow keys change them.`}\n"
+               '        style={{ "--wheel-shade": 1 - value } as CSSProperties}\n',
+               "      hue: ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360,\n"
+               "      saturation: Math.min(1, Math.hypot(x, y) / (box.width / 2)),\n",
+               "    const step = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 0.05], ArrowDown: [0, -0.05] }"
+               "[event.key];\n",
+               "        onKeyDown={nudge}\n",
+               '      <label className="colour-wheel-bright">\n        Brightness\n        <input\n'
+               '          type="range"\n          min={0}\n          max={100}\n')
+WHEEL_STEPS = (5, 0.05)              # the arrow keys: degrees of hue, and strength from 0 to 1
+# styles.css: the wheel is white fading out over the hues, and the shade over it is the brightness
+WHEEL_STOPS = ("#f00", "#ff0", "#0f0", "#0ff", "#00f", "#f0f", "#f00")
+WHEEL_RULE = (".colour-wheel {\n  position: relative;\n  width: 11rem;\n  aspect-ratio: 1;\n  border-radius: 50%;\n"
+              "  background:\n    radial-gradient(closest-side, #fff, transparent),\n"
+              "    conic-gradient(" + ", ".join(WHEEL_STOPS) + ");\n")
+SHADE_RULE = ('.colour-wheel::after {\n  content: "";\n  position: absolute;\n  inset: 0;\n  border-radius: 50%;\n'
+              "  background: #000;\n  opacity: var(--wheel-shade, 0);\n  pointer-events: none;\n}\n")
+# App.tsx: the board is given the remembered pair or the custom one, and the menu follows Flip board as the last of
+# the controls; setting a custom pair also chooses it, and choosing another leaves it as it is
+THEME_LINE = "  const theme = boardTheme(boardColours, ownColours);\n"
+THEME_PROP = "            theme={theme}\n"
+CONTROLS_END = ("                Flip board\n              </span>\n            </button>\n"
+                "            <BoardColours\n              theme={theme}\n              own={ownColours}\n"
+                "              onChange={setBoardColours}\n              onCustom={(pair) => {\n"
+                "                setOwnColours(pair);\n                setBoardColours(CUSTOM);\n"
+                "              }}\n            />\n          </div>\n")
+# Board.tsx: the two properties it sets on the board
+BOARD_STYLE = ('      style={{ "--board-light": props.theme.light, "--board-dark": props.theme.dark } '
+               "as CSSProperties}\n")
+# styles.css: the page draws the squares itself from the two colours
+SQUARES_RULE = (".board cg-board {\n  background-color: var(--board-light);\n  background-image: conic-gradient(\n"
+                "    var(--board-dark) 90deg,\n    var(--board-light) 0 180deg,\n    var(--board-dark) 0 270deg,\n"
+                "    var(--board-light) 0\n  );\n  background-size: 25% 25%;\n}\n")
 # App.tsx: what automatic analysis waits for, and what a move and a step forward wait for
 DUE_WAITS = "covered.length === 0 &&"
 HELD_WAITS = "waiting.current = covered.length > 0 && !studied.skipped;"
@@ -347,7 +523,11 @@ def read_code():
                              records.read("frontend/src/ace-panels/ChecklistMenu.tsx")),
                             (': "Panels"}', "frontend/src/ace-panels/PanelsMenu.tsx",
                              records.read("frontend/src/ace-panels/PanelsMenu.tsx")),
-                            ('const FILES = "#files";', APP, app)):
+                            ('const FILES = "#files";', APP, app),
+                            (THEME_LINE, APP, app), (THEME_PROP, APP, app), (CONTROLS_END, APP, app),
+                            (BOARD_STYLE, BOARD_TSX, records.read(BOARD_TSX)),
+                            *((ln, COLOURS_TSX, records.read(COLOURS_TSX)) for ln in MENU_LINES + CUSTOM_LINES),
+                            *((ln, WHEEL_TSX, records.read(WHEEL_TSX)) for ln in WHEEL_LINES)):
         if label not in src:
             raise records.RecordError(f"{rel}: no {label!r}")
 
@@ -415,7 +595,93 @@ def read_code():
     ratios = {(t, th, bg): contrast(COLOURS[t][i], COLOURS[bg][i])
               for t in ("fact", "ai") for i, th in enumerate(("light", "dark")) for bg in ("card", "page")}
     records.expect("the contrast ratios computed from styles.css", ratios, CONTRASTS)
+    if css.count(SQUARES_RULE) != 1:
+        raise records.RecordError(f"{STYLES_CSS}: no rule {SQUARES_RULE!r}")
+    records.expect(f"{STYLES_CSS}: the rules that use --board-light or --board-dark",
+                   len(re.findall(r"var\(--board-(?:light|dark)\)", css)), SQUARES_RULE.count("var(--board-"))
+    for rule in (WHEEL_RULE, SHADE_RULE):
+        if css.count(rule) != 1:
+            raise records.RecordError(f"{STYLES_CSS}: no rule {rule!r}")
+    records.expect(f"{STYLES_CSS}: the places that use --wheel-shade", css.count("--wheel-shade"), 1)
+    steps = re.findall(r"Arrow\w+: \[(-?[\d.]+), (-?[\d.]+)\]", WHEEL_LINES[2])
+    records.expect(f"{WHEEL_TSX}: the arrow keys' steps", {abs(float(v)) for pair in steps for v in pair} - {0.0},
+                   {float(v) for v in WHEEL_STEPS})
+    read_themes()
     return questions
+
+
+def read_themes():
+    """themes.ts and its tests: the six pairs, the marks' colours, the ratios computed from them, and the custom
+    pair's id, fields and threshold."""
+    src = records.read(THEMES_TS)
+    pair = r'\{ id: "(\w+)", name: "([^"]+)", light: "(#[0-9a-f]{6})", dark: "(#[0-9a-f]{6})" \}'
+    usual = re.findall(r"^export const USUAL_THEME: BoardTheme = " + pair + ";$", src, re.M)
+    m = re.search(r"^export const BOARD_THEMES: readonly BoardTheme\[\] = \[\n  USUAL_THEME,\n(.*?)\n\];$", src,
+                  re.S | re.M)
+    if len(usual) != 1 or not m:
+        raise records.RecordError(f"{THEMES_TS}: no USUAL_THEME, or no BOARD_THEMES that starts with it")
+    rest = [re.fullmatch("  " + pair + ",", ln) for ln in m.group(1).split("\n")]
+    if not all(rest):
+        raise records.RecordError(f"{THEMES_TS}: a line of BOARD_THEMES is not a theme")
+    records.expect(f"{THEMES_TS}: BOARD_THEMES", (usual[0], *(x.groups() for x in rest)), BOARD_THEMES)
+    m = re.search(r"^export const MARK_COLOURS = \{ (.*?) \} as const;$", src, re.M)
+    if not m:
+        raise records.RecordError(f"{THEMES_TS}: no MARK_COLOURS")
+    records.expect(f"{THEMES_TS}: MARK_COLOURS", tuple(re.findall(r'(\w+): "(#[0-9a-f]{6})"', m.group(1))),
+                   MARK_COLOURS)
+    for line in THEME_LINES:
+        if line not in src:
+            raise records.RecordError(f"{THEMES_TS}: no line {line!r}")
+    records.expect(f"{THEMES_TS}: CUSTOM", re.findall(r'^export const CUSTOM = "([^"]+)";$', src, re.M), [CUSTOM_ID])
+    records.expect(f"{THEMES_TS}: FAINT", re.findall(r"^export const FAINT = ([\d.]+);$", src, re.M), [str(FAINT)])
+    records.expect(f"{THEMES_TS}: Pair", interface(src, THEMES_TS, "Pair"), PAIR_FIELDS)
+    if CUSTOM_ID in (t[0] for t in BOARD_THEMES):
+        raise records.RecordError(f"{THEMES_TS}: one of the six pairs has the custom pair's id")
+    test = records.read(THEMES_TEST)
+    records.expect(f"{THEMES_TEST}: its tests", tuple(re.findall(r'^test\("([^"]+)", ', test, re.M)), THEME_TESTS)
+    folder = (records.ROOT / THEMES_TEST).parent
+    records.expect("frontend/src/board: its test files",
+                   tuple(sorted(p.name for p in folder.iterdir() if ".test." in p.name)), BOARD_TEST_FILES)
+    if "FAINT" in test or FAINT_NOTE in test:
+        raise records.RecordError(f"{THEMES_TEST}: it now reads FAINT or the note, which the diagram says no test does")
+    hues = re.findall(r'expect\(toHex\(\{ hue: (\d+), saturation: 1, value: 1 \}\)\)\.toBe\("(#[0-9a-f]{6})"\);', test)
+    records.expect(f"{THEMES_TEST}: the wheel's rim", tuple((int(a), col) for a, col in hues), WHEEL_HUES)
+    records.expect(f"{STYLES_CSS}: the wheel's stops against the colours {THEMES_TEST} names",
+                   tuple("#" + "".join(ch * 2 for ch in stop[1:]) for stop in WHEEL_STOPS),
+                   tuple(col for _, col in WHEEL_HUES))
+    records.expect(f"{THEMES_TEST}: the angles of the wheel's rim", tuple(a for a, _ in WHEEL_HUES),
+                   tuple(range(0, 361, 360 // (len(WHEEL_STOPS) - 1))))
+    for line in THEME_FLOORS:
+        if line not in test:
+            raise records.RecordError(f"{THEMES_TEST}: no line {line!r}")
+    found = {}
+    for tid, _, light, dark in BOARD_THEMES:
+        near = min((contrast(col, sq), who, where) for who, col in MARK_COLOURS
+                   for where, sq in (("light", light), ("dark", dark)))
+        found[tid] = (contrast(light, dark), contrast("#000000", dark), *near)
+    records.expect("the contrast ratios computed from themes.ts", found, BOARD_CONTRASTS)
+    brown = BOARD_CONTRASTS[BOARD_THEMES[0][0]][2]
+    for tid, (squares, piece, mark_, _, _) in BOARD_CONTRASTS.items():
+        if squares < SQUARES_FLOOR or piece < PIECE_FLOOR or mark_ < brown:
+            raise records.RecordError(f"{THEMES_TS}: the pair {tid!r} is under one of ADR 11's three rules")
+
+
+def to_hsv(hexa):
+    """Where a `#rrggbb` colour is on the wheel: the hue in degrees, and its strength and brightness from 0 to 1.
+    The diagram's own computation, by the usual formula; a grey is given the hue 0, as `toHsv` in themes.ts says."""
+    r, g, b = (int(hexa[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    high, spread = max(r, g, b), max(r, g, b) - min(r, g, b)
+    hue = 0 if not spread else ((g - b) / spread) % 6 if high == r else (b - r) / spread + 2 if high == g \
+        else (r - g) / spread + 4
+    return hue * 60, (spread / high if high else 0), high
+
+
+def rim(deg):
+    """The colour of styles.css's conic-gradient at an angle: between two of WHEEL_STOPS, mixed channel by channel."""
+    span = 360 / (len(WHEEL_STOPS) - 1)
+    i, t = int(deg // span), (deg % span) / span
+    a, b = ([int(ch * 2, 16) for ch in stop[1:]] for stop in WHEEL_STOPS[i:i + 2])
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
 
 
 # ---------------------------------------------------------------------------------------------- layout helpers
@@ -475,7 +741,8 @@ def title_of(name):
     return name[0].upper() + name[1:]
 
 
-NUM = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰"
+NUMBER = {7: "seven", 10: "ten"}      # the counts the README's card spells out
+NUM = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱"
 
 
 # ---------------------------------------------------------------------------------------------- picture 1
@@ -508,7 +775,13 @@ def wireframe(c, X0, y, WW, a11, a12, questions):
     c.rect(bx + 5 * sq, cy + 5 * sq, sq, sq, "blue", tint=False, rx=0, sw=3.2)
     mark(c, bx + 6 * sq, cy + 5 * sq, NUM[16], "blue")
     mark(c, bx + 8 * sq + 6, cy - 6, NUM[1])
-    ly = cy + 8 * sq + 26
+    # the end of the controls under the board: Flip board, then the Board colours menu (ADR 11, Board colours)
+    ky0 = cy + 8 * sq + 20
+    kx = ix + LW - c.pill(ix + LW, ky0, "Board colours", "brown", 13, anchor="end") - 12
+    kx -= c.pill(kx, ky0, "Flip board", "grey", 13, dash="4 3", anchor="end")
+    mark(c, kx - 22, ky0 + 12, NUM[17])
+    c.text(ix, ky0 + 16, "the other controls under the board", 12.5, "muted")
+    ly = ky0 + 23 + 22
     c.rect(ix, ly, LW, 58, "red", tint=True, rx=6, dash="7 5")
     c.text(ix + 14, ly + 24, "Checklist: 4 of 9 done", 13.5, "red", bold=True)
     c.text(ix + 14, ly + 44, "the line under the board, with what is left", 12.5, "muted")
@@ -681,6 +954,10 @@ def wireframe(c, X0, y, WW, a11, a12, questions):
                    f"\"{A22_SELECT}\" Clicking an empty square clears the selection. A piece under a green tutor mark "
                    "is described when the player clicks it, and the card's heading then says \"marked by the tutor\" "
                    "(ADR 22, Selecting)."], "accent": "blue"},
+        [NUM[17], "**Board colours**",
+         f"\"{a11.li('Board colours')[0].rstrip(':')}\", which the table under ADR 11 below lists. "
+         f"\"{BOARD_BULLETS[1]}\" \"{a11.li('Board colours')[4]}\" (ADR 11, Board colours). The schematic's "
+         "board is in the diagram's own colours, not a pair's."],
     ]
     kh = c.table(KX, ky, [("#", 70, {"bold": True}), ("Part", 190), ("What the record says", KW - 260)], rows,
                  size=13.5, anchor="page-key")
@@ -707,7 +984,7 @@ def narrow(c, x, y, w):
                 c.rect(bx + f * sq, yy + r * sq, sq, sq, "brown", tint=True, rx=0, sw=0.6)
     c.label(bx + 4 * sq, yy + 4 * sq, "The board", "brown", 13)
     yy += 8 * sq + 10
-    c.pill(ix + iw / 2, yy, "start · back · forward · end · draw · clear · flip", "brown", 11.5, anchor="middle")
+    c.pill(ix + iw / 2, yy, "start · back · forward · end · draw · clear · flip · colours", "brown", 11.5, anchor="middle")
     yy += 26 + 10
     c.text(ix + iw + 26, stay + 6, "stays", 12.5, "brown", bold=True)
     yy += 24
@@ -826,6 +1103,122 @@ def states(c, X0, y, WW):
     return ky + max(ah, bh_)
 
 
+# ---------------------------------------------------------------------------------------------- board colours
+def wheel(c, cx, cy, R, colour):
+    """The colour wheel as styles.css draws it, with its mark at a colour, and the slider under it. Fixed colours,
+    the same in both themes of this diagram. Returns the bottom."""
+    hue, strength, value = to_hsv(colour)
+    step = 5
+    for a in range(0, 360, step):
+        (x0, y0), (x1, y1) = ((cx + R * math.sin(math.radians(d)), cy - R * math.cos(math.radians(d)))
+                              for d in (a, a + step))
+        col = rim(a + step / 2)
+        c.add(f'<path d="M {cx:.1f} {cy:.1f} L {x0:.2f} {y0:.2f} A {R} {R} 0 0 1 {x1:.2f} {y1:.2f} Z" '
+              f'fill="{col}" stroke="{col}" stroke-width="0.6"/>', cy + R)
+    c.add('<radialGradient id="wheel-white"><stop offset="0" stop-color="#fff"/>'
+          '<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>')
+    c.add(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R}" fill="url(#wheel-white)"/>')
+    c.add(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R}" fill="#000" opacity="{1 - value:.2f}"/>')
+    c.add(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R}" {sonly("line")} stroke-width="1.2"/>')
+    mx = cx + R * strength * math.sin(math.radians(hue))
+    my = cy - R * strength * math.cos(math.radians(hue))
+    c.add(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="7.5" fill="none" stroke="#000" stroke-width="1"/>')
+    c.add(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="6" fill="none" stroke="#fff" stroke-width="2"/>')
+    # the slider: a label, then a track with its thumb at the colour's brightness
+    ty = cy + R + 30
+    c.text(cx - R, ty, "Brightness", 12.5, "ink")
+    tx = cx - R + text_width("Brightness", 12.5) + 12
+    c.line(tx, ty - 4, cx + R, ty - 4, "grey", sw=4)
+    c.add(f'<circle cx="{tx + (cx + R - tx) * value:.1f}" cy="{ty - 4:.1f}" r="7" {fs("bg", "brown")} '
+          'stroke-width="2"/>', ty + 6)
+    return ty + 6
+
+
+def board_colours(c, X0, y, WW, head, rows, lis, box):
+    """ADR 11, Board colours: its table with a swatch of each pair, the wheel of the custom pair, and its bullets.
+    Returns the bottom."""
+    title = f"Decision: Board colours (ADR 11, amended {BOARD_DAY})"
+    c.text(X0, y + 17, title, 17, "brown", bold=True)
+    c.status(X0 + text_width(title, 17, True) + 20, y, "tested",
+             "looked at once in a browser at the starting position; not with marks drawn")
+    y += 36
+    half = (WW - 60) / 2
+    rx = X0 + half + 60
+    yl = y + c.para(X0, y, half, lis[0], 14.5, "ink") + 8
+    yl += c.table(X0, yl, [(head[0], half - 560, {"bold": True}), (head[1], 280), (head[2], 280)], rows, size=S,
+                  anchor="board-colours") + 16
+    # a swatch of each pair: two ranks of eight squares, the top left one light, as a8 is. Fixed colours, the same
+    # in both themes of this diagram
+    gap, n = 14, len(BOARD_THEMES)
+    tw = (half - (n - 1) * gap) / n
+    sq = int(tw / 8)
+    for i, (tid, name, light, dark) in enumerate(BOARD_THEMES):
+        sx = X0 + i * (tw + gap)
+        c.add(f'<rect x="{sx:.1f}" y="{yl:.1f}" width="{8 * sq}" height="{2 * sq}" fill="{light}"/>', yl + 2 * sq)
+        for r in range(2):
+            for f in range(8):
+                if (r + f) % 2:
+                    c.add(f'<rect x="{sx + f * sq:.1f}" y="{yl + r * sq:.1f}" width="{sq}" height="{sq}" '
+                          f'fill="{dark}"/>')
+        c.add(f'<rect x="{sx:.1f}" y="{yl:.1f}" width="{8 * sq}" height="{2 * sq}" fill="none" stroke="{dark}" '
+              'stroke-width="1.2"/>')
+        c.text(sx, yl + 2 * sq + 22, name, 14, "ink", bold=True)
+        c.text(sx, yl + 2 * sq + 41, f"`{light}` `{dark}`", 12, "muted")
+        c.text(sx, yl + 2 * sq + 59, f"squares {BOARD_CONTRASTS[tid][0]:.2f} to 1", 12.5, "muted")
+    yl += 2 * sq + 59 + 14
+    yl += c.para(X0, yl, half,
+                 "The swatches are the six pairs of `BOARD_THEMES` in `themes.ts`, which are the table's, value for "
+                 "value; the ratio under each is the diagram's own computation, by the guideline's formula. They are "
+                 "squares only: the diagram draws no pieces or marks on them and ran no browser.", 13, "muted") + 22
+    # the seventh choice: the wheel, drawn from the two rules of styles.css, with what the code says of it beside it
+    c.text(X0, yl + 15, "The seventh choice, **Custom**: the colour wheel and its slider, as the code makes them",
+           15, "brown", bold=True)
+    yl += 32
+    R = 92
+    usual = BOARD_THEMES[0]
+    hue, strength, value = to_hsv(usual[2])
+    wb = wheel(c, X0 + R + 2, yl + R + 2, R, usual[2])
+    wx = X0 + 2 * R + 44
+    stops = ", ".join(f"`{stop}`" for stop in WHEEL_STOPS)
+    wc = yl + c.card(wx, yl, X0 + half - wx, "", [
+        f"**Hues round the rim, white in the middle**: `styles.css` gives `.colour-wheel` a `radial-gradient` from "
+        f"`#fff` to nothing over a `conic-gradient` of {stops}. The drawing is made from those stops, which are the "
+        f"colours `themes.test.ts` expects of `toHex` every {WHEEL_HUES[1][0]} degrees.",
+        "**The shade over it is the brightness**: `.colour-wheel::after` is black at the opacity `--wheel-shade`, "
+        "which `ColourWheel.tsx` sets to 1 less the brightness.",
+        f"**Under it, the slider**: an input of the type `range`, from 0 to 100, labelled \"Brightness\".",
+        f"**The mark** is drawn where {usual[1].lower()}'s light squares, `{usual[2]}`, are: hue {hue:.0f} degrees, "
+        f"strength {strength * 100:.0f}%, brightness {value * 100:.0f}%, the diagram's own computation. The page's "
+        "label for the wheel reads the hue in degrees and the strength in per cent.",
+        f"**Keys**: the wheel has `role=\"group\"` and can take the focus. Left and right turn the hue by "
+        f"{WHEEL_STEPS[0]} degrees; up and down change the strength by {WHEEL_STEPS[1] * 100:.0f}%.",
+        f"**Round it**, in `BoardColours.tsx`: \"Light squares\" or \"Dark squares\" above, a field \"Colour\" for "
+        f"`#rrggbb` under, and, while the two colours are below {FAINT} to 1, the note \"{FAINT_NOTE}\"",
+    ], accent="brown", size=13)
+    yl = max(wb, wc) + 12
+    yl += c.para(X0, yl, half,
+                 "A drawing from the style sheet, not a picture of the page: the diagram ran no browser, and no record "
+                 "says the wheel was tried in one.", 13, "muted")
+    yr = y + c.card(rx, y, half, "", lis[1:], accent="brown", size=S) + 14
+    custom_tests = THEME_TESTS[RULE_TESTS:]
+    yr += c.card(rx, yr, half, "How far it was checked", [
+        "**Built**: PLAN.md's phase 7 ticks it, and requirement 11 now ends \"a choice of board colours\".",
+        f"**Tested, the six pairs**: `themes.test.ts` has {len(THEME_TESTS)} tests. The first {RULE_TESTS} are of "
+        "the six pairs, three of them the three rules of the bullet above. The diagram ran no test; it computes the "
+        "same ratios, which the last table of this diagram lists.",
+        f"**Tested, the custom pair's arithmetic**: the other {len(custom_tests)} tests are named \""
+        + "\", \"".join(custom_tests[:-1]) + f"\" and \"{custom_tests[-1]}\". They are read by name, not run.",
+        "**Not tested, the wheel itself**: `themes.test.ts` is the only test file in `frontend/src/board`, so "
+        "`ColourWheel.tsx` and `BoardColours.tsx` have none beside them, and it names neither `FAINT` nor the note. "
+        f"ADR 11's bullet on the tests speaks of the six pairs, and says \"{BOARD_FAINT.split(':')[0]}\".",
+        f"**Looked at, once**: \"{box}\" (PLAN.md, phase 7). The box names the custom pair and does not say whether "
+        "that look took it in; no record says the wheel was tried in a browser.",
+        f"**Not looked at with marks drawn**: the marks \"{BOARD_LOOKED}\" (ADR 11, Consequences). And "
+        f"\"{BOARD_HIDE.split('. ')[0]}.\" (ADR 11, Consequences).",
+    ], accent="teal", size=S, status="tested")
+    return max(yl, yr)
+
+
 # ---------------------------------------------------------------------------------------------- the diagram
 def build():
     adrs = {a["n"]: a for a in records.adrs()}
@@ -860,6 +1253,9 @@ def build():
                    PHASE_7)
     records.expect("PLAN.md, phase 8", tuple((t, next((s for _, s in PHASE_8 if x.startswith(s)), x)) for t, x in p8),
                    PHASE_8)
+    records.expect("PLAN.md, phase 7: its last item, whole", p7[-1], PHASE_7[-1])
+    if REQ_11 not in records.read("PLAN.md").split("\n"):
+        raise records.RecordError(f"PLAN.md, Requirements: no row {REQ_11!r}")
     readme = bullets_under("README.md", "## Use the board and panels")
     records.expect("README.md, Use the board and panels: its bullets", len(readme), README_COUNT)
     drawn = []
@@ -900,6 +1296,45 @@ def build():
         raise records.RecordError(f"the lowest contrast computed is {lowest}, under ADR 11's {CONTRAST_FLOOR}")
     if f"at least {CONTRAST_FLOOR} to 1" not in a11.li("Colour by source")[2]:
         raise records.RecordError("ADR 11, Colour by source: no 'at least 5.8 to 1'")
+    # ADR 11, Board colours, against themes.ts and the diagram's own sentences
+    records.expect("ADR 11, Board colours: its paragraph", a11.p("Board colours"), [BOARD_AMENDED])
+    bhead, brows = a11.table("Board colours")
+    blis = a11.li("Board colours")
+    records.expect("ADR 11, Board colours: the columns", bhead, BOARD_HEAD)
+    records.expect("ADR 11's six pairs against BOARD_THEMES in themes.ts", tuple(tuple(r) for r in brows),
+                   tuple((name + (BOARD_USUAL if i == 0 else ""), f"`{light}`", f"`{dark}`")
+                         for i, (_, name, light, dark) in enumerate(BOARD_THEMES)))
+    records.expect("ADR 11, Board colours: how its bullets start",
+                   tuple(next((s for s in BOARD_BULLETS if b.startswith(s)), b) for b in blis), BOARD_BULLETS)
+    b_menu, b_custom, b_keys, b_kept, b_only, b_draws, b_tests = blis
+    records.expect("ADR 11, Board colours: its first bullet", b_menu, BOARD_MENU)
+    records.expect("ADR 11, Board colours: the bullet on the custom pair", b_custom, " ".join((BOARD_BULLETS[1],
+                                                                                              *BOARD_CUSTOM_SAID)))
+    records.expect("ADR 11, Board colours: the bullet on the arrow keys", b_keys, BOARD_KEYS)
+    records.expect("ADR 11, Board colours: the bullet on what is remembered", b_kept, BOARD_KEPT)
+    for said in BOARD_RULES:
+        if said not in b_tests:
+            raise records.RecordError(f"ADR 11, Board colours: the bullet on the tests no longer says {said!r}")
+    if not b_tests.endswith(" " + BOARD_FAINT) or f"below {FAINT} to 1" not in BOARD_FAINT:
+        raise records.RecordError(f"ADR 11, Board colours: the bullet on the tests no longer ends {BOARD_FAINT!r}, "
+                                  f"or that no longer holds {FAINT}")
+    if FAINT_NOTE.rstrip(".").split(" are ")[1] not in BOARD_FAINT:
+        raise records.RecordError("ADR 11, Board colours: the record and the menu's note no longer share their words")
+    if sum(b == BOARD_HIDE for b in a11.li("Consequences")) != 1:
+        raise records.RecordError(f"ADR 11, Consequences: no one bullet {BOARD_HIDE!r}")
+    for said, floor in zip(BOARD_RULES, (f"{SQUARES_FLOOR} to 1", f"{PIECE_FLOOR} to 1",
+                                         f"{BOARD_CONTRASTS['brown'][2]:.2f} to 1")):
+        if floor not in said:
+            raise records.RecordError(f"ADR 11, Board colours: {said!r} does not hold {floor!r}")
+    if sum(b.endswith(BOARD_LOOKED) for b in a11.li("Consequences")) != 1:
+        raise records.RecordError(f"ADR 11, Consequences: no one bullet ends {BOARD_LOOKED!r}")
+    names = ", ".join(n.lower() for _, n, _, _ in BOARD_THEMES[:-2]) + f", {BOARD_THEMES[-2][1].lower()} or " \
+        + BOARD_THEMES[-1][1].lower()
+    if f"changes the colours of the squares: {names}." not in drawn[4]:
+        raise records.RecordError("README.md, Use the board and panels: the Board colours bullet no longer names "
+                                  f"{names!r}")
+    if f"{names}. {README_CUSTOM} The browser remembers your choice." not in drawn[4]:
+        raise records.RecordError(f"README.md, Use the board and panels: no {README_CUSTOM!r} after the six names")
 
     c = Canvas(ID, "The page: panels, layout and the required checklist",
                "How the page is laid out, what the player can resize, hide, maximize and restore, how text is "
@@ -910,15 +1345,21 @@ def build():
                "by default, prints the backend's log in the browser's developer console (ADR 18, drawn on B6). A "
                "**Piece** card in a row of its own describes the piece the player clicks (ADR 22): built, tested, "
                "and tried in a browser and with a real key on the hosted copy on " + PIECE_TRIED
-               + " (PLAN.md, phase 18).",
+               + " (PLAN.md, phase 18). A **Board colours** menu under the board offers six pairs of square colours, "
+               "and a seventh choice, **Custom**, mixed on a colour wheel with a brightness slider "
+               "(ADR 11, amended " + BOARD_DAY + "): built, tested, and looked at once in a browser at the starting "
+               "position, not yet with marks drawn (PLAN.md, phase 7). The custom pair is held to no rule, and no "
+               "record says the wheel was tried.",
                W, "docs/adr/0011-page-layout-and-colours.md and docs/adr/0012-required-checklist.md (every section, "
                "bullet and table); ADR 14, Decision and Endgame (the Reference category; the remembered answer); "
                "ADR 18, The page (the setting's bullet); ADR 19, On the page (one sentence); ADR 22, Selecting, Facts, "
                "AI analysis, Checklist and Consequences (the Piece card and the selection); "
-               "PLAN.md, Status and phases 7, 8 and 18; README.md, Add an API key and Use the board and panels; "
+               "PLAN.md, Requirements (row 11), Status and phases 7, 8 and 18; README.md, Add an API key and Use the "
+               "board and panels; "
                "docs/Lichess ACE Tutor.md, Checklist Settings; read as a check: frontend/src/app/App.tsx and "
                "styles.css, frontend/src/ace-panels/checklist.ts, facts.ts, layout.ts, panels.css, AcePanels.tsx, "
-               "ChecklistMenu.tsx and PanelsMenu.tsx; frontend/src/app/bot.ts")
+               "ChecklistMenu.tsx and PanelsMenu.tsx; frontend/src/app/bot.ts; frontend/src/board/themes.ts, "
+               "themes.test.ts, BoardColours.tsx, ColourWheel.tsx and Board.tsx")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
@@ -929,6 +1370,8 @@ def build():
         ("ADR 12", adrs[12]["status"].lower(), adrs[12]["date"].replace("-", ".")),
         ("PLAN.md, phase 7: the page layout", "built", f"{sum(t for t, _ in p7)} of {len(p7)} items ticked"),
         ("PLAN.md, phase 8: the required checklist", "built", f"{sum(t for t, _ in p8)} of {len(p8)} items ticked"),
+        ("Board colours (ADR 11, amended " + BOARD_DAY + ")", "tested",
+         "looked at once at the starting position, not with marks drawn"),
         ("Reference category (ADR 14)", "optional", "off until chosen"),
         ("ADR 22", adrs[22]["status"].lower(), adrs[22]["date"].replace("-", ".")),
         ("PLAN.md, phase 18: the Piece card", "built", f"{sum(t for t, _ in p18)} of {len(p18)} items ticked"),
@@ -941,6 +1384,10 @@ def build():
                 "\"Browser: panels, highlights, chat and the automatic toggle\" and phase 18's try, which used the "
                 "checklist; the rules have test files beside "
                 "them (`layout.test.ts`, `checklist.test.ts`), which is the diagram's own reading of the folder. "
+                "The board's colours are the exception: ADR 11 says what their tests hold, `themes.test.ts` has "
+                "tests of those rules, and PLAN.md's phase 7 says how far they were looked at: \"" + p7[-1][1]
+                + "\". A custom pair is held to no rule, and the tests of it are of its remembered form and the "
+                "wheel's colour arithmetic; the wheel itself has no test beside it. "
                 "The Piece card and selecting a piece (ADR 22) are, in PLAN.md's Status, \"built, tested, and tried "
                 "in a browser and with a real model on that hosted copy\": phase 18 ticks both tries, \""
                 + p18[5][1] + "\" and \"" + p18[6][1] + "\" (" + linked(poster_link("B9"), "B9") + " draws that "
@@ -1021,6 +1468,7 @@ def build():
                  "the ratios are the diagram's own computation, by the guideline's formula.", 13, "muted") + 10
     yr += c.card(cx, yr, half, "", a11.li("Colour by source"), accent="brown", size=S)
     y = max(yl, yr) + 34
+    y = board_colours(c, X0, y, WW, bhead, brows, blis, p7[-1][1]) + 34
     # the part added later: its five bullets, and the one-column page as a schematic
     y = sub(c, X0, y, f"Decision: {VIEW} (ADR 11; added {VIEW_ADDED.replace('-', '.')})", "brown")
     c.status(X0 + text_width(f"Decision: {VIEW} (ADR 11; added {VIEW_ADDED.replace('-', '.')})", 17, True) + 20,
@@ -1107,6 +1555,16 @@ def build():
                    f"\"{a12.li('Consequences')[1]}\" (ADR 12, Consequences).",
                    "`ace.checklist`", "`Checklist`: " + ", ".join(f"`{f}`" for f in CHECKLIST_FIELDS)],
          "accent": "brown"},
+        {"cells": ["The board's colours", "[[brown|Remembered]]",
+                   f"\"{b_kept}\" (ADR 11, Board colours).",
+                   "`ace.board`", "The id of the choice: " + ", ".join(f"`{t[0]}`" for t in BOARD_THEMES) +
+                   f" or `{CUSTOM_ID}`. Anything else, or nothing yet, gives `{BOARD_THEMES[0][0]}`."],
+         "accent": "brown"},
+        {"cells": ["The custom pair", "[[brown|Remembered]]",
+                   f"The same sentence, and \"{BOARD_CUSTOM_SAID[2]}\" (ADR 11, Board colours).",
+                   "`ace.board.custom`", "`Pair`: " + ", ".join(f"`{f}`" for f in PAIR_FIELDS) + ", used only when "
+                   "both are `#rrggbb` in lower case. Anything else, or nothing yet, is no pair."],
+         "accent": "brown"},
         {"cells": ["The answer about endgame lookups on Lichess", "[[amber|Remembered]]",
                    "\"The first lookup asks for permission, and the answer is remembered.\" (ADR 14, Endgame). "
                    "**Neither ADR 11 nor ADR 12 lists it**: it came with the optional cards.",
@@ -1154,7 +1612,8 @@ def build():
         ("PLAN.md, phase 18: The selected piece",
          [("[[blue|ticked]] " if t else "[[red|open]] ") + x for t, x in p18] + [done18], "blue",
          {"status": "tried", "status_extra": PIECE_TRIED + ", in a browser and with a real key, on the hosted copy"}),
-        ("README.md, Use the board and panels: six of its nine bullets", drawn, "brown", {}),
+        (f"README.md, Use the board and panels: {NUMBER[len(drawn)]} of its {NUMBER[len(readme)]} bullets", drawn,
+         "brown", {}),
     ], widths=[(WW - 3 * G) * 0.18, (WW - 3 * G) * 0.18, (WW - 3 * G) * 0.26, (WW - 3 * G) * 0.38]) + 16
     y += c.para(X0, y, WW,
                 "Phase 7's first two items (the marks, and chat that sees and draws them) belong to ADR 10 and are "
@@ -1191,7 +1650,8 @@ def build():
         ["What is remembered", "`App.tsx`: `useRemembered`",
          "; ".join(f"`{k}` (`{const}`, read back " + (f"by `{reader}`)" if reader else "in place)")
                    for k, const, reader in STORAGE_KEYS),
-         "The layout (ADR 11); the checklist's settings (ADR 12); the log setting (ADR 18).",
+         "The layout, the board's colours and the custom pair (ADR 11); the checklist's settings (ADR 12); the log "
+         "setting (ADR 18).",
          "[[blue|Agrees]], with [[amber|two more keys than these three records name]]: `ace.tablebase`, which "
          "ADR 14 states, and `ace.bot`, which ADR 19 states."],
         ["Colours", "`styles.css`: `--fact`, `--ai`; `panels.css`",
@@ -1209,6 +1669,56 @@ def build():
          "then AI analysis.",
          "\"Every pair has a contrast of at least 5.8 to 1 with its background.\" (ADR 11, Colour by source).",
          f"[[blue|Agrees]]: the lowest is {lowest:.2f}, green on the light page colour."],
+        ["The board's colours", "`themes.ts`: `USUAL_THEME`, `BOARD_THEMES`; `BoardColours.tsx`; `App.tsx`",
+         "; ".join(f"`{tid}` {name}: `{light}`, `{dark}`" for tid, name, light, dark in BOARD_THEMES) +
+         ". The first is `USUAL_THEME`. `BoardColours.tsx` is a menu labelled \"Board colours\" with one radio "
+         "button for each and a seventh, \"Custom\"; `App.tsx` puts it last in the controls under the board, "
+         "after **Flip board**, and remembers the id under `ace.board`.",
+         "ADR 11, Board colours: the menu \"under the board, after **Flip board**\", and the table's six pairs, "
+         "\"Brown, the usual one\" first. README.md: \"brown, green, blue, purple, grey or high contrast\".",
+         "[[blue|Agrees]], name for name and value for value."],
+        ["How the squares are drawn", "`Board.tsx`; `styles.css`: `.board cg-board`",
+         "`Board.tsx` sets `--board-light` and `--board-dark` on the board from the pair. One rule of `styles.css` "
+         "draws the squares from the two with a `conic-gradient`, a tile of two squares by two.",
+         f"\"{b_draws}\" \"{b_only.split('. ')[0]}.\" (ADR 11, Board colours).",
+         "[[blue|Agrees]] that the page draws the squares from the two colours. [[amber|Not read here]]: the board "
+         "library's own style sheet, so that brown is its pair is the record's word; and what stays as it is, "
+         "which nothing here looks at."],
+        ["The board's contrast", "`themes.ts`; `themes.test.ts`",
+         "Computed here for each pair, as the two squares, a black piece on the dark squares, and the closest mark: "
+         + "; ".join(f"{name.lower()} {BOARD_CONTRASTS[tid][0]:.2f}, {BOARD_CONTRASTS[tid][1]:.2f}, "
+                     f"{BOARD_CONTRASTS[tid][2]:.2f}" for tid, name, _, _ in BOARD_THEMES) +
+         ". The closest mark is the player's orange on the dark squares, except on high contrast, where it is the "
+         f"tutor's green. `themes.test.ts` has {len(THEME_TESTS)} tests, {RULE_TESTS} of them of the six pairs, with "
+         "the floors 2, 4.5 and brown's own.",
+         f"\"{b_tests[:-len(BOARD_FAINT) - 1]}\" (ADR 11, Board colours).",
+         f"[[blue|Agrees]]: the lowest are {min(v[0] for v in BOARD_CONTRASTS.values()):.2f} (blue), "
+         f"{min(v[1] for v in BOARD_CONTRASTS.values()):.2f} (high contrast) and "
+         f"{BOARD_CONTRASTS['brown'][2]:.2f} (brown). The tests are read by name, not run."],
+        ["The custom pair", "`themes.ts`: `CUSTOM`, `Pair`, `boardTheme`, `readCustom`; `App.tsx`; `BoardColours.tsx`",
+         f"`CUSTOM` is `{CUSTOM_ID}`. `boardTheme` gives the player's pair under the name \"Custom\" when the id is "
+         f"`{CUSTOM_ID}` and there is a pair, and otherwise one of the six or the usual one. `readCustom` uses what "
+         "was remembered only when " + " and ".join(f"`{f}`" for f in PAIR_FIELDS) + " are both `#rrggbb` in lower "
+         "case. `App.tsx` remembers the pair under `ace.board.custom`; setting a pair also chooses it, and choosing "
+         "another pair leaves it as it is. In `BoardColours.tsx`, choosing \"Custom\" with no pair yet sets the pair "
+         "then on the board, and a typed colour is used only once it is `#rrggbb`.",
+         f"\"{BOARD_BULLETS[1]}\" \"{BOARD_CUSTOM_SAID[1]}\" \"{BOARD_CUSTOM_SAID[2]}\" \"{b_kept}\" (ADR 11, "
+         f"Board colours). README.md: \"{README_CUSTOM}\"",
+         "[[blue|Agrees]]. That the backend is not told is the record's word: [[amber|not read here]]."],
+        ["The colour wheel", "`ColourWheel.tsx`; `styles.css`: `.colour-wheel`, `.colour-wheel::after`",
+         "A pointer sets the hue to the angle from the top, clockwise, and the strength to the distance from the "
+         "middle over the wheel's half width, at most 1. The wheel has `role=\"group\"` and `tabIndex={0}`; the arrow "
+         f"keys turn the hue by {WHEEL_STEPS[0]} degrees and change the strength by {WHEEL_STEPS[1]}. Under it is a "
+         "`range` input labelled \"Brightness\", from 0 to 100. `styles.css` draws the wheel as white fading out over "
+         "a `conic-gradient` of the hues, with a black shade over it at 1 less the brightness.",
+         f"\"{BOARD_CUSTOM_SAID[0]}\" \"{b_keys}\" (ADR 11, Board colours).",
+         "[[blue|Agrees]]. [[amber|Not read here]]: `package.json`, so that there is no new library is the record's "
+         "word. `ColourWheel.tsx` has no test file beside it."],
+        ["A custom pair that is hard to see", "`themes.ts`: `FAINT`; `BoardColours.tsx`",
+         f"`FAINT` is {FAINT}. While \"Custom\" is chosen and the contrast of its two colours is below `FAINT`, "
+         f"`BoardColours.tsx` shows \"{FAINT_NOTE}\" with `role=\"status\"`. Nothing stops the pair being used.",
+         f"\"{BOARD_FAINT}\" (ADR 11, Board colours). \"{BOARD_HIDE}\" (ADR 11, Consequences).",
+         f"[[blue|Agrees]]: {FAINT} in both. No test in `themes.test.ts` names `FAINT` or the note."],
         ["The layout", "`styles.css`: its `@media` lines, `--board`, `--tap`",
          "Two columns from 900px wide, or from 640px in landscape. In one column the board is `min(100%, 52svh)`, "
          "and stays at the top only from 600px high. On a touch screen `--tap` is "

@@ -271,6 +271,92 @@ input[type="radio"] {
   cursor: crosshair;
   touch-action: none;
 }
+/* The squares, in the colours the player chose (ADR 11, Board colours). Each tile is two squares by two, and its
+   top left square is light, as a8 and h1 are. This replaces the picture in the library's brown style sheet. */
+.board cg-board {
+  background-color: var(--board-light);
+  background-image: conic-gradient(
+    var(--board-dark) 90deg,
+    var(--board-light) 0 180deg,
+    var(--board-dark) 0 270deg,
+    var(--board-light) 0
+  );
+  background-size: 25% 25%;
+}
+.board-swatch {
+  display: inline-flex;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+}
+.board-swatch span {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+/* Mixing a pair of one's own. */
+.board-custom {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  border-top: 1px solid var(--line);
+  padding-top: 0.7rem;
+}
+.colour-wheel-box {
+  display: grid;
+  gap: 0.6rem;
+}
+/* Hues round the rim at full strength, fading to white in the middle. The shade over it is the brightness. */
+.colour-wheel {
+  position: relative;
+  width: 11rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #fff, transparent),
+    conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  cursor: crosshair;
+  touch-action: none;
+}
+.colour-wheel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #000;
+  opacity: var(--wheel-shade, 0);
+  pointer-events: none;
+}
+.colour-wheel-mark {
+  position: absolute;
+  z-index: 1;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin: -0.4rem;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #000;
+  pointer-events: none;
+}
+.colour-wheel-bright input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+.board-hex input {
+  min-height: var(--tap);
+  font: 0.85rem/1.4 ui-monospace, monospace;
+  color: inherit;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.55rem;
+}
+@media (pointer: coarse) {
+  .board-hex input {
+    font-size: 1rem;
+  }
+}
 /* The piece being described in the Piece panel (ADR 22). */
 .board cg-board square.described {
   box-shadow: inset 0 0 0 4px #1f5fb0;
@@ -308,8 +394,23 @@ input[type="radio"] {
   flex-wrap: nowrap;
   width: var(--board);
 }
-.controls > button:last-child {
+/* Flip board, and the Board colours menu after it, sit at the far end. */
+.controls > button:last-of-type {
   margin-inline-start: auto;
+}
+.controls button,
+.controls summary {
+  white-space: nowrap;
+}
+/* The menu is at the row's far end, so its list opens leftwards from it. */
+.controls .ace-menu {
+  position: relative;
+}
+.controls .ace-menu-list {
+  top: calc(100% + 0.35rem);
+  right: 0;
+  left: auto;
+  margin-top: 0;
 }
 /* Start, back, forward and end, as one control. */
 .stepper {
@@ -340,7 +441,7 @@ input[type="radio"] {
   z-index: 1;
 }
 /* Under a narrow board the buttons keep their drawings and lose their words. */
-@container dock (max-width: 34rem) {
+@container dock (max-width: 40rem) {
   .controls .label {
     position: absolute;
     width: 1px;
@@ -349,16 +450,35 @@ input[type="radio"] {
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  .controls {
+    gap: 0.35rem;
+  }
   .controls > button {
     min-width: var(--tap);
     padding-inline: 0.6rem;
   }
   .stepper {
     flex: 1;
+    min-width: 0;
     max-width: 16rem;
   }
   .stepper button {
     flex: 1;
+    min-width: 0;
+  }
+  /* The Board colours menu keeps its name for screen readers, and shows a small board. */
+  .controls .ace-menu > summary {
+    font-size: 0;
+    gap: 0.35rem;
+    padding-inline: 0.6rem;
+  }
+  .controls .ace-menu > summary::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    border: 1.5px solid currentColor;
+    border-radius: 3px;
+    background: conic-gradient(currentColor 90deg, transparent 0 180deg, currentColor 0 270deg, transparent 0);
   }
 }
 .wide {
@@ -785,6 +905,10 @@ header .visitor {
       z-index: -1;
       background: var(--page);
       border-bottom: 1px solid var(--line);
+    }
+    /* The board stays put, so the Board colours list takes what is left under it and scrolls inside. */
+    .controls .ace-menu-list {
+      max-height: calc(100svh - min(100vw - 2 * var(--pad), 52svh) - var(--tap) - 6rem);
     }
   }
 }

@@ -16,6 +16,8 @@ import { askedGroups, isShown, readLayout, show } from "../ace-panels/layout";
 import { allKept, type Kept, type Mark, NOTHING_KEPT, unique } from "../ace-panels/marks";
 import { pieceAt, selectionAfter } from "../ace-panels/piece";
 import { Board } from "../board/Board";
+import { BoardColours } from "../board/BoardColours";
+import { boardTheme, CUSTOM, readBoardTheme, readCustom } from "../board/themes";
 import { annotated } from "./annotate";
 import { findPosition, OPEN, readShared, type Shared } from "./bookmark";
 import { api, type Position, type Settings } from "./api";
@@ -60,6 +62,8 @@ const CHECKLIST_KEY = "ace.checklist";
 const TABLEBASE_KEY = "ace.tablebase";
 const LOG_KEY = "ace.log";
 const BOT_KEY = "ace.bot";
+const BOARD_KEY = "ace.board";
+const BOARD_CUSTOM_KEY = "ace.board.custom";
 
 /** Whether endgames may be looked up on Lichess. Null until the user has answered. */
 type Lookups = "allow" | "refuse" | null;
@@ -137,6 +141,9 @@ export function App({ visitor }: { visitor: Visitor }) {
   }, [showLog, hosted]);
   /** The opponent, level and side last chosen. A game in progress is not remembered. */
   const [botChoice, setBotChoice] = useRemembered(BOT_KEY, readBot);
+  const [boardColours, setBoardColours] = useRemembered(BOARD_KEY, readBoardTheme);
+  const [ownColours, setOwnColours] = useRemembered(BOARD_CUSTOM_KEY, readCustom);
+  const theme = boardTheme(boardColours, ownColours);
   const [playing, setPlaying] = useState<Playing | null>(null);
   const [thinking, setThinking] = useState(false);
   /** What each bot move came with, by where it was played. Cleared with the game. */
@@ -654,6 +661,7 @@ export function App({ visitor }: { visitor: Visitor }) {
               setSelections((all) => ({ ...all, [node.fen]: selectionAfter(node.fen, square) }))
             }
             drawing={drawing}
+            theme={theme}
             onMove={play}
           />
           <div className="controls">
@@ -698,6 +706,15 @@ export function App({ visitor }: { visitor: Visitor }) {
                 Flip board
               </span>
             </button>
+            <BoardColours
+              theme={theme}
+              own={ownColours}
+              onChange={setBoardColours}
+              onCustom={(pair) => {
+                setOwnColours(pair);
+                setBoardColours(CUSTOM);
+              }}
+            />
           </div>
           </div>
           <div className="row play">
