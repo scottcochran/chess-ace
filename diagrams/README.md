@@ -429,3 +429,7 @@ with `styles.css`. The record does not say the layout was tested or tried, so C1
 while `App.tsx` held **Draw** and **Clear marks** inside a tag; the page's source was changed to keep each word on a
 line of its own, so C2 did not change for it. The design pass was merged with the board colours above: C1 draws this part after "Board colours", and expects **Flip board** inside its tag before the menu. C1's new part and the last row but one of its code table were looked at in
 both themes.
+
+**Amended 2026.12.23** for the tree's version, raised to 0.5.0 before the tag `app-v0.5.0`: a minor version, for the
+board colours and the page for laptops and phones. B8 draws 0.5.0 as the tree's version and not yet published,
+beside the four published releases. Not looked at again.
