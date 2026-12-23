@@ -399,3 +399,8 @@ has a box for the deploy, and ADR 21, the README and `deploy/README.md` say depl
 and H3 follow. B9 draws the heartbeat's five cards as tried. Still drawn as not done or not on record: two people at
 once, AWS's prices, a sign-in to the third copy, the alarm firing because the app really stopped, and the page's wait
 on a hosted copy. The strips of B1, H2 and H3 were looked at once; the rest was not looked at again.
+
+**Released 2026.12.22:** `diagrams-v0.11.0`, at commit `2f86589`, release run 51244292655: a minor release, for the
+selected piece drawn as tried, the hosted copy's three applies and its heartbeat alarm, the ceiling of 360, and the
+app's four published images. Thirteen SVGs differ from 0.10.0. The release's 20 files were downloaded, the checksums
+matched, each SVG equals the tree's at the tag, and the site serves the tag and the same 18 SVGs.
