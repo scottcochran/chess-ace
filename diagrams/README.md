@@ -392,3 +392,10 @@ there emails the operator. The Route 53 health check and everything in `us-east-
 now describes 31 things. B9 draws the heartbeat as five cards, built and not applied, and what the alarm does not
 see; H3 expects the plan's amended alarm box. No record says the alarm was applied or that its email arrived. B9's
 new row was looked at once in the light theme; the rest was not looked at again.
+
+**Amended 2026.12.22** for the third apply of `deploy/`, that day, with 0.4.2 and the heartbeat alarm. The alarm read
+OK, and when the operator set it off by hand both of its emails arrived: PLAN.md's phase 17 ticks its alarm box and
+has a box for the deploy, and ADR 21, the README and `deploy/README.md` say deployed three times. B1, B7, B8, B9, H2
+and H3 follow. B9 draws the heartbeat's five cards as tried. Still drawn as not done or not on record: two people at
+once, AWS's prices, a sign-in to the third copy, the alarm firing because the app really stopped, and the page's wait
+on a hosted copy. The strips of B1, H2 and H3 were looked at once; the rest was not looked at again.

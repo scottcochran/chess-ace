@@ -21,6 +21,10 @@ Read at build time, each compared both ways with a module-level literal (a diffe
 Amended 2026.12.21 for the tries of phase 18 and the second apply of phase 17: PLAN.md's Status line calls the
 selected piece built, tested, and tried, and phase 18's two try boxes are ticked as the operator's report on the
 hosted copy; `deploy/` is drawn applied twice, with phase 17's new box, "Deploy a new version".
+
+Amended 2026.12.22 for the third apply of phase 17: PLAN.md ticks the alarm's box and a new one, "Deploy 0.4.2 with
+the heartbeat alarm", and ADR 21 says deployed three times; `deploy/` is drawn applied three times, and the heartbeat
+alarm of `deploy/watch.tf` tried, as the operator's report.
 """
 import fnmatch
 import json
@@ -149,6 +153,10 @@ BOOTSTRAP_STAYS = "The state's bucket and key from `bootstrap/` stay too."      
 A21_APPLIED = (
     "was applied to an AWS account on 2026-12-19, the operator signed in through Cognito, and it was taken down the "
     "same day. It ran without its alarm, which the account's organisation refused.")
+# ADR 21, Decision: the paragraph's opening words, and its sentence on the second and third applies
+A21_BUILT = "**Built, and deployed three times.**"
+A21_APPLIED_AGAIN = ("It was applied again on 2026-12-21 with `app-v0.4.1`, and on 2026-12-22 with `app-v0.4.2` and "
+                     "the heartbeat alarm.")
 PHASE17_BOXES = ("- [x] `deploy/`: the server, sign-in, name, log, alarm and budget in OpenTofu, with the state "
                  "encrypted; formatted and valid",
                  "- [x] The `deploy` job passes on GitHub: it passed on its first run, on 2026.12.18, and Trivy found no "
@@ -162,10 +170,14 @@ PHASE17_BOXES = ("- [x] `deploy/`: the server, sign-in, name, log, alarm and bud
                  "- [x] Deploy a new version: 0.4.1 applied by the operator on 2026.12.21. Signed out, the page "
                  "answered over HTTPS as `v0.4.1`, named the source at `5c1a9c3`, and refused settings and logs; the "
                  "operator then signed in and used it",
-                 # still unticked: what the status strip's "not yet applied" rests on
-                 "- [ ] The alarm: the account's organisation refuses an SNS topic in `us-east-1`, so the alarm, its "
-                 "topic and its email were never made. The copy ran without one. Since 2026.12.22 the description has "
-                 "a heartbeat alarm in the copy's own region instead, valid and not yet applied")
+                 # ticked since 2026.12.22: what the status strip's "tried" of the heartbeat alarm rests on
+                 "- [x] The alarm: the account's organisation refuses an SNS topic in `us-east-1`, so the first alarm "
+                 "was never made and the first two copies ran without one. Since 2026.12.22 a heartbeat alarm in the "
+                 "copy's own region replaces it. Applied that day, it read OK, and when the operator set it off by "
+                 "hand both of its emails arrived",
+                 # the third apply
+                 "- [x] Deploy 0.4.2 with the heartbeat alarm: applied by the operator on 2026.12.22. Signed out, the "
+                 "page answered over HTTPS as `v0.4.2`, named the source at `eb9bc31`, and refused settings and logs")
 GAMES_FILES = ("__init__.py", "lichess.py", "models.py", "pgn.py", "position.py")
 
 README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are built, and phase 9 is waiting for a "
@@ -549,7 +561,7 @@ def build():
     F21 = "docs/adr/0021-multi-user-cloud-deployment.md"
     if BOOTSTRAP_STAYS not in records.read("deploy/README.md"):
         raise records.RecordError(f"deploy/README.md: no longer says {BOOTSTRAP_STAYS!r}")
-    for s in (A21_DEPLOY, A21_BOOTSTRAP, A21_JOB, A21_APPLIED):
+    for s in (A21_DEPLOY, A21_BOOTSTRAP, A21_JOB, A21_BUILT, A21_APPLIED, A21_APPLIED_AGAIN):
         quote(F21, s)
     for box in PHASE17_BOXES:
         if box not in records.read("PLAN.md").split("\n"):
@@ -739,7 +751,10 @@ def build():
         ("`deploy/` applied to an AWS account, signed in to, and taken down (PLAN.md, phase 17)", "tried", "2026.12.19"),
         ("`deploy/` applied again with 0.4.1, and signed in to (PLAN.md, phase 17)", "tried",
          "the operator, 2026.12.21"),
-        ("The heartbeat alarm of `deploy/watch.tf` (PLAN.md, phase 17)", "untested", "not yet applied"),
+        ("`deploy/` applied a third time with 0.4.2 and the heartbeat alarm (PLAN.md, phase 17)", "tried",
+         "the operator, 2026.12.22"),
+        ("The heartbeat alarm of `deploy/watch.tf`: read OK, both emails arrived (PLAN.md, phase 17)", "tried",
+         "the operator, 2026.12.22"),
         ("The selected piece: its facts, agent, policy and panel (PLAN.md, Status, phase 18)", "tested", ""),
         ("The selected piece in a browser and with a real model, on the hosted copy (PLAN.md, Status and phase 18)",
          "tried", "the operator, 2026.12.21"),
@@ -951,8 +966,11 @@ def build():
                  "ADR 21, Decision: the description \"" + A21_APPLIED + "\" PLAN.md, phase 17, ticked: \""
                  + records.plain(PHASE17_BOXES[2][6:]) + "\"; and, of the second apply: \""
                  + records.plain(PHASE17_BOXES[4][6:]) + "\".",
+                 "ADR 21, Decision, goes on: \"" + records.plain(A21_APPLIED_AGAIN) + "\" PLAN.md, phase 17, ticked, "
+                 "of the third apply: \"" + records.plain(PHASE17_BOXES[6][6:]) + "\"; and of the alarm: \""
+                 + records.plain(PHASE17_BOXES[5][6:]) + "\".",
                  "The diagram reads the file names only, and runs no `tofu`."], "amber",
-                {"status": "tried", "status_extra": "applied twice: 2026.12.19, 2026.12.21"}),
+                {"status": "tried", "status_extra": "applied three times: 2026.12.19, 12.21, 12.22"}),
                ("`deploy/bootstrap`: the state's bucket and key",
                 ["ADR 21: \"" + records.plain(A21_BOOTSTRAP) + "\"",
                  "The tree: " + code_list(BOOTSTRAP_FILES) + ". PLAN.md, phase 17: \"`deploy/bootstrap` and then "

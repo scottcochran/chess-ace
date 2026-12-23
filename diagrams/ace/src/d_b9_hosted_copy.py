@@ -10,11 +10,12 @@ Testing, the Status line) and README.md say.
 
 The diagram runs nothing: no `tofu`, no Trivy, no sign-in, and it reads no AWS account, no GitHub run and no
 registry. It never lists or reads `deploy/.terraform`, `terraform.tfvars` or `backend.hcl`. **Tested** here is the
-automated tests, which use a pretend sign-in provider. **Tried** is four things PLAN.md's phase 17 ticks as run: the
+automated tests, which use a pretend sign-in provider. **Tried** is six things PLAN.md's phase 17 ticks as run: the
 `deploy` job on GitHub, `app-v0.3.0` published and tried, the description applied on 2026.12.19, signed in to by the
-operator and taken down the same day, and 0.4.1 applied on 2026.12.21. The first copy's alarm was never made, and
-is drawn so; the heartbeat alarm the description has now is drawn built and not applied.
-The diagram draws no name, account or address of either copy: no record in the tree states them.
+operator and taken down the same day, 0.4.1 applied on 2026.12.21, 0.4.2 applied on 2026.12.22, and the heartbeat
+alarm applied with it. The first alarm was never made and the first two copies ran without one, and are drawn so;
+the heartbeat alarm is drawn tried, as the records say: it read OK, and both of its emails arrived.
+The diagram draws no name, account or address of any copy: no record in the tree states them.
 
 Amended 2026.12.21 for the second apply: PLAN.md's phase 17 ticks "Deploy a new version", and ADR 21's Done since,
 deploy/README.md and both Status lines name it, so the applies, the server and the deploy steps are drawn as run
@@ -24,8 +25,16 @@ Amended 2026.12.22 for the heartbeat alarm: ADR 21 (amended that day), deploy/RE
 the alarm no longer watches a Route 53 health check from `us-east-1`. The server reports its own health once a
 minute to CloudWatch, and the alarm, its topic and its email are in the copy's own region. The lines of
 `watch.tf`, `server.tf`, `start.sh.tftpl` and `versions.tf` that say so are held below, and the third picture
-draws the chain in a row of its own. PLAN.md calls it "valid and not yet applied", so it is drawn built and untested; the first copy
-still ran without an alarm, and no record says whether the second has one."""
+draws the chain in a row of its own. PLAN.md then called it "valid and not yet applied", so it was drawn built and
+untested until the amendment below.
+
+Amended 2026.12.22 again, for the third apply: PLAN.md's phase 17 ticks the alarm's box and a new last box, "Deploy
+0.4.2 with the heartbeat alarm", and ADR 21's Decision and Done since, deploy/README.md, README.md and both Status
+lines say applied three times. So the applies are drawn as three, the first two copies without an alarm, and the
+heartbeat alarm and its five cards as tried on 2026.12.22: it read OK, and both of its emails arrived when the
+operator set it off by hand. Still untested, as no record says otherwise: the alarm firing because something
+stopped, a sign-in to the third copy, the page's wait on a hosted copy, two people at once, and an apply that uses
+what a take-down kept."""
 import json
 import re
 
@@ -61,16 +70,21 @@ DESCRIBES = (5, 7)                    # bullets under "Everything above", and un
 ALT_GROUPS = (("How it is described", 3), ("What it runs on", 4), ("Who signs in, and keys", 6))
 NOT_RUN = ("was applied to an AWS account on 2026-12-19, the operator signed in through Cognito, and it was taken down "
            "the same day. It ran without its alarm, which the account's organisation refused.")
-NOT_DONE = ("**Not yet done:** applying the heartbeat alarm and seeing its email arrive; two people "
-            "using it at once; checking that the **Open in ACE** bookmark (ADR 13) made on the hosted "
-            "page opens the hosted page.")
+NOT_DONE = ("**Not yet done:** two people using it at once; checking that the **Open in ACE** bookmark (ADR 13) made "
+            "on the hosted page opens the hosted page.")
+# ADR 21, Consequences: the last sentence of Done since, on the third apply and its alarm
+DONE_THIRD = ("On 2026-12-22 it was applied a third time, with `app-v0.4.2` and the heartbeat alarm: the alarm read "
+              "OK, and when the operator set it off by hand both of its emails arrived.")
 DONE_SINCE = ("**Done since:** Trivy first ran on GitHub on 2026-12-18 and found no HIGH or CRITICAL mistake in the "
               "description. `app-v0.3.0`, the first image with the hosted mode, was published the same day. On "
               "2026-12-19 the description was applied in `us-east-2` under a name delegated to Route 53: the page "
               "answered over HTTPS, the operator signed in through Cognito in a real browser, and the copy was taken "
               "down the same day. On 2026-12-21 it was applied again with `app-v0.4.1`: signed out, the page answered "
-              "over HTTPS as `v0.4.1` and refused settings and logs, and the operator signed in and used it.")
+              "over HTTPS as `v0.4.1` and refused settings and logs, and the operator signed in and used it. "
+              + DONE_THIRD)
 SECOND = "2026-12-21"                 # the day of the second apply: ADR 21's Decision names it
+THIRD = "2026-12-22"                  # the day of the third apply: ADR 21's Decision names it
+DECIDED = "**Built, and deployed three times.**"     # ADR 21, Decision: how its second paragraph begins
 FOUND = "**What the first apply found:**"            # ADR 21, Consequences: how the bullet after Done since begins
 # ADR 21, Consequences: its fourteenth bullet, on what the heartbeat alarm does and does not see
 ALARM_SEES = ("**The alarm sees less than a check from outside.** It sees the app, Caddy, the certificate and the "
@@ -337,7 +351,8 @@ CHECK_LINES = ("        run: tofu fmt -check -recursive -diff deploy",
 # ---- PLAN.md and README.md
 PLAN_REQ20 = ("| 20 | Multi-user cloud deployment, described with OpenTofu | "
               "[ADR 21](docs/adr/0021-multi-user-cloud-deployment.md) | 17 |")
-PLAN_PHASE17 = (True,) * 13 + (False,) * 3 + (True,)   # the last is the publication of app-v0.4.2
+# the two open boxes are two people at once and AWS's prices; after them, app-v0.4.2 published, then applied
+PLAN_PHASE17 = (True,) * 14 + (False,) * 2 + (True,) * 2
 # the four ticked boxes that state a run
 PLAN_RUN = (
     "The `deploy` job passes on GitHub: it passed on its first run, on 2026.12.18, and Trivy found no HIGH or CRITICAL "
@@ -355,24 +370,33 @@ PLAN_RUN = (
 # PLAN.md, phase 18: its ticked box on a real key, typed on the second copy
 PLAN_18_KEY = ("Try the Piece panel's analysis and a chat question about a piece with a real key: tried by the operator "
                "on 2026.12.21 on the hosted copy running 0.4.1, who reported that all pass")
+# PLAN.md, phase 17: its fourteenth box, the alarm, ticked since the third apply; and what it says was seen
+ALARM_SEEN = "it read OK, and when the operator set it off by hand both of its emails arrived"
+PLAN_ALARM = ("The alarm: the account's organisation refuses an SNS topic in `us-east-1`, so the first alarm was never "
+              "made and the first two copies ran without one. Since 2026.12.22 a heartbeat alarm in the copy's own "
+              "region replaces it. Applied that day, " + ALARM_SEEN)
+# PLAN.md, phase 17: its last box, the third apply; and what it says the page did, signed out
+THIRD_ANSWERED = "answered over HTTPS as `v0.4.2`, named the source at `eb9bc31`, and refused settings and logs"
+PLAN_THIRD = ("Deploy 0.4.2 with the heartbeat alarm: applied by the operator on 2026.12.22. Signed out, the page "
+              + THIRD_ANSWERED)
+# PLAN.md, phase 17: how its box on the publication of app-v0.4.2 ends
+PLAN_WAIT = "The wait is not yet tried on a hosted copy"
 PLAN_OPEN = (
-    "The alarm: the account's organisation refuses an SNS topic in `us-east-1`, so the alarm, its topic and its email "
-    "were never made. The copy ran without one. Since 2026.12.22 the description has a heartbeat alarm in the copy's "
-    "own region instead, valid and not yet applied",
     "Two real people use it at once, each with their own key",
     "Check AWS's prices against the estimate in ADR 21",
 )
 PLAN_STATUS_17 = ("Phase 17 adds a hosted mode for invited users, published in the image as `app-v0.3.0`, and its "
                   "description for AWS, which was applied on 2026.12.19, signed in to, and taken down the same day, "
-                  "and applied again on 2026.12.21 with `app-v0.4.1`.")
-README_STATUS_17 = "has been applied twice and signed in to"                        # README.md, its Status line
+                  "and applied again on 2026.12.21 with `app-v0.4.1` and on 2026.12.22 with `app-v0.4.2` and a "
+                  "heartbeat alarm, whose emails arrived.")
+README_STATUS_17 = "has been applied three times and signed in to"                        # README.md, its Status line
 PLAN_TESTING = ("- **The hosted mode:** tests with a pretend sign-in provider: two users never see each other's key, "
                 "a signed-out request is refused at every address, and the limits and pools hold. No test reaches AWS.")
 README_HOST = ("The app can also run as a hosted copy for people you invite "
                "([ADR 21](docs/adr/0021-multi-user-cloud-deployment.md)). With `ACE_MODE=hosted`, people sign in, each "
                "brings their own key, and the server never uses yours. [`deploy/`](deploy/README.md) describes one "
                "small AWS server for it with OpenTofu, and says how to apply it. It costs money to run. It has been "
-               "deployed twice and signed in to.")
+               "deployed three times and signed in to.")
 README_SETTINGS = (
     "| `ACE_MODE` | `local` (the default) or `hosted`. A hosted copy also needs `ACE_OIDC_ISSUER`, "
     "`ACE_OIDC_CLIENT_ID`, `ACE_OIDC_CLIENT_SECRET` and `ACE_PUBLIC_URL`, and does not start without them. "
@@ -381,13 +405,16 @@ README_SETTINGS = (
     "| `ACE_REQUESTS_PER_MINUTE`, `ACE_ENGINES`, `ACE_BOT_ENGINES` | On a hosted copy: each user's ceiling of requests "
     "a minute (360), and how many Stockfish processes serve analysis and the bot |",
 )
-DEPLOY_README = ("**It has been applied twice.** The first time was on 2026-12-19, in `us-east-2`. The page answered over "
+# deploy/README.md: what its paragraph on the applies says of the third
+DEPLOY_THIRD = ("The third apply, on 2026-12-22 with version 0.4.2, made that alarm, and when it was set off by hand "
+                "both of its emails arrived.")
+DEPLOY_README = ("**It has been applied three times.** The first time was on 2026-12-19, in `us-east-2`. The page answered over "
                  "HTTPS, the operator signed in through Cognito, and it was taken down the same day. The second was on "
                  "2026-12-21, with version 0.4.1, and the operator signed in and used it. Two things went wrong the "
                  "first time. A rule's description held a character AWS refuses, which is fixed. And the account's organisation "
                  "refused the alarm's topic in `us-east-1`, so that copy ran without an alarm. The alarm has since "
-                 "moved to the copy's own region, which has not been applied yet: see step 4. GitHub scans "
-                 "the description on every push.")
+                 "moved to the copy's own region: see step 4. " + DEPLOY_THIRD + " GitHub scans the description on "
+                 "every push.")
 # deploy/README.md, Take it down: what stays
 DEPLOY_STAYS = ("Three things stay, at about $2 a month, and the next `tofu apply` is meant to use them again, which has "
                 "not been tried:")
@@ -517,6 +544,11 @@ def read():
     if SECOND not in rec.p("Decision")[1]:
         raise records.RecordError(f"ADR 21, Decision: its second paragraph no longer names {SECOND}; the diagram says "
                                   "it names the second apply")
+    if THIRD not in rec.p("Decision")[1]:
+        raise records.RecordError(f"ADR 21, Decision: its second paragraph no longer names {THIRD}; the diagram says "
+                                  "it names the third apply")
+    if not rec.p("Decision")[1].startswith(DECIDED):
+        raise records.RecordError(f"ADR 21, Decision: its second paragraph no longer begins {DECIDED!r}")
     cons = rec.li("Consequences")
     records.expect("ADR 21, Consequences: the bullets on what is not yet done, and done since", tuple(cons[-4:-2]),
                    (NOT_DONE, DONE_SINCE))
@@ -613,6 +645,11 @@ def read():
     records.expect("PLAN.md, phase 17: its open boxes", tuple(x for t, x in items if not t), PLAN_OPEN)
     records.expect("PLAN.md, phase 17: its four ticked boxes that state a run", tuple(x for t, x in items[9:13] if t),
                    PLAN_RUN)
+    records.expect("PLAN.md, phase 17: its fourteenth box, the alarm", items[13], (True, PLAN_ALARM))
+    records.expect("PLAN.md, phase 17: its last box, the third apply", items[-1], (True, PLAN_THIRD))
+    records.expect("PLAN.md, phase 17: its box on app-v0.4.2 ends " + repr(PLAN_WAIT),
+                   items[-2][0] and items[-2][1].startswith("Publish `app-v0.4.2`") and items[-2][1].endswith(PLAN_WAIT),
+                   True)
     records.expect("PLAN.md, phase 18: its ticked box on a real key",
                    (True, PLAN_18_KEY) in phase(18, "The selected piece")[0], True)
     status = [ln for ln in plan if ln.startswith("**Status:**")]
@@ -700,15 +737,16 @@ def build():
                "A third way to run the same code (ADR 21). With `ACE_MODE=hosted` the backend lets in only people who "
                "have signed in, keeps a provider, a model and keys for each of them, holds each to limits, and "
                "refuses what would let one user see or spend another's. `deploy/` describes one small AWS server "
-               "for it with OpenTofu. **Built, tested with a pretend sign-in provider, and deployed twice**: the "
-               "description was applied to an AWS account on 2026.12.19, the operator signed in through Cognito, and "
-               "it was taken down the same day; it was applied again on 2026.12.21 with 0.4.1, and the operator "
-               "signed in and used it. The first copy ran without its alarm, which was never made. Since 2026.12.22 "
-               "the description has a heartbeat alarm in the copy's own region, built and not yet applied. The local "
-               "app is unchanged.",
+               "for it with OpenTofu. **Built, tested with a pretend sign-in provider, and deployed three times**: "
+               "the description was applied to an AWS account on 2026.12.19, the operator signed in through Cognito, "
+               "and it was taken down the same day; it was applied again on 2026.12.21 with 0.4.1, and the operator "
+               "signed in and used it; and a third time on 2026.12.22 with 0.4.2 and a heartbeat alarm in the copy's "
+               "own region. That alarm read OK, and both of its emails arrived when the operator set it off by hand. "
+               "The first alarm was never made, and the first two copies ran without one. The local app is "
+               "unchanged.",
                W, "ADR 21 (whole: every section, its three tables, every bullet); PLAN.md (phase 17, every box; "
                "Requirements, row 20; Testing, The hosted mode; the Status line); README.md (Host a copy for others; "
-               "Settings, two rows); deploy/README.md (the paragraph “It has been applied twice”; step 3's count; "
+               "Settings, two rows); deploy/README.md (the paragraph “It has been applied three times”; step 3's count; "
                "step 4, three sentences; Take it down, one sentence). Read as a check: "
                "`backend/ace/hosted/` (config.py, gate.py, limits.py, signin.py), `backend/ace/api/app.py`, "
                "`backend/ace/engine.py` (the pools), `backend/ace/api/security.py` and `backend/ace/games/lichess.py` "
@@ -727,14 +765,19 @@ def build():
         (f"`test_hosted.py`, {HOSTED_TESTS} test functions (PLAN.md, Testing)", "tested", "a pretend sign-in provider"),
         ("`deploy/`, \"formatted and valid\" (PLAN.md, phase 17)", "built", ""),
         ("Applied to an AWS account (PLAN.md, phase 17; ADR 21)", "tried",
-         "2026.12.19, taken down; again 2026.12.21"),
+         "2026.12.19, taken down; again 2026.12.21; a third time 2026.12.22"),
         ("A new version deployed: 0.4.1 (PLAN.md, phase 17)", "tried", "2026.12.21"),
+        ("0.4.2 deployed, with the heartbeat alarm (PLAN.md, phase 17)", "tried", "2026.12.22"),
         ("A sign-in through Cognito in a real browser", "tried", "the operator's report, 2026.12.19"),
-        ("The heartbeat alarm in `deploy/` (PLAN.md, phase 17; ADR 21, amended 2026.12.22)", "built",
-         "the plan: \"valid and not yet applied\""),
-        ("The alarm applied, and its email seen (ADR 21, Not yet done)", "untested",
-         "the first copy ran without one"),
+        ("A sign-in to the third copy", "untested", "no record says"),
+        ("The heartbeat alarm applied: it read OK, and both of its emails arrived (PLAN.md, phase 17; ADR 21, Done "
+         "since)", "tried", "2026.12.22, set off by hand"),
+        ("The alarm firing because the app or the server stopped", "untested", "no record says"),
+        ("The first alarm, from `us-east-1` (PLAN.md, phase 17)", "superseded",
+         "never made; the first two copies ran without one"),
         ("An apply that uses what a take-down kept (deploy/README.md)", "untested", "the record: \"not been tried\""),
+        ("The page's wait over a limit, on a hosted copy (PLAN.md, phase 17)", "untested",
+         "the plan: \"not yet tried on a hosted copy\""),
         ("The `deploy` job on GitHub, and Trivy (PLAN.md, phase 17)", "tried", "2026.12.18"),
         ("`app-v0.3.0` published, and tried as a hosted copy that lets nobody in (PLAN.md, phase 17)", "tried",
          "2026.12.18"),
@@ -743,27 +786,32 @@ def build():
     ])
     y += c.para(X0, y, WW,
                 "**Accepted means decided.** **Built** is what PLAN.md ticks in phase 17: its first nine boxes. **Tested** is the "
-                "automated tests: " + q(records.plain(PLAN_TESTING[2:])) + " (PLAN.md, Testing). **Tried** is what four "
+                "automated tests: " + q(records.plain(PLAN_TESTING[2:])) + " (PLAN.md, Testing). **Tried** is what six "
                 "more ticked boxes state: " + q(PLAN_RUN[0]) + "; " + q(PLAN_RUN[1]) + "; " + q(PLAN_RUN[2]) + "; "
-                + q(PLAN_RUN[3]) + ". The sign-ins are the operator's reports. No record says a key was typed or a "
-                "position analysed on the first copy; of the second, PLAN.md's phase 18 ticks: " + q(PLAN_18_KEY)
-                + ". ADR 21, Decision: " + q(rec.p("Decision")[1]) + " That paragraph names the second "
-                "apply, and so does ADR 21's Done since, below. The plan leaves three boxes "
-                "open, drawn below as not done. The first is the alarm: " + q(PLAN_OPEN[0]) + ". So the heartbeat "
-                "alarm is drawn built and untested: no record says it has been applied, or that an email of it "
-                "arrived. The diagram ran no test, no `tofu` and no scan, and read no account, run or registry.", 14.5,
+                + q(PLAN_RUN[3]) + "; " + q(PLAN_ALARM) + "; " + q(PLAN_THIRD) + ". The sign-ins are the operator's "
+                "reports. No record says a key was typed or a position analysed on the first copy; of the second, "
+                "PLAN.md's phase 18 ticks: " + q(PLAN_18_KEY) + "; of the third, no record says that anyone signed "
+                "in to it. ADR 21, Decision: " + q(rec.p("Decision")[1]) + " That paragraph names the second and "
+                "the third apply, and so does ADR 21's Done since, below. The plan leaves two boxes open, drawn "
+                "below as not done: " + q(PLAN_OPEN[0]) + ", and " + q(PLAN_OPEN[1]) + ". The alarm's box is "
+                "ticked, so the heartbeat alarm is drawn tried: the records say it was applied, read OK, and that "
+                "both of its emails arrived when the operator set it off by hand. No record says it has fired "
+                "because the app or the server stopped. The box on `app-v0.4.2` ends: " + q(PLAN_WAIT) + ". The "
+                "diagram ran no test, no `tofu` and no scan, and read no account, run or registry.", 14.5,
                 "muted") + 12
     y += c.para(X0, y, WW, "**Decision (ADR 21):** " + rec.p("Decision")[0], 15, "ink") + 34
 
     # ================================================================================== picture 1: a request
     y = band(c, X0, y, "A request on a hosted copy: who is let in, and what is each user's own (ADR 21, Hosted mode)",
-             status="tested", extra="a pretend sign-in provider; and run on a server, 2026.12.19 and 2026.12.21")
+             status="tested", extra="a pretend sign-in provider; and run on a server, 2026.12.19, 2026.12.21 and 2026.12.22")
     y += c.para(X0, y, WW, "Left to right, the layers a request passes. The order of the three in the backend is read "
                 "from `api/app.py` when this is built: the log, the check of `Host` and `Origin`, then the sign-in "
                 "gate. Dashed red arrows are refusals, with the status each gives. Caddy and the server are ADR 21's "
                 "description; they ran on 2026.12.19, when \"the page answered over HTTPS\", and on 2026.12.21, when, "
                 "signed out, it \"answered over HTTPS as `v0.4.1` and refused settings and logs\" (ADR 21, Done "
-                "since; PLAN.md, phase 17). No record says a limit was reached or a session ran out on either copy.",
+                "since; PLAN.md, phase 17), and on 2026.12.22, when, signed out, it \"" + THIRD_ANSWERED + "\" "
+                "(PLAN.md, phase 17). No record says a limit was reached or a session ran out on any of the three "
+                "copies.",
                 14, "muted") + 26
     top = y + 10
     BW, AG = 330, 76                                  # the browser's card; the gap an arrow crosses
@@ -820,7 +868,7 @@ def build():
         c.card(x, ry, cw, t, b, accent=acc, h=h1, size=S, anchor="request-" + t[0])
     c.card(X0, top + 44, BW, browser[0], browser[1], accent="brown", h=h1 + 40, size=S)
     c.card(sx + SP, top + 44, CW, caddy[0], caddy[1], accent="grey", h=h1 + 40, size=S, status="tried",
-           status_extra="2026.12.19 and 2026.12.21")
+           status_extra="2026.12.19, 2026.12.21 and 2026.12.22")
     ay = ry + 34
     c.arrow([(X0 + BW, ay), (sx + SP, ay)], "brown", label="HTTPS")
     c.arrow([(sx + SP + CW, ay), (xs[0], ay)], "brown", label="HTTP")
@@ -876,7 +924,7 @@ def build():
     c.region(kx, ry - 40, KW, pbot - ry + 40, "The backend, `ACE_MODE=hosted`: the image of ADR 20, one process", "teal")
     sbot = pbot + SP
     c.region(sx, top, SWID, sbot - top, "The server: one EC2 instance, two containers (ADR 21, The server) · described, "
-             "ran on 2026.12.19 and on 2026.12.21", "grey")
+             "ran on 2026.12.19, 2026.12.21 and 2026.12.22", "grey")
     y = sbot + 18
     y += c.para(X0, y, WW, "**Source:** " + mode["Source"] + ". Read at build: the `Dockerfile` sets `ACE_REVISION`, "
                 "`hosted/config.py` makes the link `…/tree/<commit>` from it, and both the sign-in page and the "
@@ -887,7 +935,7 @@ def build():
                 "the limits counted. Sign-out calls it when the session was the user's last. The gate calls it too: "
                 "at the top of a request, at most once in `SWEEP_SECONDS = 60`, for each user `Sessions.ended()` "
                 "names, those whose last session ran out. So a key goes when the last session ends, by signing out "
-                "or by running out, as the record's row says; the sweep is tested; no record says a session ran out on either real copy.", 14,
+                "or by running out, as the record's row says; the sweep is tested; no record says a session ran out on any real copy.", 14,
                 "muted") + 40
 
     # ================================================================================== picture 2: the sign-in
@@ -948,7 +996,8 @@ def build():
                            ("Read at build in", 330)], trows, size=13.5, anchor="sign-in-steps")
     th += 10 + c.para(TX, top + th + 10, TW, "The steps are the diagram's reading of `hosted/signin.py` and "
                       "`api/app.py`, with the lines they rest on held as literals. The numbers on the arrows are "
-                      "the rows. The tests use a pretend provider; the one real sign-in is the plan's record of the operator's report.", 13, "muted")
+                      "the rows. The tests use a pretend provider; the two real sign-ins are the plan's record of "
+                      "the operator's reports, of the first copy and of the second.", 13, "muted")
     y = max(seq_bot, top + th) + 26
     y += row_cards(c, X0, y, WW, G, [
         ("Sign-in (ADR 21): the first five points", signin[:5], "violet", {}),
@@ -970,18 +1019,18 @@ def build():
 
     # ================================================================================== picture 3: AWS
     y = band(c, X0, y, "What OpenTofu describes in the AWS account, and how the state is kept (ADR 21; `deploy/`)",
-             status="tried", extra="applied 2026.12.19, no alarm, taken down; applied again 2026.12.21 with 0.4.1; "
-             "the heartbeat alarm not applied")
+             status="tried", extra="applied 2026.12.19, taken down; again 2026.12.21 with 0.4.1, both with no alarm; "
+             "a third time 2026.12.22 with 0.4.2 and the heartbeat alarm")
     y += c.para(X0, y, WW, "Every box in the account is a description in `deploy/`: the resources of each file are "
-                "read when this is built. **It was applied on 2026.12.19 and taken down, and applied again on 2026.12.21 with "
-                "0.4.1.** The first: the description \"" + NOT_RUN + "\" (ADR 21, Decision.) " + cons[-2]
+                "read when this is built. **It was applied on 2026.12.19 and taken down, applied again on 2026.12.21 with "
+                "0.4.1, and a third time on 2026.12.22 with 0.4.2 and the heartbeat alarm.** The first: the description \"" + NOT_RUN + "\" (ADR 21, Decision.) " + cons[-2]
                 + " (ADR 21, Consequences.) The second: " + q(PLAN_RUN[3]) + " (PLAN.md, phase 17.) deploy/README.md, "
                 "Take it down: " + q(DEPLOY_STAYS) + " the data disk and its key, and the user pool; the state's "
-                "bucket and key stay too. No record says whether the second apply used them, or whether the second "
-                "copy has an alarm. **The description has changed since both applies:** on 2026.12.22 the alarm "
-                "became a heartbeat in the copy's own region, drawn in the last row of the account. deploy/README.md: "
-                "\"The alarm has since moved to the copy's own region, which has not been applied yet\". The diagram "
-                "ran no `tofu` and read no account.", 14, "muted") + 26
+                "bucket and key stay too. No record says whether the second or the third apply used them. The "
+                "third: " + q(PLAN_THIRD) + " (PLAN.md, phase 17.) **The alarm came with the third apply:** on "
+                "2026.12.22 it became a heartbeat in the copy's own region, drawn in the last row of the account. "
+                + q(DEPLOY_THIRD) + " (deploy/README.md.) " + q(PLAN_ALARM) + " (PLAN.md, phase 17.) The diagram ran "
+                "no `tofu` and read no account.", 14, "muted") + 26
     top = y + 10
     OW = 520                                          # the operator's column
     ax = X0 + OW + 90
@@ -1031,8 +1080,8 @@ def build():
             "Read at build: the log is kept 30 days; the budget is $30 by default, with an email at 80%; the alarm "
             "`ace-down`, its topic and its email are in the row below. `watch.tf` describes no Route 53 health "
             "check, and no file of `deploy/` names a second provider or region.",
-            "[[amber|The first copy's alarm was never made, and the heartbeat alarm is not yet applied.]] PLAN.md, "
-            "phase 17, open: " + q(PLAN_OPEN[0]) + ".",
+            "[[amber|The first alarm was never made, and the first two copies ran without one; the third has the "
+            "heartbeat alarm.]] PLAN.md, phase 17, ticked: " + q(PLAN_ALARM) + ".",
         ], "grey"),
         ("Not in the description", [
             describes[1][1][4],
@@ -1092,6 +1141,7 @@ def build():
             "`treat_missing_data = \"breaching\"`.",
             "deploy/README.md, step 4: " + q(STEP4[0]),
             "Read at build: `alarm_actions` and `ok_actions` both name the topic.",
+            "ADR 21, Done since, of 2026-12-22: \"the alarm read OK\".",
         ], "amber"),
         ("4 · The topic `ace-alarm` (`watch.tf`, `server.tf`)", [
             "Read at build: `aws_sns_topic.alarm`, with `kms_master_key_id` the copy's own key.",
@@ -1102,17 +1152,19 @@ def build():
         ("5 · An email to the operator (`watch.tf`)", [
             "Read at build: `aws_sns_topic_subscription.operator`, `protocol = \"email\"`, to `var.operator_email`.",
             "deploy/README.md, step 4: " + q(STEP4[1]),
-            "No record says a message of it was ever sent, confirmed or received.",
+            "PLAN.md, phase 17, of 2026.12.22: \"when the operator set it off by hand both of its emails "
+            "arrived\".",
         ], "brown"),
     ]
     BG = 64                                           # the gap an arrow crosses between the heartbeat's cards
     bcw = (AW - 2 * APD - 4 * BG) / 5
-    hbt = max(c.card(0, 0, bcw, t, b, draw=False, size=S, status="built") for t, b, _ in beat)
+    hbt = max(c.card(0, 0, bcw, t, b, draw=False, size=S, status="tried") for t, b, _ in beat)
     sees = ("**What this alarm does not see.** ADR 21, Consequences: " + q(ALARM_SEES) + " deploy/README.md, step 4: "
-            + q(STEP4[2].strip()) + " **Status:** built, and by PLAN.md \"valid and not yet applied\"; ADR 21, "
-            "Not yet done, begins \"applying the heartbeat alarm and seeing its email arrive\". Every part is in the "
-            "copy's own region: `versions.tf` has one `provider \"aws\"`, and no resource names another. The "
-            "diagram checked none of this in an account.")
+            + q(STEP4[2].strip()) + " **Status:** applied and tried by the operator on 2026.12.22, with the third "
+            "copy. ADR 21, Done since: " + q(DONE_THIRD) + " The records say it was set off by hand; none says it "
+            "has fired because the app or the server stopped, or how it was set off. Every part is in the copy's "
+            "own region: `versions.tf` has one `provider \"aws\"`, and no resource names another. The diagram "
+            "checked none of this in an account.")
     hsee = c.para(0, 0, AW - 2 * APD, sees, 13.5, "muted", draw=False)
     oh = sum(c.card(0, 0, OW, t, b, draw=False, size=S, **k) for t, b, _, k in ospecs) + 2 * 22
     spare = max(0.0, (top + 44 + oh)
@@ -1128,16 +1180,16 @@ def build():
     by = oy + ho + 26 + 44
     for i, (t, b, acc) in enumerate(beat):
         bx = ax + APD + i * (bcw + BG)
-        c.card(bx, by, bcw, t, b, accent=acc, h=hbt, size=S, status="built", status_extra="not applied",
+        c.card(bx, by, bcw, t, b, accent=acc, h=hbt, size=S, status="tried", status_extra="2026.12.22",
                anchor="heartbeat-" + t[0])
         if i:
             c.arrow([(bx - BG, by + 34), (bx, by + 34)], "amber")
     c.text(ax + APD, by - 14, "The heartbeat alarm: the server, a metric, an alarm, a topic, an email, all in the "
-           "copy's own region · in the description since 2026.12.22, not applied", 14, "faint", bold=True)
+           "copy's own region · applied on 2026.12.22, with the third copy", 14, "faint", bold=True)
     c.para(ax + APD, by + hbt + 16, AW - 2 * APD, sees, 13.5, "muted")
     abot = by + hbt + 16 + hsee + APD
-    c.region(ax, top, AW, abot - top, "The AWS account · described in `deploy/`, applied on 2026.12.19 and taken down, and "
-             "applied again on 2026.12.21 · the heartbeat alarm added since, not applied", "grey")
+    c.region(ax, top, AW, abot - top, "The AWS account · described in `deploy/`, applied on 2026.12.19 and taken down, "
+             "again on 2026.12.21, and on 2026.12.22 with the heartbeat alarm", "grey")
     ob = stack(c, X0, top + 44, OW, ospecs, gap=22)
     c.arrow([(X0 + OW, top + 44 + 60), (ax, top + 44 + 60)], "brown", dash="6 4", label="tofu apply")
     y = max(abot, ob) + 20
@@ -1151,12 +1203,13 @@ def build():
                 + "; ".join(describes[0][1]) + ".", 14, "muted") + 26
     y += row_cards(c, X0, y, WW, G, [
         ("A deploy (ADR 21): its five steps", rec.p("A deploy") + [
-            "Steps 1 to 3 were done for 0.3.0, applied on 2026.12.19 and taken down the same day, and a new "
-            "version, 0.4.1, was applied on 2026.12.21 (PLAN.md, phase 17, its boxes on publishing, applying and "
-            "deploying a new version). " + on("B8") + " draws how a tag becomes a published image, and 0.4.1's. No "
-            "record says whether that apply replaced a running instance or made a new one, or that a deploy was "
-            "taken back."], "grey",
-         {"bullets": False, "status": "tried", "status_extra": "0.3.0, 2026.12.19; 0.4.1, 2026.12.21"}),
+            "Steps 1 to 3 were done for 0.3.0, applied on 2026.12.19 and taken down the same day; a new version, "
+            "0.4.1, was applied on 2026.12.21, and 0.4.2 on 2026.12.22 (PLAN.md, phase 17, its boxes on publishing, "
+            "applying and deploying). " + on("B8") + " draws how a tag becomes a published image, and the four published. No "
+            "record says whether either of those two applies replaced a running instance or made a new one, or that "
+            "a deploy was taken back."], "grey",
+         {"bullets": False, "status": "tried",
+          "status_extra": "0.3.0, 2026.12.19; 0.4.1, 2026.12.21; 0.4.2, 2026.12.22"}),
         ("deploy/README.md, and README.md", [
             q(records.plain(DEPLOY_README)) + " (deploy/README.md)",
             q(records.plain(README_HOST)) + " (README.md, Host a copy for others.) Its Status line says the description \""
@@ -1201,7 +1254,8 @@ def build():
     rb = stack(c, X0 + MW + 40, top, WW - MW - 40, [
         ("Under the table (ADR 21, Hosted mode): every point", hosted_li, "violet", {}),
         ("The server (ADR 21's table, whole)", [f"**{p}:** {ch}" for p, ch in r["server"]], "teal",
-         {"status": "tried", "status_extra": "ran 2026.12.19, no alarm; and 2026.12.21, before the heartbeat"}),
+         {"status": "tried",
+          "status_extra": "ran 2026.12.19 and 2026.12.21, no alarm; and 2026.12.22, with the heartbeat alarm"}),
     ], size=S)
     y = max(top + hm, rb) + 40
 
@@ -1237,12 +1291,13 @@ def build():
             cons[-2] + " (ADR 21, Consequences.)",
             "PLAN.md, the Status line: " + q(PLAN_STATUS_17),
             "PLAN.md, Requirements, row 20: \"" + PLAN_REQ20.split(" | ")[1] + "\", ADR 21, phase 17.",
-            "So what is drawn **tried** is the `deploy` job, the published image, and two applies, each signed in to "
-            "by the operator: on 2026.12.19, taken down the same day, and on 2026.12.21 with 0.4.1. **Built** and "
-            "not applied: the heartbeat alarm, in the description since 2026.12.22. **Untested**: that alarm and "
-            "its email, two people at once, the bookmark on the hosted page, and an apply that uses what a "
-            "take-down kept, which deploy/README.md says \"has not been tried\"; no record says whether the second "
-            "apply did. What is **tested** is the backend's hosted mode, with a pretend sign-in provider and a fake model. "
+            "So what is drawn **tried** is the `deploy` job, the published image, three applies, and the heartbeat "
+            "alarm. The applies: on 2026.12.19, taken down the same day, and on 2026.12.21 with 0.4.1, each signed "
+            "in to by the operator; and on 2026.12.22 with 0.4.2. The alarm, applied with the third: \"" + ALARM_SEEN
+            + "\" (PLAN.md, phase 17). **Untested**: two people at once, the bookmark on the hosted page, a sign-in "
+            "to the third copy, the page's wait over a limit on a hosted copy, the alarm firing because something "
+            "stopped, and an apply that uses what a take-down kept, which deploy/README.md says \"has not been "
+            "tried\"; no record says whether the second or the third apply did. What is **tested** is the backend's hosted mode, with a pretend sign-in provider and a fake model. "
             "`deploy/` has no test of its own: the plan says it is \"formatted and valid\" and that GitHub's job "
             "passed, neither of which the diagram checked.",
         ], "red", {}),
