@@ -12,12 +12,20 @@ The diagram runs nothing: no `tofu`, no Trivy, no sign-in, and it reads no AWS a
 registry. It never lists or reads `deploy/.terraform`, `terraform.tfvars` or `backend.hcl`. **Tested** here is the
 automated tests, which use a pretend sign-in provider. **Tried** is four things PLAN.md's phase 17 ticks as run: the
 `deploy` job on GitHub, `app-v0.3.0` published and tried, the description applied on 2026.12.19, signed in to by the
-operator and taken down the same day, and 0.4.1 applied on 2026.12.21. The alarm was never made, and is drawn so.
+operator and taken down the same day, and 0.4.1 applied on 2026.12.21. The first copy's alarm was never made, and
+is drawn so; the heartbeat alarm the description has now is drawn built and not applied.
 The diagram draws no name, account or address of either copy: no record in the tree states them.
 
 Amended 2026.12.21 for the second apply: PLAN.md's phase 17 ticks "Deploy a new version", and ADR 21's Done since,
 deploy/README.md and both Status lines name it, so the applies, the server and the deploy steps are drawn as run
-twice. ADR 21's Decision and README.md's "Host a copy for others" say deployed twice too. No record says whether the second apply used what the first take-down kept, so that stays untested."""
+twice. ADR 21's Decision and README.md's "Host a copy for others" say deployed twice too. No record says whether the second apply used what the first take-down kept, so that stays untested.
+
+Amended 2026.12.22 for the heartbeat alarm: ADR 21 (amended that day), deploy/README.md and PLAN.md's phase 17 say
+the alarm no longer watches a Route 53 health check from `us-east-1`. The server reports its own health once a
+minute to CloudWatch, and the alarm, its topic and its email are in the copy's own region. The lines of
+`watch.tf`, `server.tf`, `start.sh.tftpl` and `versions.tf` that say so are held below, and the third picture
+draws the chain in a row of its own. PLAN.md calls it "valid and not yet applied", so it is drawn built and untested; the first copy
+still ran without an alarm, and no record says whether the second has one."""
 import json
 import re
 
@@ -53,7 +61,7 @@ DESCRIBES = (5, 7)                    # bullets under "Everything above", and un
 ALT_GROUPS = (("How it is described", 3), ("What it runs on", 4), ("Who signs in, and keys", 6))
 NOT_RUN = ("was applied to an AWS account on 2026-12-19, the operator signed in through Cognito, and it was taken down "
            "the same day. It ran without its alarm, which the account's organisation refused.")
-NOT_DONE = ("**Not yet done:** an alarm that works in an account whose organisation refuses `us-east-1`; two people "
+NOT_DONE = ("**Not yet done:** applying the heartbeat alarm and seeing its email arrive; two people "
             "using it at once; checking that the **Open in ACE** bookmark (ADR 13) made on the hosted "
             "page opens the hosted page.")
 DONE_SINCE = ("**Done since:** Trivy first ran on GitHub on 2026-12-18 and found no HIGH or CRITICAL mistake in the "
@@ -64,6 +72,19 @@ DONE_SINCE = ("**Done since:** Trivy first ran on GitHub on 2026-12-18 and found
               "over HTTPS as `v0.4.1` and refused settings and logs, and the operator signed in and used it.")
 SECOND = "2026-12-21"                 # the day of the second apply: ADR 21's Decision names it
 FOUND = "**What the first apply found:**"            # ADR 21, Consequences: how the bullet after Done since begins
+# ADR 21, Consequences: its fourteenth bullet, on what the heartbeat alarm does and does not see
+ALARM_SEES = ("**The alarm sees less than a check from outside.** It sees the app, Caddy, the certificate and the "
+              "server stop. It does not see the name pointing elsewhere or the network refusing visitors. Its topic "
+              "is encrypted with the copy's key.")
+# ADR 21, What OpenTofu describes: the fourth bullet under "Everything above", amended 2026-12-22
+ALARM_LISTED = ("the log group, and an alarm that emails the operator. Once a minute the server asks `/api/v1/health` "
+                "through Caddy, under the app's name, and reports the answer to CloudWatch as a heartbeat; the alarm "
+                "fires after three minutes of bad answers or of silence. Amended 2026-12-22: the alarm first watched "
+                "a Route 53 health check, whose metric exists in `us-east-1` only, and the account's organisation "
+                "refused its topic there. Everything is now in the copy's own region")
+# ADR 21, What OpenTofu describes: what its bullet on GitHub's checks says of Trivy's marks. Since 2026.12.22 the
+# files mark three kinds (TRIVY_IGNORED): the mark on the alarm's topic went when the topic was encrypted.
+ADR_KINDS = "Three kinds of finding are marked as intended, each with its reason."
 
 # ---- the backend: lines of the code the pictures lean on, each once in its file unless a count is given
 HOSTED = "backend/ace/hosted/"
@@ -197,9 +218,8 @@ RESOURCES = (
                    "aws_iam_role_policy_attachment.session_manager", "aws_iam_role_policy.server",
                    "aws_iam_instance_profile.server", "aws_ebs_volume.data", "aws_instance.ace",
                    "aws_volume_attachment.data", "aws_eip_association.ace")),
-    ("watch.tf", ("aws_cloudwatch_log_group.ace", "aws_route53_health_check.ace", "aws_sns_topic.alarm",
-                  "aws_sns_topic_subscription.operator", "aws_cloudwatch_metric_alarm.down",
-                  "aws_budgets_budget.month")),
+    ("watch.tf", ("aws_cloudwatch_log_group.ace", "aws_sns_topic.alarm", "aws_sns_topic_subscription.operator",
+                  "aws_cloudwatch_metric_alarm.down", "aws_budgets_budget.month")),
     ("versions.tf", ()), ("variables.tf", ()), ("outputs.tf", ()),
     ("bootstrap/main.tf", ("aws_kms_key.state", "aws_kms_alias.state", "aws_s3_bucket.state",
                            "aws_s3_bucket_versioning.state", "aws_s3_bucket_lifecycle_configuration.state",
@@ -214,6 +234,8 @@ DEPLOY_LINES = (
     ("versions.tf", '    key_provider "aws_kms" "state" {'),
     ("versions.tf", '    method "aes_gcm" "state" {'),
     ("versions.tf", "      enforced = true", 2),
+    ("versions.tf", 'provider "aws" {'),                 # one provider: the copy's own region, and no other
+    ("versions.tf", "  region = var.region"),
     ("variables.tf", '  default     = "t4g.small"'),
     ("variables.tf", "  default     = 30"),
     ("variables.tf", "  default     = 360"),
@@ -232,8 +254,35 @@ DEPLOY_LINES = (
     ("server.tf", "  user_data_replace_on_change = true"),
     ("server.tf", "    prevent_destroy = true"),
     ("server.tf", "  encrypted         = true"),
+    # the server's role may report the heartbeat, and the key's policy lets CloudWatch write to the alarm's topic
+    ("server.tf", '    sid       = "ReportItsHeartbeat"'),
+    ("server.tf", '    actions   = ["cloudwatch:PutMetricData"]'),
+    ("server.tf", '      variable = "cloudwatch:namespace"'),
+    ("server.tf", "      values   = [local.heartbeat_namespace]"),
+    ("server.tf", '    sid       = "TheAlarmWritesToItsEncryptedTopic"'),
+    ("server.tf", '    actions   = ["kms:Decrypt", "kms:GenerateDataKey*"]'),
+    ("server.tf", '      identifiers = ["cloudwatch.amazonaws.com"]'),
+    ("server.tf", "    namespace      = local.heartbeat_namespace"),
+    ("server.tf", "    metric         = local.heartbeat_metric"),
     ("watch.tf", "  retention_in_days = 30"),
-    ("watch.tf", '  resource_path     = "/api/v1/health"'),
+    # the heartbeat's metric, the alarm on it, its topic and its email
+    ("watch.tf", '  heartbeat_namespace = "ACE/Hosted"'),
+    ("watch.tf", '  heartbeat_metric    = "Healthy"'),
+    ("watch.tf", '  name              = "ace-alarm"'),
+    ("watch.tf", "  kms_master_key_id = aws_kms_key.ace.arn"),
+    ("watch.tf", '  protocol  = "email"'),
+    ("watch.tf", "  endpoint  = var.operator_email"),
+    ("watch.tf", '  alarm_name          = "ace-down"'),
+    ("watch.tf", "  namespace           = local.heartbeat_namespace"),
+    ("watch.tf", "  metric_name         = local.heartbeat_metric"),
+    ("watch.tf", '  statistic           = "Minimum"'),
+    ("watch.tf", "  period              = 60"),
+    ("watch.tf", "  evaluation_periods  = 3"),
+    ("watch.tf", "  threshold           = 1"),
+    ("watch.tf", '  comparison_operator = "LessThanThreshold"'),
+    ("watch.tf", '  treat_missing_data  = "breaching"'),
+    ("watch.tf", "  alarm_actions       = [aws_sns_topic.alarm.arn]"),
+    ("watch.tf", "  ok_actions          = [aws_sns_topic.alarm.arn]"),
     ("watch.tf", "    threshold                  = 80"),
     ("bootstrap/main.tf", '  bucket = "ace-state-${data.aws_caller_identity.me.account_id}"'),
     ("bootstrap/main.tf", "    prevent_destroy = true"),
@@ -250,10 +299,32 @@ DEPLOY_LINES = (
     ("start.sh.tftpl", "  --read-only --tmpfs /tmp --cap-drop ALL --cap-add NET_BIND_SERVICE --security-opt "
                        "no-new-privileges:true \\"),
     ("start.sh.tftpl", "  -p 80:80 -p 443:443 \\"),
+    # the heartbeat: the script, what it asks and reports, and the timer that runs it
+    ("start.sh.tftpl", "cat > /usr/local/bin/ace-heartbeat <<'BEAT'"),
+    ("start.sh.tftpl", "healthy=0"),
+    ("start.sh.tftpl", 'curl -fsS -m 10 -o /dev/null --resolve "${name}:443:127.0.0.1" "https://${name}/api/v1/health" '
+                       "&& healthy=1"),
+    ("start.sh.tftpl", 'exec aws cloudwatch put-metric-data --region "${region}" --namespace "${namespace}" \\'),
+    ("start.sh.tftpl", '  --metric-name "${metric}" --value "$healthy"'),
+    ("start.sh.tftpl", "ExecStart=/usr/local/bin/ace-heartbeat"),
+    ("start.sh.tftpl", "cat > /etc/systemd/system/ace-heartbeat.timer <<'UNIT'"),
+    ("start.sh.tftpl", "OnBootSec=60"),
+    ("start.sh.tftpl", "OnUnitActiveSec=60"),
+    ("start.sh.tftpl", "systemctl enable --now ace.service caddy.service ace-heartbeat.timer"),
 )
-# the findings Trivy is told are intended: (file, the id), in the files' order. ADR 21 says "four kinds".
+# deploy/*.tf: what would put a resource in another region. The diagram says there is none.
+ELSEWHERE = r'^\s*(provider\s*=|alias\s*=|region\s*=\s*")'
+# deploy/README.md, step 3: how many things the plan makes; the resources of deploy/ without bootstrap's
+PLAN_MAKES = 31
+# deploy/README.md, step 4: what the alarm does, and what it does not see
+STEP4 = ("Three minutes of 0, or of no report, and the alarm emails you; it emails again when the app is back.",
+         "AWS sends one message to the operator's address; the alarm stays silent until its link is followed.",
+         "   The alarm sees the app and the server stop. It does not see what only shows from outside, such as the "
+         "name no longer pointing at the server. Replacing the server sets it off for a few minutes.")
+# the findings Trivy is told are intended: (file, the id), in the files' order: three kinds, as ADR 21 says
+# (ADR_KINDS). There were four while `watch.tf` marked AVD-AWS-0095 on the alarm's topic.
 TRIVY_IGNORED = (("network.tf", "AVD-AWS-0178"), ("network.tf", "AVD-AWS-0107"), ("network.tf", "AVD-AWS-0107"),
-                 ("network.tf", "AVD-AWS-0104"), ("watch.tf", "AVD-AWS-0095"))
+                 ("network.tf", "AVD-AWS-0104"))
 # .github/workflows/checks.yml: the `deploy` job's steps, and the two tools it fetches
 CHECKS = ".github/workflows/checks.yml"
 DEPLOY_STEPS = ("Install OpenTofu and Trivy", "The description is formatted", "The description is valid",
@@ -286,7 +357,8 @@ PLAN_18_KEY = ("Try the Piece panel's analysis and a chat question about a piece
                "on 2026.12.21 on the hosted copy running 0.4.1, who reported that all pass")
 PLAN_OPEN = (
     "The alarm: the account's organisation refuses an SNS topic in `us-east-1`, so the alarm, its topic and its email "
-    "were never made. The copy ran without one",
+    "were never made. The copy ran without one. Since 2026.12.22 the description has a heartbeat alarm in the copy's "
+    "own region instead, valid and not yet applied",
     "Two real people use it at once, each with their own key",
     "Check AWS's prices against the estimate in ADR 21",
 )
@@ -313,7 +385,8 @@ DEPLOY_README = ("**It has been applied twice.** The first time was on 2026-12-1
                  "HTTPS, the operator signed in through Cognito, and it was taken down the same day. The second was on "
                  "2026-12-21, with version 0.4.1, and the operator signed in and used it. Two things went wrong the "
                  "first time. A rule's description held a character AWS refuses, which is fixed. And the account's organisation "
-                 "refused the alarm's topic in `us-east-1`, so that copy ran without an alarm: see step 4. GitHub scans "
+                 "refused the alarm's topic in `us-east-1`, so that copy ran without an alarm. The alarm has since "
+                 "moved to the copy's own region, which has not been applied yet: see step 4. GitHub scans "
                  "the description on every push.")
 # deploy/README.md, Take it down: what stays
 DEPLOY_STAYS = ("Three things stay, at about $2 a month, and the next `tofu apply` is meant to use them again, which has "
@@ -447,6 +520,12 @@ def read():
     cons = rec.li("Consequences")
     records.expect("ADR 21, Consequences: the bullets on what is not yet done, and done since", tuple(cons[-4:-2]),
                    (NOT_DONE, DONE_SINCE))
+    records.expect("ADR 21, Consequences: the bullet on what the alarm sees", cons[13], ALARM_SEES)
+    records.expect("ADR 21, What OpenTofu describes: the bullet on the log group and the alarm",
+                   rec.groups("What OpenTofu describes")[0][1][3], ALARM_LISTED)
+    if ADR_KINDS not in rec.groups("What OpenTofu describes")[1][1][6]:
+        raise records.RecordError(f"ADR 21, What OpenTofu describes: no longer says {ADR_KINDS!r}; the diagram says "
+                                  "it does, and the files mark three kinds")
     if (not cons[-1].startswith("**Tests:**") or not cons[-2].startswith(FOUND)
             or not cons[-5].startswith("**Records amended:**")):
         raise records.RecordError("ADR 21, Consequences: its last four bullets are no longer Records amended, Not "
@@ -491,6 +570,18 @@ def read():
                 + ["bootstrap/" + p.name for p in (records.ROOT / "deploy" / "bootstrap").glob("*.tf")])
     records.expect("deploy: its .tf files, and bootstrap's", tf, sorted(r for r, _ in RESOURCES))
     lines_once(DEPLOY, DEPLOY_LINES)
+    records.expect("deploy/*.tf: lines that name a provider, an alias or a region of their own",
+                   tuple((rel, ln) for rel, _ in RESOURCES if not rel.startswith("bootstrap/")
+                         for ln in records.read(DEPLOY + rel).split("\n") if re.search(ELSEWHERE, ln)), ())
+    made = sum(len(v) for rel, v in RESOURCES if not rel.startswith("bootstrap/"))
+    records.expect("deploy/: the resources its files describe, which deploy/README.md calls what the plan makes",
+                   made, PLAN_MAKES)
+    records.expect(f"deploy/README.md: lines that say \"The plan makes {PLAN_MAKES} things.\"",
+                   sum(f"The plan makes {PLAN_MAKES} things." in ln
+                       for ln in records.read(DEPLOY + "README.md").split("\n")), 1)
+    for said in STEP4:
+        if said not in records.read(DEPLOY + "README.md"):
+            raise records.RecordError(f"deploy/README.md, step 4: no longer says {said!r}")
     records.expect("deploy: the findings marked as intended for Trivy",
                    tuple((rel, i) for rel, _ in RESOURCES
                          for i in re.findall(r"^#trivy:ignore:(\S+)$", records.read(DEPLOY + rel), re.M)), TRIVY_IGNORED)
@@ -612,11 +703,13 @@ def build():
                "for it with OpenTofu. **Built, tested with a pretend sign-in provider, and deployed twice**: the "
                "description was applied to an AWS account on 2026.12.19, the operator signed in through Cognito, and "
                "it was taken down the same day; it was applied again on 2026.12.21 with 0.4.1, and the operator "
-               "signed in and used it. The first copy ran without its alarm, which was never made. The local app is "
-               "unchanged.",
+               "signed in and used it. The first copy ran without its alarm, which was never made. Since 2026.12.22 "
+               "the description has a heartbeat alarm in the copy's own region, built and not yet applied. The local "
+               "app is unchanged.",
                W, "ADR 21 (whole: every section, its three tables, every bullet); PLAN.md (phase 17, every box; "
                "Requirements, row 20; Testing, The hosted mode; the Status line); README.md (Host a copy for others; "
-               "Settings, two rows); deploy/README.md (the paragraph “It has been applied twice”). Read as a check: "
+               "Settings, two rows); deploy/README.md (the paragraph “It has been applied twice”; step 3's count; "
+               "step 4, three sentences; Take it down, one sentence). Read as a check: "
                "`backend/ace/hosted/` (config.py, gate.py, limits.py, signin.py), `backend/ace/api/app.py`, "
                "`backend/ace/engine.py` (the pools), `backend/ace/api/security.py` and `backend/ace/games/lichess.py` "
                "(one line each), `backend/tests/test_hosted.py` (test names and their count), "
@@ -637,7 +730,10 @@ def build():
          "2026.12.19, taken down; again 2026.12.21"),
         ("A new version deployed: 0.4.1 (PLAN.md, phase 17)", "tried", "2026.12.21"),
         ("A sign-in through Cognito in a real browser", "tried", "the operator's report, 2026.12.19"),
-        ("The alarm (PLAN.md, phase 17)", "untested", "never made"),
+        ("The heartbeat alarm in `deploy/` (PLAN.md, phase 17; ADR 21, amended 2026.12.22)", "built",
+         "the plan: \"valid and not yet applied\""),
+        ("The alarm applied, and its email seen (ADR 21, Not yet done)", "untested",
+         "the first copy ran without one"),
         ("An apply that uses what a take-down kept (deploy/README.md)", "untested", "the record: \"not been tried\""),
         ("The `deploy` job on GitHub, and Trivy (PLAN.md, phase 17)", "tried", "2026.12.18"),
         ("`app-v0.3.0` published, and tried as a hosted copy that lets nobody in (PLAN.md, phase 17)", "tried",
@@ -653,8 +749,9 @@ def build():
                 "position analysed on the first copy; of the second, PLAN.md's phase 18 ticks: " + q(PLAN_18_KEY)
                 + ". ADR 21, Decision: " + q(rec.p("Decision")[1]) + " That paragraph names the second "
                 "apply, and so does ADR 21's Done since, below. The plan leaves three boxes "
-                "open, drawn below as not done. The diagram ran no test, no `tofu` and no scan, and read no account, "
-                "run or registry.", 14.5,
+                "open, drawn below as not done. The first is the alarm: " + q(PLAN_OPEN[0]) + ". So the heartbeat "
+                "alarm is drawn built and untested: no record says it has been applied, or that an email of it "
+                "arrived. The diagram ran no test, no `tofu` and no scan, and read no account, run or registry.", 14.5,
                 "muted") + 12
     y += c.para(X0, y, WW, "**Decision (ADR 21):** " + rec.p("Decision")[0], 15, "ink") + 34
 
@@ -873,14 +970,18 @@ def build():
 
     # ================================================================================== picture 3: AWS
     y = band(c, X0, y, "What OpenTofu describes in the AWS account, and how the state is kept (ADR 21; `deploy/`)",
-             status="tried", extra="applied 2026.12.19, no alarm, taken down; applied again 2026.12.21 with 0.4.1")
+             status="tried", extra="applied 2026.12.19, no alarm, taken down; applied again 2026.12.21 with 0.4.1; "
+             "the heartbeat alarm not applied")
     y += c.para(X0, y, WW, "Every box in the account is a description in `deploy/`: the resources of each file are "
                 "read when this is built. **It was applied on 2026.12.19 and taken down, and applied again on 2026.12.21 with "
                 "0.4.1.** The first: the description \"" + NOT_RUN + "\" (ADR 21, Decision.) " + cons[-2]
                 + " (ADR 21, Consequences.) The second: " + q(PLAN_RUN[3]) + " (PLAN.md, phase 17.) deploy/README.md, "
                 "Take it down: " + q(DEPLOY_STAYS) + " the data disk and its key, and the user pool; the state's "
                 "bucket and key stay too. No record says whether the second apply used them, or whether the second "
-                "copy has an alarm. The diagram ran no `tofu` and read no account.", 14, "muted") + 26
+                "copy has an alarm. **The description has changed since both applies:** on 2026.12.22 the alarm "
+                "became a heartbeat in the copy's own region, drawn in the last row of the account. deploy/README.md: "
+                "\"The alarm has since moved to the copy's own region, which has not been applied yet\". The diagram "
+                "ran no `tofu` and read no account.", 14, "muted") + 26
     top = y + 10
     OW = 520                                          # the operator's column
     ax = X0 + OW + 90
@@ -910,7 +1011,8 @@ def build():
         ("Credentials and the secret (`server.tf`)", [
             "**Secret:** " + server["Secret"] + ". **Credentials:** " + server["Credentials"] + ".",
             "Read at build: the parameter `/ace/oidc-client-secret`; `http_tokens = \"required\"`, "
-            "`http_put_response_hop_limit = 1`.",
+            "`http_put_response_hop_limit = 1`; the role's statement `ReportItsHeartbeat` allows "
+            "`cloudwatch:PutMetricData` where `cloudwatch:namespace` is the heartbeat's.",
         ], "red"),
     ]
     out = [
@@ -926,9 +1028,11 @@ def build():
         ("The log, the alarm and the budget (`watch.tf`)", [
             "**Log:** " + server["Log"] + ".",
             "ADR 21 lists \"" + describes[0][1][3] + "\", and \"" + describes[0][1][4] + "\".",
-            "Read at build: kept 30 days; the health check asks `/api/v1/health`; the budget is $30 by default, "
-            "with an email at 80%.",
-            "[[amber|The alarm was never made.]] PLAN.md, phase 17, open: " + q(PLAN_OPEN[0]) + ".",
+            "Read at build: the log is kept 30 days; the budget is $30 by default, with an email at 80%; the alarm "
+            "`ace-down`, its topic and its email are in the row below. `watch.tf` describes no Route 53 health "
+            "check, and no file of `deploy/` names a second provider or region.",
+            "[[amber|The first copy's alarm was never made, and the heartbeat alarm is not yet applied.]] PLAN.md, "
+            "phase 17, open: " + q(PLAN_OPEN[0]) + ".",
         ], "grey"),
         ("Not in the description", [
             describes[1][1][4],
@@ -957,13 +1061,62 @@ def build():
             describes[1][1][6],
             "Read at build, its steps: " + "; ".join(DEPLOY_STEPS) + ". OpenTofu " + TOOLS[0][1] + " and Trivy "
             + TOOLS[1][1] + ", each checked against a SHA-256.",
-            "The findings marked as intended: " + code_list(sorted({i for _, i in TRIVY_IGNORED}))
-            + f", {len(TRIVY_IGNORED)} marks.",
+            "The findings marked as intended, read at build: " + code_list(sorted({i for _, i in TRIVY_IGNORED}))
+            + f", {len(TRIVY_IGNORED)} marks of {len({i for _, i in TRIVY_IGNORED})} kinds, all in `network.tf`. "
+            "The record above says three kinds too: `watch.tf` has had no mark since the alarm's topic was "
+            "encrypted with the copy's key (2026.12.22).",
             "PLAN.md, phase 17, ticked: " + q(PLAN_RUN[0]) + ".",
         ], "pink", {"status": "tried", "status_extra": "on GitHub, 2026.12.18"}),
     ]
+    # the heartbeat: the server, the metric, the alarm, the topic, the email. All read from deploy/ at build.
+    beat = [
+        ("1 · The server asks the app, once a minute (`start.sh.tftpl`)", [
+            "ADR 21, Hosted mode, Health in the log: " + q(mode["Health in the log"]) + ".",
+            "Read at build: the start script writes `/usr/local/bin/ace-heartbeat` and a systemd timer, "
+            "`ace-heartbeat.timer`, with `OnBootSec=60` and `OnUnitActiveSec=60`, and enables it beside the two "
+            "containers.",
+            "The script asks `https://<name>/api/v1/health` with `curl --resolve <name>:443:127.0.0.1`: through "
+            "Caddy, under the app's name, without leaving the server.",
+        ], "teal"),
+        ("2 · It reports 1 or 0 to CloudWatch (`start.sh.tftpl`, `server.tf`)", [
+            "Read at build: `healthy=0`, then `healthy=1` when `curl` succeeded; then `aws cloudwatch "
+            "put-metric-data` with that value, in the copy's region.",
+            "The metric is `Healthy` in the namespace `ACE/Hosted` (`watch.tf`), handed to the start script by "
+            "`server.tf`.",
+            "The server's role may do it: `cloudwatch:PutMetricData`, limited by `cloudwatch:namespace` to that "
+            "namespace (the statement `ReportItsHeartbeat`).",
+        ], "teal"),
+        ("3 · The alarm `ace-down` (`watch.tf`)", [
+            "Read at build: `aws_cloudwatch_metric_alarm.down` on that metric: `statistic = \"Minimum\"`, "
+            "`period = 60`, `evaluation_periods = 3`, `LessThanThreshold` with `threshold = 1`, and "
+            "`treat_missing_data = \"breaching\"`.",
+            "deploy/README.md, step 4: " + q(STEP4[0]),
+            "Read at build: `alarm_actions` and `ok_actions` both name the topic.",
+        ], "amber"),
+        ("4 · The topic `ace-alarm` (`watch.tf`, `server.tf`)", [
+            "Read at build: `aws_sns_topic.alarm`, with `kms_master_key_id` the copy's own key.",
+            "The key's policy has the statement `TheAlarmWritesToItsEncryptedTopic`: `cloudwatch.amazonaws.com` "
+            "may use the key, with `kms:Decrypt` and `kms:GenerateDataKey*`.",
+            "ADR 21, Consequences: \"Its topic is encrypted with the copy's key.\"",
+        ], "pink"),
+        ("5 · An email to the operator (`watch.tf`)", [
+            "Read at build: `aws_sns_topic_subscription.operator`, `protocol = \"email\"`, to `var.operator_email`.",
+            "deploy/README.md, step 4: " + q(STEP4[1]),
+            "No record says a message of it was ever sent, confirmed or received.",
+        ], "brown"),
+    ]
+    BG = 64                                           # the gap an arrow crosses between the heartbeat's cards
+    bcw = (AW - 2 * APD - 4 * BG) / 5
+    hbt = max(c.card(0, 0, bcw, t, b, draw=False, size=S, status="built") for t, b, _ in beat)
+    sees = ("**What this alarm does not see.** ADR 21, Consequences: " + q(ALARM_SEES) + " deploy/README.md, step 4: "
+            + q(STEP4[2].strip()) + " **Status:** built, and by PLAN.md \"valid and not yet applied\"; ADR 21, "
+            "Not yet done, begins \"applying the heartbeat alarm and seeing its email arrive\". Every part is in the "
+            "copy's own region: `versions.tf` has one `provider \"aws\"`, and no resource names another. The "
+            "diagram checked none of this in an account.")
+    hsee = c.para(0, 0, AW - 2 * APD, sees, 13.5, "muted", draw=False)
     oh = sum(c.card(0, 0, OW, t, b, draw=False, size=S, **k) for t, b, _, k in ospecs) + 2 * 22
-    spare = max(0.0, (top + 44 + oh) - (top + 44 + 40 + hn + 26 + 44 + ho + APD)) / 2
+    spare = max(0.0, (top + 44 + oh)
+                - (top + 44 + 40 + hn + 26 + 44 + ho + 26 + 44 + hbt + 16 + hsee + APD)) / 2
     hn, ho = hn + spare, ho + spare
     ny = top + 44 + 40
     for x, (t, b, acc) in zip(axs, net):
@@ -972,15 +1125,27 @@ def build():
     for x, (t, b, acc) in zip(axs, out):
         c.card(x, oy, acw, t, b, accent=acc, h=ho, size=S, dash="6 4" if acc == "amber" else None)
     c.region(ax + APD - 12, ny - 36, AW - 2 * APD + 24, hn + 36 + 14, "One EC2 instance in a network of its own", "teal")
-    abot = oy + ho + APD
+    by = oy + ho + 26 + 44
+    for i, (t, b, acc) in enumerate(beat):
+        bx = ax + APD + i * (bcw + BG)
+        c.card(bx, by, bcw, t, b, accent=acc, h=hbt, size=S, status="built", status_extra="not applied",
+               anchor="heartbeat-" + t[0])
+        if i:
+            c.arrow([(bx - BG, by + 34), (bx, by + 34)], "amber")
+    c.text(ax + APD, by - 14, "The heartbeat alarm: the server, a metric, an alarm, a topic, an email, all in the "
+           "copy's own region · in the description since 2026.12.22, not applied", 14, "faint", bold=True)
+    c.para(ax + APD, by + hbt + 16, AW - 2 * APD, sees, 13.5, "muted")
+    abot = by + hbt + 16 + hsee + APD
     c.region(ax, top, AW, abot - top, "The AWS account · described in `deploy/`, applied on 2026.12.19 and taken down, and "
-             "applied again on 2026.12.21", "grey")
+             "applied again on 2026.12.21 · the heartbeat alarm added since, not applied", "grey")
     ob = stack(c, X0, top + 44, OW, ospecs, gap=22)
     c.arrow([(X0 + OW, top + 44 + 60), (ax, top + 44 + 60)], "brown", dash="6 4", label="tofu apply")
     y = max(abot, ob) + 20
     y += c.para(X0, y, WW, "`deploy/` holds " + ", ".join(f"`{f}` ({len(v)})" for f, v in RESOURCES if v)
                 + " resources, and `versions.tf`, `variables.tf` and `outputs.tf` with none; `start.sh.tftpl` is what "
-                "the server runs once when it starts. " + describes[1][1][2] + " Read at build: "
+                "the server runs once when it starts. Without `bootstrap`'s, they are " + str(PLAN_MAKES) + ": "
+                "deploy/README.md, step 3, \"The plan makes " + str(PLAN_MAKES) + " things.\" "
+                + describes[1][1][2] + " Read at build: "
                 "`required_version = \"~> 1.13\"` and the AWS provider `~> 6.0`, which are ranges; both "
                 "`.terraform.lock.hcl` files exist. " + rec.p("What OpenTofu describes")[0] + " "
                 + "; ".join(describes[0][1]) + ".", 14, "muted") + 26
@@ -1036,7 +1201,7 @@ def build():
     rb = stack(c, X0 + MW + 40, top, WW - MW - 40, [
         ("Under the table (ADR 21, Hosted mode): every point", hosted_li, "violet", {}),
         ("The server (ADR 21's table, whole)", [f"**{p}:** {ch}" for p, ch in r["server"]], "teal",
-         {"status": "tried", "status_extra": "ran 2026.12.19, no alarm; and 2026.12.21"}),
+         {"status": "tried", "status_extra": "ran 2026.12.19, no alarm; and 2026.12.21, before the heartbeat"}),
     ], size=S)
     y = max(top + hm, rb) + 40
 
@@ -1073,8 +1238,9 @@ def build():
             "PLAN.md, the Status line: " + q(PLAN_STATUS_17),
             "PLAN.md, Requirements, row 20: \"" + PLAN_REQ20.split(" | ")[1] + "\", ADR 21, phase 17.",
             "So what is drawn **tried** is the `deploy` job, the published image, and two applies, each signed in to "
-            "by the operator: on 2026.12.19, taken down the same day, and on 2026.12.21 with 0.4.1. **Untested**: "
-            "the alarm, two people at once, the bookmark on the hosted page, and an apply that uses what a "
+            "by the operator: on 2026.12.19, taken down the same day, and on 2026.12.21 with 0.4.1. **Built** and "
+            "not applied: the heartbeat alarm, in the description since 2026.12.22. **Untested**: that alarm and "
+            "its email, two people at once, the bookmark on the hosted page, and an apply that uses what a "
             "take-down kept, which deploy/README.md says \"has not been tried\"; no record says whether the second "
             "apply did. What is **tested** is the backend's hosted mode, with a pretend sign-in provider and a fake model. "
             "`deploy/` has no test of its own: the plan says it is \"formatted and valid\" and that GitHub's job "

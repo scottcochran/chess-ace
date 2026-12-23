@@ -385,3 +385,10 @@ both processor kinds, its provenance verified against the tag, and the published
 `linux/arm64` as the local app. PLAN.md's phase 17 has a ticked box for it, its last, and `compose.yaml` and the
 README name 0.4.2. B8 draws four published releases; B9 and H2 expect the new box. The page's wait is not yet tried
 on a hosted copy, as the box says. Not looked at again.
+
+**Amended 2026.12.22** for the hosted copy's alarm, which ADR 21 now describes as a heartbeat in the copy's own
+region: the server asks the app for its health once a minute and reports the answer to CloudWatch, and an alarm
+there emails the operator. The Route 53 health check and everything in `us-east-1` are gone from `deploy/`, which
+now describes 31 things. B9 draws the heartbeat as five cards, built and not applied, and what the alarm does not
+see; H3 expects the plan's amended alarm box. No record says the alarm was applied or that its email arrived. B9's
+new row was looked at once in the light theme; the rest was not looked at again.

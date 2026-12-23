@@ -48,7 +48,7 @@ Three things already fit:
 | Log stream | Refused with 403. The setting is not shown |
 | Clear the cache | Refused with 403, and not shown. The cache is everyone's |
 | Log level | `TRACE` is refused, because it prints prompts and chat text: the backend uses `DEBUG` and says so. Lines carry `u:` and a short hash of the user, never the email address |
-| Health in the log | Logged at `DEBUG`: the alarm's checkers ask it many times a minute |
+| Health in the log | Logged at `DEBUG`: the server's heartbeat asks it once a minute |
 | Limits | One analysis, one chat question and one bot move at a time for each user, and 360 requests a minute (`ACE_REQUESTS_PER_MINUTE`). Over either, status 429 with `Retry-After`. For the board's, the facts' and the bot's requests the page waits that long and asks again, three times at most. Amended 2026-12-21: the ceiling was 120, and a quick game against the rules bot on the hosted copy reached it and was stopped |
 | Stockfish | A pool of processes for analysis and a pool for the bot. A request waits for a free one and gives it back however it ends |
 | Lichess | One line for all users, as it already was. A 429 from Lichess pauses it for a minute for everyone |
@@ -84,7 +84,7 @@ Three things already fit:
 | Open ports | 80 and 443 inward, 443 outward. No SSH: the operator connects through AWS Systems Manager |
 | Disk | The system disk, and a second encrypted disk for the cache and the certificate that outlives the machine and can't be destroyed without an edit |
 | Secret | The sign-in client's secret is in Parameter Store. The start script reads it once into a file only root can read |
-| Credentials | The machine's role may write its log and read that one secret. Its metadata service needs a session token and answers one hop only, so a container can't reach it |
+| Credentials | The machine's role may write its log, read that one secret and report its heartbeat. Its metadata service needs a session token and answers one hop only, so a container can't reach it |
 | Containers | Their own files read-only, capabilities dropped, as `compose.yaml` runs the image locally |
 | Log | The containers' output goes to CloudWatch Logs, encrypted, kept 30 days |
 | Updates | The machine is never changed in place. A new image digest, a new system image or a new start script replaces it |
@@ -100,7 +100,7 @@ Everything above, in [`deploy/`](../../deploy/README.md):
 - the network, the firewall rules, the instance, its role and its two disks
 - the Cognito user pool, its sign-in page and the app's client
 - the name in Route 53 pointing at the instance's fixed address
-- the log group, a Route 53 health check on `/api/v1/health`, and an alarm on it that emails the operator
+- the log group, and an alarm that emails the operator. Once a minute the server asks `/api/v1/health` through Caddy, under the app's name, and reports the answer to CloudWatch as a heartbeat; the alarm fires after three minutes of bad answers or of silence. Amended 2026-12-22: the alarm first watched a Route 53 health check, whose metric exists in `us-east-1` only, and the account's organisation refused its topic there. Everything is now in the copy's own region
 - a monthly budget with an email at 80%
 
 And how it is kept:
@@ -111,7 +111,7 @@ And how it is kept:
 - **Nothing private is committed.** The name, the operator's email address and the account's identifiers are in `terraform.tfvars` and `backend.hcl`, which git ignores. Examples of both are committed.
 - **Users are not in OpenTofu.** The operator invites them in Cognito, so no email address is in the repository or the state.
 - **The operator applies changes from their own computer.** GitHub has no access to the AWS account.
-- **GitHub checks the description** on every push, in a fourth job, `deploy`: formatting, `tofu validate`, that no private file is committed, and a scan by Trivy that fails on a finding rated HIGH or CRITICAL. Four kinds of finding are marked as intended, each with its reason. None of this needs the account.
+- **GitHub checks the description** on every push, in a fourth job, `deploy`: formatting, `tofu validate`, that no private file is committed, and a scan by Trivy that fails on a finding rated HIGH or CRITICAL. Three kinds of finding are marked as intended, each with its reason. None of this needs the account.
 
 ### A deploy
 
@@ -124,7 +124,7 @@ And how it is kept:
 ## Consequences
 
 - People can use the app with a browser and a key of their own, and nothing installed.
-- **The operator pays for the server, not for models.** A rough figure is $20 to $25 a month: the instance about $12, its address $4, the disks $3, two keys $2, the health check and the name about $2. Cognito costs nothing at this size. These have not been checked against AWS's price pages.
+- **The operator pays for the server, not for models.** A rough figure is $20 to $25 a month: the instance about $12, its address $4, the disks $3, two keys $2, the heartbeat's metric, the alarm and the name about $1. Cognito costs nothing at this size. These have not been checked against AWS's price pages.
 - **A user's key passes through the server.** It is in memory, hidden from the log as before, and never written to disk. Someone who took over the server while a user was signed in could read it. The page says so beside the key box.
 - **The server sees positions and chat questions,** and sends them to the provider the user chose, under the user's key. The cache keeps the commentary.
 - **Every deploy signs everyone out and drops their keys.** That is the price of storing nothing. It gets irritating if deploys are frequent.
@@ -136,10 +136,10 @@ And how it is kept:
 - **Hosting is distribution of the page.** The source link meets Chessground's condition that a site's users can get the source. This is a summary, not legal advice.
 - **A hosted engine can be misused** to get help in a live game elsewhere, as any engine can. The limits slow it and do not prevent it.
 - **Removing someone in Cognito does not end their session here.** It lasts up to eight hours, or until the next deploy.
-- **The alarm's topic is not encrypted with its own key.** Its messages say only that the alarm changed state.
+- **The alarm sees less than a check from outside.** It sees the app, Caddy, the certificate and the server stop. It does not see the name pointing elsewhere or the network refusing visitors. Its topic is encrypted with the copy's key.
 - **The budget counts only once the project's tag is turned on in Billing,** by hand.
 - **Records amended:** ADR 1 (who may call), ADR 4 (keys for each user, providers by mode), ADR 5 (the mode in every check before a call), ADR 6 (the clear button), ADR 16 (a fourth job in the checks), ADR 17 and ADR 18 (the level, the user's hash and the stream on a hosted copy), ADR 19 (the bot's Stockfish as a pool) and ADR 20 (the commit in the image, and the trial as a hosted copy).
-- **Not yet done:** an alarm that works in an account whose organisation refuses `us-east-1`; two people using it at once; checking that the **Open in ACE** bookmark ([ADR 13](0013-open-in-ace.md)) made on the hosted page opens the hosted page.
+- **Not yet done:** applying the heartbeat alarm and seeing its email arrive; two people using it at once; checking that the **Open in ACE** bookmark ([ADR 13](0013-open-in-ace.md)) made on the hosted page opens the hosted page.
 - **Done since:** Trivy first ran on GitHub on 2026-12-18 and found no HIGH or CRITICAL mistake in the description. `app-v0.3.0`, the first image with the hosted mode, was published the same day. On 2026-12-19 the description was applied in `us-east-2` under a name delegated to Route 53: the page answered over HTTPS, the operator signed in through Cognito in a real browser, and the copy was taken down the same day. On 2026-12-21 it was applied again with `app-v0.4.1`: signed out, the page answered over HTTPS as `v0.4.1` and refused settings and logs, and the operator signed in and used it.
 - **What the first apply found:** AWS refused a security group rule whose description held an apostrophe, which is fixed. The account's organisation refused the alarm's SNS topic in `us-east-1`, where Route 53 reports its health checks, so the alarm was never made. And `tofu destroy` stops on the protected data disk, and on the user pool's deletion protection; [`deploy/README.md`](../../deploy/README.md) now says how to take a copy down.
 - **Tests:** two signed-in users never see each other's key, provider or model; a signed-out request is refused at every address; a token for another sign-in, client or issuer signs nobody in; the custom address, Ollama, the log stream and the clear button are refused; the limits answer 429; the pools hand out and take back engines when a request is dropped or fails.

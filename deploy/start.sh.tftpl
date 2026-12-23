@@ -1,6 +1,7 @@
 #!/bin/bash
 # Run once, when the server first starts (ADR 21). It mounts the data disk, reads the one secret, and starts two
-# containers under systemd: the app's image, and Caddy in front of it. Changing this file replaces the server.
+# containers under systemd: the app's image, and Caddy in front of it. A timer then reports the app's health once a
+# minute. Changing this file replaces the server.
 #
 # Values in $${...} are this script's own. The rest were filled in by OpenTofu.
 set -euo pipefail
@@ -113,6 +114,39 @@ ExecStop=/usr/bin/docker stop -t 10 caddy
 WantedBy=multi-user.target
 UNIT
 
+# The heartbeat: ask the app for its health the way a browser would, through Caddy, under its name and with its
+# certificate, but without leaving the server. Report 1 or 0 to CloudWatch, where an alarm also counts silence.
+cat > /usr/local/bin/ace-heartbeat <<'BEAT'
+#!/bin/bash
+healthy=0
+curl -fsS -m 10 -o /dev/null --resolve "${name}:443:127.0.0.1" "https://${name}/api/v1/health" && healthy=1
+exec aws cloudwatch put-metric-data --region "${region}" --namespace "${namespace}" \
+  --metric-name "${metric}" --value "$healthy"
+BEAT
+chmod 0755 /usr/local/bin/ace-heartbeat
+
+cat > /etc/systemd/system/ace-heartbeat.service <<'UNIT'
+[Unit]
+Description=Report the health of ACE to CloudWatch
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ace-heartbeat
+UNIT
+
+cat > /etc/systemd/system/ace-heartbeat.timer <<'UNIT'
+[Unit]
+Description=Report the health of ACE once a minute
+
+[Timer]
+OnBootSec=60
+OnUnitActiveSec=60
+AccuracySec=5
+
+[Install]
+WantedBy=timers.target
+UNIT
+
 systemctl daemon-reload
-systemctl enable --now ace.service caddy.service
+systemctl enable --now ace.service caddy.service ace-heartbeat.timer
 echo "ace: started"
