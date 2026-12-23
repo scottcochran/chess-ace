@@ -50,12 +50,36 @@ Chat still gets the facts of all nine topics, whatever is hidden.
 - Colour is never the only sign. Facts and AI text also carry a small label, because some people can't tell blue from green.
 - Every pair has a contrast of at least 5.8 to 1 with its background. The accessibility guideline (WCAG AA) asks for 4.5.
 
+### Board colours
+
+Amended 2026-12-23.
+
+- A **Board colours** menu under the board, after **Flip board**, offers six pairs of square colours:
+
+| Name | Light squares | Dark squares |
+|---|---|---|
+| Brown, the usual one | `#f0d9b5` | `#b58863` |
+| Green | `#ecebd3` | `#86a666` |
+| Blue | `#e3e9ee` | `#86a3bf` |
+| Purple | `#ebe4f0` | `#8c74ad` |
+| Grey | `#e6e6e6` | `#9a9a9a` |
+| High contrast | `#ffffff` | `#7a7a7a` |
+
+- A seventh choice, **Custom**, is a pair the player mixes. It opens a colour wheel for the light squares or the dark squares: the angle is the hue, the distance from the middle is how strong the colour is, and a slider under it is the brightness. The colour can also be typed as `#rrggbb`. The first custom pair starts from the colours then on the board, and the pair is kept when another choice is made.
+- The wheel also works with the arrow keys. It is the page's own, with no new library.
+- The browser remembers the choice and the custom pair between visits, with the layout. The backend is not told.
+- Only the squares change. The pieces, the marks' three colours (ADR 10) and the highlights of the last move, the selected piece and check stay as they are.
+- The page draws the squares itself from the two colours. Brown is the board library's own pair, so the board looks as it did.
+- Tests hold three rules for each of the six pairs: the two squares differ in brightness by at least 2 to 1, a black piece has at least 4.5 to 1 against the dark squares, and no mark is closer in brightness to a square than the closest is on brown (1.10 to 1). Brightness is a rough guide to what can be seen, because hue also tells colours apart. A custom pair is held to no rule: the menu only says so when its two colours are hard to tell apart, below 1.3 to 1.
+
 ## Consequences
 
 - The left column holds only the board and chat, so chat can be taller.
 - Loading or exporting takes one more click.
 - The analysis code must accept any set of categories, which the API already does.
 - With every category hidden there is nothing to analyze, so **Analyze position** is disabled and **Analyze every position** does nothing.
+- A green or blue board lies closer to the tutor's green and the facts' blue marks than brown does in hue, though not in brightness. The marks are wide arrows and rings over several squares, and were looked at on the six boards only at the starting position, with no mark drawn.
+- A custom pair can hide the pieces or the marks. That is the player's choice, and one click on another pair undoes it.
 - Resizing needs no new library, but dividers, keyboard support and the saved layout are ours to test.
 
 ## Alternatives

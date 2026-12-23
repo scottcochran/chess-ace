@@ -409,3 +409,15 @@ matched, each SVG equals the tree's at the tag, and the site serves the tag and 
 through on the hosted copy running 0.4.2, where the same kind of game was stopped at the old ceiling. PLAN.md's
 phase 17 has a ticked box for it, which says the report does not tell whether the ceiling was reached. B9 draws the
 game as tried and the page's wait still as untested; H2 expects the new box. Not looked at again.
+
+**Amended 2026.12.23** for the board colours, which ADR 11 now decides: a menu under the board offers six pairs of
+square colours, and the browser remembers the choice. C1 draws the new section of ADR 11 with a swatch for each
+pair, the menu in its schematic, and the code it checks; it compares the six pairs in `themes.ts` with the record's
+table. C2 reads the marks' colours from `themes.ts`, where they now live; H2 expects phase 7's new box; H3 counts
+sixteen test files in the page. The boards were looked at once in a browser at the starting position, and not with
+marks drawn. C1's new section was looked at once in the light theme; the rest was not looked at again.
+
+**Amended 2026.12.23** again, for the custom pair: a seventh choice that the player mixes on a colour wheel with a
+brightness slider, for the light and the dark squares. C1 draws the wheel from the style sheet's own stops, the
+record's new bullets and what is tested (the pair's remembered form and the wheel's arithmetic, not the wheel
+itself). No record says the wheel was tried in a browser. C1's band was looked at once in the light theme.

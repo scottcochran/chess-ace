@@ -10,7 +10,11 @@ page's (`frontend/src/ace-panels/marks.ts`, `frontend/src/board/Board.tsx`, stri
 the literals below and with ADR 10's own table.
 
 Amended 2026.12.21 for phase 18's two tries: PLAN.md's Status says the Piece card was tried in a browser and with a
-real model on the hosted copy, so the closing note says tried, with phase 18's two boxes."""
+real model on the hosted copy, so the closing note says tried, with phase 18's two boxes.
+
+Amended 2026.12.23 for the board colours (ADR 11): the brushes' colours are read from MARK_COLOURS in `themes.ts`,
+which `Board.tsx`'s brushes name. The marks' colours are unchanged; no record says they were looked at on the new
+boards."""
 import ast
 import json
 import re
@@ -47,6 +51,7 @@ CHAT_MD = "backend/ace/agents/prompts/chat.md"
 TESTS_PY = "backend/tests/test_marks.py"
 MARKS_TS = "frontend/src/ace-panels/marks.ts"
 BOARD_TSX = "frontend/src/board/Board.tsx"
+THEMES_TS = "frontend/src/board/themes.ts"    # MARK_COLOURS: the brushes' colours, since 2026.12.23
 CHAT_TSX = "frontend/src/ace-panels/Chat.tsx"
 APP_TSX = "frontend/src/app/App.tsx"
 
@@ -378,7 +383,11 @@ def check_code(adr):
     tsx = records.read(BOARD_TSX)
     records.expect(f"{BOARD_TSX}: BoardMark's sources",
                    tuple(re.findall(r'"(\w+)"', _one(BOARD_TSX, r"^  source: (.+);$", tsx))), TS_SOURCES)
-    brushes = tuple(re.findall(r'^  (?:\[PLAYER_BRUSH\]|\w+): \{ key: "(\w+)", color: "(#[0-9a-f]{6})", ', tsx, re.M))
+    # each brush names its colour in themes.ts's MARK_COLOURS, where the board's colour tests read it too
+    colours = dict(re.findall(r'(\w+): "(#[0-9a-f]{6})"', _one(
+        THEMES_TS, r"^export const MARK_COLOURS = \{ (.+) \} as const;$", records.read(THEMES_TS), re.M)))
+    brushes = tuple((k, colours.get(v)) for k, v in re.findall(
+        r'^  (?:\[PLAYER_BRUSH\]|\w+): \{ key: "(\w+)", color: MARK_COLOURS\.(\w+), ', tsx, re.M))
     records.expect(f"{BOARD_TSX}: BRUSHES", brushes, BRUSHES)
     for rel, words in PAGE_WORDS.items():
         page = records.read(rel)
@@ -695,7 +704,7 @@ def build():
     t11 = "; ".join(f"{n} `{lt}` light, `{dk}` dark" for n, lt, dk in ADR11_TEXT)
     cmp_cols = [("What", 250, {"bold": True}), ("ADR 10", 560), ("The policy: `chat.rego`, `data.json`", 500),
                 ("The backend: `marks.py`, `schema.py`, `app.py`", 600),
-                ("The page: `marks.ts`, `Board.tsx`", 520), ("Do they agree?", WW - 2430)]
+                ("The page: `marks.ts`, `Board.tsx`, `themes.ts`", 520), ("Do they agree?", WW - 2430)]
     cmp_rows = [
         ["Sources", ", ".join(s for s, _ in ADR10_SOURCES) + " (the table)",
          "None. The policy is given each mark's `text`, `valid` and `known`, not its source.",
