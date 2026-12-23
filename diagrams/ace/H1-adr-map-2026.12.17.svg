@@ -359,7 +359,7 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 <text x="1935.0" y="1847.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">7</text>
 <rect x="56" y="1859.4" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
 <text x="65.0" y="1880.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">11</tspan></text>
-<text x="135.0" y="1880.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Load and export on their own page; panels that resize and hide; facts in blue, AI analysis in green</text>
+<text x="135.0" y="1880.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Load and export on their own page; panels that resize and hide; facts in blue, AI analysis in green; a choice of board colours</text>
 <text x="1235.0" y="1880.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-11">ADR 11</a></text>
 <text x="1935.0" y="1880.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">7</text>
 <rect x="56" y="1892.7" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>

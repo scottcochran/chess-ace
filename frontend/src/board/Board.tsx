@@ -2,7 +2,8 @@ import { Chessground } from "@lichess-org/chessground";
 import type { Api } from "@lichess-org/chessground/api";
 import type { DrawBrushes, DrawShape } from "@lichess-org/chessground/draw";
 import type { Key } from "@lichess-org/chessground/types";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { type BoardTheme, MARK_COLOURS } from "./themes";
 
 /** A square, or an arrow if it has a `dest`. The source sets the colour. */
 export interface BoardMark {
@@ -15,9 +16,9 @@ export interface BoardMark {
 // mark twice removes it. Its usual green would look like the tutor's.
 const PLAYER_BRUSH = "green";
 const BRUSHES = {
-  [PLAYER_BRUSH]: { key: "player", color: "#d96b00", opacity: 1, lineWidth: 10 },
-  facts: { key: "facts", color: "#1f5fb0", opacity: 1, lineWidth: 10 },
-  tutor: { key: "tutor", color: "#1c7f3f", opacity: 1, lineWidth: 10 },
+  [PLAYER_BRUSH]: { key: "player", color: MARK_COLOURS.player, opacity: 1, lineWidth: 10 },
+  facts: { key: "facts", color: MARK_COLOURS.facts, opacity: 1, lineWidth: 10 },
+  tutor: { key: "tutor", color: MARK_COLOURS.tutor, opacity: 1, lineWidth: 10 },
 };
 
 const toShape = ({ orig, dest, source }: BoardMark): DrawShape => ({
@@ -51,6 +52,8 @@ export interface BoardProps {
   drawing: boolean;
   /** The square of the piece being described, which is outlined. */
   selected: string | null;
+  /** The colours of the squares. */
+  theme: BoardTheme;
   /** Told each square the player clicks, with or without a piece on it. */
   onSelect: (square: string) => void;
   /** Resolves to false if the move could not be played. */
@@ -160,7 +163,10 @@ export function Board(props: BoardProps) {
   };
 
   return (
-    <div className="board">
+    <div
+      className="board"
+      style={{ "--board-light": props.theme.light, "--board-dark": props.theme.dark } as CSSProperties}
+    >
       <div ref={element} className="board-squares" />
       {drawing && (
         <div

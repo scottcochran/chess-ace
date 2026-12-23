@@ -149,7 +149,8 @@ button.quiet {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-.controls button:last-child {
+/* Flip board, and the Board colours menu after it, sit at the far end. */
+.controls button:last-of-type {
   margin-inline-start: auto;
 }
 .wide {
@@ -357,6 +358,85 @@ a.button {
   border-radius: 0.3rem;
   text-decoration: none;
   font-weight: 600;
+}
+/* The squares, in the colours the player chose (ADR 11, Board colours). Each tile is two squares by two, and its
+   top left square is light, as a8 and h1 are. This replaces the picture in the library's brown style sheet. */
+.board cg-board {
+  background-color: var(--board-light);
+  background-image: conic-gradient(
+    var(--board-dark) 90deg,
+    var(--board-light) 0 180deg,
+    var(--board-dark) 0 270deg,
+    var(--board-light) 0
+  );
+  background-size: 25% 25%;
+}
+.board-colour {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0;
+}
+.board-swatch {
+  display: inline-flex;
+  border: 1px solid var(--line);
+}
+.board-swatch span {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+/* Mixing a pair of one's own. */
+.board-custom {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  border-top: 1px solid var(--line);
+  padding-top: 0.6rem;
+}
+.colour-wheel-box {
+  display: grid;
+  gap: 0.5rem;
+}
+/* Hues round the rim at full strength, fading to white in the middle. The shade over it is the brightness. */
+.colour-wheel {
+  position: relative;
+  width: 11rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #fff, transparent),
+    conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  cursor: crosshair;
+  touch-action: none;
+}
+.colour-wheel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #000;
+  opacity: var(--wheel-shade, 0);
+  pointer-events: none;
+}
+.colour-wheel-mark {
+  position: absolute;
+  z-index: 1;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin: -0.4rem;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #000;
+  pointer-events: none;
+}
+.colour-wheel-bright,
+.board-hex {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.board-hex input {
+  font-family: ui-monospace, monospace;
 }
 /* The piece being described in the Piece panel (ADR 22). */
 .board cg-board square.described {

@@ -37,7 +37,7 @@ PHASES = (
     (4, "Policies", 4, 0),
     (5, "Chat", 3, 0),
     (6, "Settings and polish", 4, 0),
-    (7, "Board marks and page layout", 5, 0),
+    (7, "Board marks and page layout", 6, 0),
     (8, "Required checklist", 3, 0),
     (9, "Open in ACE", 2, 1),
     (10, "Reference cards", 6, 0),

@@ -18,7 +18,7 @@ A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evalu
 | 8 | Load and export FEN and PGN | [ADR 7](docs/adr/0007-fen-pgn-and-game-state.md) | 1 |
 | 9 | Ready for Lichess, with import by link | [ADR 9](docs/adr/0009-lichess-readiness.md), [ADR 13](docs/adr/0013-open-in-ace.md) | 1, 9 |
 | 10 | Chat sees and draws arrows and squares on the board | [ADR 10](docs/adr/0010-marks-shared-with-chat.md) | 7 |
-| 11 | Load and export on their own page; panels that resize and hide; facts in blue, AI analysis in green | [ADR 11](docs/adr/0011-page-layout-and-colours.md) | 7 |
+| 11 | Load and export on their own page; panels that resize and hide; facts in blue, AI analysis in green; a choice of board colours | [ADR 11](docs/adr/0011-page-layout-and-colours.md) | 7 |
 | 12 | Require the checklist before moving, with a choice of entries | [ADR 12](docs/adr/0012-required-checklist.md) | 8 |
 | 13 | Optional cards for opening theory, tabiyas and transformations, and endgame tablebases | [ADR 14](docs/adr/0014-optional-reference-cards.md) | 10 |
 | 14 | Diagrams, following the pattern in TOPAK | [ADR 15](docs/adr/0015-generated-diagrams.md) | 11 |
@@ -135,6 +135,7 @@ Each phase ends with something that works and can be tried.
 - [x] Load / Export page
 - [x] Panels that resize, maximize and hide, with the layout remembered
 - [x] Blue facts and green AI analysis
+- [x] Board colours: six pairs to choose from, and a custom pair mixed on a colour wheel with a brightness slider, remembered by the browser. Looked at once in a browser at the starting position, and not yet with marks drawn
 
 **Done when** "What does my arrow show?" gets a correct answer, and the tutor can answer with a drawing.
 
