@@ -72,6 +72,16 @@ Amended 2026-12-23.
 - The page draws the squares itself from the two colours. Brown is the board library's own pair, so the board looks as it did.
 - Tests hold three rules for each of the six pairs: the two squares differ in brightness by at least 2 to 1, a black piece has at least 4.5 to 1 against the dark squares, and no mark is closer in brightness to a square than the closest is on brown (1.10 to 1). Brightness is a rough guide to what can be seen, because hue also tells colours apart. A custom pair is held to no rule: the menu only says so when its two colours are hard to tell apart, below 1.3 to 1.
 
+### The board stays in view
+
+**Added 2026-12-23**, in a design pass for laptops and phones. The same things are on the page, in the same columns, with the same colours.
+
+- **Wide window:** from 900 pixels wide, or 640 for a phone on its side, the board's column stays put while the moves and panels scroll. The board is never larger than lets its buttons fit under it in the window. A column taller than the window scrolls on its own.
+- **Narrow window:** one column. The board and its buttons stay at the top while the rest scrolls under them, so a fact's marks can be seen while it is read. The board takes at most 52% of the screen's height. On a screen less than 600 pixels high it scrolls away with the rest.
+- **Order in one column:** the moves come right under the board, before the chat. The Tab key still reaches the chat first.
+- **Touch:** buttons and menus are at least 44 pixels high on a touch screen. Moves and facts, which sit in running text, get more room around them instead. Fields use 16-pixel text there, so that the browser does not zoom in on them. On a narrow screen, Settings open from the bottom.
+- **Board buttons:** start, back, forward and end are one control. **Draw**, **Clear marks**, **Flip board** and the **Board colours** menu show only their drawings under a narrow board, and keep their names for screen readers.
+
 ## Consequences
 
 - The left column holds only the board and chat, so chat can be taller.

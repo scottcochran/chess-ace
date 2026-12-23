@@ -22,6 +22,7 @@ import { annotated } from "./annotate";
 import { findPosition, OPEN, readShared, type Shared } from "./bookmark";
 import { api, type Position, type Settings } from "./api";
 import { detect, download, readText } from "./files";
+import { ClearIcon, DrawIcon, EndIcon, FilesIcon, FlipIcon, ForwardIcon, BackIcon, Logo, StartIcon } from "./icons";
 import { type Choice, FilesPage } from "./FilesPage";
 import { MoveList } from "./MoveList";
 import { SettingsDialog } from "./SettingsDialog";
@@ -591,16 +592,18 @@ export function App({ visitor }: { visitor: Visitor }) {
     >
       <header>
         <h1>
+          <Logo />
           ACE Chess Tutor <Version />
         </h1>
         {!onFiles && (
           <button type="button" onClick={() => turnTo(true)}>
+            <FilesIcon />
             Load / Export
           </button>
         )}
         {hosted && (
           <span className="visitor">
-            {visitor.email}
+            <span className="visitor-name">{visitor.email}</span>
             <button
               type="button"
               onClick={() => void api.signOut().then((next) => window.location.assign(next))}
@@ -641,6 +644,7 @@ export function App({ visitor }: { visitor: Visitor }) {
       {/* Kept while hidden, so that the chat and its replies are not lost. */}
       <main className="study" hidden={onFiles}>
         <section className="board-column" aria-label="Board">
+          <div className="board-dock">
           <Board
             fen={node.fen}
             orientation={orientation}
@@ -661,35 +665,46 @@ export function App({ visitor }: { visitor: Visitor }) {
             onMove={play}
           />
           <div className="controls">
-            <button type="button" aria-label="Start" title="Start (Home)" disabled={current === 0} onClick={() => step("start")}>
-              ⏮
-            </button>
-            <button type="button" aria-label="Back" title="Back (←)" disabled={current === 0} onClick={() => step("back")}>
-              ◀
-            </button>
-            <button type="button" aria-label="Forward" title="Forward (→)" disabled={!node.children.length} onClick={() => step("forward")}>
-              ▶
-            </button>
-            <button type="button" aria-label="End" title="End (End)" disabled={!node.children.length} onClick={() => step("end")}>
-              ⏭
-            </button>
+            <div className="stepper" role="group" aria-label="Step through the game">
+              <button type="button" aria-label="Start" title="Start (Home)" disabled={current === 0} onClick={() => step("start")}>
+                <StartIcon />
+              </button>
+              <button type="button" aria-label="Back" title="Back (←)" disabled={current === 0} onClick={() => step("back")}>
+                <BackIcon />
+              </button>
+              <button type="button" aria-label="Forward" title="Forward (→)" disabled={!node.children.length} onClick={() => step("forward")}>
+                <ForwardIcon />
+              </button>
+              <button type="button" aria-label="End" title="End (End)" disabled={!node.children.length} onClick={() => step("end")}>
+                <EndIcon />
+              </button>
+            </div>
             <button
               type="button"
               aria-pressed={drawing}
               title="Draw squares and arrows by dragging. With a mouse, you can also drag with the right button at any time."
               onClick={() => setDrawing((on) => !on)}
             >
-              Draw
+              <DrawIcon />
+              <span className="label">
+                Draw
+              </span>
             </button>
             <button
               type="button"
               disabled={!allKept(here, true).length}
               onClick={() => keep(node.fen, () => NOTHING_KEPT)}
             >
-              Clear marks
+              <ClearIcon />
+              <span className="label">
+                Clear marks
+              </span>
             </button>
             <button type="button" onClick={() => setOrientation((o) => (o === "white" ? "black" : "white"))}>
-              Flip board
+              <FlipIcon />
+              <span className="label">
+                Flip board
+              </span>
             </button>
             <BoardColours
               theme={theme}
@@ -700,6 +715,7 @@ export function App({ visitor }: { visitor: Visitor }) {
                 setBoardColours(CUSTOM);
               }}
             />
+          </div>
           </div>
           <div className="row play">
             <PlayMenu
@@ -722,10 +738,10 @@ export function App({ visitor }: { visitor: Visitor }) {
                 </button>
               </>
             )}
+            <p className="status" role="status" data-turn={ready?.outcome ? undefined : turn}>
+              {ready?.outcome ?? `${turn === "black" ? "Black" : "White"} to move${ready?.check ? ", in check" : ""}`}
+            </p>
           </div>
-          <p className="status" role="status">
-            {ready?.outcome ?? `${turn === "black" ? "Black" : "White"} to move${ready?.check ? ", in check" : ""}`}
-          </p>
           {botNote && (
             <div className="bot-said" role="status">
               <p>

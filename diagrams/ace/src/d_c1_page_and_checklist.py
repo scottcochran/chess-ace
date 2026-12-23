@@ -38,7 +38,13 @@ with what a custom pair is held to, and there is a seventh consequence. PLAN.md'
 the wheel and the slider, and `App.tsx` remembers the pair under a seventh key. The wheel is drawn from the two
 rules of `styles.css`, with what the code says of it beside it. It is drawn built, and tested as far as the names
 of four tests in `themes.test.ts` go: the pair's remembered form and the wheel's colour arithmetic. No record says
-the wheel was tried in a browser, and the diagram does not say so either."""
+the wheel was tried in a browser, and the diagram does not say so either.
+
+Amended 2026.12.23 for ADR 11's added part, The board stays in view: its paragraph and five bullets are drawn in
+their own words beside a schematic of the one-column page, and the widths, heights and sizes the record states are
+compared with `styles.css` (LAYOUT_CSS). The record does not say the layout was tested or tried, so it is drawn
+built. `App.tsx` now wraps the board's buttons' words in a span, each still on a line of its own.
+Merged with the board colours the same day: the part is drawn after "Board colours", as the record has it."""
 import math
 import re
 
@@ -77,6 +83,7 @@ SHAPE_11 = (
     ("Panels that resize and hide", 2, 9, (2,)),
     ("Colour by source", 0, 3, (2,)),
     ("Board colours", 1, 7, (6,)),
+    ("The board stays in view", 1, 5, ()),
     ("Consequences", 0, 7, ()),
     ("Alternatives", 0, 4, ()),
 )
@@ -120,6 +127,23 @@ PIECE_GROUP = "pce"
 # The diagram's own titles for the nine bullets of ADR 11, "Panels that resize and hide", in the file's order
 PANEL_TITLES = ("Width", "Height", "Keys and reset", "Hide", "Maximize", "A category with nothing on show",
                 "Show again", "Narrow screens", "Remembered")
+# The diagram's own titles for the five bullets of ADR 11, "The board stays in view", in the file's order
+VIEW = "The board stays in view"
+VIEW_TITLES = ("Wide window", "Narrow window", "Order in one column", "Touch", "Board buttons")
+VIEW_ADDED = "2026-12-23"
+# what the record's bullets state in numbers: (bullet, the words)
+VIEW_NUMBERS = ((0, "from 900 pixels wide, or 640 for a phone on its side"), (1, "at most 52% of the screen's height"),
+                (1, "less than 600 pixels high"), (3, "at least 44 pixels high"), (3, "16-pixel text"))
+# styles.css: the lines that set those numbers, each found once. 2.75rem of a 16px root is 44 pixels.
+LAYOUT_CSS = (("the wide layout", "@media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {"),
+              ("the board's share of a narrow screen", "  --board: min(100%, 52svh);"),
+              ("the height under which the board scrolls away", "  @media (min-height: 600px) {"),
+              ("the root's text size", "  font: 16px/1.5 system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif;"),
+              ("the smallest size of anything pressed on a touch screen", "    --tap: 2.75rem;"))
+TOUCH_REM, ROOT_PX, TOUCH_PX = 2.75, 16, 44
+# styles.css: under `@media (pointer: coarse)`, the fields' text is one rem, the root's size
+FIELD_RULE = ("  textarea,\n  dialog input:not([type=\"checkbox\"], [type=\"radio\"]),\n  select,\n  dialog select {\n"
+              "    font-size: 1rem;\n  }")
 # PLAN.md: (ticked, how the item starts) for phases 7 and 8
 PHASE_7 = ((True, "Marks from the player, facts and tutor"), (True, "Chat that sees and draws marks"),
            (True, "Load / Export page"), (True, "Panels that resize, maximize and hide"),
@@ -323,7 +347,7 @@ SHADE_RULE = ('.colour-wheel::after {\n  content: "";\n  position: absolute;\n  
 # the controls; setting a custom pair also chooses it, and choosing another leaves it as it is
 THEME_LINE = "  const theme = boardTheme(boardColours, ownColours);\n"
 THEME_PROP = "            theme={theme}\n"
-CONTROLS_END = ("              Flip board\n            </button>\n"
+CONTROLS_END = ("                Flip board\n              </span>\n            </button>\n"
                 "            <BoardColours\n              theme={theme}\n              own={ownColours}\n"
                 "              onChange={setBoardColours}\n              onCustom={(pair) => {\n"
                 "                setOwnColours(pair);\n                setBoardColours(CUSTOM);\n"
@@ -562,6 +586,12 @@ def read_code():
     if re.search(r"color: var\(--(?:fact|ai)\)", css):
         raise records.RecordError(f"{STYLES_CSS}: it sets a text colour to --fact or --ai, which this diagram "
                                   "expects only panels.css to do")
+    for what, line in LAYOUT_CSS:
+        if css.count("\n" + line + "\n") != 1:
+            raise records.RecordError(f"{STYLES_CSS}: {what} is no longer the one line {line!r}")
+    if css.count(FIELD_RULE) != 1:
+        raise records.RecordError(f"{STYLES_CSS}: the fields' text on a touch screen is no longer one rule of 1rem")
+    records.expect(f"{STYLES_CSS}: --tap on a touch screen, in pixels", TOUCH_REM * ROOT_PX, TOUCH_PX)
     ratios = {(t, th, bg): contrast(COLOURS[t][i], COLOURS[bg][i])
               for t in ("fact", "ai") for i, th in enumerate(("light", "dark")) for bg in ("card", "page")}
     records.expect("the contrast ratios computed from styles.css", ratios, CONTRASTS)
@@ -934,6 +964,42 @@ def wireframe(c, X0, y, WW, a11, a12, questions):
     return max(bottom, ky + kh)
 
 
+def narrow(c, x, y, w):
+    """The one-column page as a schematic: what stays, and the order under it. Returns the bottom."""
+    top = y
+    ix, iw = x + 44, w - 170
+    yy = top + 34
+    c.rect(ix, yy, iw, 34, "brown", tint=True, rx=5)
+    c.text(ix + 12, yy + 22, "ACE Chess Tutor", 13, "brown", bold=True)
+    yy += 34 + 12
+    stay = yy
+    sq = 26
+    bx = ix + (iw - 8 * sq) / 2
+    # what stays at the top, drawn first so that the board lies on it
+    c.rect(ix - 14, stay - 10, iw + 28, 8 * sq + 66, "brown", tint=False, rx=6, sw=2, dash="7 5")
+    c.rect(bx, yy, 8 * sq, 8 * sq, "brown", tint=False, rx=3, sw=1.6)
+    for r in range(8):
+        for f in range(8):
+            if (r + f) % 2:
+                c.rect(bx + f * sq, yy + r * sq, sq, sq, "brown", tint=True, rx=0, sw=0.6)
+    c.label(bx + 4 * sq, yy + 4 * sq, "The board", "brown", 13)
+    yy += 8 * sq + 10
+    c.pill(ix + iw / 2, yy, "start · back · forward · end · draw · clear · flip · colours", "brown", 11.5, anchor="middle")
+    yy += 26 + 10
+    c.text(ix + iw + 26, stay + 6, "stays", 12.5, "brown", bold=True)
+    yy += 24
+    for lab, acc, dash in (("The move list", "grey", "4 3"), ("Chat", "brown", None),
+                           ("The panels, one card under another", "brown", None)):
+        c.rect(ix, yy, iw, 34, acc, tint=acc == "grey", rx=5, dash=dash)
+        c.text(ix + 12, yy + 22, lab, 13, "muted" if acc == "grey" else acc, bold=acc != "grey")
+        yy += 34 + 10
+    c.text(ix + iw + 26, yy - 50, "scrolls", 12.5, "muted")
+    c.text(ix + iw + 26, yy - 34, "under", 12.5, "muted")
+    yy += 8
+    c.region(x, top, w, yy - top, "A narrow window: one column", "brown")
+    return yy
+
+
 # ---------------------------------------------------------------------------------------------- picture 2
 def states(c, X0, y, WW):
     """Two small state diagrams: one required card, and the board. Returns the bottom."""
@@ -1218,6 +1284,13 @@ def build():
             raise records.RecordError(f"ADR 11, Colour by source: a cell is not '{word} `#rrggbb`'")
         adr_colours[key] = tuple(x.group(1) for x in m)
     records.expect("ADR 11's colours against styles.css", adr_colours, {k: COLOURS[k] for k in ("fact", "ai")})
+    view = a11.li(VIEW)
+    records.expect("ADR 11, The board stays in view: one title for each bullet", len(view), len(VIEW_TITLES))
+    for i, words in VIEW_NUMBERS:
+        if words not in view[i]:
+            raise records.RecordError(f"ADR 11, {VIEW}, bullet {i + 1}: no longer says {words!r}")
+    if not a11.p(VIEW)[0].startswith(f"**Added {VIEW_ADDED}**"):
+        raise records.RecordError(f"ADR 11, {VIEW}: no longer starts 'Added {VIEW_ADDED}'")
     lowest = min(CONTRASTS.values())
     if lowest < CONTRAST_FLOOR:
         raise records.RecordError(f"the lowest contrast computed is {lowest}, under ADR 11's {CONTRAST_FLOOR}")
@@ -1396,6 +1469,19 @@ def build():
     yr += c.card(cx, yr, half, "", a11.li("Colour by source"), accent="brown", size=S)
     y = max(yl, yr) + 34
     y = board_colours(c, X0, y, WW, bhead, brows, blis, p7[-1][1]) + 34
+    # the part added later: its five bullets, and the one-column page as a schematic
+    y = sub(c, X0, y, f"Decision: {VIEW} (ADR 11; added {VIEW_ADDED.replace('-', '.')})", "brown")
+    c.status(X0 + text_width(f"Decision: {VIEW} (ADR 11; added {VIEW_ADDED.replace('-', '.')})", 17, True) + 20,
+             y - 34, "built")
+    y += c.para(X0, y, WW, a11.p(VIEW)[0] + " The record does not say this layout was tested or tried. The diagram "
+                "ran no browser.", 14.5, "ink") + 16
+    NW = 520                       # the schematic's column
+    vw = WW - NW - 60
+    h1 = row_cards(c, X0, y, vw, G, [(t, [b], "brown", {"bullets": False})
+                                     for t, b in zip(VIEW_TITLES[:3], view[:3])])
+    h2 = row_cards(c, X0, y + h1 + 20, vw, G, [(t, [b], "brown", {"bullets": False})
+                                               for t, b in zip(VIEW_TITLES[3:], view[3:])])
+    y = max(y + h1 + 20 + h2, narrow(c, X0 + vw + 60, y, NW)) + 34
     y += row_cards(c, X0, y, WW, G, [
         ("Consequences", a11.li("Consequences"), "brown", {}),
         ("Alternatives: considered, not chosen", a11.li("Alternatives"), "grey", {"dash": "2 3"}),
@@ -1633,6 +1719,13 @@ def build():
          f"`BoardColours.tsx` shows \"{FAINT_NOTE}\" with `role=\"status\"`. Nothing stops the pair being used.",
          f"\"{BOARD_FAINT}\" (ADR 11, Board colours). \"{BOARD_HIDE}\" (ADR 11, Consequences).",
          f"[[blue|Agrees]]: {FAINT} in both. No test in `themes.test.ts` names `FAINT` or the note."],
+        ["The layout", "`styles.css`: its `@media` lines, `--board`, `--tap`",
+         "Two columns from 900px wide, or from 640px in landscape. In one column the board is `min(100%, 52svh)`, "
+         "and stays at the top only from 600px high. On a touch screen `--tap` is "
+         f"{TOUCH_REM}rem of a {ROOT_PX}px root, {TOUCH_PX} pixels, and the fields' text is 1rem.",
+         "\"from 900 pixels wide, or 640 for a phone on its side\"; \"at most 52% of the screen's height\"; \"less "
+         "than 600 pixels high\"; \"at least 44 pixels high\"; \"16-pixel text\" (ADR 11, The board stays in view).",
+         "[[blue|Agrees]], number for number. Which buttons take `--tap` is not read."],
         ["After **Skip**", "`App.tsx`: `due`, `waiting`",
          f"A move and a step forward wait while `{HELD_WAITS.split(' = ')[1].rstrip(';')}`. Automatic analysis is "
          "due only when `covered.length === 0`, skipped or not.",

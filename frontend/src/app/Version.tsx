@@ -9,7 +9,8 @@ export const VERSION = `${__ACE_VERSION__} · built ${__ACE_BUILT__}`;
 export function Version() {
   return (
     <span className="version" title="The release this page was built from, and when it was built">
-      {VERSION}
+      {__ACE_VERSION__}
+      <span className="built"> · built {__ACE_BUILT__}</span>
     </span>
   );
 }
