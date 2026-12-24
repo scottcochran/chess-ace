@@ -33,7 +33,11 @@ for laptops and phones. It is drawn as not yet published; LATEST stays 0.4.2.
 
 Amended 2026.12.23 again: the tree's version is 0.5.1. The tag `app-v0.5.0` was pushed on the commit before the
 version was raised, so its image run stopped at the first job and it has no image; a tag is never moved. No record
-says so yet, and the diagram does not draw the tag: it reads no GitHub."""
+says so yet, and the diagram does not draw the tag: it reads no GitHub.
+
+Amended 2026.12.23 for ADR 23's last step: `image.yml` has a fifth job, `deploy`, which needs `tag` and `publish` and
+calls `deploy.yml`. B8 holds the job, the two lines and the plan's unticked box on a deploy started by a tag, and
+says under picture 3 that it is built and untested. The job is not drawn as a card."""
 import json
 import re
 
@@ -170,7 +174,7 @@ TRIAL_BOTS = ('    for opponent, level in (("rules", 0), ("search", 2), ("stockf
 # the workflows: jobs in the file's order, the steps of the trial, and every action or workflow they use
 WF = ".github/workflows/"
 JOBS = (("checks.yml", ("backend", "frontend", "image", "deploy")), ("image-trial.yml", ("trial",)),
-        ("image.yml", ("tag", "amd64", "arm64", "publish")))
+        ("image.yml", ("tag", "amd64", "arm64", "publish", "deploy")))
 TRIAL_STEPS = ("Build the image", "No key and no build tool is in the image",
                "Start a container as compose.yaml does, and try it", "The container is healthy, and stops when asked",
                "As a hosted copy, the image lets nobody in without a sign-in, and does not start without its settings",
@@ -189,8 +193,13 @@ HOSTED_STEP = (
 IMAGE_STEPS = ("The tag is the custodian's, annotated, on main, and the version the app states",
                "Join the two images under the version and the commit", "State what built it",
                "Sign out of the registry")
-USES = ("./.github/workflows/image-trial.yml", "actions/attest-build-provenance", "actions/checkout")
+USES = ("./.github/workflows/deploy.yml", "./.github/workflows/image-trial.yml", "actions/attest-build-provenance", "actions/checkout")
+# PLAN.md, phase 19: its unticked box. image.yml's fifth job, `deploy`, calls deploy.yml (ADR 23), and no tag has
+# been pushed since it was added.
+PLAN_TAG_DEPLOY = "- [ ] Push a tag, and see it deployed after one approval"
 WORKFLOW_LINES = (
+    ("image.yml", "    uses: ./.github/workflows/deploy.yml"),
+    ("image.yml", "    needs: [tag, publish]"),
     ("checks.yml", "    uses: ./.github/workflows/image-trial.yml"),
     ("image.yml", '    tags: ["app-v*"]'),
     ("image.yml", "      runner: ubuntu-24.04"),
@@ -489,6 +498,8 @@ def read():
         raise records.RecordError("image.yml or image-trial.yml uses an action that is not GitHub's own")
     for f, line in WORKFLOW_LINES:
         once(WF + f, line)
+    if PLAN_TAG_DEPLOY not in records.read("PLAN.md").split("\n"):
+        raise records.RecordError(f"PLAN.md, phase 19: no longer has the line {PLAN_TAG_DEPLOY!r}")
     for line in DEPENDABOT_LINES:
         once(".github/dependabot.yml", line)
     for f, target, include, rules in TAG_RULESETS:
@@ -694,7 +705,12 @@ def build():
                 "when this is built. **It has published four times**, as the plan says: PLAN.md, phase 16, ticks "
                 + q(PLAN_PUBLISHED) + "; phase 17 ticks " + q(records.plain(PLAN_PUBLISHED_2[6:])) + "; phase 18 ticks "
                 + q(records.plain(PLAN_PUBLISHED_3[6:])) + "; phase 17 also ticks "
-                + q(records.plain(PLAN_PUBLISHED_4[6:])) + ". The diagram reads no tag, no run and no registry; **tried** on each card is that box's word.",
+                + q(records.plain(PLAN_PUBLISHED_4[6:])) + ". The diagram reads no tag, no run and no registry; **tried** on each card is that box's word. "
+                "**Since ADR 23 a fifth job, `deploy`, follows `publish`** and calls `deploy.yml` (read at build), "
+                "which deploys the published version to the hosted copy after an approval. It is **built and "
+                "untested**: none of the four tags above ran it, and PLAN.md, phase 19, leaves "
+                + q(records.plain(PLAN_TAG_DEPLOY[6:])) + " unticked. It is not drawn below, and no diagram draws "
+                "ADR 23 whole.",
                 14, "muted") + 14
     pub = rec.li("Publishing")
     pspecs = [

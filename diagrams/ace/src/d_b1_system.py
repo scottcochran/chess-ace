@@ -25,7 +25,11 @@ Amended 2026.12.23: PLAN.md's Status line now ends with ADRs 1 to 22 accepted an
 line and draws nothing new for it.
 
 Amended 2026.12.23 again, ADR 23 accepted: the Status line now has a sentence on phase 19 and ends "All twenty-three
-ADRs are accepted." B1 holds the line and draws nothing new for it."""
+ADRs are accepted." B1 holds the line and draws nothing new for it.
+
+Amended 2026.12.23 a third time, for the first deploy from GitHub: the Status line says phase 19 deployed
+`app-v0.5.1` when started by hand, and that a deploy started by a tag is built and not yet tried. B1 holds the line
+and draws nothing new for it."""
 import re
 
 import records
@@ -60,7 +64,8 @@ PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "`app-v0.4.1` and on 2026.12.22 with `app-v0.4.2` and a heartbeat alarm, whose emails arrived. Phase 18 "
                "describes the piece you click in a panel of its own; it is built, tested, and tried in a browser and "
                "with a real model on that hosted copy. Phase 19 deploys a release to the hosted copy from GitHub after an "
-               "approval; it is built, and not yet applied or tried. All twenty-three ADRs are accepted. "
+               "approval; it deployed `app-v0.5.1` on 2026.12.23 when started by hand, and a deploy started by a tag is "
+               "built and not yet tried. All twenty-three ADRs are accepted. "
                "See the [README](README.md) to run the app.")
 # ADR 1, Decision: the paragraph after its Network bullet, a line of the file
 A1_AMENDED = ("**Amended by [ADR 20](0020-docker-image.md):** `127.0.0.1` is now the default, not the only address. "

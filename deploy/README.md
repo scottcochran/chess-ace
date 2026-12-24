@@ -111,7 +111,7 @@ The server is replaced. The app is away for a few minutes, everyone is signed ou
 
 ## Deploy from GitHub
 
-GitHub can do steps 2 and 3 above for a published release, after you approve it ([ADR 23](../docs/adr/0023-deploy-from-github.md)). It is built, and not yet tried against an account. It can replace the server and nothing else: any other change to this description is still yours to apply from your computer.
+GitHub can do steps 2 and 3 above for a published release, after you approve it ([ADR 23](../docs/adr/0023-deploy-from-github.md)). It deployed 0.5.1 on 2026-12-23, started by hand; a deploy started by a tag is not yet tried. It can replace the server and nothing else: any other change to this description is still yours to apply from your computer.
 
 ### Set it up, once
 
@@ -151,11 +151,11 @@ GitHub can do steps 2 and 3 above for a published release, after you approve it 
 ### A deploy
 
 1. Tag `app-vX.Y.Z`; GitHub builds and publishes the image.
-2. Start the deploy from `main` with the version: `gh workflow run deploy.yml -f version=X.Y.Z`.
+2. The deploy starts by itself once the image is published. To deploy a published version again, or to go back, start it from `main`: `gh workflow run deploy.yml -f version=X.Y.Z`.
 3. Its plan step checks that the image was built here from that tag, and lists the resources that would change. Read the list in the run's summary.
 4. Approve the `hosted` environment. The apply step plans again, stops if the list differs, applies, and waits until the app answers as the new version and the alarm is back to OK.
 
-A plan that would change more than the server stops at step 3: apply that change by hand first. Going back is a deploy of the old version.
+A plan that would change more than the server stops at step 3: apply that change by hand first. Going back is a deploy of the old version. While a deploy waits for your approval, the next tag's image waits behind it: approve or reject it.
 
 ## Look at it
 
