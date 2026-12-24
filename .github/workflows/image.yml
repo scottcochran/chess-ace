@@ -138,3 +138,6 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with:
       version: ${{ needs.tag.outputs.version }}
+    # A called workflow is given an environment's secrets only when its caller passes secrets on. The two it reads
+    # are the role's name and the region of each environment; the repository stores no other secret (ADR 16).
+    secrets: inherit

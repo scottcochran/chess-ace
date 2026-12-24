@@ -294,7 +294,7 @@ This replaces the Lichess extension planned earlier.
 - [x] Try the plan step, started by hand: on 2026.12.23 three runs failed before a plan was made, one at the sign-in and two on values missing from Parameter Store; the fourth, run 51490328577, listed the three changes of a deploy and waited for the approval
 - [x] Try a deploy from GitHub: the custodian approved run 51490328577 on 2026.12.23; it applied `app-v0.5.1`, the app answered as that version three minutes later, and the alarm read OK
 - [x] `image.yml` calls `deploy.yml` after it publishes
-- [ ] Push a tag, and see it deployed after one approval
+- [ ] Push a tag, and see it deployed after one approval: `app-v0.5.2` was published on 2026.12.23 and its deploy stopped at the sign-in, before a plan, because `image.yml` did not pass the environments' secrets on. It does now, which the next tag will try
 
 **Done when** a pushed `app-v` tag ends with the hosted copy running that release, after one approval and nothing done by hand.
 

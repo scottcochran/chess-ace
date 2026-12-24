@@ -477,3 +477,9 @@ and B9's deploy card were not looked at.
 files of the backend, the page, the policies and the image have not changed since that tag. The release is the first
 since `image.yml` gained its `deploy` job, and so the first try of a deploy started by a tag. B8 draws 0.5.2 as the
 tree's version and not yet published. Not looked at again.
+
+**Amended 2026.12.23** for the first tag to run `image.yml`'s `deploy` job, `app-v0.5.2` (run 51495103124). The image
+was published, and the deploy stopped at the sign-in, before a plan: a called workflow is given an environment's
+secrets only when its caller passes them on. `image.yml` now has `secrets: inherit`, and the plan's unticked box
+says what happened. B8 and H3 hold the box's new words and B8 the new line; H2 draws the box as the plan words it.
+A deploy started by a tag stays untested: its one try failed. Not looked at again.

@@ -40,7 +40,11 @@ calls `deploy.yml`. B8 holds the job, the two lines and the plan's unticked box 
 says under picture 3 that it is built and untested. The job is not drawn as a card.
 
 Amended 2026.12.23 again: the tree's version is 0.5.2, raised for a release whose app is 0.5.1's. It is the first
-tag since `image.yml` gained its `deploy` job. It is drawn as not yet published; LATEST stays 0.4.2."""
+tag since `image.yml` gained its `deploy` job. It is drawn as not yet published; LATEST stays 0.4.2.
+
+Amended 2026.12.23 again: `image.yml`'s `deploy` job has the line `secrets: inherit`, and the plan's unticked box
+says `app-v0.5.2` was published and its deploy stopped at the sign-in. B8 holds both. The job stays built and
+untested: its one try failed. B8 still draws no publishing after 0.4.2; the plan's phases 16 to 18 state none."""
 import json
 import re
 
@@ -199,10 +203,13 @@ IMAGE_STEPS = ("The tag is the custodian's, annotated, on main, and the version 
 USES = ("./.github/workflows/deploy.yml", "./.github/workflows/image-trial.yml", "actions/attest-build-provenance", "actions/checkout")
 # PLAN.md, phase 19: its unticked box. image.yml's fifth job, `deploy`, calls deploy.yml (ADR 23), and no tag has
 # been pushed since it was added.
-PLAN_TAG_DEPLOY = "- [ ] Push a tag, and see it deployed after one approval"
+PLAN_TAG_DEPLOY = ("- [ ] Push a tag, and see it deployed after one approval: `app-v0.5.2` was published on 2026.12.23 "
+                   "and its deploy stopped at the sign-in, before a plan, because `image.yml` did not pass the "
+                   "environments' secrets on. It does now, which the next tag will try")
 WORKFLOW_LINES = (
     ("image.yml", "    uses: ./.github/workflows/deploy.yml"),
     ("image.yml", "    needs: [tag, publish]"),
+    ("image.yml", "    secrets: inherit"),
     ("checks.yml", "    uses: ./.github/workflows/image-trial.yml"),
     ("image.yml", '    tags: ["app-v*"]'),
     ("image.yml", "      runner: ubuntu-24.04"),
@@ -712,7 +719,7 @@ def build():
                 "**Since ADR 23 a fifth job, `deploy`, follows `publish`** and calls `deploy.yml` (read at build), "
                 "which deploys the published version to the hosted copy after an approval. It is **built and "
                 "untested**: none of the four tags above ran it, and PLAN.md, phase 19, leaves "
-                + q(records.plain(PLAN_TAG_DEPLOY[6:])) + " unticked. It is not drawn below, and no diagram draws "
+                + q(records.plain(PLAN_TAG_DEPLOY[6:])) + " unticked: one try, which failed. It is not drawn below, and no diagram draws "
                 "ADR 23 whole.",
                 14, "muted") + 14
     pub = rec.li("Publishing")
