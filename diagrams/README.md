@@ -483,3 +483,8 @@ was published, and the deploy stopped at the sign-in, before a plan: a called wo
 secrets only when its caller passes them on. `image.yml` now has `secrets: inherit`, and the plan's unticked box
 says what happened. B8 and H3 hold the box's new words and B8 the new line; H2 draws the box as the plan words it.
 A deploy started by a tag stays untested: its one try failed. Not looked at again.
+
+**Amended 2026.12.23** for the tree's version, raised to 0.5.3 before the tag `app-v0.5.3`. The app is still
+0.5.1's. `app-v0.5.2` is published and was not deployed; this tag is the second try of a deploy started by a tag,
+now that `image.yml` passes the environments' secrets on. B8 draws 0.5.3 as the tree's version and not yet
+published. Not looked at again.
