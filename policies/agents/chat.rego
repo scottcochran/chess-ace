@@ -1,5 +1,6 @@
 # The chat agent sees every topic's facts, and facts about the question itself.
-# It may look up one line with Stockfish, and draw on the board.
+# It may look up one line with Stockfish, and draw on the board. What its reply claims is
+# checked against the position (ADR 24).
 package ace.agents.chat
 
 import data.ace.lib.common
@@ -42,6 +43,9 @@ post_allow if {
 	moves_known
 	within_limits
 	within_lookups
+	claims_hold
+	working_holds
+	nothing_unbacked
 }
 
 post := {"allow": post_allow, "reasons": post_reasons}
@@ -71,6 +75,53 @@ post_reasons contains reason if {
 post_reasons contains "It is empty or longer than allowed." if not within_limits
 
 post_reasons contains "It looked up more lines than allowed." if not within_lookups
+
+# What the reply claims (ADR 24). Python reads the claims from the prose and the marks of the
+# hidden working, and works out whether each is so.
+
+claims_hold if {
+	every claim in input.reply.claims {
+		claim.holds == true
+	}
+}
+
+working_holds if {
+	every mark in input.reply.working {
+		mark.valid == true
+		mark.holds == true
+	}
+	count(input.reply.working) <= data.config.limits.working
+}
+
+nothing_unbacked if count(input.reply.unbacked) == 0
+
+post_reasons contains reason if {
+	some claim in input.reply.claims
+	not common.is_true(claim, "holds")
+	reason := concat("", ["It says something that is not so here: ", claim.text, "."])
+}
+
+post_reasons contains reason if {
+	some mark in input.reply.working
+	not common.is_true(mark, "valid")
+	reason := concat("", ["Its working has a mark that cannot be read: ", mark.text, "."])
+}
+
+post_reasons contains reason if {
+	some mark in input.reply.working
+	common.is_true(mark, "valid")
+	not common.is_true(mark, "holds")
+	reason := concat("", ["Its working says something that is not so here: ", mark.text, "."])
+}
+
+post_reasons contains "Its working has more marks than allowed." if {
+	count(input.reply.working) > data.config.limits.working
+}
+
+post_reasons contains reason if {
+	some sentence in input.reply.unbacked
+	reason := concat("", ["It does not show what backs this: ", sentence])
+}
 
 # The drawing in a reply. If it is denied, the reply's text still shows.
 

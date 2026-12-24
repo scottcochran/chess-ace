@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 from pathlib import Path
 
 import chess
@@ -235,7 +236,7 @@ def test_unreadable_tool_calls_are_not_run(guard, odd):
 
 
 def test_impossible_move_is_blocked_but_the_lookup_is_shown(guard):
-    result = chat(Talker(call(["Nf3"]), "After that, Qxf7 wins."), guard)
+    result = chat(Talker(call(["Nf3"]), "After that, Qxf7 wins.", "Qxf7 wins."), guard)
     assert result.reply is None
     assert result.denied == ["It mentions a move that is not possible here: Qxf7."]
     assert result.looked_up
@@ -244,7 +245,7 @@ def test_impossible_move_is_blocked_but_the_lookup_is_shown(guard):
 @pytest.mark.parametrize(
     ("replies", "allowed"),
     [
-        (["Nc6 develops a piece."], False),
+        (["Nc6 develops a piece."] * 2, False),
         ([call(["Nf3"]), "Then Nc6 develops a piece."], True),
     ],
 )
@@ -257,8 +258,99 @@ def test_the_tutor_may_say_a_move_is_impossible(guard):
 
 
 def test_too_long_and_empty_replies(guard):
-    assert chat(Talker("x" * 1501), guard).denied == ["It is empty or longer than allowed."]
+    long = "x" * 1501
+    assert chat(Talker(long, long), guard).denied == ["It is empty or longer than allowed."]
     assert chat(Talker("  "), guard).error == NO_ANSWER
+
+
+# A reply that fails is asked for once more (ADR 24)
+
+
+def test_a_failed_reply_is_asked_for_once_more_with_the_reasons(guard, caplog):
+    caplog.set_level(logging.INFO, "ace.graph.chat")
+    model = Talker("Play Qxf7 now.", "Develop with Nf3.")
+    result = chat(model, guard)
+    assert (result.reply, result.denied) == ("Develop with Nf3.", None)
+    (first, may_call), (second, may_call_again) = model.heard
+    assert may_call and not may_call_again
+    assert second[: len(first)] == first
+    assert [type(m) for m in second[len(first) :]] == [AIMessage, HumanMessage]
+    assert second[-2].text == "Play Qxf7 now."
+    assert "- It mentions a move that is not possible here: Qxf7." in second[-1].text
+    said = [record.getMessage() for record in caplog.records]
+    assert "chat: the reply failed 1 checks; asking once more" in said
+    assert "chat: answered, 0 engine lookups, 2 replies" in said
+
+
+def test_a_second_failure_blocks_with_its_own_reasons(guard):
+    model = Talker("Play Qxf7 now.", "Then play Qh8.", "Develop with Nf3.")
+    result = chat(model, guard)
+    assert result.reply is None
+    assert result.denied == ["It mentions a move that is not possible here: Qh8."]
+    assert len(model.heard) == 2, "there is no third try"
+
+
+def test_the_second_try_cannot_look_up_another_line(guard):
+    model = Talker(call(["Nf3"]), "After that, Qxf7 wins.", "After Nf3 Black can develop.")
+    result = chat(model, guard)
+    assert result.reply == "After Nf3 Black can develop." and result.looked_up
+    assert [may_call for _, may_call in model.heard] == [True, False, False]
+    assert any(isinstance(m, ToolMessage) for m in model.heard[2][0])
+
+
+def test_a_second_try_that_fails_to_arrive_is_an_error(guard):
+    assert chat(Talker("Play Qxf7 now.", ModelError("Limit reached.")), guard).error
+    assert chat(Talker("Play Qxf7 now.", " "), guard).error == NO_ANSWER
+
+
+# What a reply claims is checked (ADR 24)
+
+
+@pytest.mark.parametrize(
+    ("reply", "reason"),
+    [
+        ("The knight on e5 is strong.", "It says something that is not so here: the knight on e5."),
+        ("You cannot play Nf3 here.", "not so here: Nf3 is not possible."),
+        ("White is ahead by a pawn.", "It says something that is not so here: White is ahead"),
+        (
+            "Develop a piece. [%ace attacks g1h5]",
+            "Its working says something that is not so here: attacks g1h5.",
+        ),
+        (
+            "Develop a piece. [%ace forks c7]",
+            "Its working has a mark that cannot be read: forks c7",
+        ),
+        (
+            "The knight on g1 attacks the pawn on e2.",
+            "It does not show what backs this: The knight on g1 attacks the pawn on e2.",
+        ),
+    ],
+)
+def test_a_false_claim_is_blocked_with_its_reason(guard, reply, reason):
+    denied = chat(Talker(reply, reply), guard).denied
+    assert denied and any(reason in line for line in denied), denied
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "The knight on g1 can go to f3. Nf3 is legal.",
+        "Material is level, and Black is not in check.",
+        "The knight on g1 defends the pawn on e2. [%ace defends g1e2, legal Nf3, illegal Qh5]",
+    ],
+)
+def test_true_claims_pass_and_the_working_is_never_shown(guard, reply):
+    result = chat(Talker(reply), guard)
+    assert result.denied is None
+    assert result.reply == reply.split(" [%")[0]
+
+
+def test_too_many_marks_of_working_block_the_reply(guard):
+    moves = [f"{file}{rank}" for file in "abcdefg" for rank in "34"][:13]
+    reply = "Develop a piece. [%ace " + ", ".join(f"legal {move}" for move in moves) + "]"
+    assert chat(Talker(reply.replace(", legal g3", "")), guard).reply == "Develop a piece."
+    denied = chat(Talker(reply, reply), guard).denied
+    assert denied == ["Its working has more marks than allowed."]
 
 
 def test_failures_are_explained(guard):
@@ -277,7 +369,7 @@ def test_earlier_turns_are_sent_and_marked_when_about_another_position(guard):
     after = chess.Board()
     after.push_san("e4")
     turns = [Turn(after.fen(), "Why Nc6?", "Nc6 is natural."), Turn(START.fen(), "Hi", "Hello.")]
-    model = Talker("Nc6 again.")
+    model = Talker("Nc6 again.", "Nc6 again.")
     result = chat(model, guard, turns=turns)
     assert result.denied, "a move from another position is not known here"
     messages = model.heard[0][0]

@@ -44,7 +44,10 @@ Amended 2026.12.23 a fourth time: the plan ticks that box: `app-v0.5.3` was publ
 51498865801). `deploy.yml` and `deploy/github` are drawn tried for two deploys, as the plan's record.
 
 Amended 2026.12.23 for ADR 24, a proposal: `docs/adr` has twenty-four files. The record is not drawn here; H1 has
-its row."""
+its row.
+
+Amended 2026.12.23 for phase 20, built: `backend/tests` has an eighteenth test file, `test_claims.py`. The Status
+line's new sentence on phase 20 is held by H2 and B1."""
 import fnmatch
 import json
 import re
@@ -101,7 +104,7 @@ PLAN_PATHS = (
     "policies/cases", "policies/config", "policies/lib", "policies/tests",
 )
 PLAN_ROOT_LINE = "Dockerfile, compose.yaml, docker/"      # the one line of the layout that names files
-BACKEND_TESTS = ("test_analysis.py", "test_api.py", "test_bot.py", "test_chat.py", "test_diagrams.py", "test_engine.py",
+BACKEND_TESTS = ("test_analysis.py", "test_api.py", "test_bot.py", "test_chat.py", "test_claims.py", "test_diagrams.py", "test_engine.py",
                  "test_facts.py", "test_games.py", "test_hosted.py", "test_lichess.py", "test_logs.py", "test_marks.py", "test_piece.py", "test_policy.py",
                  "test_reference.py", "test_settings.py", "test_start.py")
 # README.md, Play against a bot, its first words; and the files of ADR 19's bot the cards name (existence read)

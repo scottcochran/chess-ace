@@ -37,6 +37,7 @@ facts -> pre-check -> ask -> (analyze_line -> answer) -> post-check -> reply
 - What Stockfish said about the line is shown under the reply, even if the reply is blocked.
 - Code also works out whether the moves named in a question can be played and, where one reason is clear, why not. Without that, the model guessed the reason and got it wrong.
 - A question is sent with up to six earlier ones. Those about another position are marked.
+- **Amended by [ADR 24](0024-check-what-chat-says.md):** a reply that fails its post-check is asked for once more, with the reasons and without the tool. The code's graph has a step for it, `again`, which leads back to the post-check. So a chat question makes one more request when its first reply fails: 3 at most.
 - All calls use the chat completions API, because not every provider offers OpenAI's Responses API.
 
 ## Consequences

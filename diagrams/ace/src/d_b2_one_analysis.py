@@ -22,7 +22,11 @@ Amended 2026.12.21 for ADR 22: a fifth group, `pce`, with one agent, `piece`, as
 button; built and tested, not tried (PLAN.md, phase 18). ADR 3's sketch and counts do not name it.
 Amended 2026.12.21 again: PLAN.md ticks phase 18's try of the Piece panel's analysis and of a chat question with a
 real key, made by the operator on the hosted copy running 0.4.1, so the Piece group is drawn as tried. This build
-ran no browser and no model."""
+ran no browser and no model.
+Amended 2026.12.23 for ADR 24, built: the chat graph has a seventh node, `again`, and one edge that goes back, from
+`again` to `after`. ADR 3 has a seventh chat bullet that says so. The build holds the edge, and the two lines of
+chat.py that let it be taken once only. The second try is tested with a fake model and not tried with a real one
+(PLAN.md, phase 20)."""
 import ast
 import re
 
@@ -72,7 +76,7 @@ SKETCH_ANALYSIS = (
     "                      -> TPS call ->",
 )
 SKETCH_CHAT = ("facts -> pre-check -> ask -> (analyze_line -> answer) -> post-check -> reply",)
-ADR3_BULLETS = {"analysis": 8, "chat": 6, "## Consequences": 5, "## Alternatives": 2}
+ADR3_BULLETS = {"analysis": 8, "chat": 7, "## Consequences": 5, "## Alternatives": 2}
 ADR3_LEAD = "Build one LangGraph graph for analysis and one for chat."
 
 # ADR 6: its sections, bullets, and its cache table whole
@@ -141,7 +145,7 @@ GROUP_BUILD = (
 )
 # backend/ace/graph/chat.py, Chat.__init__
 CHAT_BUILD = (
-    ("for", "name", "('facts', 'before', 'ask', 'look_up', 'answer', 'after')"),
+    ("for", "name", "('facts', 'before', 'ask', 'look_up', 'answer', 'after', 'again')"),
     ("add_node", "name", "getattr(self, f'_{name}')"),
     ("end for",),
     ("add_edge", "START", "'facts'"),
@@ -150,8 +154,19 @@ CHAT_BUILD = (
     ("add_conditional_edges", "'ask'", "_after_asking", "['look_up', 'after', END]"),
     ("add_edge", "'look_up'", "'answer'"),
     ("add_conditional_edges", "'answer'", "_unless_over('after')", "['after', END]"),
-    ("add_edge", "'after'", "END"),
+    ("add_conditional_edges", "'after'", "_unless_over('again')", "['again', END]"),
+    ("add_conditional_edges", "'again'", "_unless_over('after')", "['after', END]"),
 )
+# The edges that go back, by graph. Chat has one (ADR 24): a reply that fails is asked for once more.
+BACK_EDGES = {"analysis": [], "group": [], "chat": [("again", "after")]}
+# lines of chat.py that must each be there once: the second try is the only one, and it has no tool
+CHAT_LINES = (
+    ("two replies at most for a question", "TRIES = 2"),
+    ("the edge back is taken only under that", '        if not decision.allow and state["tries"] < TRIES:'),
+    ("each try is counted", '            return {"messages": [*state["messages"], again], "tries": state["tries"] + 1}'),
+)
+CHAT_AGAIN = ("    async def _again(self, state: State) -> State:\n"
+              '        return await self._converse(state, state["messages"], may_call=False)\n')
 # lines of analysis.py that must each be there once: (what it holds, the line)
 ANALYSIS_LINES = (
     ("the rule for a model on this computer", "        local = is_local(connection.preset.base_url)"),
@@ -185,12 +200,14 @@ SKETCH_TO_CODE_CHAT = (
     ("ask", "`ask`", "The same."),
     ("analyze_line", "`look_up`", "The sketch names the step after the tool, `analyze_line`; the node is `look_up`."),
     ("answer", "`answer`", "The same."),
-    ("post-check", "`after`", "The same step under another name."),
+    ("post-check", "`after`", "The same step under another name. The code has one more node, `again`, which the "
+     "sketch does not draw: a reply that fails the check is asked for once more, and `again` leads back to `after` "
+     "(ADR 3's last chat bullet, ADR 24)."),
     ("reply", "the end of the graph", "The same."),
 )
 # the nodes each sketch names, in order, as the code names them (compared with the graph read from the code)
 CODE_ORDER_ANALYSIS = ("facts", "before", ("mpt", "cca", "tps", "ref", "pce"), "ask", "after")
-CODE_ORDER_CHAT = ("facts", "before", "ask", "look_up", "answer", "after")
+CODE_ORDER_CHAT = ("facts", "before", "ask", "look_up", "answer", "after", "again")
 
 # PLAN.md, phase 18: the try of the Piece group with a real key, what the plan says was done, and its Status line
 PIECE_TRY = "- [x] Try the Piece panel's analysis and a chat question about a piece with a real key"
@@ -565,7 +582,12 @@ def read_all():
         order = {n: i for i, n in enumerate(("START", *nodes, "END"))}
         if what == "analysis":
             order.update({g: 3 for g in names}, END=4)
-        records.expect(f"the {what} graph: every edge goes forward", [e for e in es if order[e[0]] >= order[e[1]]], [])
+        records.expect(f"the {what} graph: the edges that go back",
+                       [(a, b) for a, b, _ in es if order[a] >= order[b]], BACK_EDGES[what])
+    chat_src = records.read(CHAT_PY)
+    for what, ln in CHAT_LINES:
+        records.expect(f"{CHAT_PY}: {what}: the line {ln.strip()!r}", chat_src.split("\n").count(ln), 1)
+    records.expect(f"{CHAT_PY}: `_again` asks without the tool", chat_src.count(CHAT_AGAIN), 1)
     # ADR 3: "The graph has no path back to the tool"
     records.expect("the chat graph: what leads to `look_up`", [a for a, b, _ in c_edges if b == "look_up"], ["ask"])
     records.expect("the chat graph: `look_up` cannot be reached again", "look_up" in reach(c_edges, "look_up"), False)
@@ -909,7 +931,8 @@ def build():
     y = band(c, X0, y, "One chat question: a second, smaller graph (ADR 3, Decision)")
     y += c.para(X0, y, WW,
                 "Chat is a separate agent, with its own graph and policy (ADR 3). One question makes 1 model "
-                "request, or 2 if it uses the tool. Nothing is cached: chat replies are not saved (ADR 3).",
+                "request, or 2 if it uses the tool, and one more when its first reply fails the post-check (ADR 3, "
+                "as ADR 24 amends it). Nothing is cached: chat replies are not saved (ADR 3).",
                 14.5, "muted") + 26
     G2, P2 = 40, 24
     INNER = 30                                     # between a region's edge and the next region
@@ -964,6 +987,9 @@ def build():
          ["Replies are checked before display, so they arrive whole (ADR 3).",
           "A move it names must be legal now or in the line it looked up, or be stated by a fact or by an earlier "
           "checked reply about the same position (ADR 5).",
+          "What it claims must be so, and its hidden working must hold. A reply that fails is asked for once more, "
+          "without the tool, and blocked if it fails again (ADR 24). Tested with a fake model; not tried with a "
+          "real one.",
           "Its drawings have their own decision, `marks` (ADR 5, ADR 10)."], "violet", {}),
     ]
     ask = ("The player asks",
@@ -1033,8 +1059,11 @@ def build():
                  "passed); each group → `END`. Inside a group: " + edge_words(r["g_edges"]) + ".", S, "muted")
     yc += c.para(X0 + half + 40, yc, half, "**Edges, as the code builds them.** " + edge_words(r["c_edges"])
                  + ". **Nothing leads to `look_up` except `ask`, and `look_up` cannot be reached from itself**: "
-                 "the build works this out from the edges, which is ADR 3's \"no path back to the tool\".", S,
-                 "muted")
+                 "the build works this out from the edges, which is ADR 3's \"no path back to the tool\". **One edge "
+                 "goes back, `again` → `after`** (ADR 24). `_after` takes the way to `again` only while the count of "
+                 "tries is under `TRIES`, which is 2, and `_again` asks without the tool: so a question has two "
+                 "replies at most and still one lookup. The build holds those lines of `chat.py`; it does not run "
+                 "them.", S, "muted")
     yc += 10
     yc += c.para(X0 + half + 40, yc, half, "**A model on this computer.** `analysis.py` still sets "
                  "`max_concurrency` to 1 when the provider's address is local, which is ADR 3's \"one at a time\". "
@@ -1059,7 +1088,7 @@ def build():
                  size=S) + 16
     yb += c.card(X0 + col3 + 36, yb, col3, "Consequences", r["3## Consequences"], accent="grey", size=S)
     yc = y
-    yc += c.card(X0 + 2 * (col3 + 36), yc, col3, "Decision: chat (the paragraph and its six bullets)",
+    yc += c.card(X0 + 2 * (col3 + 36), yc, col3, "Decision: chat (the paragraph and its seven bullets)",
                  [r["3chat_lead"]] + r["3chat"], accent="teal", size=S)
     y = max(ya, yb, yc) + 44
 

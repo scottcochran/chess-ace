@@ -81,7 +81,7 @@
    "hiding"
   ],
   "links": 0,
-  "links_out": 123,
+  "links_out": 128,
   "links_ext": 0
  },
  "B3": {
@@ -151,10 +151,11 @@
    "tabiya.rego",
    "tactics.rego",
    "time.rego",
-   "within_limits"
+   "within_limits",
+   "working"
   ],
   "links": 36,
-  "links_out": 85,
+  "links_out": 88,
   "links_ext": 0
  },
  "B5": {
@@ -311,7 +312,7 @@
    "three-sides"
   ],
   "links": 1,
-  "links_out": 39,
+  "links_out": 40,
   "links_ext": 0
  },
  "C3": {
@@ -412,7 +413,7 @@
    "records",
    "requirements"
   ],
-  "links": 190,
+  "links": 196,
   "links_out": 19,
   "links_ext": 0
  },
@@ -446,7 +447,7 @@
    "phase-9"
   ],
   "links": 22,
-  "links_out": 70,
+  "links_out": 67,
   "links_ext": 0
  },
  "H3": {

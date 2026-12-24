@@ -28,11 +28,12 @@ Python reads these shapes from the reply's text, as it reads moves now:
 | A piece on a square | "the knight on e5", "Black's bishop on g7" | That kind of piece stands there, and is that side's when a side is named |
 | A move is possible, or is not | "Nf3 is legal", "you cannot play Qxf7" | The move is, or is not, legal for the side to move |
 | Check, checkmate, stalemate | "White is in check", "Qh7 is mate" | The position says so, now or after the move named |
-| Who is ahead in material | "White is a pawn up" | The material facts name the same side |
+| Who is ahead in material | "White is a pawn up", "material is level" | The pieces on the board say so. Only the side is checked, not the amount |
 | Who stands better | "Black is winning", "the position is equal" | Stockfish's score in the facts points the same way |
 
 - **A claim is read against the positions the reply may speak of:** the one on the board, and those in the line looked up for this question. It is true if it is true in one of them. This is the rule the drawing has now.
-- **A move called possible or impossible is read against the board alone.** That a fact names the move no longer settles it.
+- **A move called impossible is read against the board alone.** That a fact names the move no longer settles it. A move called possible must be legal on the board, for either side, or in the line looked up.
+- **A sentence that supposes or denies is not read.** "If the knight were on e5" and "there is no knight on e5" claim nothing that these patterns can judge, so a claim that follows such a word in its sentence is left alone. "Mate in three" is not read either.
 - **"Who stands better" needs Stockfish's score.** With no score in the facts, the claim fails: the prompt already says to answer that it cannot tell.
 - **Only English is read.** A reply in another language has no claims found, and passes this part unchecked.
 
@@ -65,7 +66,7 @@ The chat policy's `post` decision gains three conditions. It allows a reply only
 - every mark of the working can be read and is true, and there are no more than 12,
 - no sentence is left unbacked.
 
-Each failure has a reason the player can read, such as "It says Qxf7 is possible, and it is not" or "It says a piece is pinned and does not show which". Deny by default holds, as in ADR 5.
+Each failure has a reason the player can read, such as "It says something that is not so here: Qxf7 is possible." or "It does not show what backs this: The knight on e5 is pinned." Deny by default holds, as in ADR 5: a claim or a mark that was not judged counts as false.
 
 ### When a reply fails
 
@@ -73,7 +74,8 @@ Each failure has a reason the player can read, such as "It says Qxf7 is possible
 - **It may not look anything up the second time.** One lookup per question still holds.
 - **If the second reply fails, it is blocked,** and the player sees its reasons, as now.
 - **This is for chat alone.** A denied panel still has no retry (ADR 5): its denial is cached, and the player asks again with **Refresh**.
-- **The second call is a call.** On a hosted copy it counts against the user's limits. It is logged as a retry, with the reasons.
+- **The second call is a call to the model.** It is part of the same question: a hosted copy's limits count requests to the app, so it is not counted again there. The log says that a reply failed, how many checks, and how many replies the question took.
+- **Every check after the call is retried this way,** the older ones too: a move that is not possible, or a reply that is too long.
 
 ### What is still not checked
 
@@ -98,7 +100,7 @@ Each failure has a reason the player can read, such as "It says Qxf7 is possible
 - **A true sentence can be blocked.** A pattern can misread a supposition, such as "if the knight were on e5", as a claim. The reply is then asked for again, and may be blocked. The patterns are kept few so that this stays rare, and the try with real models is what shows whether it is.
 - **A false sentence can still pass,** when no pattern reads it. The page and the records must not say that chat is checked in full.
 - The prompt grows, and each reply carries a few more tokens that the player does not see.
-- ADR 5's sentence on chat and ADR 10's on its drawing each gain an amendment.
+- ADR 5's sentence on chat and ADR 10's on its drawing each gain an amendment. So does ADR 3, whose chat graph gains the step that asks again.
 
 ## Alternatives
 
@@ -110,6 +112,15 @@ Each failure has a reason the player can read, such as "It says Qxf7 is possible
 - **Block at once, with no second call:** simpler, and as strict. Every new check would then cost the player answers.
 - **Show the reply with its failed claims listed:** nothing is withheld. A wrong statement still reaches a learner, who is the person least able to weigh it.
 - **Check against the visible drawing:** no new notation. The drawing is for the player, is limited to six marks, and cannot say "pinned" or "illegal".
+
+## Build result
+
+Built and tested on 2026-12-23. Not yet tried with a real model.
+
+- The readers are in `backend/ace/facts/claims.py`, with a test for each claim and each mark, true and false.
+- The chat policy has the three conditions, and `policies/cases/chat.json` has 53 cases, 15 of them new.
+- The chat graph has one more step, `again`, after `after`. Tests with a fake model cover a first reply that fails and a second that passes, a second that fails, and a second that never arrives.
+- How often a real model's first reply fails, and how often its second, is not known. Nothing here should be read as saying that it is rare.
 
 ## Sources
 

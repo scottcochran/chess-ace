@@ -519,3 +519,15 @@ chat says, with five boxes and none ticked, a twenty-third requirement that name
 is decided and not yet built. ADRs 5 and 10 are not amended yet: that is the phase's first box. H1 has ADR 24
 accepted and requirement 23. H2 has the phase's card, its pill "Decided, not built", and a strip entry, planned.
 B1 holds the Status line. Looked at in the dark theme: H2's rows for phase 20.
+
+**Amended 2026.12.23** a third time, for phase 20 built. Four of its five boxes are ticked; the one left is the try
+with real models. The Status line says the phase is built and tested, and not yet tried with a real model. ADRs 3, 5
+and 10 each have an amendment by ADR 24. B2 has the chat graph's seventh node, `again`, and its one edge that goes
+back, with the lines of `chat.py` that let it be taken once; the build holds those lines and does not run them. B4
+has ADR 5's second amendment, chat's three new rules, the `working` limit and 53 chat cases where there were 38. C2
+draws ADR 10's new paragraph in its Policy card. H2 has the phase's pill, "Real models not tried", and draws it
+tested with a fake model and untested with a real one. H3 has an eighteenth backend test file. B1 holds the Status
+line. No diagram draws what the claims reader reads: ADR 24 says that, and no diagram checks it against the code.
+Looked at in the dark theme: H2's rows for phase 20, B2's post-check card, C2's Policy card. In the light theme:
+B2's paragraph on the edges, B4's row for `chat.rego`. Not looked at: H2's strip, B4's limits and Evaluation card,
+H3.
