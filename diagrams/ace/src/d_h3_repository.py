@@ -278,7 +278,9 @@ PHASE19_BOXES = (
     "operator on 2026.12.23. The account already had GitHub's identity provider, so only the two roles were made",
     "- [x] Try a deploy from GitHub: the custodian approved run 51490328577 on 2026.12.23; it applied `app-v0.5.1`, "
     "the app answered as that version three minutes later, and the alarm read OK",
-    "- [ ] Push a tag, and see it deployed after one approval",
+    "- [ ] Push a tag, and see it deployed after one approval: `app-v0.5.2` was published on 2026.12.23 and its deploy "
+    "stopped at the sign-in, before a plan, because `image.yml` did not pass the environments' secrets on. It does "
+    "now, which the next tag will try",
 )
 GITHUB_README = "The scripts GitHub's deploy runs: install OpenTofu, sign in, read the private values, plan"
 VALUES_FILE = "Write one file, `deploy/values.tfvars.json`, which git ignores."
