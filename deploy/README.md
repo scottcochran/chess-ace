@@ -115,18 +115,21 @@ GitHub can do steps 2 and 3 above for a published release, after you approve it 
 
 ### Set it up, once
 
-1. **The roles.** In `bootstrap/`, `tofu plan -out ace.tfplan`, read it, `tofu apply ace.tfplan`. It adds GitHub as an identity provider and two roles. An account holds only one such provider: if yours has one already, the apply says `EntityAlreadyExists`, so add `-var make_github_provider=false` and the roles trust the one that is there. It must list the audience `sts.amazonaws.com`. `tofu output plan_role` and `tofu output deploy_role` print their names.
+1. **The roles.** In `bootstrap/`, `tofu plan -out ace.tfplan`, read it, `tofu apply ace.tfplan`. It adds GitHub as an identity provider and two roles. An account holds only one such provider: if yours has one already, the apply says `EntityAlreadyExists`, so add `-var make_github_provider=false` and the roles trust the one that is there. It must list the audience `sts.amazonaws.com`. For a repository of your own, add `-var subject=…` with what `gh api repos/OWNER/NAME/actions/oidc/customization/sub -q .sub_claim_prefix` prints: the roles trust that repository's two environments and no other. `tofu output plan_role` and `tofu output deploy_role` print their names.
 
 2. **The private values.** Write one file, `deploy/values.tfvars.json`, which git ignores. It holds what `backend.hcl` and `terraform.tfvars` hold, all but the image:
 
    ```json
    {
      "backend": { "bucket": "…", "region": "…" },
-     "variables": { "region": "…", "state_key": "…", "name": "…", "operator_email": "…" }
+     "variables": {
+       "region": "…", "state_key": "…", "name": "…", "zone_id": "…",
+       "operator_email": "…", "sign_in_prefix": "…"
+     }
    }
    ```
 
-   Put in `variables` every value your `terraform.tfvars` sets. Then store it, encrypted, and delete the file:
+   Those six are needed. Add every other value your `terraform.tfvars` sets, and leave out `image`. Then store it, encrypted, and delete the file:
 
    ```sh
    aws ssm put-parameter --name /ace/deploy/values --type SecureString \
