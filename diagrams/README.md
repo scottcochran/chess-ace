@@ -32,7 +32,7 @@ image.
 | D1 | [Twelve pawn structures](ace/D1-pawn-structures-2026.12.17.svg) | `docs/pawn-structures.md` drawn whole: each structure, how it is recognised, each side's plans, every change | The document and `structures.py`: the same structures, pawns and changes on both sides |
 | D2 | [The Reference cards](ace/D2-reference-cards-2026.12.17.svg) | ADR 14 in full: each card from its source to what it shows, and every threshold | The thresholds in the code against the numbers ADR 14 states; the openings file's counts |
 | H1 | [The ADR map](ace/H1-adr-map-2026.12.17.svg) | Every decision record, its status, the records it links to, and the plan's requirement it answers | Every ADR's title, status and links; the plan's Requirements table |
-| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: nineteen phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line; every ADR's status; the jobs of `checks.yml` and `diagrams.yml`; the log's tests |
+| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: twenty phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line; every ADR's status; the jobs of `checks.yml` and `diagrams.yml`; the log's tests |
 | H3 | [The repository](ace/H3-repository-2026.12.17.svg) | What each folder holds, the commands, what git does not keep; ADRs 7, 8 and 16 in full | The tree's top two levels against the plan's layout; `.gitignore`; the declared dependencies; the workflows' jobs and the rulesets' files against ADR 16 |
 
 **Drawn 2026.12.17**, the first five (B1, B3, B4, D1, H1), against ADRs 1 to 15, `PLAN.md` and the code on `main`. H1
@@ -513,3 +513,9 @@ unchanged until it is accepted. H1 has the twenty-fourth record, drawn as a prop
 table gives no phase. H2 expects the plan's new Status sentence and has ADR 24 in its strip. H3 counts twenty-four
 files in `docs/adr`. B1 holds the Status line. Every footer now says "ADRs 1 to 24", which is the only change in the
 other fourteen. H1's new row was looked at in the dark theme.
+
+**Amended 2026.12.23** again, for ADR 24 accepted. Nothing of it is built. PLAN.md has a twentieth phase, Check what
+chat says, with five boxes and none ticked, a twenty-third requirement that names it, and a Status line that says it
+is decided and not yet built. ADRs 5 and 10 are not amended yet: that is the phase's first box. H1 has ADR 24
+accepted and requirement 23. H2 has the phase's card, its pill "Decided, not built", and a strip entry, planned.
+B1 holds the Status line. Looked at in the dark theme: H2's rows for phase 20.
