@@ -123,7 +123,7 @@ def test_arrows_after_a_line_need_the_lookup(guard):
 
 
 def test_a_blocked_reply_draws_nothing(guard):
-    result = chat(Talker("Play Qh8. [%csl Ge5]"), guard, board=START)
+    result = chat(Talker("Play Qh8. [%csl Ge5]", "Play Qh8."), guard, board=START)
     assert result.denied and result.marks == [] and result.reply is None
 
 

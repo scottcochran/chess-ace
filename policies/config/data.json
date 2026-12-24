@@ -24,6 +24,7 @@
     "reply_characters": 1500,
     "lookups": 1,
     "marks": 6,
+    "working": 12,
     "bot_reason_characters": 200
   },
   "bot": {

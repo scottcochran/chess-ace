@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from ace.agents import prompts
 from ace.engine import Engine
+from ace.facts.claims import read_working
 from ace.facts.line import MAX_MOVES, Lookup, look_up, question_facts
 from ace.facts.marks import Mark, board_facts, is_possible, read_drawing
 from ace.facts.models import NO_EXTRAS, Fact, FactSheet, Wanted
@@ -25,6 +26,13 @@ log = logging.getLogger(__name__)
 NO_ANSWER = "The model gave no answer. Try asking again."
 ONLY_ONE = "Only one line can be looked up for each question. Answer with what you have."
 UNREADABLE = "The moves could not be read. Answer with what you have."
+TRIES = 2
+"""A reply that fails its checks is asked for once more (ADR 24)."""
+AGAIN = (
+    "That reply was not shown to the player, because it failed these checks:\n{reasons}\n"
+    "Write the whole reply again and put right what failed. Say only what the facts and "
+    "the lookup settle. You cannot look up another line."
+)
 ANALYZE_LINE = {
     "type": "function",
     "function": {
@@ -84,16 +92,19 @@ class State(TypedDict, total=False):
     messages: list[BaseMessage]
     lookup: Lookup | None
     lookups: int
+    tries: int
     result: ChatReply
 
 
 class Chat:
     """The graph that answers a question.
 
-    facts -> before -> ask -> (look_up -> answer) -> after
+    facts -> before -> ask -> (look_up -> answer) -> after -> (again -> after)
 
     There is no way back from ``answer``, so a question can use the tool once
-    at most. Both ends are checked by the chat agent's policy.
+    at most. Both ends are checked by the chat agent's policy. A reply that
+    fails its checks is asked for once more, with the reasons and without the
+    tool; if that fails too, the question is blocked.
     """
 
     def __init__(
@@ -110,7 +121,7 @@ class Chat:
         self._analysis = analysis
         self._model_for = model_for
         graph = StateGraph(State)
-        for name in ("facts", "before", "ask", "look_up", "answer", "after"):
+        for name in ("facts", "before", "ask", "look_up", "answer", "after", "again"):
             graph.add_node(name, getattr(self, f"_{name}"))
         graph.add_edge(START, "facts")
         graph.add_edge("facts", "before")
@@ -118,7 +129,8 @@ class Chat:
         graph.add_conditional_edges("ask", _after_asking, ["look_up", "after", END])
         graph.add_edge("look_up", "answer")
         graph.add_conditional_edges("answer", _unless_over("after"), ["after", END])
-        graph.add_edge("after", END)
+        graph.add_conditional_edges("after", _unless_over("again"), ["again", END])
+        graph.add_conditional_edges("again", _unless_over("after"), ["after", END])
         self._graph = graph.compile()
 
     async def ask(
@@ -143,6 +155,7 @@ class Chat:
                 "connection": connection,
                 "lookup": None,
                 "lookups": 0,
+                "tries": 1,
             }
         )
         result: ChatReply = state["result"]
@@ -156,7 +169,9 @@ class Chat:
             outcome = "answered, drawing left out by policy"
         else:
             outcome = "answered"
-        log.info("chat: %s, %d engine lookups", outcome, state["lookups"])
+        log.info(
+            "chat: %s, %d engine lookups, %d replies", outcome, state["lookups"], state["tries"]
+        )
         return result
 
     async def _facts(self, state: State) -> State:
@@ -233,8 +248,12 @@ class Chat:
             return {"result": ChatReply(error=str(error))}
         return {"messages": [*messages, message]}
 
+    async def _again(self, state: State) -> State:
+        return await self._converse(state, state["messages"], may_call=False)
+
     async def _after(self, state: State) -> State:
-        text, drawn = read_drawing(state["messages"][-1].text)
+        raw = state["messages"][-1].text
+        text, drawn = read_drawing(raw)
         if not text:
             log.warning("chat: the model's reply was empty")
             return {"result": ChatReply(error=NO_ANSWER)}
@@ -245,7 +264,14 @@ class Chat:
             boards += state["lookup"].boards
         here = state["board"].fen()
         said = "\n".join(turn.reply for turn in state["turns"] if turn.fen == here)
-        decision = self._guard.after_chat(text, facts, boards, said, state["lookups"])
+        decision = self._guard.after_chat(
+            text, facts, boards, said, state["lookups"], read_working(raw)
+        )
+        if not decision.allow and state["tries"] < TRIES:
+            log.info("chat: the reply failed %d checks; asking once more", len(decision.reasons))
+            reasons = "\n".join(f"- {reason}" for reason in decision.reasons)
+            again = HumanMessage(AGAIN.format(reasons=reasons))
+            return {"messages": [*state["messages"], again], "tries": state["tries"] + 1}
         if not decision.allow:
             return {"result": ChatReply(denied=decision.reasons)}
         if not drawn:

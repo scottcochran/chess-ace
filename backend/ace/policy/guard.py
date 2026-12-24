@@ -11,6 +11,7 @@ from ace import logs
 from ace.agents.schema import GROUPS, Section
 from ace.bot import rules
 from ace.bot.search import Found
+from ace.facts.claims import Worked, claims_in, unbacked, working_holds
 from ace.facts.marks import Drawn
 from ace.facts.models import Fact
 from ace.facts.tools import moves_in
@@ -122,22 +123,46 @@ class Guard:
         )
 
     def after_chat(
-        self, text: str, facts: list[Fact], boards: list[chess.Board], said: str, lookups: int
+        self,
+        text: str,
+        facts: list[Fact],
+        boards: list[chess.Board],
+        said: str,
+        lookups: int,
+        working: list[Worked] | None = None,
     ) -> Decision:
         """Judge a chat reply.
 
-        ``boards`` are the positions whose legal moves it may name: the current
-        one and any the engine looked up. ``said`` is what the tutor has already
-        told the user about this position, after its own checks.
+        ``boards`` are the positions it may speak of: the current one, first,
+        and any the engine looked up. ``said`` is what the tutor has already
+        told the user about this position, after its own checks. ``working``
+        is the hidden line the model ended its reply with (ADR 24).
         """
         stated = set(moves_in(said)).union(*(moves_in(fact.text) for fact in facts))
         moves = [
             {"text": m, "known": m in stated or any(_is_possible(board, m) for board in boards)}
             for m in moves_in(text)
         ]
-        return self._ask(
-            CHAT, "post", {"reply": {"text": text, "moves": moves, "lookups": lookups}}
-        )
+        worked = working or []
+        reply = {
+            "text": text,
+            "moves": moves,
+            "lookups": lookups,
+            "claims": [
+                {"text": claim.text, "holds": claim.holds}
+                for claim in claims_in(text, boards, facts)
+            ],
+            "working": [
+                {
+                    "text": mark.text,
+                    "valid": mark.valid,
+                    "holds": mark.valid and working_holds(mark, boards, facts),
+                }
+                for mark in worked
+            ],
+            "unbacked": unbacked(text, worked, boards, facts),
+        }
+        return self._ask(CHAT, "post", {"reply": reply})
 
     def drawing(self, marks: list[Drawn], known: list[bool]) -> Decision:
         """Judge what a chat reply draws. ``known`` says which marks are possible here."""

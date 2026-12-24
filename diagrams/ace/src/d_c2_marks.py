@@ -14,7 +14,11 @@ real model on the hosted copy, so the closing note says tried, with phase 18's t
 
 Amended 2026.12.23 for the board colours (ADR 11): the brushes' colours are read from MARK_COLOURS in `themes.ts`,
 which `Board.tsx`'s brushes name. The marks' colours are unchanged; no record says they were looked at on the new
-boards."""
+boards.
+
+Amended 2026.12.23 for ADR 24, built: ADR 10's Decision ends with a paragraph on the model's hidden working, a second
+line of notation that is checked and never drawn. C2 draws the paragraph in the Policy card, where the record has
+it, in the record's words. C2 does not read the working's own code or cases; B4 holds the policy's rules for it."""
 import ast
 import json
 import re
@@ -59,7 +63,7 @@ APP_TSX = "frontend/src/app/App.tsx"
 # ADR 10's sections, and in each the order of paragraphs (p), bullets (li) and tables (t), on 2026.12.17
 SHAPE = (
     ("Context", "p p li li li"),
-    ("Decision", "p t li li li li p li li li p li li li p p li li p"),
+    ("Decision", "p t li li li li p li li li p li li li p p li li p p"),       # the last: ADR 24's amendment
     ("Consequences", "li li li li li li li"),
     ("Alternatives", "li li li li"),
     ("Trial result", "p li li li"),
@@ -690,7 +694,7 @@ def build():
     y += row_cards(c, X0, y, WW, 36, [
         ("What chat sees", [D[7], D[8], D[9]], "blue", {}),
         ("How chat draws", [D[11], D[12], D[13]], "green", {}),
-        ("Policy", [D[15], D[16], D[17], D[18]], "violet", {}),
+        ("Policy", [D[15], D[16], D[17], D[18], D[19]], "violet", {}),      # D[19]: ADR 24's amendment
     ]) + 44
 
     # ---- the limits and the three sides

@@ -173,7 +173,8 @@ def test_policy_input_and_output_are_shown_at_trace_only(guard, caplog):
     debug = lines(caplog, logging.DEBUG, "ace.policy")
     traced = lines(caplog, logs.TRACE, "ace.policy")
     assert debug == [
-        "policy chat/post asked: {reply: {text: 13 characters, moves: 1 items, lookups: 0}}"
+        "policy chat/post asked: {reply: {text: 13 characters, moves: 1 items, lookups: 0, "
+        "claims: 0 items, working: 0 items, unbacked: 0 items}}"
     ]
     assert any(
         line.startswith("policy chat/post input: ") and "Play Nf3 now." in line for line in traced

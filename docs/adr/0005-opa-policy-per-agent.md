@@ -71,6 +71,8 @@ The real build script lists all 32 entrypoints. There were 21 before [ADR 14](00
 
 **Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** every check before a call is told the mode, `local` or `hosted`. `config/data.json` lists the providers each mode offers, and a provider outside the mode's list is denied. An input with no mode is denied.
 
+**Amended by [ADR 24](0024-check-what-chat-says.md):** chat's check after the call also asks whether what the reply claims is so. Python reads claims from the prose and the marks of a hidden line of working, and works out whether each is true. The policy allows the reply only if every claim and every mark holds, the working has no more than 12 marks, and no sentence about an attack, a defence, a pin or a hanging piece is left unbacked. A chat reply that fails is asked for once more. A denied panel still has no retry.
+
 ## Consequences
 
 - An agent denied before the call is left out of its group's prompt.

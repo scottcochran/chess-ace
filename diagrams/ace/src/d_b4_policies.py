@@ -6,6 +6,8 @@ Amended 2026.12.18 for ADR 21: the mode in every check before a call, `modes` in
 Amended 2026.12.21 for ADR 22: a fifteenth package, `piece`, and 32 entrypoints; built and tested, not tried.
 Amended 2026.12.21 again: PLAN.md ticks phase 18's try of the Piece panel's analysis with a real key, made by the
 operator on the hosted copy running 0.4.1, so it is drawn as tried. This build ran no browser and no model.
+Amended 2026.12.23 for ADR 24, built: ADR 5 has a second amendment, chat's `post` decision needs three more rules, the
+limits have `working`, and chat has 53 cases where it had 38. Tested with a fake model; not tried with a real one.
 
 Reads at build time, strictly (a mismatch raises and the build fails):
   docs/adr/0005-opa-policy-per-agent.md   every section: its paragraphs, bullets, the Checks table, the folder listing,
@@ -171,6 +173,13 @@ PRE_MODES = ((("", 2), ("hosted", 3), ("local", 11), ("public", 1)),
 A5_AMENDED = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** every check before a call is told the "
               "mode, `local` or `hosted`. `config/data.json` lists the providers each mode offers, and a provider "
               "outside the mode's list is denied. An input with no mode is denied.")
+# ADR 5, Evaluation: the paragraph after that, ADR 24's amendment, a line of the file
+A5_AMENDED_24 = ("**Amended by [ADR 24](0024-check-what-chat-says.md):** chat's check after the call also asks whether"
+                 ' what the reply claims is so. Python reads claims from the prose and the marks of a hidden line of '
+                 'working, and works out whether each is true. The policy allows the reply only if every claim and '
+                 'every mark holds, the working has no more than 12 marks, and no sentence about an attack, a defence,'
+                 ' a pin or a hanging piece is left unbacked. A chat reply that fails is asked for once more. A denied'
+                 ' panel still has no retry.')
 # limit -> (value, the record that states the number; "" = ADR 5, 10 and 14 state none)
 LIMITS = (
     ("summary_characters", 400, ""),
@@ -182,9 +191,10 @@ LIMITS = (
     ("reply_characters", 1500, ""),
     ("lookups", 1, "ADR 5, Checks: `analyze_line`, once per question"),
     ("marks", 6, "ADR 10, How chat draws: a reply can have at most 6 marks"),
+    ("working", 12, "ADR 24, The model's working: at most 12 marks"),
     ("bot_reason_characters", 200, "ADR 19, The AI model: a reason of at most 200 characters"),
 )
-CASES = (39, 15, 38)                  # cases for every agent, for one agent, for chat
+CASES = (39, 15, 53)                  # cases for every agent, for one agent, for chat
 BOT_CASES = (("pre", 21), ("choose", 6), ("post", 9))      # policies/cases/bot.json, by the decision each case asks
 TESTS = ("test_every_case_passes", "test_every_agent_is_covered", "test_the_bot_chooses_as_expected")
 
@@ -321,9 +331,10 @@ def read_all():
     records.expect(f"{ADR5}: the folder listing",
                    tuple(tuple(re.split(r"\s{2,}", ln.strip(), maxsplit=1)) for ln in tree[1:]), TREE)
     lines5 = [ln for ln in t5.split("\n") if ln.strip()]
-    if A5_AMENDED not in lines5 or lines5[lines5.index(A5_AMENDED) + 1] != "## Consequences":
-        raise records.RecordError(f"{ADR5}, Evaluation: its last paragraph is no longer ADR 21's amendment")
-    r["amended"] = records.plain(A5_AMENDED)
+    if A5_AMENDED not in lines5 or lines5[lines5.index(A5_AMENDED) + 1:][:2] != [A5_AMENDED_24, "## Consequences"]:
+        raise records.RecordError(f"{ADR5}, Evaluation: its last two paragraphs are no longer the amendments of "
+                                  "ADR 21 and ADR 24")
+    r["amended"] = [records.plain(A5_AMENDED), records.plain(A5_AMENDED_24)]
     r["command"] = fence(t5, ADR5, "### Packaging", "bash")
     after = [ln for ln in section(t5, ADR5, "### Packaging") if ln.startswith("The real build script")]
     records.expect(f"{ADR5}: the sentence under the build command", len(after), 1)
@@ -872,7 +883,9 @@ def build():
             "endgame": "ADR 5, Checks; ADR 14: no opening named that the facts do not name",
             "piece": "Nothing more. ADR 22: its policy makes the same checks as the nine. Built and tested; the "
                      "Piece panel's analysis was tried with a real key on 2026.12.21 (PLAN.md, phase 18)",
-            "chat": "ADR 5, Checks: its own rules. ADR 10: `marks_allow` requires ",
+            "chat": "ADR 5, Checks: its own rules. ADR 5, amended by ADR 24: `claims_hold`, `working_holds` and "
+                    "`nothing_unbacked` ask whether what the reply claims is so; tested with a fake model, not tried "
+                    "with a real one (PLAN.md, phase 20). ADR 10: `marks_allow` requires ",
             "bot": "ADR 19: between the two checks, `choose` names the best moves. It is no guard: it has no "
                    "`choose_allow`. " + linked(poster_link("B7"), "B7") + " draws it"}
     prows = []
@@ -964,7 +977,7 @@ def build():
     LW = 900
     top = y
     yl = stack(c, X0, top, LW, [
-        ("Evaluation (ADR 5)", r["### Evaluation"] + [r["amended"]], "teal", {}),
+        ("Evaluation (ADR 5)", r["### Evaluation"] + r["amended"], "teal", {}),
         ("Alternatives (ADR 5)", r["## Alternatives"], "grey", {}),
         ("Trial result (ADR 5)", [r["trial"]], "green", {"bullets": False}),
     ])

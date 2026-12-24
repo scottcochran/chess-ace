@@ -41,7 +41,13 @@ and the deploy of `app-v0.5.1` by run 51490328577, so `deploy.yml` and `deploy/g
 plan's record. `image.yml` has a fifth job, `deploy`, and the plan's box on a deploy started by a tag is unticked.
 
 Amended 2026.12.23 a fourth time: the plan ticks that box: `app-v0.5.3` was published and deployed by its tag (run
-51498865801). `deploy.yml` and `deploy/github` are drawn tried for two deploys, as the plan's record."""
+51498865801). `deploy.yml` and `deploy/github` are drawn tried for two deploys, as the plan's record.
+
+Amended 2026.12.23 for ADR 24, a proposal: `docs/adr` has twenty-four files. The record is not drawn here; H1 has
+its row.
+
+Amended 2026.12.23 for phase 20, built: `backend/tests` has an eighteenth test file, `test_claims.py`. The Status
+line's new sentence on phase 20 is held by H2 and B1."""
 import fnmatch
 import json
 import re
@@ -59,7 +65,7 @@ S = 14
 # ------------------------------------------------------------------------------------------- what the diagram expects
 ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"), (16, "Accepted"),
               (17, "Accepted"), (18, "Accepted"), (19, "Accepted"), (20, "Accepted"), (21, "Accepted"), (22, "Accepted"))
-ADR_COUNT = 23
+ADR_COUNT = 24
 
 GITIGNORE = (".env", "*.key", ".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/", "node_modules/", "dist/",
              "build/", "*.tsbuildinfo", ".DS_Store", "backend/data/", "deploy/**/.terraform/", "deploy/**/*.tfvars",
@@ -98,7 +104,7 @@ PLAN_PATHS = (
     "policies/cases", "policies/config", "policies/lib", "policies/tests",
 )
 PLAN_ROOT_LINE = "Dockerfile, compose.yaml, docker/"      # the one line of the layout that names files
-BACKEND_TESTS = ("test_analysis.py", "test_api.py", "test_bot.py", "test_chat.py", "test_diagrams.py", "test_engine.py",
+BACKEND_TESTS = ("test_analysis.py", "test_api.py", "test_bot.py", "test_chat.py", "test_claims.py", "test_diagrams.py", "test_engine.py",
                  "test_facts.py", "test_games.py", "test_hosted.py", "test_lichess.py", "test_logs.py", "test_marks.py", "test_piece.py", "test_policy.py",
                  "test_reference.py", "test_settings.py", "test_start.py")
 # README.md, Play against a bot, its first words; and the files of ADR 19's bot the cards name (existence read)

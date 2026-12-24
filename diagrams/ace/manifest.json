@@ -81,7 +81,7 @@
    "hiding"
   ],
   "links": 0,
-  "links_out": 123,
+  "links_out": 128,
   "links_ext": 0
  },
  "B3": {
@@ -151,10 +151,11 @@
    "tabiya.rego",
    "tactics.rego",
    "time.rego",
-   "within_limits"
+   "within_limits",
+   "working"
   ],
   "links": 36,
-  "links_out": 85,
+  "links_out": 88,
   "links_ext": 0
  },
  "B5": {
@@ -311,7 +312,7 @@
    "three-sides"
   ],
   "links": 1,
-  "links_out": 39,
+  "links_out": 40,
   "links_ext": 0
  },
  "C3": {
@@ -382,7 +383,7 @@
  },
  "H1": {
   "file": "H1-adr-map-2026.12.17.svg",
-  "title": "Twenty-three decision records: the ADR map",
+  "title": "Twenty-four decision records: the ADR map",
   "records": [],
   "anchors": [
    "ADR-1",
@@ -401,6 +402,7 @@
    "ADR-21",
    "ADR-22",
    "ADR-23",
+   "ADR-24",
    "ADR-3",
    "ADR-4",
    "ADR-5",
@@ -411,13 +413,13 @@
    "records",
    "requirements"
   ],
-  "links": 183,
+  "links": 196,
   "links_out": 19,
   "links_ext": 0
  },
  "H2": {
   "file": "H2-plan-2026.12.17.svg",
-  "title": "The plan: nineteen phases, what is built, what is untested",
+  "title": "The plan: twenty phases, what is built, what is untested",
   "records": [],
   "anchors": [
    "boxes",
@@ -435,6 +437,7 @@
    "phase-18",
    "phase-19",
    "phase-2",
+   "phase-20",
    "phase-3",
    "phase-4",
    "phase-5",
@@ -443,8 +446,8 @@
    "phase-8",
    "phase-9"
   ],
-  "links": 21,
-  "links_out": 64,
+  "links": 22,
+  "links_out": 67,
   "links_ext": 0
  },
  "H3": {

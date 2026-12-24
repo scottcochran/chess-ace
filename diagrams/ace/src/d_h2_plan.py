@@ -1,4 +1,4 @@
-"""H2 — The plan: nineteen phases, what is built, what is untested.
+"""H2 — The plan: twenty phases, what is built, what is untested.
 
 Draws PLAN.md whole: its Status line, the phases as a timeline with every checkbox line and every "Done when", the
 Architecture and Project layout sections, Testing, Not in the first version and the Open questions table. The
@@ -35,7 +35,18 @@ built, tried when started by hand, and untested when started by a tag.
 Amended 2026.12.23 a fourth time: phase 19's nine boxes are all ticked. The last says `app-v0.5.2`'s deploy stopped
 at the sign-in and `app-v0.5.3` was published and deployed by its tag (run 51498865801), and the Status line says
 0.5.3 was deployed when started by its tag. So phase 19 has the pill of a phase whose boxes are all ticked, and the
-deploy is drawn tried both ways. Going back, and a wider plan stopped on GitHub, are drawn untested."""
+deploy is drawn tried both ways. Going back, and a wider plan stopped on GitHub, are drawn untested.
+
+Amended 2026.12.23 for ADR 24, a proposal: the Status line ends with ADRs 1 to 23 accepted and ADR 24 proposed, and
+the strip has ADR 24 with its own status. The plan gives it no phase and no requirement.
+
+Amended 2026.12.23 again, ADR 24 accepted: the plan has a twentieth phase, Check what chat says, with five boxes and
+none ticked, a twenty-third requirement that names it, and a Status line that says it is decided and not yet built
+and that all twenty-four ADRs are accepted. H2 gains the phase's card and a strip entry, planned.
+
+Amended 2026.12.23 a third time, phase 20 built: four of its five boxes are ticked, and the Status line says it is
+built and tested, and not yet tried with a real model. The box left is the try with real models, so the phase's pill
+says that, and the strip draws the phase tested with a fake model and untested with a real one."""
 import re
 
 import records
@@ -68,10 +79,11 @@ PHASES = (
     (17, "A hosted copy for invited users", 17, 2),
     (18, "The selected piece", 8, 0),
     (19, "Deploy from GitHub", 10, 0),
+    (20, "Check what chat says", 4, 1),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
 UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 16: "AI analysis in a container not tried",
-                 17: "Two at once, prices: not tried"}
+                 17: "Two at once, prices: not tried", 20: "Real models not tried"}
 # The pill of a phase whose boxes are all ticked and which the Status line does not call built: the Status line's
 # own words for it (the diagram's wording) and an accent: phase 12 in that of *tried*, since the records state runs on
 # GitHub; phase 13 in that of the backend, since no record states a real run; phase 14 in that of *tried*, since its
@@ -94,7 +106,8 @@ STATUS_LINE = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "describes the piece you click in a panel of its own; it is built, tested, and "
                "tried in a browser and with a real model on that hosted copy. Phase 19 deploys a release to the hosted "
                "copy from GitHub after an approval; it deployed `app-v0.5.1` on 2026.12.23 when started by hand, and "
-               "`app-v0.5.3` the same day when started by its tag. All twenty-three ADRs are accepted. "
+               "`app-v0.5.3` the same day when started by its tag. Phase 20 checks what a chat reply says against "
+               "the position; it is built and tested, and not yet tried with a real model. All twenty-four ADRs are accepted. "
                "See the [README](README.md) to run the app.")
 # What the Status line says of the phases, sentence by sentence (each must be in STATUS_LINE).
 STATUS_BUILT = re.compile(r"phases (\d+) to (\d+) and (\d+) are built\.")
@@ -105,7 +118,9 @@ STATUS_OTHER = (re.compile(r"Phase (\d+) (has all eighteen diagrams, with some f
                            r"`app-v0\.3\.0`, and its description for AWS, which was applied on 2026\.12\.19, signed "
                            r"in to, and taken down the same day, and applied again on 2026\.12\.21 with "
                            r"`app-v0\.4\.1` and on 2026\.12\.22 with `app-v0\.4\.2` and a heartbeat alarm, whose "
-                           r"emails arrived)\."))
+                           r"emails arrived)\."),
+                re.compile(r"Phase (\d+) (checks what a chat reply says against the position; it is built and tested, "
+                           r"and not yet tried with a real model)\."))
 # The phase the Status line calls built, tested, and tried: its boxes are all ticked, and its card has the three pills.
 STATUS_TRIED = re.compile(r"Phase (\d+) (describes the piece you click in a panel of its own; it is (built, tested, "
                           r"and tried in a browser and with a real model on that hosted copy))\.")
@@ -146,8 +161,8 @@ STATUS_PUBLISHED = (re.compile(r"Phase (\d+) (has published the repository, its 
                                r"it deployed `app-v0\.5\.1` on 2026\.12\.23 when started by hand, and "
                                r"`app-v0\.5\.3` the same day when started by its tag)\."))
 # checked against each record's own status
-STATUS_ADRS = "All twenty-three ADRs are accepted."
-ADR_STATUSES = ("Accepted",) * 23
+STATUS_ADRS = "All twenty-four ADRs are accepted."
+ADR_STATUSES = ("Accepted",) * 24
 TESTING_NO_DEPLOY = "nothing tests the deploy from GitHub"     # words of PLAN.md's Testing section
 HOSTED_TESTS = 60                      # test functions in backend/tests/test_hosted.py
 LOG_TESTS = 27                         # test functions in backend/tests/test_logs.py
@@ -170,7 +185,7 @@ README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are bu
                  "applied three times and signed in to. Phase 18 describes the piece you click, and has been tried "
                  "in a browser and with a real model.")
 README_REAL = "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far."
-REQUIREMENTS = 22                      # rows of PLAN.md's Requirements table
+REQUIREMENTS = 23                      # rows of PLAN.md's Requirements table
 REQ_NOT_A_PHASE = (("7", "Done"),)    # rows whose Phase cell is not a list of phase numbers
 OPEN_QUESTIONS = 3                     # rows of PLAN.md's Open questions table
 NOT_IN_FIRST = 3                       # bullets of "Not in the first version"
@@ -596,16 +611,16 @@ def build():
     ticked = sum(1 for p in phases for t, _ in p["boxes"] if t)
     boxes = sum(len(p["boxes"]) for p in phases)
 
-    c = Canvas(ID, "The plan: nineteen phases, what is built, what is untested",
+    c = Canvas(ID, "The plan: twenty phases, what is built, what is untested",
                "PLAN.md drawn whole. Each phase with its state, every checkbox line as the plan ticks it, and its "
                "“Done when”; the requirements each phase answers; then how the plan says the app is tested, what "
                "is left out of the first version, and the questions still open. **A ticked box is the plan's own "
                "statement that something is built or was done; this diagram runs nothing.** The ticks and the "
                "counts are read from PLAN.md when the diagram is built.",
                W, "PLAN.md (every section: the opening paragraph, Status, Requirements (the # and Phase columns; the "
-               "table whole is on H1), Architecture, Project layout, Phases 1 to 19, Testing, Not in the first "
+               "table whole is on H1), Architecture, Project layout, Phases 1 to 20, Testing, Not in the first "
                "version, Open questions); README.md (the Status line's first six sentences; Add an API key, “Only "
-               "Mammouth and Ollama …”); docs/adr/0001 to 0023 (each file's Status line); docs/adr/0015 (First diagrams, the "
+               "Mammouth and Ollama …”); docs/adr/0001 to 0024 (each file's Status line); docs/adr/0015 (First diagrams, the "
                "row count); docs/adr/0016 (Workflows; Rulesets, row 03; First release; Consequences); diagrams/README.md (the note "
                "“Released 2026.12.17”); the tree (the folders "
                "Project layout names, `policies/agents/*.rego`, `backend/tests/test_analysis.py`, "
@@ -627,6 +642,7 @@ def build():
         ("ADR 21", adrs[21]["status"].lower(), ""),
         ("ADR 22", adrs[22]["status"].lower(), ""),
         ("ADR 23", adrs[23]["status"].lower(), ""),
+        ("ADR 24", adrs[24]["status"].lower(), ""),
         (f"Phases {phase_list(said_built)}", "built", ""),
         (f"Phase {phase_list(said_untried)}", "built", ""),
         ("on lichess.org", "untested", ""),
@@ -646,6 +662,8 @@ def build():
         ("started by hand", "tried", "0.5.1, 2026.12.23"),
         ("started by a tag", "tried", "0.5.3, 2026.12.23"),
         ("going back; a wider plan stopped on GitHub", "untested", ""),
+        ("Checking what chat says (phase 20)", "tested", "a fake model"),
+        ("with a real model", "untested", ""),
         ("Mammouth, Ollama, Groq, Anthropic", "tried", ""),
         ("OpenRouter, Gemini, OpenAI", "untested", ""),
         ("Open questions", "open", str(len(questions))),
@@ -678,7 +696,7 @@ def build():
     y += c.para(X0, y, WW, own, 14.5, "muted") + 40
 
     # ---- band 1: the timeline
-    y = band(c, X0, y, "The nineteen phases, in the plan's order (PLAN.md, Phases)")
+    y = band(c, X0, y, "The twenty phases, in the plan's order (PLAN.md, Phases)")
     y += c.para(X0, y, WW, f"“{PHASES_INTRO}” Each card: the phase's number and title; **Built** where the Status "
                 "line says so, and its own word where it uses another; the count of its boxes; an unticked box, as written; its “Done when”, whole. The "
                 "arrows are the plan's numbering and nothing more: the plan states no other dependency between "

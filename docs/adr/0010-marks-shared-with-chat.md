@@ -49,6 +49,8 @@ The chat policy gets a third decision, `marks`, next to `pre` and `post`. It all
 
 If marks are denied, the text still shows, with a note that the drawing was withheld and why. The marks are withheld together, because half a drawing can mislead.
 
+**Amended by [ADR 24](0024-check-what-chat-says.md):** a reply may end with a second line of notation, `[%ace ...]`, after the drawing. It is the model's working, not a drawing: Python removes it with the rest of the notation, checks it, and shows nothing of it on the board. The drawing and its `marks` decision are as above. A question now makes one more request when its first reply fails a check, so three at most.
+
 ## Consequences
 
 - Drawing costs no extra request. A question still makes one, or two with a Stockfish lookup.

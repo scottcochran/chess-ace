@@ -190,7 +190,10 @@
               "known": true
             }
           ],
-          "lookups": 1
+          "lookups": 1,
+          "claims": [],
+          "working": [],
+          "unbacked": []
         }
       }
     },
@@ -204,7 +207,10 @@
         "reply": {
           "text": "Play Nf3.",
           "moves": [],
-          "lookups": 0
+          "lookups": 0,
+          "claims": [],
+          "working": [],
+          "unbacked": []
         }
       }
     },
@@ -227,7 +233,10 @@
               "known": false
             }
           ],
-          "lookups": 1
+          "lookups": 1,
+          "claims": [],
+          "working": [],
+          "unbacked": []
         }
       }
     },
@@ -245,7 +254,10 @@
               "text": "Nf3"
             }
           ],
-          "lookups": 1
+          "lookups": 1,
+          "claims": [],
+          "working": [],
+          "unbacked": []
         }
       }
     },
@@ -258,7 +270,10 @@
       "input": {
         "reply": {
           "text": "Play Nf3.",
-          "lookups": 1
+          "lookups": 1,
+          "claims": [],
+          "working": [],
+          "unbacked": []
         }
       }
     },
@@ -277,7 +292,10 @@
               "known": true
             }
           ],
-          "lookups": 1
+          "lookups": 1,
+          "claims": [],
+          "working": [],
+          "unbacked": []
         }
       }
     },
@@ -296,7 +314,10 @@
               "known": true
             }
           ],
-          "lookups": 1
+          "lookups": 1,
+          "claims": [],
+          "working": [],
+          "unbacked": []
         }
       }
     },
@@ -315,7 +336,10 @@
               "known": true
             }
           ],
-          "lookups": 1
+          "lookups": 1,
+          "claims": [],
+          "working": [],
+          "unbacked": []
         }
       }
     },
@@ -333,7 +357,10 @@
               "known": true
             }
           ],
-          "lookups": 1
+          "lookups": 1,
+          "claims": [],
+          "working": [],
+          "unbacked": []
         }
       }
     },
@@ -352,7 +379,10 @@
               "known": true
             }
           ],
-          "lookups": 2
+          "lookups": 2,
+          "claims": [],
+          "working": [],
+          "unbacked": []
         }
       }
     },
@@ -370,7 +400,10 @@
               "text": "Nf3",
               "known": true
             }
-          ]
+          ],
+          "claims": [],
+          "working": [],
+          "unbacked": []
         }
       }
     },
@@ -381,6 +414,535 @@
       "allow": false,
       "reason": "empty",
       "input": {}
+    },
+    {
+      "agent": "chat",
+      "name": "claims that hold",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1,
+          "claims": [
+            {
+              "text": "Nf3 is possible",
+              "holds": true
+            },
+            {
+              "text": "the knight on g1",
+              "holds": true
+            }
+          ],
+          "working": [],
+          "unbacked": []
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "a claim that is not so",
+      "check": "post",
+      "allow": false,
+      "reason": "not so here: Qxf7 is possible.",
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1,
+          "claims": [
+            {
+              "text": "Nf3 is possible",
+              "holds": true
+            },
+            {
+              "text": "Qxf7 is possible",
+              "holds": false
+            }
+          ],
+          "working": [],
+          "unbacked": []
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "a claim not checked",
+      "check": "post",
+      "allow": false,
+      "reason": "the knight on e5",
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1,
+          "claims": [
+            {
+              "text": "the knight on e5"
+            }
+          ],
+          "working": [],
+          "unbacked": []
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "missing claims",
+      "check": "post",
+      "allow": false,
+      "reason": null,
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1,
+          "working": [],
+          "unbacked": []
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "working that holds",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1,
+          "claims": [],
+          "working": [
+            {
+              "text": "attacks g5f7",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "illegal Qxf7",
+              "valid": true,
+              "holds": true
+            }
+          ],
+          "unbacked": []
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "a mark that cannot be read",
+      "check": "post",
+      "allow": false,
+      "reason": "cannot be read: forks c7.",
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1,
+          "claims": [],
+          "working": [
+            {
+              "text": "attacks g5f7",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "forks c7",
+              "valid": false,
+              "holds": false
+            }
+          ],
+          "unbacked": []
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "a mark that is not so",
+      "check": "post",
+      "allow": false,
+      "reason": "Its working says something that is not so here: pinned f6.",
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1,
+          "claims": [],
+          "working": [
+            {
+              "text": "pinned f6",
+              "valid": true,
+              "holds": false
+            }
+          ],
+          "unbacked": []
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "a mark not checked",
+      "check": "post",
+      "allow": false,
+      "reason": "pinned f6",
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1,
+          "claims": [],
+          "working": [
+            {
+              "text": "pinned f6",
+              "valid": true
+            }
+          ],
+          "unbacked": []
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "a mark not read",
+      "check": "post",
+      "allow": false,
+      "reason": "cannot be read: pinned f6.",
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1,
+          "claims": [],
+          "working": [
+            {
+              "text": "pinned f6",
+              "holds": true
+            }
+          ],
+          "unbacked": []
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "most marks of working",
+      "check": "post",
+      "allow": true,
+      "reason": null,
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1,
+          "claims": [],
+          "working": [
+            {
+              "text": "pinned a1",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned a2",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned a3",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned a4",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned a5",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned a6",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned a7",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned a8",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned b1",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned b2",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned b3",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned b4",
+              "valid": true,
+              "holds": true
+            }
+          ],
+          "unbacked": []
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "too many marks of working",
+      "check": "post",
+      "allow": false,
+      "reason": "more marks than allowed",
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1,
+          "claims": [],
+          "working": [
+            {
+              "text": "pinned a1",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned a2",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned a3",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned a4",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned a5",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned a6",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned a7",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned a8",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned b1",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned b2",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned b3",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned b4",
+              "valid": true,
+              "holds": true
+            },
+            {
+              "text": "pinned b5",
+              "valid": true,
+              "holds": true
+            }
+          ],
+          "unbacked": []
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "missing working",
+      "check": "post",
+      "allow": false,
+      "reason": null,
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1,
+          "claims": [],
+          "unbacked": []
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "a sentence with nothing to back it",
+      "check": "post",
+      "allow": false,
+      "reason": "It does not show what backs this: The knight on e5 is pinned.",
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1,
+          "claims": [],
+          "working": [],
+          "unbacked": [
+            "The knight on e5 is pinned."
+          ]
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "missing unbacked",
+      "check": "post",
+      "allow": false,
+      "reason": null,
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1,
+          "claims": [],
+          "working": []
+        }
+      }
+    },
+    {
+      "agent": "chat",
+      "name": "every new check fails at once",
+      "check": "post",
+      "allow": false,
+      "reason": "not so here: Qxf7 is possible.",
+      "input": {
+        "reply": {
+          "text": "Play Nf3.",
+          "moves": [
+            {
+              "text": "Nf3",
+              "known": true
+            }
+          ],
+          "lookups": 1,
+          "claims": [
+            {
+              "text": "Qxf7 is possible",
+              "holds": false
+            }
+          ],
+          "working": [
+            {
+              "text": "pinned f6",
+              "valid": true,
+              "holds": false
+            }
+          ],
+          "unbacked": [
+            "The knight on e5 is pinned."
+          ]
+        }
+      }
     },
     {
       "agent": "chat",
