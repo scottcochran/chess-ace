@@ -400,11 +400,41 @@ def test_finished_panels_are_included_without_another_call(guard):
     assert "Centre first." not in before and "time: Centre first." in after
     assert "The panels' AI analysis: there is none for this position yet." in before
     assert (
-        "The panels' AI analysis, which the player has seen." in after
+        "The panels' AI analysis of this same position, the one in the FEN above." in after
         and "there is none for this position yet" not in after
     )
     assert 'Facts for "material":' in before
     assert len(model.asked) == 1
+
+
+def test_chat_sees_the_panels_shown_beside_one_that_failed(guard):
+    """One unusable section stops the group being saved for reuse. Chat still sees the others."""
+
+    async def work():
+        cache, engine = Cache(None), FakeEngine()
+        good = {"summary": "Look here.", "points": [], "lines": [], "squares": []}
+        model = Talker("Yes.", "Yes.", "Yes.")
+        model.replies = {"mpt": json.dumps({"material": good, "position": {"summary": 3}})}
+        analysis = Analysis(engine, cache, guard, lambda _: model)
+        talk = Chat(engine, guard, analysis, lambda _: model)
+        connection = settings().connection()
+        shown = {}
+        async for results in analysis.run(START, [], connection, ["mpt"]):
+            shown |= results
+        await talk.ask(START, [], "Well?", [], connection)
+        # A refresh that fails outright: the panels show the error, and chat is given nothing.
+        model.replies = {"mpt": ModelError("Limit reached.")}
+        async for results in analysis.run(START, [], connection, ["mpt"], refresh=True):
+            shown |= results
+        await talk.ask(START, [], "Well?", [], connection)
+        return model, shown
+
+    model, shown = asyncio.run(work())
+    first, second = (messages[0].text for messages, _ in model.heard)
+    assert "material: Look here." in first
+    assert "position:" not in first.split("The panels' AI analysis of this same position")[1]
+    assert all(result.error for result in shown.values())
+    assert "The panels' AI analysis: there is none for this position yet." in second
 
 
 def test_chat_prompt_does_not_expire_saved_commentary(monkeypatch, tmp_path: Path):

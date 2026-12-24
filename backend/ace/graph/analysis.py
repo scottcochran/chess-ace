@@ -145,7 +145,7 @@ class Analysis:
     def finished(
         self, board: chess.Board, sheet: FactSheet, connection: Connection
     ) -> dict[str, Section]:
-        """Commentary already written and allowed for this position. Asks no model."""
+        """The commentary the panels show for this position: written and allowed. Asks no model."""
         found = {}
         for names in GROUPS.values():
             panels = sheet.panels
@@ -159,7 +159,9 @@ class Analysis:
             if not agents:
                 continue
             user = prompts.user_prompt(board, panels, agents)
-            cached = self._cache.get(_cache_key(connection, self._guard.revision, user))
+            key = _cache_key(connection, self._guard.revision, user)
+            # What was last shown, or a result saved before that was kept apart.
+            cached = self._cache.get(_shown_key(key)) or self._cache.get(key)
             for name, result in RESULTS.validate_json(cached or "{}").items():
                 if result.section:
                     found[name] = result.section
@@ -220,6 +222,8 @@ class Analysis:
             model = self._model_for(connection)
             reply = await model.reply(prompts.system_prompt(agents), user, group, schema)
         except ModelError as error:
+            # The panels now show the error, so chat is given nothing for them.
+            self._cache.put(_shown_key(key), "{}")
             return {"results": {agent: PanelResult(error=str(error)) for agent in agents}}
         return {"key": key, "sections": read_sections(reply, agents)}
 
@@ -241,12 +245,21 @@ class Analysis:
             log.debug("analysis %s: result saved", group)
         else:
             log.debug("analysis %s: result not saved, because a section was unusable", group)
+        # What the panels now show, for chat. Kept whether or not the result is saved to be
+        # used again, so that chat sees a panel that is shown beside one that failed.
+        shown = {agent: result for agent, result in results.items() if result.section}
+        self._cache.put(_shown_key(state["key"]), RESULTS.dump_json(shown).decode())
         return {"results": results}
 
 
 def _groups_to_run(state: State) -> list[str]:
     groups = [g for g in state["groups"] if any(a in state["allowed"] for a in GROUPS[g])]
     return groups or [END]
+
+
+def _shown_key(key: str) -> str:
+    """Where the sections last shown for a saved result's key are kept, for chat."""
+    return "shown|" + key
 
 
 def _cache_key(connection: Connection, policies: str | None, user: str) -> str:

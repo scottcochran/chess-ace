@@ -30,6 +30,8 @@ The AI key uses the facts rather than only the FEN, because the score trend depe
 
 **Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** on a hosted copy the cache is shared by all users and records nobody's name, and the button to clear it is not offered.
 
+**Amended 2026-12-24:** the sections a group's panels last showed are kept in the cache as well, beside the AI text and under the same key, for chat ([ADR 3](0003-langgraph-agent-topology.md)). A group with one unusable section is still not kept for reuse, and is asked for again. Its usable sections are shown, and chat is now given them: before, chat saw none of that group. When a request to the model fails, the panels show the error and chat is given nothing for that group.
+
 ## Consequences
 
 - Returning to an analyzed position is instant and free.

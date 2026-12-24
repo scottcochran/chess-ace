@@ -41,7 +41,10 @@ Amended 2026.12.23 again, ADR 24 accepted: the Status line has a sentence on pha
 ends "All twenty-four ADRs are accepted." B1 holds the line and draws nothing new for it.
 
 Amended 2026.12.23 a sixth time, phase 20 built: the Status line says phase 20 is built and tested, and not yet tried
-with a real model. B1 holds the line."""
+with a real model. B1 holds the line.
+
+Amended 2026.12.24: ADR 6 has a second amendment after ADR 21's, on what is kept in the cache for chat. B1 holds the
+paragraph and draws nothing new for it; B2 draws it."""
 import re
 
 import records
@@ -90,6 +93,12 @@ A1_AMENDED_21 = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** 
 # ADR 6, Decision: its last paragraph, a line of the file
 A6_AMENDED = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** on a hosted copy the cache is shared by "
               "all users and records nobody's name, and the button to clear it is not offered.")
+# ADR 6, Decision: the paragraph after that, the amendment of 2026.12.24, a line of the file
+A6_AMENDED_SHOWN = ("**Amended 2026-12-24:** the sections a group's panels last showed are kept in the cache as well, "
+                    'beside the AI text and under the same key, for chat ([ADR 3](0003-langgraph-agent-topology.md)). A '
+                    'group with one unusable section is still not kept for reuse, and is asked for again. Its usable '
+                    'sections are shown, and chat is now given them: before, chat saw none of that group. When a request '
+                    'to the model fails, the panels show the error and chat is given nothing for that group.')
 # ADR 21 (drawn whole on B9): the sentences quoted here, each in the record word for word
 A21_SAID = ("**Built, and deployed three times.** The hosted mode is tested with a pretend sign-in provider, and the "
             "published image starts as a hosted copy that lets nobody in.",
@@ -278,8 +287,9 @@ def build():
         raise records.RecordError("ADR 1, Decision: the Network bullet is no longer followed by ADR 20's amendment, "
                                   "ADR 21's, and then Consequences")
     a6 = [ln for ln in records.read("docs/adr/0006-analysis-trigger-and-cache.md").split("\n") if ln.strip()]
-    if A6_AMENDED not in a6 or a6[a6.index(A6_AMENDED) + 1] != "## Consequences":
-        raise records.RecordError("ADR 6, Decision: its last paragraph is no longer ADR 21's amendment")
+    if A6_AMENDED not in a6 or a6[a6.index(A6_AMENDED) + 1:][:2] != [A6_AMENDED_SHOWN, "## Consequences"]:
+        raise records.RecordError("ADR 6, Decision: its last two paragraphs are no longer ADR 21's amendment and "
+                                  "the one of 2026.12.24")
     a21 = records.read("docs/adr/0021-multi-user-cloud-deployment.md")
     for said in A21_SAID:
         if said not in a21:
