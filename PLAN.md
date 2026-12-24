@@ -307,6 +307,7 @@ This replaces the Lichess extension planned earlier.
 - [x] The chat policy's three new conditions, with cases in `policies/cases/chat.json`
 - [x] The prompt asks for the working, and a reply that fails is asked for once more with the reasons
 - [ ] Try it with real models, and write down for each how often a first reply fails and how often the second
+- [x] Publish `app-v0.5.5`, with the checks on what chat says and chat given the panels that are shown: published on 2026.12.24 for both processor kinds, its provenance verified, deployed to the hosted copy by its tag (run 51524418827), and the published image pulled and run here on `linux/arm64`, where it answered its health check, served the page and gave facts with Stockfish; AI analysis and chat were not tried in it. `app-v0.5.4`, published and deployed by its tag the same day (run 51517503238) with its provenance verified, has the checks without that fix
 
 **Done when** a reply that calls an impossible move possible, or puts a piece on the wrong square, is corrected or blocked, and the page still answers an ordinary question in one reply.
 

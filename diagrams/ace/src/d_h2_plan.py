@@ -46,7 +46,10 @@ and that all twenty-four ADRs are accepted. H2 gains the phase's card and a stri
 
 Amended 2026.12.23 a third time, phase 20 built: four of its five boxes are ticked, and the Status line says it is
 built and tested, and not yet tried with a real model. The box left is the try with real models, so the phase's pill
-says that, and the strip draws the phase tested with a fake model and untested with a real one."""
+says that, and the strip draws the phase tested with a fake model and untested with a real one.
+
+Amended 2026.12.24: phase 20 has a sixth box, ticked, for `app-v0.5.5` published and deployed. Five of its six
+boxes are ticked; the try with real models is still the one left."""
 import re
 
 import records
@@ -79,7 +82,7 @@ PHASES = (
     (17, "A hosted copy for invited users", 17, 2),
     (18, "The selected piece", 8, 0),
     (19, "Deploy from GitHub", 10, 0),
-    (20, "Check what chat says", 4, 1),
+    (20, "Check what chat says", 5, 1),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
 UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 16: "AI analysis in a container not tried",

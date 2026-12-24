@@ -9,7 +9,7 @@
 # typed into Settings are held in memory and are gone when the container stops. No key is in the image.
 services:
   ace:
-    image: ghcr.io/scottcochran/chess-ace:0.5.3
+    image: ghcr.io/scottcochran/chess-ace:0.5.5
     build: .
     ports:
       - "127.0.0.1:8000:8000"

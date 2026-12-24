@@ -547,3 +547,9 @@ looked at.
 release in which chat is given the panels that are shown (ADR 6, as amended). `app-v0.5.4` was published and deployed
 by its tag (run 51517503238), and PLAN.md does not record it yet. B8 draws 0.5.5 as the tree's version and not yet
 published; `compose.yaml` and the README still name 0.5.3. Not looked at again.
+
+**Amended 2026.12.24** for the releases 0.5.4 and 0.5.5. PLAN.md's phase 20 has a sixth box: `app-v0.5.5` is
+published for both processor kinds, its provenance verified, deployed to the hosted copy by its tag, and pulled and
+run here; `app-v0.5.4` was published and deployed the same day. `compose.yaml` and the README name 0.5.5. B8 draws
+nine publishings, with 0.5.5 the newest and the tree's version. H2 expects the new box: five of phase 20's six are
+ticked, and the try with real models is still open. Not looked at.
