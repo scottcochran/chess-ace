@@ -56,7 +56,10 @@ and 0.5.3 are published though this diagram still draws four publishings and 0.5
 Amended 2026.12.23 for the 0.5 releases: PLAN.md's phase 19 has a box for `app-v0.5.3`, which also says 0.5.1 and
 0.5.2 were published that day with the same app and that `app-v0.5.0` has no image. `compose.yaml` and the README
 name 0.5.3. LATEST is 0.5.3, the tree's version, FOURTH is 0.4.2, and SAME_APP holds 0.5.1 and 0.5.2. The strip has
-one entry for the three, and the third picture says seven publishings."""
+one entry for the three, and the third picture says seven publishings.
+
+Amended 2026.12.24: the tree's version is 0.5.4, raised for the first release with the checks on what chat says
+(ADR 24, phase 20). It is drawn as the tree's version and not yet published; LATEST stays 0.5.3."""
 import json
 import re
 
@@ -82,7 +85,7 @@ ADR20_STAGES_HEAD = ["Stage", "Starts from", "Does", "Kept in the image"]
 ADR20_RUN = ("docker run --rm -p 127.0.0.1:8000:8000 -v ace-data:/data ghcr.io/scottcochran/chess-ace:0.2.0",)
 ADR21_STATUS = "Accepted"             # ADR 20's Context names it; B9 draws it
 PUBLISHED = "0.2.0"                   # ADR 20's command, and the release PLAN.md's phase 16 records
-VERSION = "0.5.3"                     # backend/pyproject.toml, frontend/package.json: the tree's
+VERSION = "0.5.4"                     # backend/pyproject.toml, frontend/package.json: the tree's, not yet published
 SECOND = "0.3.0"                      # the second release, the first with the hosted mode (PLAN.md, phase 17)
 THIRD = "0.4.1"                       # the third release, the first with the Piece panel (PLAN.md, phase 18)
 FOURTH = "0.4.2"                      # the fourth release, with the higher ceiling and the page's wait (phase 17)

@@ -531,3 +531,8 @@ line. No diagram draws what the claims reader reads: ADR 24 says that, and no di
 Looked at in the dark theme: H2's rows for phase 20, B2's post-check card, C2's Policy card. In the light theme:
 B2's paragraph on the edges, B4's row for `chat.rego`. Not looked at: H2's strip, B4's limits and Evaluation card,
 H3.
+
+**Amended 2026.12.24** for the tree's version, raised to 0.5.4 before the tag `app-v0.5.4`. It will be the first
+release with the checks on what chat says (ADR 24, phase 20) and the chat prompt that says what the agent is given.
+Neither has been tried with a real model. B8 draws 0.5.4 as the tree's version and not yet published; `compose.yaml`
+and the README still name 0.5.3, the newest release. Not looked at again.
