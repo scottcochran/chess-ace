@@ -139,3 +139,337 @@ output "state_key" {
   description = "For terraform.tfvars."
   value       = aws_kms_key.state.arn
 }
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Deploying from GitHub (ADR 23). GitHub signs in with a short-lived token and no stored key, as one of two roles.
+# Each role trusts one GitHub environment of one repository and nothing else. They are made here, from the operator's
+# computer, so that a deploy from GitHub cannot change its own rights.
+
+variable "repository" {
+  description = "The GitHub repository whose two environments may take the roles, as OWNER/NAME."
+  type        = string
+  default     = "scottcochran/chess-ace"
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.repository))
+    error_message = "The repository is OWNER/NAME."
+  }
+}
+
+data "aws_partition" "here" {}
+
+locals {
+  account  = data.aws_caller_identity.me.account_id
+  arn      = "arn:${data.aws_partition.here.partition}"
+  github   = "token.actions.githubusercontent.com"
+  provider = "${local.arn}:iam::${local.account}:oidc-provider/${local.github}"
+  roles = {
+    plan  = "ace-deploy-plan"
+    apply = "ace-deploy"
+  }
+  # The GitHub environment each role trusts (ADR 23, Two steps).
+  environments = {
+    plan  = "hosted-plan"
+    apply = "hosted"
+  }
+  # What deploy/ names, which this configuration does not make.
+  server_role = "${local.arn}:iam::${local.account}:role/ace-server"
+  state_file  = "${aws_s3_bucket.state.arn}/ace/hosted.tfstate"
+  # The values of terraform.tfvars and backend.hcl, which the operator writes once by hand (deploy/README.md).
+  values = "${local.arn}:ssm:${var.region}:${local.account}:parameter/ace/deploy/values"
+}
+
+resource "aws_iam_openid_connect_provider" "github" {
+  url            = "https://${local.github}"
+  client_id_list = ["sts.amazonaws.com"]
+}
+
+data "aws_iam_policy_document" "trust" {
+  for_each = local.environments
+
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+
+    principals {
+      type        = "Federated"
+      identifiers = [aws_iam_openid_connect_provider.github.arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "${local.github}:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+
+    # One environment of one repository. No branch, pull request or fork has this subject.
+    condition {
+      test     = "StringEquals"
+      variable = "${local.github}:sub"
+      values   = ["repo:${var.repository}:environment:${each.value}"]
+    }
+  }
+}
+
+resource "aws_iam_role" "deploy" {
+  for_each = local.roles
+
+  name                 = each.value
+  description          = "ACE hosted copy: GitHub's ${local.environments[each.key]} environment takes this (ADR 23)"
+  assume_role_policy   = data.aws_iam_policy_document.trust[each.key].json
+  max_session_duration = 3600
+}
+
+# What both roles may do: read what deploy/ describes, read the state and hold its lock, and read the private values.
+# Reading has no narrower form than the whole of a service's descriptions, so these name actions and not resources.
+data "aws_iam_policy_document" "read" {
+  statement {
+    sid = "ReadWhatIsDescribed"
+    actions = [
+      "budgets:Describe*",
+      "budgets:ListTagsForResource",
+      "budgets:ViewBudget",
+      "cloudwatch:DescribeAlarms",
+      "cloudwatch:ListTagsForResource",
+      "cognito-idp:Describe*",
+      "cognito-idp:Get*",
+      "cognito-idp:List*",
+      "ec2:Describe*",
+      "iam:GetInstanceProfile",
+      "iam:GetRole",
+      "iam:GetRolePolicy",
+      "iam:ListAttachedRolePolicies",
+      "iam:ListInstanceProfilesForRole",
+      "iam:ListRolePolicies",
+      "kms:DescribeKey",
+      "kms:GetKeyPolicy",
+      "kms:GetKeyRotationStatus",
+      "kms:ListAliases",
+      "kms:ListResourceTags",
+      "logs:DescribeLogGroups",
+      "logs:ListTagsForResource",
+      "route53:GetChange",
+      "route53:GetHostedZone",
+      "route53:ListResourceRecordSets",
+      "route53:ListTagsForResource",
+      "sns:GetSubscriptionAttributes",
+      "sns:GetTopicAttributes",
+      "sns:ListTagsForResource",
+      "ssm:DescribeParameters",
+      "ssm:ListTagsForResource",
+    ]
+    resources = ["*"]
+  }
+
+  statement {
+    sid     = "ReadTheParameters"
+    actions = ["ssm:GetParameter", "ssm:GetParameters"]
+    resources = [
+      "${local.arn}:ssm:${var.region}:${local.account}:parameter/ace/*",
+      # Amazon's own, which names the newest system image.
+      "${local.arn}:ssm:${var.region}::parameter/aws/service/ami-amazon-linux-latest/*",
+    ]
+  }
+
+  # The sign-in client's secret is a parameter encrypted with the copy's own key, and reading it is part of a plan.
+  statement {
+    sid       = "DecryptTheCopysParameters"
+    actions   = ["kms:Decrypt"]
+    resources = ["${local.arn}:kms:${var.region}:${local.account}:key/*"]
+
+    condition {
+      test     = "ForAnyValue:StringEquals"
+      variable = "kms:ResourceAliases"
+      values   = ["alias/ace"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["ssm.${var.region}.amazonaws.com"]
+    }
+  }
+
+  statement {
+    sid       = "FindTheState"
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.state.arn]
+  }
+
+  statement {
+    sid       = "ReadTheState"
+    actions   = ["s3:GetObject"]
+    resources = [local.state_file]
+  }
+
+  # A plan holds the lock too, so that it does not read a state that is being written.
+  statement {
+    sid       = "HoldTheLock"
+    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    resources = ["${local.state_file}.tflock"]
+  }
+
+  # OpenTofu decrypts the state with this key, and encrypts the plan it writes on the runner.
+  statement {
+    sid       = "UseTheStatesKey"
+    actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
+    resources = [aws_kms_key.state.arn]
+  }
+}
+
+# What only the applying role may do: what a deploy changes. A deploy replaces the server, and takes the data disk
+# and the address from the old one to the new. Anything else in a plan stops the deploy before this role is taken.
+data "aws_iam_policy_document" "apply" {
+  source_policy_documents = [data.aws_iam_policy_document.read.json]
+
+  statement {
+    sid       = "WriteTheState"
+    actions   = ["s3:PutObject"]
+    resources = [local.state_file]
+  }
+
+  statement {
+    sid       = "EncryptTheState"
+    actions   = ["kms:Encrypt"]
+    resources = [aws_kms_key.state.arn]
+  }
+
+  # Starting a server names its subnet, security group, image, disk and network interface, which have no one tag
+  # in common. So this is held to the region, and to tagging only what it starts.
+  statement {
+    sid       = "StartTheNewServer"
+    actions   = ["ec2:RunInstances"]
+    resources = ["*"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestedRegion"
+      values   = [var.region]
+    }
+  }
+
+  statement {
+    sid       = "TagWhatItStarts"
+    actions   = ["ec2:CreateTags"]
+    resources = ["*"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "ec2:CreateAction"
+      values   = ["RunInstances"]
+    }
+  }
+
+  statement {
+    sid       = "GiveTheServerItsRole"
+    actions   = ["iam:PassRole"]
+    resources = [local.server_role]
+
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PassedToService"
+      values   = ["ec2.amazonaws.com"]
+    }
+  }
+
+  # The old server, and the disk it gives up: only what carries the project's tag.
+  statement {
+    sid = "ReplaceTheProjectsServer"
+    actions = [
+      "ec2:AttachVolume",
+      "ec2:DetachVolume",
+      "ec2:ModifyInstanceAttribute",
+      "ec2:ModifyInstanceCreditSpecification",
+      "ec2:ModifyInstanceMetadataOptions",
+      "ec2:MonitorInstances",
+      "ec2:StopInstances",
+      "ec2:TerminateInstances",
+    ]
+    resources = ["*"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/project"
+      values   = ["ace-chess-tutor"]
+    }
+  }
+
+  # An address is joined to a server's network interface, which carries no tag.
+  statement {
+    sid       = "MoveTheAddress"
+    actions   = ["ec2:AssociateAddress", "ec2:DisassociateAddress"]
+    resources = ["*"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestedRegion"
+      values   = [var.region]
+    }
+  }
+
+  # The two disks are encrypted with the copy's own key, which EC2 uses on this role's behalf.
+  statement {
+    sid = "LetEC2UseTheCopysKey"
+    actions = [
+      "kms:CreateGrant",
+      "kms:Decrypt",
+      "kms:GenerateDataKeyWithoutPlaintext",
+      "kms:ReEncryptFrom",
+      "kms:ReEncryptTo",
+    ]
+    resources = ["${local.arn}:kms:${var.region}:${local.account}:key/*"]
+
+    condition {
+      test     = "ForAnyValue:StringEquals"
+      variable = "kms:ResourceAliases"
+      values   = ["alias/ace"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["ec2.${var.region}.amazonaws.com"]
+    }
+  }
+
+  # Said outright, whatever is allowed above or added later: a deploy never touches what lets it deploy.
+  statement {
+    sid    = "NeverItsOwnRights"
+    effect = "Deny"
+    actions = [
+      "iam:*",
+    ]
+    resources = concat([local.provider], [for name in values(local.roles) : "${local.arn}:iam::${local.account}:role/${name}"])
+  }
+
+  statement {
+    sid    = "NeverTheStatesBucketOrKey"
+    effect = "Deny"
+    actions = [
+      "kms:DisableKey",
+      "kms:PutKeyPolicy",
+      "kms:ScheduleKeyDeletion",
+      "s3:DeleteBucket",
+      "s3:DeleteBucketPolicy",
+      "s3:PutBucketPolicy",
+    ]
+    resources = [aws_s3_bucket.state.arn, aws_kms_key.state.arn]
+  }
+}
+
+resource "aws_iam_role_policy" "deploy" {
+  for_each = local.roles
+
+  name   = each.value
+  role   = aws_iam_role.deploy[each.key].id
+  policy = each.key == "apply" ? data.aws_iam_policy_document.apply.json : data.aws_iam_policy_document.read.json
+}
+
+output "plan_role" {
+  description = "For the secret AWS_ROLE of the GitHub environment hosted-plan."
+  value       = aws_iam_role.deploy["plan"].arn
+}
+
+output "deploy_role" {
+  description = "For the secret AWS_ROLE of the GitHub environment hosted."
+  value       = aws_iam_role.deploy["apply"].arn
+}

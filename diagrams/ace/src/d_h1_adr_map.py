@@ -13,7 +13,7 @@ ID, SLUG = "H1", "adr-map"
 W = 2400
 S = 14
 
-# (number, title, status) of every record, as docs/adr says on 2026.12.21
+# (number, title, status) of every record, as docs/adr says on 2026.12.23
 EXPECTED = (
     (1, "Build a local web app", "Accepted"),
     (2, "Compute facts with python-chess and Stockfish", "Accepted"),
@@ -37,8 +37,9 @@ EXPECTED = (
     (20, "Offer the app as a Docker image", "Accepted"),
     (21, "Host a copy for invited users, described with OpenTofu", "Accepted"),
     (22, "Describe the selected piece", "Accepted"),
+    (23, "Deploy the hosted copy from GitHub, after an approval", "Accepted"),
 )
-REQUIREMENTS = 21          # rows of PLAN.md's Requirements table
+REQUIREMENTS = 22          # rows of PLAN.md's Requirements table
 # What a record's status line says after its status: a later record that adds to it or replaces part of it.
 STATUS_NOTES = {17: "ADR 18 lets the page show this log in the browser's console",
                 3: "ADR 14 adds three optional agents and a fourth grouped call. ADR 22 adds an agent for the selected piece and a fifth "
@@ -49,7 +50,7 @@ STATUS_NOTES = {17: "ADR 18 lets the page show this log in the browser's console
 STATUS_ACCENT = {"Accepted": "blue", "Proposed": "amber", "Superseded": "grey", "Rejected": "red"}
 NUMBERS = ("No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve",
            "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one",
-           "Twenty-two")
+           "Twenty-two", "Twenty-three")
 
 
 def band(c, x, y, title, accent="ink"):
@@ -85,7 +86,7 @@ def build():
                "records its text links to, and the requirement of the plan it answers. A record's title is its "
                "decision. **Accepted means decided, not built**: what is built, tested and tried is in the plan "
                "(PLAN.md, Phases), not here.",
-               W, "docs/adr/0001 to 0022 (each file's title, Status and Date lines, and its links to other records); "
+               W, "docs/adr/0001 to 0023 (each file's title, Status and Date lines, and its links to other records); "
                "PLAN.md, Requirements (the whole table) and the sentence under it")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0

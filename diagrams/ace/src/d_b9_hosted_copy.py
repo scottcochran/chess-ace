@@ -34,7 +34,13 @@ lines say applied three times. So the applies are drawn as three, the first two 
 heartbeat alarm and its five cards as tried on 2026.12.22: it read OK, and both of its emails arrived when the
 operator set it off by hand. Still untested, as no record says otherwise: the alarm firing because something
 stopped, a sign-in to the third copy, the page's wait on a hosted copy, two people at once, and an apply that uses
-what a take-down kept."""
+what a take-down kept.
+
+Amended 2026.12.23 for ADR 23, accepted: ADR 21's "A deploy" gains a sixth paragraph, ADR 23's amendment, held
+whole (A21_AMENDED_23) and drawn under the five steps as built and untested, with PLAN.md's sentence on phase 19.
+`deploy/bootstrap/main.tf` describes three more resources, GitHub's identity provider and the two roles' role and
+policy, which the state's card names. B9 does not draw ADR 23: its workflow, its two steps, the roles' rights and
+the scripts in `deploy/github` are in no diagram of the family yet."""
 import json
 import re
 
@@ -51,12 +57,21 @@ S = 14
 ADR21 = "docs/adr/0021-multi-user-cloud-deployment.md"
 ADR21_EXPECTED = (21, "Host a copy for invited users, described with OpenTofu", "Accepted", "2026-12-18")
 # (section, paragraphs, bullets, rows of each table), in the record's order. The five steps of "A deploy" are
-# numbered lines, counted as paragraphs; so are the two lines that head the bullets of "What OpenTofu describes"
+# numbered lines, counted as paragraphs, and ADR 23's amendment after them is the sixth (A21_AMENDED_23); so are the two lines that head the bullets of "What OpenTofu describes"
 # and the three that head the groups of Alternatives.
+# ADR 21, A deploy: the paragraph after its five steps, a line of the file
+A21_AMENDED_23 = ("**Amended by [ADR 23](0023-deploy-from-github.md):** GitHub can deploy a published release, after "
+                  "the custodian approves it. It signs in as a role that can replace the server and nothing else, so "
+                  "\"GitHub has no access to the AWS account\" no longer holds for a new image. Every other change "
+                  "to the description is still applied from the operator's computer, and the steps above are still "
+                  "how to deploy by hand.")
+# PLAN.md, Status: what it says of the deploy from GitHub, which ADR 23 decides and no diagram draws whole yet
+PLAN_STATUS_19 = ("Phase 19 deploys a release to the hosted copy from GitHub after an approval; it is built, and not "
+                  "yet applied or tried.")
 ADR21_SHAPE = (
     ("Context", 5, 3, (6,)), ("Decision", 2, 0, ()), ("Hosted mode", 1, 6, (13,)), ("Sign-in", 0, 9, ()),
     ("The server", 0, 0, (11,)), ("The name", 1, 0, ()), ("What OpenTofu describes", 2, 12, ()),
-    ("A deploy", 5, 0, ()), ("Consequences", 0, 20, ()), ("Alternatives", 3, 13, ()), ("Sources", 0, 7, ()),
+    ("A deploy", 6, 0, ()), ("Consequences", 0, 20, ()), ("Alternatives", 3, 13, ()), ("Sources", 0, 7, ()),
 )
 CONTEXT_HEAD = ["What", "The local app", "With several users"]
 MODE_HEAD = ["Area", "Rule"]
@@ -238,7 +253,9 @@ RESOURCES = (
     ("bootstrap/main.tf", ("aws_kms_key.state", "aws_kms_alias.state", "aws_s3_bucket.state",
                            "aws_s3_bucket_versioning.state", "aws_s3_bucket_lifecycle_configuration.state",
                            "aws_s3_bucket_server_side_encryption_configuration.state",
-                           "aws_s3_bucket_public_access_block.state", "aws_s3_bucket_policy.state")),
+                           "aws_s3_bucket_public_access_block.state", "aws_s3_bucket_policy.state",
+                           "aws_iam_openid_connect_provider.github", "aws_iam_role.deploy",
+                           "aws_iam_role_policy.deploy")),
 )
 # lines of deploy/, each once in its file unless a count is given
 DEPLOY_LINES = (
@@ -342,7 +359,7 @@ TRIVY_IGNORED = (("network.tf", "AVD-AWS-0178"), ("network.tf", "AVD-AWS-0107"),
 # .github/workflows/checks.yml: the `deploy` job's steps, and the two tools it fetches
 CHECKS = ".github/workflows/checks.yml"
 DEPLOY_STEPS = ("Install OpenTofu and Trivy", "The description is formatted", "The description is valid",
-                "No private value is committed", "Trivy finds no HIGH or CRITICAL mistake")
+                "The deploy's scripts are read by bash without a mistake", "No private value is committed", "Trivy finds no HIGH or CRITICAL mistake")
 TOOLS = (("TOFU_VERSION", "1.13.12"), ("TRIVY_VERSION", "0.77.0"))
 CHECK_LINES = ("        run: tofu fmt -check -recursive -diff deploy",
                "            tofu -chdir=\"$folder\" validate",
@@ -395,7 +412,8 @@ PLAN_STATUS_17 = ("Phase 17 adds a hosted mode for invited users, published in t
                   "heartbeat alarm, whose emails arrived.")
 README_STATUS_17 = "has been applied three times and signed in to"                        # README.md, its Status line
 PLAN_TESTING = ("- **The hosted mode:** tests with a pretend sign-in provider: two users never see each other's key, "
-                "a signed-out request is refused at every address, and the limits and pools hold. No test reaches AWS.")
+                "a signed-out request is refused at every address, and the limits and pools hold. No test reaches AWS, and nothing "
+                "tests the deploy from GitHub.")
 README_HOST = ("The app can also run as a hosted copy for people you invite "
                "([ADR 21](docs/adr/0021-multi-user-cloud-deployment.md)). With `ACE_MODE=hosted`, people sign in, each "
                "brings their own key, and the server never uses yours. [`deploy/`](deploy/README.md) describes one "
@@ -540,7 +558,10 @@ def read():
     records.expect("ADR 21, Alternatives: its groups",
                    tuple((p.strip("*"), len(b)) for p, b in rec.groups("Alternatives")), ALT_GROUPS)
     records.expect("ADR 21, A deploy: its steps are numbered 1 to 5",
-                   tuple(p[:2] for p in rec.p("A deploy")), ("1.", "2.", "3.", "4.", "5."))
+                   tuple(p[:2] for p in rec.p("A deploy")[:5]), ("1.", "2.", "3.", "4.", "5."))
+    records.expect("ADR 21, A deploy: the paragraph after its steps", rec.p("A deploy")[5], records.plain(A21_AMENDED_23))
+    if PLAN_STATUS_19 not in records.read("PLAN.md").split("\n")[4]:
+        raise records.RecordError(f"PLAN.md: its Status line no longer says {PLAN_STATUS_19!r}")
     if DEPLOY_STAYS not in records.read(DEPLOY + "README.md"):
         raise records.RecordError(f"deploy/README.md: no longer says {DEPLOY_STAYS!r}")
     if NOT_RUN not in rec.p("Decision")[1]:
@@ -1021,7 +1042,7 @@ def build():
         (f"Tests (ADR 21, Consequences; `test_hosted.py`, {HOSTED_TESTS} test functions)", [
             cons[-1],
             "Tests of these names exist (checked at build, not what they assert): " + code_list(TESTS_NAMED) + ".",
-            "PLAN.md, Testing: \"No test reaches AWS.\" The diagram ran none of them.",
+            "PLAN.md, Testing: \"No test reaches AWS, and nothing tests the deploy from GitHub.\" The diagram ran none of them.",
         ], "green", {"status": "tested", "status_extra": "a pretend sign-in provider"}),
     ]) + 40
 
@@ -1112,7 +1133,9 @@ def build():
             describes[1][1][1],
             "Read at build: `key_provider \"aws_kms\"`, `method \"aes_gcm\"`, and `enforced = true` for the state "
             "and for the plan; `use_lockfile = true`. `bootstrap/main.tf` describes the bucket "
-            "`ace-state-<account>`, with versions kept and `prevent_destroy`, and the key.",
+            "`ace-state-<account>`, with versions kept and `prevent_destroy`, and the key. Since ADR 23 it also "
+            "describes GitHub as an identity provider and two roles for the deploy from GitHub, "
+            "`aws_iam_role.deploy` and its policy: read at build as resources only, and not applied by any record.",
         ], "blue", {}),
         ("GitHub checks the description (`checks.yml`, job `deploy`)", [
             describes[1][1][6],
@@ -1210,12 +1233,15 @@ def build():
                 "`.terraform.lock.hcl` files exist. " + rec.p("What OpenTofu describes")[0] + " "
                 + "; ".join(describes[0][1]) + ".", 14, "muted") + 26
     y += row_cards(c, X0, y, WW, G, [
-        ("A deploy (ADR 21): its five steps", rec.p("A deploy") + [
+        ("A deploy (ADR 21): its five steps", rec.p("A deploy")[:5] + [
             "Steps 1 to 3 were done for 0.3.0, applied on 2026.12.19 and taken down the same day; a new version, "
             "0.4.1, was applied on 2026.12.21, and 0.4.2 on 2026.12.22 (PLAN.md, phase 17, its boxes on publishing, "
             "applying and deploying). " + on("B8") + " draws how a tag becomes a published image, and the four published. No "
             "record says whether either of those two applies replaced a running instance or made a new one, or that "
-            "a deploy was taken back."], "grey",
+            "a deploy was taken back.",
+            rec.p("A deploy")[5] + " That deploy is **built and untested**: PLAN.md's Status line says \""
+            + PLAN_STATUS_19 + "\" The status under this card's title is of the steps by hand. No diagram draws "
+            "ADR 23 whole yet."], "grey",
          {"bullets": False, "status": "tried",
           "status_extra": "0.3.0, 2026.12.19; 0.4.1, 2026.12.21; 0.4.2, 2026.12.22"}),
         ("deploy/README.md, and README.md", [

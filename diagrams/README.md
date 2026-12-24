@@ -32,7 +32,7 @@ image.
 | D1 | [Twelve pawn structures](ace/D1-pawn-structures-2026.12.17.svg) | `docs/pawn-structures.md` drawn whole: each structure, how it is recognised, each side's plans, every change | The document and `structures.py`: the same structures, pawns and changes on both sides |
 | D2 | [The Reference cards](ace/D2-reference-cards-2026.12.17.svg) | ADR 14 in full: each card from its source to what it shows, and every threshold | The thresholds in the code against the numbers ADR 14 states; the openings file's counts |
 | H1 | [The ADR map](ace/H1-adr-map-2026.12.17.svg) | Every decision record, its status, the records it links to, and the plan's requirement it answers | Every ADR's title, status and links; the plan's Requirements table |
-| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: eighteen phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line; every ADR's status; the jobs of `checks.yml` and `diagrams.yml`; the log's tests |
+| H2 | [The plan](ace/H2-plan-2026.12.17.svg) | `PLAN.md` drawn whole: nineteen phases, every checkbox, testing, open questions | Every phase's ticked and unticked boxes; the Status line; every ADR's status; the jobs of `checks.yml` and `diagrams.yml`; the log's tests |
 | H3 | [The repository](ace/H3-repository-2026.12.17.svg) | What each folder holds, the commands, what git does not keep; ADRs 7, 8 and 16 in full | The tree's top two levels against the plan's layout; `.gitignore`; the declared dependencies; the workflows' jobs and the rulesets' files against ADR 16 |
 
 **Drawn 2026.12.17**, the first five (B1, B3, B4, D1, H1), against ADRs 1 to 15, `PLAN.md` and the code on `main`. H1
@@ -438,3 +438,25 @@ beside the four published releases. Not looked at again.
 was pushed on the commit before 0.5.0's version was raised, so the image run stopped at its first job (run
 51439542351) and no image was published; tags are never moved (ADR 16). B8 draws 0.5.1 as the tree's version and
 not yet published. It does not draw the tag without an image, which no record states yet. Not looked at again.
+
+**Amended 2026.12.23** for [ADR 23](../docs/adr/0023-deploy-from-github.md), a proposal to deploy the hosted copy
+from GitHub after an approval. It is Proposed: nothing of it is built, and ADRs 16 and 21, which it would amend, are
+unchanged until it is accepted. H1 has the twenty-third record, drawn as a proposal that the plan's Requirements
+table gives no phase. H2 expects the plan's new Status sentence, "ADRs 1 to 22 are accepted, and ADR 23 ... is
+proposed", and has ADR 23 in its strip. H3 counts twenty-three files in `docs/adr`. B1 holds the Status line. Every
+footer now says "ADRs 1 to 23" and "amended 2026.12.23", which is the only change in the other fourteen. H1's new
+row was looked at in the dark theme and H2's strip in the light.
+
+**Amended 2026.12.23** again, for ADR 23 accepted and phase 19 built: the plan has a nineteenth phase, Deploy from
+GitHub, and a twenty-second requirement; the tree has a workflow `deploy.yml`, a folder `deploy/github` with four
+scripts, three more resources in `deploy/bootstrap/main.tf`, a step in `checks.yml`'s `deploy` job and a line in
+`.gitignore`; ADRs 16 and 21 each carry an amendment by ADR 23. Five diagrams were amended, and B2's picture changed by the one
+sentence of the plan's Testing list it draws. H1 has ADR 23 accepted and
+requirement 22. H2 has phase 19's card, with 3 of its 8 boxes ticked, a paragraph on what they say, and two entries
+in its strip: built, and untested on GitHub and against an account. H3 has the workflow, the folder, the ignore line
+and ADR 16's eighth point, with `deploy.yml` and `deploy/github` drawn built and untested. B9 holds ADR 21's
+amendment under the five steps of a deploy, the new resources and the new step. B1 holds the new Status line and
+draws nothing for it. **No diagram draws ADR 23 whole yet:** its two steps, the roles' rights and the checks after
+an apply are in the record and the files only. Nothing here was applied or run on GitHub, and the diagrams say so.
+Looked at in the dark theme only: H2's rows for phase 19 and its strip, H3's `deploy/github` card and its workflows
+card, and B9's deploy card. H2's new paragraph, H1 and B2 were not looked at.

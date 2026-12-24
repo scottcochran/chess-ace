@@ -25,7 +25,16 @@ hosted copy; `deploy/` is drawn applied twice, with phase 17's new box, "Deploy 
 Amended 2026.12.22 for the third apply of phase 17: PLAN.md ticks the alarm's box and a new one, "Deploy 0.4.2 with
 the heartbeat alarm", and ADR 21 says deployed three times; `deploy/` is drawn applied three times, and the heartbeat
 alarm of `deploy/watch.tf` tried, as the operator's report.
-"""
+
+
+Amended 2026.12.23 for ADR 23, a proposal: `docs/adr` has twenty-three files. The record is not drawn here; H1 has
+its row.
+
+Amended 2026.12.23 again, ADR 23 accepted and phase 19 built: the tree has a seventh workflow, `deploy.yml` (jobs
+`plan` and `apply`), a folder `deploy/github` with four scripts, and a seventh line for `deploy/` in `.gitignore`;
+ADR 16 has an eighth point under its Workflows table, ADR 23's amendment, held whole; PLAN.md's layout names
+`deploy/github`. `deploy.yml` and `deploy/github` are drawn built and untested: phase 19's boxes on applying and
+trying are unticked. ADR 23 itself is drawn in no diagram yet."""
 import fnmatch
 import json
 import re
@@ -43,12 +52,12 @@ S = 14
 # ------------------------------------------------------------------------------------------- what the diagram expects
 ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"), (16, "Accepted"),
               (17, "Accepted"), (18, "Accepted"), (19, "Accepted"), (20, "Accepted"), (21, "Accepted"), (22, "Accepted"))
-ADR_COUNT = 22
+ADR_COUNT = 23
 
 GITIGNORE = (".env", "*.key", ".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/", "node_modules/", "dist/",
              "build/", "*.tsbuildinfo", ".DS_Store", "backend/data/", "deploy/**/.terraform/", "deploy/**/*.tfvars",
-             "deploy/**/backend.hcl", "deploy/**/*.tfstate", "deploy/**/*.tfstate.*", "deploy/**/*.tfplan")
-# its comment lines, which stand before the six lines for deploy/
+             "deploy/**/*.tfvars.json", "deploy/**/backend.hcl", "deploy/**/*.tfstate", "deploy/**/*.tfstate.*", "deploy/**/*.tfplan")
+# its comment lines, which stand before the seven lines for deploy/
 GITIGNORE_COMMENTS = ("# OpenTofu (ADR 21): the values, where the state is, the downloaded providers and any state "
                       "or plan file.", "# deploy/.terraform.lock.hcl is committed.")
 A21_PRIVATE = ("The name, the operator's email address and the account's identifiers are in `terraform.tfvars` and "
@@ -59,7 +68,7 @@ ROOT_FILES = (".dockerignore", ".gitignore", "CODEOWNERS", "Dockerfile", "LICENS
 TREE = (
     (".github", ("rulesets", "workflows")),
     ("backend", ("ace", "tests")),
-    ("deploy", ("bootstrap",)),
+    ("deploy", ("bootstrap", "github")),
     ("diagrams", ("ace",)),
     ("docker", ()),
     ("docs", ("adr",)),
@@ -77,7 +86,7 @@ PLAN_PATHS = (
     ".github", ".github/rulesets", ".github/workflows",
     "backend", "backend/ace", "backend/ace/agents", "backend/ace/api", "backend/ace/bot", "backend/ace/facts", "backend/ace/games",
     "backend/ace/graph", "backend/ace/hosted", "backend/ace/policy", "backend/ace/providers", "backend/ace/reference", "backend/tests",
-    "deploy", "deploy/bootstrap", "diagrams", "diagrams/ace", "diagrams/ace/src", "docker", "docs", "docs/adr", "frontend", "frontend/src",
+    "deploy", "deploy/bootstrap", "deploy/github", "diagrams", "diagrams/ace", "diagrams/ace/src", "docker", "docs", "docs/adr", "frontend", "frontend/src",
     "frontend/src/ace-panels", "frontend/src/app", "frontend/src/board", "policies", "policies/agents",
     "policies/cases", "policies/config", "policies/lib", "policies/tests",
 )
@@ -216,19 +225,21 @@ ADR16_PARTS = (
     ("", None, 0, 1),
     ("Settings", ["Setting", "Value"], 8, 1),
     ("Rulesets", ["Ruleset", "Rules", "Enforcement"], 5, 2),
-    ("Workflows", ["Workflow", "Runs on", "Does"], 4, 7),
+    ("Workflows", ["Workflow", "Runs on", "Does"], 4, 8),
     ("First release", None, 0, 1),
     ("Still left", None, 0, 1),
 )
 ADR16_SETTINGS = ("Visibility", "Issues, wiki, projects, discussions", "Merging", "Actions",
                   "Private vulnerability reporting", "Dependabot alerts", "Pages", "Code owner")
 # .github/workflows: each file and its jobs, in the file's order
-WORKFLOWS = (("checks.yml", ("backend", "frontend", "image", "deploy")), ("diagrams.yml", ("regenerate",)),
+WORKFLOWS = (("checks.yml", ("backend", "frontend", "image", "deploy")), ("deploy.yml", ("plan", "apply")),
+             ("diagrams.yml", ("regenerate",)),
              ("image-trial.yml", ("trial",)), ("image.yml", ("tag", "amd64", "arm64", "publish")),
              ("pages.yml", ("build", "deploy")), ("release.yml", ("tag", "check", "release", "pages")))
 # the four ADR 16's table names; ADR 20 names the other two (ADR 16's amendment names image.yml too)
 ADR16_WORKFLOWS = ("checks.yml", "diagrams.yml", "pages.yml", "release.yml")
 ADR20_WORKFLOWS = ("image-trial.yml", "image.yml")
+ADR23_WORKFLOWS = ("deploy.yml",)             # ADR 16's amendment by ADR 23 names it
 UNNAMED_WORKFLOWS = ()
 A20_TRIAL = "which `checks.yml` and `image.yml` both call."
 A20_DEPENDABOT = "Dependabot proposes each base image's new digest once a month"
@@ -250,6 +261,21 @@ ADR16_AMENDED = ("**Amended by [ADR 20](0020-docker-image.md):** the app is now 
                  "`app-`. `checks.yml` gained a third job, `image`, and `image.yml` publishes on such a tag.")
 ADR16_AMENDED_21 = ("**Amended by [ADR 21](0021-multi-user-cloud-deployment.md):** `checks.yml` gained a fourth job, "
                     "`deploy`, which checks the OpenTofu description of the hosted copy without touching an AWS account.")
+ADR16_AMENDED_23 = ("**Amended by [ADR 23](0023-deploy-from-github.md):** a fifth workflow, `deploy.yml`, deploys a "
+                    "published release to the hosted copy after the custodian approves it. GitHub signs in to AWS "
+                    "with a short-lived token and no stored key. \"No secret is stored on GitHub\" now reads: no "
+                    "credential is. Two environments each hold a role's name and a region as secrets, because a "
+                    "role's name holds the account's number.")
+# PLAN.md, phase 19: three of its boxes, the first ticked and the other two not
+PHASE19_BOXES = (
+    "- [x] `deploy.yml`: a plan step that can only read and prints addresses and actions alone, then an apply step "
+    "behind an approval, with three checks after it",
+    "- [ ] Apply `deploy/bootstrap` to the account, and write the private values to Parameter Store",
+    "- [ ] Try the plan step alone, started by hand",
+)
+GITHUB_README = "The scripts GitHub's deploy runs: install OpenTofu, sign in, read the private values, plan"
+VALUES_FILE = "Write one file, `deploy/values.tfvars.json`, which git ignores."
+GITHUB_FILES = ("install.sh", "plan.sh", "signin.sh", "values.sh")      # deploy/github (ADR 23)
 ADR16_RELEASED = ("The first release, `diagrams-v0.1.0`, was cut on 2026-12-17. The "
                   "[Pages site](https://scottcochran.github.io/chess-ace/) serves the latest release.")
 ADR16_FIRST_RUN = "On the first run all 801 tests passed with none skipped."
@@ -556,6 +582,7 @@ def build():
     records.expect("backend/ace/games: its files", files("backend/ace/games"), GAMES_FILES)
     records.expect("deploy: its files", files("deploy"), DEPLOY_FILES)
     records.expect("deploy/bootstrap: its files", files("deploy/bootstrap"), BOOTSTRAP_FILES)
+    records.expect("deploy/github: its files", files("deploy/github"), GITHUB_FILES)
     records.expect("docker: its files", files("docker"), DOCKER_FILES)
     records.expect("backend/ace/hosted: its files", files("backend/ace/hosted"), HOSTED_FILES)
     F21 = "docs/adr/0021-multi-user-cloud-deployment.md"
@@ -652,9 +679,13 @@ def build():
     records.expect("the workflows ADR 16's table does not name: named by ADR 20 or ADR 16's amendment, or by neither",
                    (tuple(f for f, _ in WORKFLOWS if f not in ADR16_WORKFLOWS and named(f)),
                     tuple(f for f, _ in WORKFLOWS if f not in ADR16_WORKFLOWS and not named(f))),
-                   (ADR20_WORKFLOWS, UNNAMED_WORKFLOWS))
+                   (ADR23_WORKFLOWS + ADR20_WORKFLOWS, UNNAMED_WORKFLOWS))
     quote(F16, ADR16_AMENDED)
     quote(F16, ADR16_AMENDED_21)
+    quote(F16, ADR16_AMENDED_23)
+    for box in PHASE19_BOXES:
+        if box not in records.read("PLAN.md").split("\n"):
+            raise records.RecordError(f"PLAN.md, phase 19: no longer has the line {box!r}")
     records.read(".github/dependabot.yml")
     p16 = [ln for ln in records.read("PLAN.md").split("\n")]
     for box in PHASE16_BOXES:
@@ -680,8 +711,8 @@ def build():
     records.expect("ADR 16, Rulesets, row 03: the checks it names", tuple(re.findall(r"`(\w+)`", t16["Rulesets"][2][1])),
                    REQUIRED_CHECKS + ("main",))
     records.expect("the jobs of checks.yml and diagrams.yml: those ruleset 03 lists, and those it does not",
-                   (tuple(j for j in WORKFLOWS[0][1] + WORKFLOWS[1][1] if j in REQUIRED_CHECKS),
-                    tuple(j for j in WORKFLOWS[0][1] + WORKFLOWS[1][1] if j not in REQUIRED_CHECKS)),
+                   (tuple(j for j in dict(WORKFLOWS)["checks.yml"] + dict(WORKFLOWS)["diagrams.yml"] if j in REQUIRED_CHECKS),
+                    tuple(j for j in dict(WORKFLOWS)["checks.yml"] + dict(WORKFLOWS)["diagrams.yml"] if j not in REQUIRED_CHECKS)),
                    (REQUIRED_CHECKS, NOT_REQUIRED))
     owners = tuple(tuple(ln.split()) for ln in records.read("CODEOWNERS").split("\n")
                    if ln.strip() and not ln.startswith("#"))
@@ -918,7 +949,7 @@ def build():
                    "diagrams/README.md also links `findings-2026.12.17.md`, which ADR 15's layout does not name."],
                   "grey", {}),
                  ("`proof-posters.toml`: for the link check",
-                  ["ADR 16, Workflows: " + other16["Workflows"][6][2:],
+                  ["ADR 16, Workflows: " + other16["Workflows"][-1][2:],
                    "ADR 15's layout does not name it; ADR 15's status line says ADR 16 adds it."], "grey", {}),
                  ("`diagrams/ace`: the diagrams and their source",
                   ["`<ID>-<slug>-<date>.svg`; `manifest.json`: \"each diagram's file, title, anchors and link "
@@ -931,7 +962,7 @@ def build():
     records.expect("the records that link each note of docs/", links, NOTE_LINKS)
     if any(w in "\n".join(ADR15_LAYOUT) for w in ("records.py", "findings", "proof-posters")):
         raise records.RecordError("ADR 15's layout now names records.py, the findings file or proof-posters.toml")
-    if "proof-posters.toml" not in other16["Workflows"][6] or "proof-posters.toml" not in adrs[15]["status_note"]:
+    if "proof-posters.toml" not in other16["Workflows"][-1] or "proof-posters.toml" not in adrs[15]["status_note"]:
         raise records.RecordError("ADR 16's last Workflows bullet or ADR 15's status line no longer names "
                                   "proof-posters.toml")
     github = ("`.github/`", "pink",
@@ -944,6 +975,10 @@ def build():
                  + code_list(ADR20_WORKFLOWS) + ". `image.yml` publishes the app's image on an `app-v` tag, and "
                  "`image-trial.yml` is the one \"" + quote("docs/adr/0020-docker-image.md", A20_TRIAL)[:-1]
                  + "\". B8 draws both.",
+                 "`deploy.yml` is ADR 23's, named by ADR 16's third amendment: \"" + records.plain(ADR16_AMENDED_23)
+                 + "\" PLAN.md, phase 19, ticks \"" + records.plain(PHASE19_BOXES[0][6:]) + "\" and leaves \""
+                 + records.plain(PHASE19_BOXES[2][6:]) + "\" unticked: **built, and never run**. No diagram draws "
+                 "it yet.",
                  "`checks.yml`'s fourth job, `deploy`, is ADR 21's: \"" + records.plain(A21_JOB) + "\" The plan "
                  "ticks \"" + records.plain(PHASE17_BOXES[1][6:]) + "\".",
                  "`.github/dependabot.yml` is there too: \"" + quote("docs/adr/0020-docker-image.md", A20_DEPENDABOT)
@@ -976,9 +1011,17 @@ def build():
                  "The tree: " + code_list(BOOTSTRAP_FILES) + ". PLAN.md, phase 17: \"`deploy/bootstrap` and then "
                  "`deploy/` applied on 2026.12.19\". deploy/README.md, Take it down: \"" + BOOTSTRAP_STAYS + "\""],
                 "amber", {"status": "tried", "status_extra": "applied once, 2026.12.19; kept"}),
+               ("`deploy/github`: the scripts GitHub's deploy runs",
+                ["The tree: " + code_list(GITHUB_FILES) + ". deploy/README.md, What is where: \""
+                 + quote("deploy/README.md", GITHUB_README) + "\"",
+                 "`deploy/bootstrap/main.tf` also describes GitHub's identity provider and the two roles the scripts "
+                 "sign in as (B9 reads its resources). PLAN.md, phase 19, unticked: \""
+                 + records.plain(PHASE19_BOXES[1][6:]) + "\".",
+                 "The diagram reads the file names only, and runs no script."],
+                "amber", {"status": "untested", "status_extra": "built; not run on GitHub"}),
                ("Private values and downloads",
                 ["`terraform.tfvars`, `backend.hcl` and `.terraform/`. ADR 21: \"" + A21_PRIVATE + "\"",
-                 "`.gitignore` has six lines for `deploy/`, drawn below. The diagram never lists or reads these."],
+                 "`.gitignore` has seven lines for `deploy/`, drawn below. The diagram never lists or reads these."],
                 "amber", {"dash": "6 4", "ignored": True})])
     docker = ("`docker/`", "teal",
               "ADR 20: the scripts the image's build, its health check and its trial use. B8 draws ADR 20 whole.",
@@ -1192,6 +1235,8 @@ def build():
                          "\"The cache contains positions and commentary, never keys.\"",
         "deploy/**/.terraform/": "No record names it. The file's comment: \"the downloaded providers\".",
         "deploy/**/*.tfvars": f"ADR 21, What OpenTofu describes: \"{A21_PRIVATE}\"",
+        "deploy/**/*.tfvars.json": "deploy/README.md, Deploy from GitHub: \"" + quote("deploy/README.md", VALUES_FILE)
+                                   + "\" It is stored in Parameter Store and then deleted (ADR 23, Private values).",
         "deploy/**/backend.hcl": "ADR 21, the same sentence. `deploy/backend.hcl.example` is committed.",
         "deploy/**/*.tfstate": "No record names it. ADR 21 keeps the state in an S3 bucket, encrypted, not in a file here.",
         "deploy/**/*.tfstate.*": "No record names it.",
@@ -1227,8 +1272,8 @@ def build():
         "The hosted mode": "`backend/tests/test_hosted.py`. No file under `deploy/` is a test. B9 draws ADR 21 whole",
         "The image": "`.github/workflows/checks.yml`, job `image`, and `docker/try_image.py`. PLAN.md, phase 16: \"" + records.plain(PHASE16_BOXES[1][6:])
                      + "\". B8 draws what it checks",
-        "On GitHub": "`.github/workflows/checks.yml` (jobs " + code_list(WORKFLOWS[0][1]) + ") and `diagrams.yml` (job "
-                     + code_list(WORKFLOWS[1][1]) + "). The diagram did not read a run",
+        "On GitHub": "`.github/workflows/checks.yml` (jobs " + code_list(dict(WORKFLOWS)["checks.yml"]) + ") and `diagrams.yml` (job "
+                     + code_list(dict(WORKFLOWS)["diagrams.yml"]) + "). The diagram did not read a run",
         "Keys": "The diagram did not look for it",
         "Logging": "`backend/tests/test_logs.py`",
         "Live check": "Not a file. README.md: \"" + README_TRIED + "\"",
@@ -1429,7 +1474,7 @@ def build():
                  anchor="adr16-workflows") + 30
 
     hr16, _, _ = row_cards(c, X0, y, WW, G, [
-        ("Decision, Workflows: the seven points after the table (ADR 16)", [x[2:] for x in other16["Workflows"]],
+        ("Decision, Workflows: the eight points after the table (ADR 16)", [x[2:] for x in other16["Workflows"]],
          "pink", {}),
         ("Consequences (ADR 16)", bullets(sec[16]["Consequences"]), "pink", {}),
         ("Alternatives (ADR 16)", bullets(sec[16]["Alternatives"]), "grey", {}),

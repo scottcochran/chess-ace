@@ -148,10 +148,14 @@ jobs:
             tofu -chdir="$folder" init -backend=false -input=false -lockfile=readonly
             tofu -chdir="$folder" validate
           done
+      - name: The deploy's scripts are read by bash without a mistake
+        run: |
+          set -euo pipefail
+          for script in deploy/github/*.sh; do bash -n "$script"; done
       - name: No private value is committed
         run: |
           set -euo pipefail
-          found=$(git ls-files deploy | grep -E '\.tfvars$|backend\.hcl$|\.tfstate|\.tfplan$' || true)
+          found=$(git ls-files deploy | grep -E '\.tfvars(\.json)?$|backend\.hcl$|\.tfstate|\.tfplan$' || true)
           [ -z "$found" ] || { echo "::error::deploy: files that hold private values are committed: $found"; exit 1; }
       - name: Trivy finds no HIGH or CRITICAL mistake
         if: ${{ !cancelled() }}

@@ -270,7 +270,7 @@
    "sign-in-steps"
   ],
   "links": 0,
-  "links_out": 87,
+  "links_out": 90,
   "links_ext": 0
  },
  "C1": {
@@ -382,7 +382,7 @@
  },
  "H1": {
   "file": "H1-adr-map-2026.12.17.svg",
-  "title": "Twenty-two decision records: the ADR map",
+  "title": "Twenty-three decision records: the ADR map",
   "records": [],
   "anchors": [
    "ADR-1",
@@ -400,6 +400,7 @@
    "ADR-20",
    "ADR-21",
    "ADR-22",
+   "ADR-23",
    "ADR-3",
    "ADR-4",
    "ADR-5",
@@ -410,13 +411,13 @@
    "records",
    "requirements"
   ],
-  "links": 174,
+  "links": 183,
   "links_out": 19,
   "links_ext": 0
  },
  "H2": {
   "file": "H2-plan-2026.12.17.svg",
-  "title": "The plan: eighteen phases, what is built, what is untested",
+  "title": "The plan: nineteen phases, what is built, what is untested",
   "records": [],
   "anchors": [
    "boxes",
@@ -432,6 +433,7 @@
    "phase-16",
    "phase-17",
    "phase-18",
+   "phase-19",
    "phase-2",
    "phase-3",
    "phase-4",
@@ -441,8 +443,8 @@
    "phase-8",
    "phase-9"
   ],
-  "links": 20,
-  "links_out": 62,
+  "links": 21,
+  "links_out": 64,
   "links_ext": 0
  },
  "H3": {
@@ -469,7 +471,7 @@
    "testing"
   ],
   "links": 21,
-  "links_out": 112,
+  "links_out": 116,
   "links_ext": 0
  }
 }

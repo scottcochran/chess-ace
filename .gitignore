@@ -15,6 +15,7 @@ backend/data/
 # deploy/.terraform.lock.hcl is committed.
 deploy/**/.terraform/
 deploy/**/*.tfvars
+deploy/**/*.tfvars.json
 deploy/**/backend.hcl
 deploy/**/*.tfstate
 deploy/**/*.tfstate.*
