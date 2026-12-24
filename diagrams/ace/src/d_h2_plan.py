@@ -30,7 +30,12 @@ paragraph on what its boxes say, and two entries in the strip: built, and untest
 Amended 2026.12.23 a third time, for the first deploy from GitHub: phase 19 has nine boxes, eight ticked, three of
 them runs for real (the applying of `deploy/bootstrap`, the plan step, and the deploy of `app-v0.5.1` by run
 51490328577), and one unticked, a deploy started by a tag. The Status line says the same. So the deploy is drawn
-built, tried when started by hand, and untested when started by a tag."""
+built, tried when started by hand, and untested when started by a tag.
+
+Amended 2026.12.23 a fourth time: phase 19's nine boxes are all ticked. The last says `app-v0.5.2`'s deploy stopped
+at the sign-in and `app-v0.5.3` was published and deployed by its tag (run 51498865801), and the Status line says
+0.5.3 was deployed when started by its tag. So phase 19 has the pill of a phase whose boxes are all ticked, and the
+deploy is drawn tried both ways. Going back, and a wider plan stopped on GitHub, are drawn untested."""
 import re
 
 import records
@@ -62,17 +67,18 @@ PHASES = (
     (16, "Docker image", 10, 1),
     (17, "A hosted copy for invited users", 17, 2),
     (18, "The selected piece", 8, 0),
-    (19, "Deploy from GitHub", 8, 1),
+    (19, "Deploy from GitHub", 10, 0),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
 UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 16: "AI analysis in a container not tried",
-                 17: "Two at once, prices: not tried", 19: "From a tag: not tried"}
+                 17: "Two at once, prices: not tried"}
 # The pill of a phase whose boxes are all ticked and which the Status line does not call built: the Status line's
 # own words for it (the diagram's wording) and an accent: phase 12 in that of *tried*, since the records state runs on
 # GitHub; phase 13 in that of the backend, since no record states a real run; phase 14 in that of *tried*, since its
 # last box states a try in a real browser; phase 15 in that of *tried*, since its last two boxes state games played.
 PUBLISHED_PILL = {12: ("Published and released", "green"), 13: ("Has console logging", "teal"),
-                  14: ("Shows the log in the browser", "green"), 15: ("Four opponents tried", "green")}
+                  14: ("Shows the log in the browser", "green"), 15: ("Four opponents tried", "green"),
+                  19: ("Deployed, by hand and by a tag", "green")}
 # A line of a phase that is neither a box nor its "Done when".
 PHASE_NOTES = {9: "This replaces the Lichess extension planned earlier."}
 SECTIONS = ("Requirements", "Architecture", "Project layout", "Phases", "Testing", "Not in the first version",
@@ -87,8 +93,8 @@ STATUS_LINE = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "`app-v0.4.1` and on 2026.12.22 with `app-v0.4.2` and a heartbeat alarm, whose emails arrived. Phase 18 "
                "describes the piece you click in a panel of its own; it is built, tested, and "
                "tried in a browser and with a real model on that hosted copy. Phase 19 deploys a release to the hosted "
-               "copy from GitHub after an approval; it deployed `app-v0.5.1` on 2026.12.23 when started by hand, and a "
-               "deploy started by a tag is built and not yet tried. All twenty-three ADRs are accepted. "
+               "copy from GitHub after an approval; it deployed `app-v0.5.1` on 2026.12.23 when started by hand, and "
+               "`app-v0.5.3` the same day when started by its tag. All twenty-three ADRs are accepted. "
                "See the [README](README.md) to run the app.")
 # What the Status line says of the phases, sentence by sentence (each must be in STATUS_LINE).
 STATUS_BUILT = re.compile(r"phases (\d+) to (\d+) and (\d+) are built\.")
@@ -99,10 +105,7 @@ STATUS_OTHER = (re.compile(r"Phase (\d+) (has all eighteen diagrams, with some f
                            r"`app-v0\.3\.0`, and its description for AWS, which was applied on 2026\.12\.19, signed "
                            r"in to, and taken down the same day, and applied again on 2026\.12\.21 with "
                            r"`app-v0\.4\.1` and on 2026\.12\.22 with `app-v0\.4\.2` and a heartbeat alarm, whose "
-                           r"emails arrived)\."),
-                re.compile(r"Phase (\d+) (deploys a release to the hosted copy from GitHub after an approval; it "
-                           r"deployed `app-v0\.5\.1` on 2026\.12\.23 when started by hand, and a deploy started by a "
-                           r"tag is built and not yet tried)\."))
+                           r"emails arrived)\."))
 # The phase the Status line calls built, tested, and tried: its boxes are all ticked, and its card has the three pills.
 STATUS_TRIED = re.compile(r"Phase (\d+) (describes the piece you click in a panel of its own; it is (built, tested, "
                           r"and tried in a browser and with a real model on that hosted copy))\.")
@@ -128,7 +131,8 @@ QUOTED_BOXES = (
                    "the fourth, run 51490328577")),
     (19, 6, True, ("Try a deploy from GitHub: the custodian approved run 51490328577 on 2026.12.23",
                    "it applied `app-v0.5.1`", "the alarm read OK")),
-    (19, 8, False, ("Push a tag, and see it deployed after one approval",)),
+    (19, 8, True, ("Push a tag, and see it deployed after one approval", "its deploy stopped at the sign-in",
+                   "`app-v0.5.3`, the same day, was published and deployed by run 51498865801 after one approval")),
     (18, 5, True, ("Try it in a browser:", "tried by the operator on 2026.12.21 on the hosted copy running 0.4.1")),
     (18, 6, True, ("Try the Piece panel's analysis and a chat question about a piece with a real key",
                    "tried by the operator on 2026.12.21 on the hosted copy running 0.4.1", "all pass")),
@@ -137,7 +141,10 @@ STATUS_PUBLISHED = (re.compile(r"Phase (\d+) (has published the repository, its 
                                r"diagrams)\."),
                     re.compile(r"Phase (\d+) (has console logging), and "),
                     re.compile(r", and phase (\d+) (shows the log in the browser's console)\."),
-                    re.compile(r"Phase (\d+) (adds four bot opponents, each tried in a real game)\."))
+                    re.compile(r"Phase (\d+) (adds four bot opponents, each tried in a real game)\."),
+                    re.compile(r"Phase (\d+) (deploys a release to the hosted copy from GitHub after an approval; "
+                               r"it deployed `app-v0\.5\.1` on 2026\.12\.23 when started by hand, and "
+                               r"`app-v0\.5\.3` the same day when started by its tag)\."))
 # checked against each record's own status
 STATUS_ADRS = "All twenty-three ADRs are accepted."
 ADR_STATUSES = ("Accepted",) * 23
@@ -637,7 +644,8 @@ def build():
         ("in a browser; with a real key", "tried", "the operator, 2026.12.21"),
         ("The deploy from GitHub (phase 19)", "built", ""),
         ("started by hand", "tried", "0.5.1, 2026.12.23"),
-        ("started by a tag", "untested", ""),
+        ("started by a tag", "tried", "0.5.3, 2026.12.23"),
+        ("going back; a wider plan stopped on GitHub", "untested", ""),
         ("Mammouth, Ollama, Groq, Anthropic", "tried", ""),
         ("OpenRouter, Gemini, OpenAI", "untested", ""),
         ("Open questions", "open", str(len(questions))),
@@ -838,15 +846,15 @@ def build():
            "no browser and no model.")
     y += c.para(X0, y, WW, p18, 14.5, "muted") + 10
     b19 = by_n[19]["boxes"]
-    p19 = (f"**Phase 19's one unticked box** is “" + records.plain(b19[8][1])
-           + f"”. Of its {sum(1 for t, _ in b19 if t)} ticked boxes, three state runs for real: “"
+    p19 = (f"**Phase 19's {len(b19)} boxes are all ticked**, and four of them state runs for real: “"
            + records.plain(b19[3][1]) + "”; “" + records.plain(b19[5][1]) + "”; “" + records.plain(b19[6][1])
+           + "”; “" + records.plain(b19[8][1])
            + "”. So the deploy from GitHub is drawn **built** and **tried**, for what those boxes say and no more: "
-           "one deploy, of one version, started by hand, after three runs that failed before a plan. The applying "
-           "and the environments are the operator's report; the run's number is GitHub's. A deploy started by a "
-           "tag is **untested**, and so, as no box says otherwise, are going back and a plan stopped on GitHub for "
-           "changing more than the server. No automated test covers any of it: the Testing section says “"
-           + TESTING_NO_DEPLOY + "”. The Status line: “" + records.plain(mo[3].group(2))
+           "two deploys on one day, one started by hand and one by its tag, after four runs that failed before a "
+           "plan. The applying and the environments are the operator's report; the runs' numbers are GitHub's. "
+           "**Untested**, as no box says otherwise: going back, and a plan stopped on GitHub for changing more "
+           "than the server. No automated test covers any of it: the Testing section says “"
+           + TESTING_NO_DEPLOY + "”. The Status line: “" + records.plain(mp[4].group(2))
            + "”. Requirement " + " and ".join(answers[19]) + " names phase 19, and ADR 23's own file states "
            f"**{adrs[23]['status']}**. The diagram ran no workflow and reached no account.")
     y += c.para(X0, y, WW, p19, 14.5, "muted") + 44

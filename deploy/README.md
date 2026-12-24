@@ -111,7 +111,7 @@ The server is replaced. The app is away for a few minutes, everyone is signed ou
 
 ## Deploy from GitHub
 
-GitHub can do steps 2 and 3 above for a published release, after you approve it ([ADR 23](../docs/adr/0023-deploy-from-github.md)). It deployed 0.5.1 on 2026-12-23, started by hand; a deploy started by a tag is not yet tried. It can replace the server and nothing else: any other change to this description is still yours to apply from your computer.
+GitHub can do steps 2 and 3 above for a published release, after you approve it ([ADR 23](../docs/adr/0023-deploy-from-github.md)). It deployed 0.5.1 on 2026-12-23, started by hand, and 0.5.3 the same day, started by its tag. It can replace the server and nothing else: any other change to this description is still yours to apply from your computer.
 
 ### Set it up, once
 
