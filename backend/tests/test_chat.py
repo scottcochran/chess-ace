@@ -398,6 +398,12 @@ def test_finished_panels_are_included_without_another_call(guard):
     model = asyncio.run(work())
     before, after = (messages[0].text for messages, _ in model.heard)
     assert "Centre first." not in before and "time: Centre first." in after
+    assert "The panels' AI analysis: there is none for this position yet." in before
+    assert (
+        "The panels' AI analysis, which the player has seen." in after
+        and "there is none for this position yet" not in after
+    )
+    assert 'Facts for "material":' in before
     assert len(model.asked) == 1
 
 
