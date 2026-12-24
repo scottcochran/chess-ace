@@ -47,7 +47,11 @@ says `app-v0.5.2` was published and its deploy stopped at the sign-in. B8 holds 
 untested: its one try failed. B8 still draws no publishing after 0.4.2; the plan's phases 16 to 18 state none.
 
 Amended 2026.12.23 again: the tree's version is 0.5.3, raised for a release whose app is still 0.5.1's. Its tag is
-the second try of a deploy started by a tag. It is drawn as not yet published; LATEST stays 0.4.2."""
+the second try of a deploy started by a tag. It is drawn as not yet published; LATEST stays 0.4.2.
+
+Amended 2026.12.23 again: the plan ticks its last box of phase 19: `app-v0.5.3` was published and deployed by its
+tag. B8 holds the box, and says under picture 3 that the `deploy` job is tried, as the plan's record, and that 0.5.2
+and 0.5.3 are published though this diagram still draws four publishings and 0.5.3 as the tree's version."""
 import json
 import re
 
@@ -204,11 +208,12 @@ IMAGE_STEPS = ("The tag is the custodian's, annotated, on main, and the version 
                "Join the two images under the version and the commit", "State what built it",
                "Sign out of the registry")
 USES = ("./.github/workflows/deploy.yml", "./.github/workflows/image-trial.yml", "actions/attest-build-provenance", "actions/checkout")
-# PLAN.md, phase 19: its unticked box. image.yml's fifth job, `deploy`, calls deploy.yml (ADR 23), and no tag has
-# been pushed since it was added.
-PLAN_TAG_DEPLOY = ("- [ ] Push a tag, and see it deployed after one approval: `app-v0.5.2` was published on 2026.12.23 "
+# PLAN.md, phase 19: its last box. image.yml's fifth job, `deploy`, calls deploy.yml (ADR 23).
+PLAN_TAG_DEPLOY = ("- [x] Push a tag, and see it deployed after one approval: `app-v0.5.2` was published on 2026.12.23 "
                    "and its deploy stopped at the sign-in, before a plan, because `image.yml` did not pass the "
-                   "environments' secrets on. It does now, which the next tag will try")
+                   "environments' secrets on. `app-v0.5.3`, the same day, was published and deployed by run "
+                   "51498865801 after one approval: the app answered as that version four minutes after the apply, "
+                   "and the alarm read OK")
 WORKFLOW_LINES = (
     ("image.yml", "    uses: ./.github/workflows/deploy.yml"),
     ("image.yml", "    needs: [tag, publish]"),
@@ -720,10 +725,11 @@ def build():
                 + q(records.plain(PLAN_PUBLISHED_3[6:])) + "; phase 17 also ticks "
                 + q(records.plain(PLAN_PUBLISHED_4[6:])) + ". The diagram reads no tag, no run and no registry; **tried** on each card is that box's word. "
                 "**Since ADR 23 a fifth job, `deploy`, follows `publish`** and calls `deploy.yml` (read at build), "
-                "which deploys the published version to the hosted copy after an approval. It is **built and "
-                "untested**: none of the four tags above ran it, and PLAN.md, phase 19, leaves "
-                + q(records.plain(PLAN_TAG_DEPLOY[6:])) + " unticked: one try, which failed. It is not drawn below, and no diagram draws "
-                "ADR 23 whole.",
+                "which deploys the published version to the hosted copy after an approval. None of the four tags "
+                "above ran it. It is **tried**, as the plan's record: PLAN.md, phase 19, ticks "
+                + q(records.plain(PLAN_TAG_DEPLOY[6:])) + ". So two more versions are published than the four "
+                "drawn here, which no box of phases 16 to 18 states. The job is not drawn below, and no diagram "
+                "draws ADR 23 whole.",
                 14, "muted") + 14
     pub = rec.li("Publishing")
     pspecs = [

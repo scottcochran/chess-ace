@@ -45,6 +45,7 @@ the scripts in `deploy/github` are in no diagram of the family yet.
 Amended 2026.12.23 again, for the first deploy from GitHub: PLAN.md's phase 19 ticks the deploy of `app-v0.5.1` by run
 51490328577, and its Status line says so. The deploy card now says the description was applied a fourth time, by
 GitHub, as the plan's record; its status and the three applies drawn elsewhere stay the operator's, by hand.
+Amended that day again: the Status line says `app-v0.5.3` was deployed too, started by its tag: a fifth apply.
 The state's card quotes the plan's box on applying `bootstrap`'s roles, the operator's report."""
 import json
 import re
@@ -72,8 +73,8 @@ A21_AMENDED_23 = ("**Amended by [ADR 23](0023-deploy-from-github.md):** GitHub c
                   "how to deploy by hand.")
 # PLAN.md, Status: what it says of the deploy from GitHub, which ADR 23 decides and no diagram draws whole yet
 PLAN_STATUS_19 = ("Phase 19 deploys a release to the hosted copy from GitHub after an approval; it deployed "
-                  "`app-v0.5.1` on 2026.12.23 when started by hand, and a deploy started by a tag is built and not "
-                  "yet tried.")
+                  "`app-v0.5.1` on 2026.12.23 when started by hand, and `app-v0.5.3` the same day when started by "
+                  "its tag.")
 # PLAN.md, phase 19: the box on applying bootstrap's roles, a line of the file
 PLAN_BOOTSTRAP_19 = ("- [x] Apply `deploy/bootstrap` to the account, and write the private values to Parameter Store: "
                      "done by the operator on 2026.12.23. The account already had GitHub's identity provider, so only "
@@ -1258,8 +1259,8 @@ def build():
             "a deploy was taken back.",
             rec.p("A deploy")[5] + " That deploy was **tried** once, on 2026.12.23: PLAN.md, phase 19, ticks \""
             + records.plain(PLAN_DEPLOYED_19[6:]) + "\", and its Status line says \"" + records.plain(PLAN_STATUS_19)
-            + "\" So the description was applied a fourth time, by GitHub; the three in this card's status are the "
-            "operator's, by hand. The run is the plan's record: the diagram read no run and no account. No diagram "
+            + "\" So the description was applied a fourth and a fifth time, by GitHub; the three in this card's "
+            "status are the operator's, by hand. The run is the plan's record: the diagram read no run and no account. No diagram "
             "draws ADR 23 whole yet."], "grey",
          {"bullets": False, "status": "tried",
           "status_extra": "0.3.0, 2026.12.19; 0.4.1, 2026.12.21; 0.4.2, 2026.12.22"}),

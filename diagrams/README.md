@@ -488,3 +488,13 @@ A deploy started by a tag stays untested: its one try failed. Not looked at agai
 0.5.1's. `app-v0.5.2` is published and was not deployed; this tag is the second try of a deploy started by a tag,
 now that `image.yml` passes the environments' secrets on. B8 draws 0.5.3 as the tree's version and not yet
 published. Not looked at again.
+
+**Amended 2026.12.23** for the first release deployed by its tag, `app-v0.5.3` (run 51498865801): published, planned,
+approved once, applied, and the app answered as the new version. PLAN.md ticks phase 19's last box, so all nine are
+ticked, and its Status line says 0.5.3 was deployed when started by its tag. Five diagrams were amended. H2 gives
+phase 19 the pill of a phase whose boxes are all ticked, quotes the four boxes that state runs, and draws the deploy
+tried both ways, with going back and a wider plan stopped on GitHub untested. H3 draws `deploy.yml` and
+`deploy/github` tried for two deploys. B8 says the `deploy` job is tried, and that 0.5.2 and 0.5.3 are published
+though it still draws four publishings. B9 says the description was applied a fourth and a fifth time, by GitHub.
+B1 holds the Status line. All of it is the plan's record: no diagram read a run or an account. Looked at in the dark
+theme: part of H2's strip only.
