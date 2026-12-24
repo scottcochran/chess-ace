@@ -498,3 +498,10 @@ tried both ways, with going back and a wider plan stopped on GitHub untested. H3
 though it still draws four publishings. B9 says the description was applied a fourth and a fifth time, by GitHub.
 B1 holds the Status line. All of it is the plan's record: no diagram read a run or an account. Looked at in the dark
 theme: part of H2's strip only.
+
+**Amended 2026.12.23** for the 0.5 releases. PLAN.md's phase 19 has a tenth box: `app-v0.5.3` is published for both
+processor kinds, its provenance verified, and pulled and tried here on `linux/arm64`; `app-v0.5.1` and
+`app-v0.5.2`, published the same day, hold the same app; `app-v0.5.0` has no image. `compose.yaml` and the README
+name 0.5.3. B8 draws seven publishings: its strip has one entry for the three of 0.5, its third picture's heading
+names all seven, and 0.5.3 is both the newest release and the tree's version. H2 has phase 19's tenth box.
+Looked at in the dark theme: B8's strip and that heading. The seven cards under the heading were not looked at.

@@ -295,6 +295,7 @@ This replaces the Lichess extension planned earlier.
 - [x] Try a deploy from GitHub: the custodian approved run 51490328577 on 2026.12.23; it applied `app-v0.5.1`, the app answered as that version three minutes later, and the alarm read OK
 - [x] `image.yml` calls `deploy.yml` after it publishes
 - [x] Push a tag, and see it deployed after one approval: `app-v0.5.2` was published on 2026.12.23 and its deploy stopped at the sign-in, before a plan, because `image.yml` did not pass the environments' secrets on. `app-v0.5.3`, the same day, was published and deployed by run 51498865801 after one approval: the app answered as that version four minutes after the apply, and the alarm read OK
+- [x] Publish `app-v0.5.3`, with the board's colours and the page laid out for laptops and phones: published on 2026.12.23 for both processor kinds, its provenance verified, and the published image pulled and tried here on `linux/arm64` as the local app. `app-v0.5.1` and `app-v0.5.2`, published the same day with their provenance verified, hold the same app. `app-v0.5.0` was tagged before the version was raised, so it has no image
 
 **Done when** a pushed `app-v` tag ends with the hosted copy running that release, after one approval and nothing done by hand.
 

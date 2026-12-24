@@ -51,7 +51,12 @@ the second try of a deploy started by a tag. It is drawn as not yet published; L
 
 Amended 2026.12.23 again: the plan ticks its last box of phase 19: `app-v0.5.3` was published and deployed by its
 tag. B8 holds the box, and says under picture 3 that the `deploy` job is tried, as the plan's record, and that 0.5.2
-and 0.5.3 are published though this diagram still draws four publishings and 0.5.3 as the tree's version."""
+and 0.5.3 are published though this diagram still draws four publishings and 0.5.3 as the tree's version.
+
+Amended 2026.12.23 for the 0.5 releases: PLAN.md's phase 19 has a box for `app-v0.5.3`, which also says 0.5.1 and
+0.5.2 were published that day with the same app and that `app-v0.5.0` has no image. `compose.yaml` and the README
+name 0.5.3. LATEST is 0.5.3, the tree's version, FOURTH is 0.4.2, and SAME_APP holds 0.5.1 and 0.5.2. The strip has
+one entry for the three, and the third picture says seven publishings."""
 import json
 import re
 
@@ -77,10 +82,12 @@ ADR20_STAGES_HEAD = ["Stage", "Starts from", "Does", "Kept in the image"]
 ADR20_RUN = ("docker run --rm -p 127.0.0.1:8000:8000 -v ace-data:/data ghcr.io/scottcochran/chess-ace:0.2.0",)
 ADR21_STATUS = "Accepted"             # ADR 20's Context names it; B9 draws it
 PUBLISHED = "0.2.0"                   # ADR 20's command, and the release PLAN.md's phase 16 records
-VERSION = "0.5.3"                     # backend/pyproject.toml, frontend/package.json: the tree's, not yet published
+VERSION = "0.5.3"                     # backend/pyproject.toml, frontend/package.json: the tree's
 SECOND = "0.3.0"                      # the second release, the first with the hosted mode (PLAN.md, phase 17)
 THIRD = "0.4.1"                       # the third release, the first with the Piece panel (PLAN.md, phase 18)
-LATEST = "0.4.2"                      # compose.yaml and the README: the newest release PLAN.md records (phase 17)
+FOURTH = "0.4.2"                      # the fourth release, with the higher ceiling and the page's wait (phase 17)
+LATEST = "0.5.3"                      # compose.yaml and the README: the newest release PLAN.md records (phase 19)
+SAME_APP = ("0.5.1", "0.5.2")         # published before LATEST on the same day, with the same app (phase 19)
 # PLAN.md, phase 17: the second release
 PLAN_PUBLISHED_2 = ("- [x] Publish `app-v0.3.0`, the first image with the hosted mode: published on 2026.12.18 for both "
                     "processor kinds, its provenance verified, and the published image pulled and tried here on "
@@ -95,6 +102,12 @@ PLAN_PUBLISHED_4 = ("- [x] Publish `app-v0.4.2`, with a ceiling of 360 requests 
                     "is over a limit: published on 2026.12.21 for both processor kinds, its provenance verified, and "
                     "the published image pulled and tried here on `linux/arm64` as the local app. The wait is not yet "
                     "tried on a hosted copy")
+# PLAN.md, phase 19, its `app-v0.5.3` box: the newest release, and the two published before it that day
+PLAN_PUBLISHED_5 = ("- [x] Publish `app-v0.5.3`, with the board's colours and the page laid out for laptops and "
+                    "phones: published on 2026.12.23 for both processor kinds, its provenance verified, and the "
+                    "published image pulled and tried here on `linux/arm64` as the local app. `app-v0.5.1` and "
+                    "`app-v0.5.2`, published the same day with their provenance verified, hold the same app. "
+                    "`app-v0.5.0` was tagged before the version was raised, so it has no image")
 A21_NEEDS = "Hosted mode needs 0.3.0 or later."                                                # ADR 21, A deploy
 REVISION_LINES = ("ARG REVISION=unknown", "ENV ACE_REVISION=${REVISION}")                      # Dockerfile
 IMAGE_NAME = "ghcr.io/scottcochran/chess-ace"
@@ -136,7 +149,7 @@ DOCKERIGNORE = (
     "**/__pycache__", "**/*.pyc", "**/.env", "**/.env.*", "**/*.key", "**/.DS_Store", "**/node_modules",
 )
 COMPOSE_LINES = (
-    "    image: ghcr.io/scottcochran/chess-ace:0.4.2",
+    "    image: ghcr.io/scottcochran/chess-ace:0.5.3",
     "    build: .",
     '      - "127.0.0.1:8000:8000"',
     "      - path: .env",
@@ -255,7 +268,7 @@ README_SAID = (
     "With Docker, nothing else needs installing",
     "One image holds the backend, the page, the policy bundle and Stockfish:",
     "The port is published on this computer alone.",
-    "Without it, `docker compose up` fetches the published image, `ghcr.io/scottcochran/chess-ace:0.4.2`, and then "
+    "Without it, `docker compose up` fetches the published image, `ghcr.io/scottcochran/chess-ace:0.5.3`, and then "
     "needs only `compose.yaml` from this repository.",
     "`--env-file` keeps any quotes around a value as part of it, so write `MAMMOUTH_API_KEY=your-key` without "
     "quotes, or leave the option out and type the key into Settings.",
@@ -445,8 +458,12 @@ def read():
         raise records.RecordError(f"PLAN.md, phase 18: no longer has the line {PLAN_PUBLISHED_3!r}")
     if (f"`app-v{PUBLISHED}`" not in PLAN_PUBLISHED or f"`app-v{SECOND}`" not in PLAN_PUBLISHED_2
             or f"- [x] Publish `app-v{THIRD}`" not in PLAN_PUBLISHED_3
-            or f"- [x] Publish `app-v{LATEST}`" not in PLAN_PUBLISHED_4):
-        raise records.RecordError("B8: the four published versions are not the plan's")
+            or f"- [x] Publish `app-v{FOURTH}`" not in PLAN_PUBLISHED_4
+            or f"- [x] Publish `app-v{LATEST}`" not in PLAN_PUBLISHED_5
+            or any(f"`app-v{v}`" not in PLAN_PUBLISHED_5 for v in SAME_APP)):
+        raise records.RecordError("B8: the published versions are not the plan's")
+    if PLAN_PUBLISHED_5 not in records.read("PLAN.md").split("\n"):
+        raise records.RecordError(f"PLAN.md, phase 19: no longer has the line {PLAN_PUBLISHED_5!r}")
     if PLAN_PUBLISHED_4 not in records.read("PLAN.md").split("\n"):
         raise records.RecordError(f"PLAN.md, phase 17: no longer has the line {PLAN_PUBLISHED_4!r}")
     raw20 = records.read(ADR20)
@@ -597,8 +614,10 @@ def build():
          "2026.12.18"),
         ("Published a third time as `app-v" + THIRD + "`, the first with the Piece panel (PLAN.md, phase 18)",
          "tried", "2026.12.21"),
-        ("Published a fourth time as `app-v" + LATEST + "`, with the higher ceiling and the page's wait (PLAN.md, "
+        ("Published a fourth time as `app-v" + FOURTH + "`, with the higher ceiling and the page's wait (PLAN.md, "
          "phase 17)", "tried", "2026.12.21"),
+        ("Published as `app-v" + "`, `app-v".join(SAME_APP) + "` and `app-v" + LATEST + "`, one app, with the board's "
+         "colours and the page for laptops and phones (PLAN.md, phase 19)", "tried", "2026.12.23"),
     ] + ([("The tree states `" + VERSION + "` (`backend/pyproject.toml`). No record says it is published", "open", "")]
          if VERSION != LATEST else []) + [
         ("AI analysis and Ollama from inside a container (PLAN.md, phase 16)", "untested", ""),
@@ -717,19 +736,20 @@ def build():
 
     # ================================================================================== picture 3: publishing
     y = band(c, X0, y, "From a tag to a published image (ADR 20, Publishing): run for `app-v" + PUBLISHED + "`, `app-v"
-             + SECOND + "`, `app-v" + THIRD + "` and `app-v" + LATEST + "`",
-             status="tried", extra="2026.12.21")
+             + SECOND + "`, `app-v" + THIRD + "`, `app-v" + FOURTH + "`, `app-v" + "`, `app-v".join(SAME_APP)
+             + "` and `app-v" + LATEST + "`",
+             status="tried", extra="2026.12.23")
     y += c.para(X0, y, WW, "The jobs and steps are read from `.github/workflows/image.yml` and `image-trial.yml` "
-                "when this is built. **It has published four times**, as the plan says: PLAN.md, phase 16, ticks "
+                "when this is built. **It has published seven times**, as the plan says: PLAN.md, phase 16, ticks "
                 + q(PLAN_PUBLISHED) + "; phase 17 ticks " + q(records.plain(PLAN_PUBLISHED_2[6:])) + "; phase 18 ticks "
                 + q(records.plain(PLAN_PUBLISHED_3[6:])) + "; phase 17 also ticks "
-                + q(records.plain(PLAN_PUBLISHED_4[6:])) + ". The diagram reads no tag, no run and no registry; **tried** on each card is that box's word. "
+                + q(records.plain(PLAN_PUBLISHED_4[6:])) + "; phase 19 ticks " + q(records.plain(PLAN_PUBLISHED_5[6:]))
+                + ". The diagram reads no tag, no run and no registry; **tried** on each card is that box's word. "
                 "**Since ADR 23 a fifth job, `deploy`, follows `publish`** and calls `deploy.yml` (read at build), "
-                "which deploys the published version to the hosted copy after an approval. None of the four tags "
-                "above ran it. It is **tried**, as the plan's record: PLAN.md, phase 19, ticks "
-                + q(records.plain(PLAN_TAG_DEPLOY[6:])) + ". So two more versions are published than the four "
-                "drawn here, which no box of phases 16 to 18 states. The job is not drawn below, and no diagram "
-                "draws ADR 23 whole.",
+                "which deploys the published version to the hosted copy after an approval. The first five tags "
+                "did not have it. It is **tried**, as the plan's record: PLAN.md, phase 19, ticks "
+                + q(records.plain(PLAN_TAG_DEPLOY[6:])) + ". The job is not drawn below, and no diagram draws "
+                "ADR 23 whole.",
                 14, "muted") + 14
     pub = rec.li("Publishing")
     pspecs = [
@@ -759,7 +779,7 @@ def build():
     y += c.para(X0, y, WW, pub[5] + " (ADR 20, Publishing: This is the app's first release.) ADR 16 and its "
                 "amendment are drawn whole on " + on("H3") + ". Read at build: `backend/pyproject.toml` and "
                 f"`frontend/package.json` both say `{VERSION}`, and `compose.yaml` names `{IMAGE_NAME}:{LATEST}`. "
-                f"**`{LATEST}` is published**, by the last of the plan's four boxes quoted above, "
+                f"**`{LATEST}` is published**, by the last of the plan's five boxes quoted above, "
                 + ("**and it is the tree's version**. " if VERSION == LATEST else
                    f"**and `{VERSION}` is the tree's version, which no record says is published**. ")
                 + "README.md: " + q(README_SAID[3])
