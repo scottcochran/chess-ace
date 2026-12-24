@@ -179,7 +179,16 @@ locals {
   values = "${local.arn}:ssm:${var.region}:${local.account}:parameter/ace/deploy/values"
 }
 
+# An account holds one identity provider for GitHub, whichever project made it. Where one is there already, set
+# make_github_provider to false: the roles then trust that one, and this configuration neither changes nor removes it.
+variable "make_github_provider" {
+  description = "Whether to make GitHub's identity provider. False when the account already has one."
+  type        = bool
+  default     = true
+}
+
 resource "aws_iam_openid_connect_provider" "github" {
+  count          = var.make_github_provider ? 1 : 0
   url            = "https://${local.github}"
   client_id_list = ["sts.amazonaws.com"]
 }
@@ -192,7 +201,7 @@ data "aws_iam_policy_document" "trust" {
 
     principals {
       type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.github.arn]
+      identifiers = [local.provider]
     }
 
     condition {
@@ -217,6 +226,9 @@ resource "aws_iam_role" "deploy" {
   description          = "ACE hosted copy: GitHub's ${local.environments[each.key]} environment takes this (ADR 23)"
   assume_role_policy   = data.aws_iam_policy_document.trust[each.key].json
   max_session_duration = 3600
+
+  # IAM refuses a role whose trust names a provider that is not there yet.
+  depends_on = [aws_iam_openid_connect_provider.github]
 }
 
 # What both roles may do: read what deploy/ describes, read the state and hold its lock, and read the private values.

@@ -115,7 +115,7 @@ GitHub can do steps 2 and 3 above for a published release, after you approve it 
 
 ### Set it up, once
 
-1. **The roles.** In `bootstrap/`, `tofu plan -out ace.tfplan`, read it, `tofu apply ace.tfplan`. It adds GitHub as an identity provider and two roles. `tofu output plan_role` and `tofu output deploy_role` print their names.
+1. **The roles.** In `bootstrap/`, `tofu plan -out ace.tfplan`, read it, `tofu apply ace.tfplan`. It adds GitHub as an identity provider and two roles. An account holds only one such provider: if yours has one already, the apply says `EntityAlreadyExists`, so add `-var make_github_provider=false` and the roles trust the one that is there. It must list the audience `sts.amazonaws.com`. `tofu output plan_role` and `tofu output deploy_role` print their names.
 
 2. **The private values.** Write one file, `deploy/values.tfvars.json`, which git ignores. It holds what `backend.hcl` and `terraform.tfvars` hold, all but the image:
 
