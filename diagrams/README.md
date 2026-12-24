@@ -542,3 +542,8 @@ showed are kept in the cache for chat, so chat sees a panel shown beside one tha
 under ADR 6's cache table, in the record's words, and B1 holds it; no diagram reads the code that keeps them. Tested with a fake
 model. Tried with one real model through the API, where no panel failed, so the try did not reach the case. Not
 looked at.
+
+**Amended 2026.12.24** for the tree's version, raised to 0.5.5 before the tag `app-v0.5.5`. It will be the first
+release in which chat is given the panels that are shown (ADR 6, as amended). `app-v0.5.4` was published and deployed
+by its tag (run 51517503238), and PLAN.md does not record it yet. B8 draws 0.5.5 as the tree's version and not yet
+published; `compose.yaml` and the README still name 0.5.3. Not looked at again.
