@@ -55,9 +55,10 @@ A deploy also has a price that ADR 21 names: the server is replaced, the app is 
 
 | Role | Trusts the token whose subject is | May |
 |---|---|---|
-| `ace-deploy-plan` | `repo:scottcochran/chess-ace:environment:hosted-plan` | Read what the description describes, read and decrypt the state |
-| `ace-deploy` | `repo:scottcochran/chess-ace:environment:hosted` | The same, and what a deploy changes: replace the server, move the data disk and the address to the new one, and write the state |
+| `ace-deploy-plan` | `repo:scottcochran@5066685/chess-ace@1501404034:environment:hosted-plan` | Read what the description describes, read and decrypt the state |
+| `ace-deploy` | `repo:scottcochran@5066685/chess-ace@1501404034:environment:hosted` | The same, and what a deploy changes: replace the server, move the data disk and the address to the new one, and write the state |
 
+- The subject holds the owner's and the repository's numbers beside their names. GitHub writes it so for this repository, and a repository that later took the same name would not be trusted. The first sign-in was refused because the roles expected the names alone.
 - Both also require the token's audience to be `sts.amazonaws.com`. No branch, pull request or fork can run in either environment, so none can take either role.
 - **The exchange is written out,** in a script the workflow runs: `curl` asks GitHub for the token, and the runner's AWS CLI calls `sts assume-role-with-web-identity`. This is what AWS's own action does, without adding an action that is not GitHub's.
 - **`ace-deploy` cannot apply a change to the description.** It may start a server, stop and end one that carries the project's tag, move that disk and that address, and hand the new server its role. It may not make or change a network, a role, a key, the sign-in or the alarm.

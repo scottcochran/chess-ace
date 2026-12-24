@@ -145,14 +145,18 @@ output "state_key" {
 # Each role trusts one GitHub environment of one repository and nothing else. They are made here, from the operator's
 # computer, so that a deploy from GitHub cannot change its own rights.
 
-variable "repository" {
-  description = "The GitHub repository whose two environments may take the roles, as OWNER/NAME."
+# How GitHub's token names the repository: the start of its subject. GitHub says what it is for a repository:
+#   gh api repos/OWNER/NAME/actions/oidc/customization/sub -q .sub_claim_prefix
+# This repository's holds the owner's and the repository's numbers beside their names, so a repository that later
+# takes the same name is not trusted. An older repository's is repo:OWNER/NAME.
+variable "subject" {
+  description = "The start of the subject of GitHub's token for the repository whose two environments may take the roles."
   type        = string
-  default     = "scottcochran/chess-ace"
+  default     = "repo:scottcochran@5066685/chess-ace@1501404034"
 
   validation {
-    condition     = can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.repository))
-    error_message = "The repository is OWNER/NAME."
+    condition     = can(regex("^repo:[A-Za-z0-9_.-]+(@[0-9]+)?/[A-Za-z0-9_.-]+(@[0-9]+)?$", var.subject))
+    error_message = "The subject starts repo:OWNER/NAME, or repo:OWNER@NUMBER/NAME@NUMBER."
   }
 }
 
@@ -214,7 +218,7 @@ data "aws_iam_policy_document" "trust" {
     condition {
       test     = "StringEquals"
       variable = "${local.github}:sub"
-      values   = ["repo:${var.repository}:environment:${each.value}"]
+      values   = ["${var.subject}:environment:${each.value}"]
     }
   }
 }
