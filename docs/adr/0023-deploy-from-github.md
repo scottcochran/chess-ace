@@ -61,6 +61,7 @@ A deploy also has a price that ADR 21 names: the server is replaced, the app is 
 - Both also require the token's audience to be `sts.amazonaws.com`. No branch, pull request or fork can run in either environment, so none can take either role.
 - **The exchange is written out,** in a script the workflow runs: `curl` asks GitHub for the token, and the runner's AWS CLI calls `sts assume-role-with-web-identity`. This is what AWS's own action does, without adding an action that is not GitHub's.
 - **`ace-deploy` cannot apply a change to the description.** It may start a server, stop and end one that carries the project's tag, move that disk and that address, and hand the new server its role. It may not make or change a network, a role, a key, the sign-in or the alarm.
+- **An account holds one identity provider for GitHub.** Where another project has made it, `deploy/bootstrap` makes the roles only, and they trust that one.
 - **The identity provider and the two roles are made once by `deploy/bootstrap`,** from the operator's computer, beside the state's bucket and key. A deploy from GitHub can't change its own rights.
 - **`ace-deploy` is refused outright** the deletion of the state's bucket and key, and any change to the identity provider or to either role, whatever else it is later allowed.
 
