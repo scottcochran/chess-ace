@@ -460,3 +460,15 @@ draws nothing for it. **No diagram draws ADR 23 whole yet:** its two steps, the 
 an apply are in the record and the files only. Nothing here was applied or run on GitHub, and the diagrams say so.
 Looked at in the dark theme only: H2's rows for phase 19 and its strip, H3's `deploy/github` card and its workflows
 card, and B9's deploy card. H2's new paragraph, H1 and B2 were not looked at.
+
+**Amended 2026.12.23** a third time, for the first deploy from GitHub and for ADR 23's last step. PLAN.md's phase 19
+now has nine boxes: it ticks the applying of `deploy/bootstrap`, the two environments, the plan step and the deploy
+of `app-v0.5.1` by run 51490328577, and leaves one unticked, a deploy started by a tag. `image.yml` has a fifth job,
+`deploy`, which calls `deploy.yml` after `publish`. Five diagrams were amended. H2 draws the deploy built, tried
+when started by hand and untested when started by a tag, and quotes the three boxes that state runs. H3 draws
+`deploy.yml` and `deploy/github` tried once, and has `image.yml`'s new job. B8 has the job and says under its third
+picture that it is built and untested; it draws no card for it. B9 says the description was applied a fourth time,
+by GitHub, as the plan's record. B1 holds the new Status line. The runs are the plan's and ADR 23's record: no
+diagram read a run or an account. **No diagram draws ADR 23 whole yet.** Looked at in the dark theme only: H2's
+strip, H3's `deploy/github` card and B8's new sentence. H2's rows and paragraph for phase 19, H3's workflows card
+and B9's deploy card were not looked at.

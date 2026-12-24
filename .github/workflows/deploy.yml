@@ -21,7 +21,7 @@
 # Store after signing in, and every one is masked in the log.
 #
 # Started by hand from main with a version, to deploy a release again or to go back to an earlier one. It can also
-# be called by another workflow; image.yml will call it after publishing, once this has been tried (ADR 23, How it
+# be called by another workflow; image.yml calls it after publishing (ADR 23, How it
 # is built and tried).
 #
 # OpenTofu comes from its release page, checked against the sha256 below, which checks.yml also states: the two

@@ -34,7 +34,11 @@ Amended 2026.12.23 again, ADR 23 accepted and phase 19 built: the tree has a sev
 `plan` and `apply`), a folder `deploy/github` with four scripts, and a seventh line for `deploy/` in `.gitignore`;
 ADR 16 has an eighth point under its Workflows table, ADR 23's amendment, held whole; PLAN.md's layout names
 `deploy/github`. `deploy.yml` and `deploy/github` are drawn built and untested: phase 19's boxes on applying and
-trying are unticked. ADR 23 itself is drawn in no diagram yet."""
+trying are unticked. ADR 23 itself is drawn in no diagram yet.
+
+Amended 2026.12.23 a third time, for the first deploy from GitHub: phase 19 ticks the applying of `deploy/bootstrap`
+and the deploy of `app-v0.5.1` by run 51490328577, so `deploy.yml` and `deploy/github` are drawn tried, once, as the
+plan's record. `image.yml` has a fifth job, `deploy`, and the plan's box on a deploy started by a tag is unticked."""
 import fnmatch
 import json
 import re
@@ -234,7 +238,7 @@ ADR16_SETTINGS = ("Visibility", "Issues, wiki, projects, discussions", "Merging"
 # .github/workflows: each file and its jobs, in the file's order
 WORKFLOWS = (("checks.yml", ("backend", "frontend", "image", "deploy")), ("deploy.yml", ("plan", "apply")),
              ("diagrams.yml", ("regenerate",)),
-             ("image-trial.yml", ("trial",)), ("image.yml", ("tag", "amd64", "arm64", "publish")),
+             ("image-trial.yml", ("trial",)), ("image.yml", ("tag", "amd64", "arm64", "publish", "deploy")),
              ("pages.yml", ("build", "deploy")), ("release.yml", ("tag", "check", "release", "pages")))
 # the four ADR 16's table names; ADR 20 names the other two (ADR 16's amendment names image.yml too)
 ADR16_WORKFLOWS = ("checks.yml", "diagrams.yml", "pages.yml", "release.yml")
@@ -266,12 +270,15 @@ ADR16_AMENDED_23 = ("**Amended by [ADR 23](0023-deploy-from-github.md):** a fift
                     "with a short-lived token and no stored key. \"No secret is stored on GitHub\" now reads: no "
                     "credential is. Two environments each hold a role's name and a region as secrets, because a "
                     "role's name holds the account's number.")
-# PLAN.md, phase 19: three of its boxes, the first ticked and the other two not
+# PLAN.md, phase 19: four of its boxes, the first three ticked and the last not
 PHASE19_BOXES = (
     "- [x] `deploy.yml`: a plan step that can only read and prints addresses and actions alone, then an apply step "
     "behind an approval, with three checks after it",
-    "- [ ] Apply `deploy/bootstrap` to the account, and write the private values to Parameter Store",
-    "- [ ] Try the plan step alone, started by hand",
+    "- [x] Apply `deploy/bootstrap` to the account, and write the private values to Parameter Store: done by the "
+    "operator on 2026.12.23. The account already had GitHub's identity provider, so only the two roles were made",
+    "- [x] Try a deploy from GitHub: the custodian approved run 51490328577 on 2026.12.23; it applied `app-v0.5.1`, "
+    "the app answered as that version three minutes later, and the alarm read OK",
+    "- [ ] Push a tag, and see it deployed after one approval",
 )
 GITHUB_README = "The scripts GitHub's deploy runs: install OpenTofu, sign in, read the private values, plan"
 VALUES_FILE = "Write one file, `deploy/values.tfvars.json`, which git ignores."
@@ -976,9 +983,10 @@ def build():
                  "`image-trial.yml` is the one \"" + quote("docs/adr/0020-docker-image.md", A20_TRIAL)[:-1]
                  + "\". B8 draws both.",
                  "`deploy.yml` is ADR 23's, named by ADR 16's third amendment: \"" + records.plain(ADR16_AMENDED_23)
-                 + "\" PLAN.md, phase 19, ticks \"" + records.plain(PHASE19_BOXES[0][6:]) + "\" and leaves \""
-                 + records.plain(PHASE19_BOXES[2][6:]) + "\" unticked: **built, and never run**. No diagram draws "
-                 "it yet.",
+                 + "\" PLAN.md, phase 19, ticks \"" + records.plain(PHASE19_BOXES[0][6:]) + "\" and \""
+                 + records.plain(PHASE19_BOXES[2][6:]) + "\": **tried once**, started by hand, as the plan's "
+                 "record. `image.yml`'s fifth job, `deploy`, calls it after `publish`; the plan leaves \""
+                 + records.plain(PHASE19_BOXES[3][6:]) + "\" unticked. No diagram draws it yet.",
                  "`checks.yml`'s fourth job, `deploy`, is ADR 21's: \"" + records.plain(A21_JOB) + "\" The plan "
                  "ticks \"" + records.plain(PHASE17_BOXES[1][6:]) + "\".",
                  "`.github/dependabot.yml` is there too: \"" + quote("docs/adr/0020-docker-image.md", A20_DEPENDABOT)
@@ -1015,10 +1023,11 @@ def build():
                 ["The tree: " + code_list(GITHUB_FILES) + ". deploy/README.md, What is where: \""
                  + quote("deploy/README.md", GITHUB_README) + "\"",
                  "`deploy/bootstrap/main.tf` also describes GitHub's identity provider and the two roles the scripts "
-                 "sign in as (B9 reads its resources). PLAN.md, phase 19, unticked: \""
+                 "sign in as (B9 reads its resources). PLAN.md, phase 19, ticked: \""
                  + records.plain(PHASE19_BOXES[1][6:]) + "\".",
-                 "The diagram reads the file names only, and runs no script."],
-                "amber", {"status": "untested", "status_extra": "built; not run on GitHub"}),
+                 "They ran in the deploy of `app-v0.5.1`, by the plan's box that the workflows' card quotes. The "
+                 "diagram reads the file names only, and runs no script."],
+                "amber", {"status": "tried", "status_extra": "one deploy, 2026.12.23"}),
                ("Private values and downloads",
                 ["`terraform.tfvars`, `backend.hcl` and `.terraform/`. ADR 21: \"" + A21_PRIVATE + "\"",
                  "`.gitignore` has seven lines for `deploy/`, drawn below. The diagram never lists or reads these."],

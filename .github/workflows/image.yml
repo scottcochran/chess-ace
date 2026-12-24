@@ -10,6 +10,8 @@
 # The tag must be annotated, on main, the custodian's, and name the version backend/pyproject.toml states. The app's
 # own checks (checks.yml) must have passed on main for that commit; this workflow builds and tries only the image.
 #
+# Once published, the version is deployed to the hosted copy by deploy.yml, after the custodian approves (ADR 23).
+#
 # The repository allows GitHub-owned actions only, so Docker is driven by its own commands.
 name: image
 
@@ -123,3 +125,16 @@ jobs:
       - name: Sign out of the registry
         if: ${{ always() }}
         run: docker logout ghcr.io
+
+  # ADR 23: the version just published is deployed to the hosted copy. deploy.yml plans, and then waits for the
+  # custodian's approval before it changes anything. This run, and the next tag's, wait with it.
+  deploy:
+    needs: [tag, publish]
+    permissions:
+      contents: read
+      packages: read
+      attestations: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      version: ${{ needs.tag.outputs.version }}

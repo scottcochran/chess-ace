@@ -40,7 +40,12 @@ Amended 2026.12.23 for ADR 23, accepted: ADR 21's "A deploy" gains a sixth parag
 whole (A21_AMENDED_23) and drawn under the five steps as built and untested, with PLAN.md's sentence on phase 19.
 `deploy/bootstrap/main.tf` describes three more resources, GitHub's identity provider and the two roles' role and
 policy, which the state's card names. B9 does not draw ADR 23: its workflow, its two steps, the roles' rights and
-the scripts in `deploy/github` are in no diagram of the family yet."""
+the scripts in `deploy/github` are in no diagram of the family yet.
+
+Amended 2026.12.23 again, for the first deploy from GitHub: PLAN.md's phase 19 ticks the deploy of `app-v0.5.1` by run
+51490328577, and its Status line says so. The deploy card now says the description was applied a fourth time, by
+GitHub, as the plan's record; its status and the three applies drawn elsewhere stay the operator's, by hand.
+The state's card quotes the plan's box on applying `bootstrap`'s roles, the operator's report."""
 import json
 import re
 
@@ -66,8 +71,16 @@ A21_AMENDED_23 = ("**Amended by [ADR 23](0023-deploy-from-github.md):** GitHub c
                   "to the description is still applied from the operator's computer, and the steps above are still "
                   "how to deploy by hand.")
 # PLAN.md, Status: what it says of the deploy from GitHub, which ADR 23 decides and no diagram draws whole yet
-PLAN_STATUS_19 = ("Phase 19 deploys a release to the hosted copy from GitHub after an approval; it is built, and not "
-                  "yet applied or tried.")
+PLAN_STATUS_19 = ("Phase 19 deploys a release to the hosted copy from GitHub after an approval; it deployed "
+                  "`app-v0.5.1` on 2026.12.23 when started by hand, and a deploy started by a tag is built and not "
+                  "yet tried.")
+# PLAN.md, phase 19: the box on applying bootstrap's roles, a line of the file
+PLAN_BOOTSTRAP_19 = ("- [x] Apply `deploy/bootstrap` to the account, and write the private values to Parameter Store: "
+                     "done by the operator on 2026.12.23. The account already had GitHub's identity provider, so only "
+                     "the two roles were made")
+# PLAN.md, phase 19: the box on the first deploy from GitHub, a line of the file
+PLAN_DEPLOYED_19 = ("- [x] Try a deploy from GitHub: the custodian approved run 51490328577 on 2026.12.23; it applied "
+                    "`app-v0.5.1`, the app answered as that version three minutes later, and the alarm read OK")
 ADR21_SHAPE = (
     ("Context", 5, 3, (6,)), ("Decision", 2, 0, ()), ("Hosted mode", 1, 6, (13,)), ("Sign-in", 0, 9, ()),
     ("The server", 0, 0, (11,)), ("The name", 1, 0, ()), ("What OpenTofu describes", 2, 12, ()),
@@ -562,6 +575,9 @@ def read():
     records.expect("ADR 21, A deploy: the paragraph after its steps", rec.p("A deploy")[5], records.plain(A21_AMENDED_23))
     if PLAN_STATUS_19 not in records.read("PLAN.md").split("\n")[4]:
         raise records.RecordError(f"PLAN.md: its Status line no longer says {PLAN_STATUS_19!r}")
+    for box in (PLAN_DEPLOYED_19, PLAN_BOOTSTRAP_19):
+        if box not in records.read("PLAN.md").split("\n"):
+            raise records.RecordError(f"PLAN.md, phase 19: no longer has the line {box!r}")
     if DEPLOY_STAYS not in records.read(DEPLOY + "README.md"):
         raise records.RecordError(f"deploy/README.md: no longer says {DEPLOY_STAYS!r}")
     if NOT_RUN not in rec.p("Decision")[1]:
@@ -1135,7 +1151,8 @@ def build():
             "and for the plan; `use_lockfile = true`. `bootstrap/main.tf` describes the bucket "
             "`ace-state-<account>`, with versions kept and `prevent_destroy`, and the key. Since ADR 23 it also "
             "describes GitHub as an identity provider and two roles for the deploy from GitHub, "
-            "`aws_iam_role.deploy` and its policy: read at build as resources only, and not applied by any record.",
+            "`aws_iam_role.deploy` and its policy: read at build as resources only. PLAN.md, phase 19, ticked: \""
+            + records.plain(PLAN_BOOTSTRAP_19[6:]) + "\".",
         ], "blue", {}),
         ("GitHub checks the description (`checks.yml`, job `deploy`)", [
             describes[1][1][6],
@@ -1239,9 +1256,11 @@ def build():
             "applying and deploying). " + on("B8") + " draws how a tag becomes a published image, and the four published. No "
             "record says whether either of those two applies replaced a running instance or made a new one, or that "
             "a deploy was taken back.",
-            rec.p("A deploy")[5] + " That deploy is **built and untested**: PLAN.md's Status line says \""
-            + PLAN_STATUS_19 + "\" The status under this card's title is of the steps by hand. No diagram draws "
-            "ADR 23 whole yet."], "grey",
+            rec.p("A deploy")[5] + " That deploy was **tried** once, on 2026.12.23: PLAN.md, phase 19, ticks \""
+            + records.plain(PLAN_DEPLOYED_19[6:]) + "\", and its Status line says \"" + records.plain(PLAN_STATUS_19)
+            + "\" So the description was applied a fourth time, by GitHub; the three in this card's status are the "
+            "operator's, by hand. The run is the plan's record: the diagram read no run and no account. No diagram "
+            "draws ADR 23 whole yet."], "grey",
          {"bullets": False, "status": "tried",
           "status_extra": "0.3.0, 2026.12.19; 0.4.1, 2026.12.21; 0.4.2, 2026.12.22"}),
         ("deploy/README.md, and README.md", [
