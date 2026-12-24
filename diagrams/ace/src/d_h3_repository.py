@@ -41,7 +41,10 @@ and the deploy of `app-v0.5.1` by run 51490328577, so `deploy.yml` and `deploy/g
 plan's record. `image.yml` has a fifth job, `deploy`, and the plan's box on a deploy started by a tag is unticked.
 
 Amended 2026.12.23 a fourth time: the plan ticks that box: `app-v0.5.3` was published and deployed by its tag (run
-51498865801). `deploy.yml` and `deploy/github` are drawn tried for two deploys, as the plan's record."""
+51498865801). `deploy.yml` and `deploy/github` are drawn tried for two deploys, as the plan's record.
+
+Amended 2026.12.23 for ADR 24, a proposal: `docs/adr` has twenty-four files. The record is not drawn here; H1 has
+its row."""
 import fnmatch
 import json
 import re
@@ -59,7 +62,7 @@ S = 14
 # ------------------------------------------------------------------------------------------- what the diagram expects
 ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"), (16, "Accepted"),
               (17, "Accepted"), (18, "Accepted"), (19, "Accepted"), (20, "Accepted"), (21, "Accepted"), (22, "Accepted"))
-ADR_COUNT = 23
+ADR_COUNT = 24
 
 GITIGNORE = (".env", "*.key", ".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/", "node_modules/", "dist/",
              "build/", "*.tsbuildinfo", ".DS_Store", "backend/data/", "deploy/**/.terraform/", "deploy/**/*.tfvars",

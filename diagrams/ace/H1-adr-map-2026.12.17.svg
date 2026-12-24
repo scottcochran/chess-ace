@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="2436" viewBox="0 0 2400 2436" aria-labelledby="t d">
-<title id="t">ACE H1 — Twenty-three decision records: the ADR map</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="2489" viewBox="0 0 2400 2489" aria-labelledby="t d">
+<title id="t">ACE H1 — Twenty-four decision records: the ADR map</title>
 <desc id="d">Every architecture decision record in docs/adr, with its status as its own file states it, the records its text links to, and the requirement of the plan it answers. A record's title is its decision. Accepted means decided, not built: what is built, tested and tried is in the plan (PLAN.md, Phases), not here.</desc>
 <style>
 svg{--bg:#ffffff;--page:#eaeaea;--ink:#1e2430;--muted:#4a5262;--faint:#7d8596;--panel:#f5f6f8;--line:#d4d8e0;--zebra:#fafbfc;--blue:#2f5aa8;--blue-t:#edf2fb;--teal:#166b5b;--teal-t:#e8f5f1;--amber:#a35a00;--amber-t:#fdf3e4;--violet:#6b46a8;--violet-t:#f3eefb;--red:#a4262c;--red-t:#fcefef;--grey:#5f6878;--grey-t:#f1f2f4;--brown:#8a4b14;--brown-t:#f9f0e6;--pink:#9d2f6e;--pink-t:#fbeef5;--green:#2e7d32;--green-t:#edf6ee;}
@@ -26,24 +26,24 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 .f-green{fill:var(--green)} .ft-green{fill:var(--green-t)} .s-green{stroke:var(--green)}
 </style>
 <defs><marker id="arw-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2f5aa8" class="f-blue"/></marker><marker id="arw-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#166b5b" class="f-teal"/></marker><marker id="arw-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a35a00" class="f-amber"/></marker><marker id="arw-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6b46a8" class="f-violet"/></marker><marker id="arw-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a4262c" class="f-red"/></marker><marker id="arw-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5f6878" class="f-grey"/></marker><marker id="arw-brown" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a4b14" class="f-brown"/></marker><marker id="arw-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9d2f6e" class="f-pink"/></marker><marker id="arw-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2e7d32" class="f-green"/></marker><marker id="arw-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1e2430" class="f-ink"/></marker><marker id="arw-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4a5262" class="f-muted"/></marker><marker id="arw-faint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7d8596" class="f-faint"/></marker></defs>
-<rect width="2400" height="2436" fill="#eaeaea" class="f-page"/>
+<rect width="2400" height="2489" fill="#eaeaea" class="f-page"/>
 <g id="top">
 <rect x="39.0" y="37.0" width="2322.0" height="135.0" rx="14" fill="#f1f2f4" stroke="#5f6878" class="rd-target ft-grey s-grey" stroke-width="3.5" opacity="0"/>
 <text x="56" y="64" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" letter-spacing="1.5" font-weight="bold" fill="#7d8596" class="f-faint">ACE · H1</text>
-<text x="56.0" y="100.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="30" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Twenty-three decision records: the ADR map</tspan></text>
+<text x="56.0" y="100.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="30" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">Twenty-four decision records: the ADR map</tspan></text>
 <text x="56.0" y="140.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="16" fill="#4a5262" class="f-muted" text-anchor="start">Every architecture decision record in <tspan font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="14.7">docs/adr</tspan>, with its status as its own file states it, the records its text links to, and the requirement of the plan it answers. A record's title is its decision. <tspan font-weight="bold">Accepted means decided, not built</tspan>: what is built, tested and tried is in the plan (PLAN.md, Phases), not here.</text>
 </g>
 <line x1="56" y1="173" x2="2344" y2="173" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1.5"/>
 <text x="56.0" y="222.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="15" fill="#7d8596" class="f-faint" text-anchor="start"><tspan font-weight="bold">Status</tspan></text>
 <rect x="136.0" y="207.0" width="76.2" height="21.5" rx="10.75" fill="#f1f2f4" stroke="#5f6878" class="ft-grey s-grey" stroke-width="1.2"/>
-<text x="145.0" y="221.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">23 records</tspan></text>
+<text x="145.0" y="221.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#5f6878" class="f-grey" text-anchor="start"><tspan font-weight="bold">24 records</tspan></text>
 <rect x="226.2" y="207.0" width="85.8" height="21.5" rx="10.75" fill="#edf2fb" stroke="#2f5aa8" class="ft-blue s-blue" stroke-width="1.2"/>
 <text x="235.2" y="221.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#2f5aa8" class="f-blue" text-anchor="start"><tspan font-weight="bold">23 Accepted</tspan></text>
 <rect x="325.9" y="207.0" width="80.6" height="21.5" rx="10.75" fill="#fdf3e4" stroke="#a35a00" class="ft-amber s-amber" stroke-width="1.2" stroke-dasharray="6 4"/>
-<text x="334.9" y="221.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">0 Proposed</tspan></text>
+<text x="334.9" y="221.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#a35a00" class="f-amber" text-anchor="start"><tspan font-weight="bold">1 Proposed</tspan></text>
 <text x="56.0" y="273.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="22" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">The records (docs/adr)</tspan></text>
 <g id="records">
-<rect x="49.0" y="298.0" width="2302.0" height="1103.6" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
+<rect x="49.0" y="298.0" width="2302.0" height="1136.9" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
 <rect x="56" y="305.0" width="2288" height="34.2" fill="#5f6878" stroke="#5f6878" class="f-grey s-grey" stroke-width="1"/>
 <text x="65.0" y="326.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Record</tspan></text>
 <text x="175.0" y="326.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Decision: the record's title</tspan></text>
@@ -104,7 +104,7 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 <text x="795.0" y="570.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" fill="#2f5aa8" class="f-blue">Accepted</tspan></text>
 <text x="1125.0" y="570.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">2026.12.17</text>
 <text x="1255.0" y="570.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-10">ADR 10</a>, <a href="#ADR-14">ADR 14</a>, <a href="#ADR-19">ADR 19</a>, <a href="#ADR-21">ADR 21</a>, <a href="#ADR-22">ADR 22</a></text>
-<text x="1555.0" y="570.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-1">ADR 1</a>, <a href="#ADR-19">ADR 19</a>, <a href="#ADR-20">ADR 20</a>, <a href="#ADR-21">ADR 21</a></text>
+<text x="1555.0" y="570.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-1">ADR 1</a>, <a href="#ADR-19">ADR 19</a>, <a href="#ADR-20">ADR 20</a>, <a href="#ADR-21">ADR 21</a>, <a href="#ADR-24">ADR 24</a></text>
 <text x="1855.0" y="570.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">requirement 5, phases 4, 5</text>
 </g>
 <g id="ADR-6" class="rd-row">
@@ -157,7 +157,7 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 <text x="795.0" y="775.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" fill="#2f5aa8" class="f-blue">Accepted</tspan></text>
 <text x="1125.0" y="775.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">2026.12.17</text>
 <text x="1255.0" y="775.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-9">ADR 9</a>, <a href="#ADR-11">ADR 11</a></text>
-<text x="1555.0" y="775.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-3">ADR 3</a>, <a href="#ADR-5">ADR 5</a></text>
+<text x="1555.0" y="775.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-3">ADR 3</a>, <a href="#ADR-5">ADR 5</a>, <a href="#ADR-24">ADR 24</a></text>
 <text x="1855.0" y="775.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">requirement 10, phase 7</text>
 </g>
 <g id="ADR-11" class="rd-row">
@@ -210,7 +210,7 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 <text x="795.0" y="1000.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">there was one</text>
 <text x="1125.0" y="942.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">2026.12.17</text>
 <text x="1255.0" y="942.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-8">ADR 8</a>, <a href="#ADR-16">ADR 16</a></text>
-<text x="1555.0" y="942.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-16">ADR 16</a></text>
+<text x="1555.0" y="942.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-16">ADR 16</a>, <a href="#ADR-24">ADR 24</a></text>
 <text x="1855.0" y="942.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">requirement 14, phase 11</text>
 </g>
 <g id="ADR-16" class="rd-row">
@@ -300,139 +300,151 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 <text x="1555.0" y="1382.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-16">ADR 16</a>, <a href="#ADR-21">ADR 21</a></text>
 <text x="1855.0" y="1382.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">requirement 22, phase 19</text>
 </g>
-<line x1="166" y1="305" x2="166" y2="1394.6" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<line x1="786" y1="305" x2="786" y2="1394.6" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<line x1="1116" y1="305" x2="1116" y2="1394.6" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<line x1="1246" y1="305" x2="1246" y2="1394.6" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<line x1="1546" y1="305" x2="1546" y2="1394.6" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<line x1="1846" y1="305" x2="1846" y2="1394.6" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<rect x="56" y="305" width="2288" height="1089.6" fill="none" stroke="#5f6878" class="s-grey" stroke-width="1.4"/>
+<g id="ADR-24" class="rd-row">
+<rect x="56" y="1394.6" width="2288" height="33.3" fill="#fdf3e4" stroke="#d4d8e0" class="ft-amber s-line" stroke-width="1"/>
+<rect x="56" y="1394.6" width="5" height="33.3" fill="#a35a00" class="f-amber"/>
+<text x="65.0" y="1415.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">ADR 24</tspan></text>
+<text x="175.0" y="1415.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Check what chat says against the position</text>
+<text x="795.0" y="1415.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" fill="#a35a00" class="f-amber">Proposed</tspan></text>
+<text x="1125.0" y="1415.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">2026.12.23</text>
+<text x="1255.0" y="1415.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-5">ADR 5</a>, <a href="#ADR-10">ADR 10</a>, <a href="#ADR-15">ADR 15</a></text>
+<text x="1555.0" y="1415.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">—</text>
+<text x="1855.0" y="1415.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">—</text>
 </g>
-<text x="56.0" y="1426.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#4a5262" class="f-muted" text-anchor="start"><tspan font-weight="bold">Links to</tspan> and <tspan font-weight="bold">Linked from</tspan> count only the links a record's text makes to another record's file. <a href="#ADR-1">ADR 1</a>, <a href="#ADR-8">ADR 8</a> are named in no row of the plan's Requirements table; the sentence under that table says <a href="#ADR-1">ADR 1</a> and <a href="#ADR-8">ADR 8</a> cover the app's form and licence.</text>
-<text x="56.0" y="1493.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="22" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">The requirements the records answer (PLAN.md, Requirements)</tspan></text>
+<line x1="166" y1="305" x2="166" y2="1427.9" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="786" y1="305" x2="786" y2="1427.9" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="1116" y1="305" x2="1116" y2="1427.9" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="1246" y1="305" x2="1246" y2="1427.9" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="1546" y1="305" x2="1546" y2="1427.9" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="1846" y1="305" x2="1846" y2="1427.9" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<rect x="56" y="305" width="2288" height="1122.9" fill="none" stroke="#5f6878" class="s-grey" stroke-width="1.4"/>
+</g>
+<text x="56.0" y="1459.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#4a5262" class="f-muted" text-anchor="start"><tspan font-weight="bold">Links to</tspan> and <tspan font-weight="bold">Linked from</tspan> count only the links a record's text makes to another record's file. <a href="#ADR-1">ADR 1</a>, <a href="#ADR-8">ADR 8</a>, <a href="#ADR-24">ADR 24</a> are named in no row of the plan's Requirements table; the sentence under that table says <a href="#ADR-1">ADR 1</a> and <a href="#ADR-8">ADR 8</a> cover the app's form and licence. <a href="#ADR-24"><tspan font-weight="bold">ADR 24</tspan></a><tspan font-weight="bold"> is Proposed</tspan>: it is a proposal, not a decision, and the plan's Requirements table gives it no phase, so</text>
+<text x="56.0" y="1479.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#4a5262" class="f-muted" text-anchor="start">it is drawn here and in the plan only.</text>
+<text x="56.0" y="1546.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="22" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">The requirements the records answer (PLAN.md, Requirements)</tspan></text>
 <g id="requirements">
-<rect x="49.0" y="1518.5" width="2302.0" height="780.8" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
-<rect x="56" y="1525.5" width="2288" height="34.2" fill="#5f6878" stroke="#5f6878" class="f-grey s-grey" stroke-width="1"/>
-<text x="65.0" y="1547.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">#</tspan></text>
-<text x="135.0" y="1547.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Requirement</tspan></text>
-<text x="1235.0" y="1547.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Decision</tspan></text>
-<text x="1935.0" y="1547.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Phase</tspan></text>
-<rect x="56" y="1559.7" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="65.0" y="1580.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">1</tspan></text>
-<text x="135.0" y="1580.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">LangGraph agents</text>
-<text x="1235.0" y="1580.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-3">ADR 3</a></text>
-<text x="1935.0" y="1580.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">3, 5</text>
-<rect x="56" y="1593.0" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
-<text x="65.0" y="1614.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">2</tspan></text>
-<text x="135.0" y="1614.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">API key and model provider support</text>
-<text x="1235.0" y="1614.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-4">ADR 4</a></text>
-<text x="1935.0" y="1614.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">3, 6</text>
-<rect x="56" y="1626.3" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="65.0" y="1647.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">3</tspan></text>
-<text x="135.0" y="1647.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Free model API by default. <tspan font-weight="bold">Changed:</tspan> Mammouth is the default, and Groq is the free option</text>
-<text x="1235.0" y="1647.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-4">ADR 4</a></text>
-<text x="1935.0" y="1647.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">3</text>
-<rect x="56" y="1659.6" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
-<text x="65.0" y="1680.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">4</tspan></text>
-<text x="135.0" y="1680.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">AI analysis windows for all nine ACE subcategories</text>
-<text x="1235.0" y="1680.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-2">ADR 2</a>, <a href="#ADR-3">ADR 3</a>, <a href="#ADR-6">ADR 6</a></text>
-<text x="1935.0" y="1680.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">2, 3</text>
-<rect x="56" y="1692.9" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="65.0" y="1713.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">5</tspan></text>
-<text x="135.0" y="1713.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">OPA policies for each agent</text>
-<text x="1235.0" y="1713.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-5">ADR 5</a></text>
-<text x="1935.0" y="1713.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">4, 5</text>
-<rect x="56" y="1726.2" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
-<text x="65.0" y="1747.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">6</tspan></text>
-<text x="135.0" y="1747.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">One chat window for questions</text>
-<text x="1235.0" y="1747.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-3">ADR 3</a></text>
-<text x="1935.0" y="1747.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">5</text>
-<rect x="56" y="1759.5" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="65.0" y="1780.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">7</tspan></text>
-<text x="135.0" y="1780.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">ADRs and plan</text>
-<text x="1235.0" y="1780.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">docs/adr and this file</text>
-<text x="1935.0" y="1780.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Done</text>
-<rect x="56" y="1792.8" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
-<text x="65.0" y="1813.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">8</tspan></text>
-<text x="135.0" y="1813.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Load and export FEN and PGN</text>
-<text x="1235.0" y="1813.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-7">ADR 7</a></text>
-<text x="1935.0" y="1813.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">1</text>
-<rect x="56" y="1826.1" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="65.0" y="1847.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">9</tspan></text>
-<text x="135.0" y="1847.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Ready for Lichess, with import by link</text>
-<text x="1235.0" y="1847.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-9">ADR 9</a>, <a href="#ADR-13">ADR 13</a></text>
-<text x="1935.0" y="1847.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">1, 9</text>
-<rect x="56" y="1859.4" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
-<text x="65.0" y="1880.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">10</tspan></text>
-<text x="135.0" y="1880.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Chat sees and draws arrows and squares on the board</text>
-<text x="1235.0" y="1880.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-10">ADR 10</a></text>
-<text x="1935.0" y="1880.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">7</text>
-<rect x="56" y="1892.7" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="65.0" y="1913.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">11</tspan></text>
-<text x="135.0" y="1913.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Load and export on their own page; panels that resize and hide; facts in blue, AI analysis in green; a choice of board colours</text>
-<text x="1235.0" y="1913.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-11">ADR 11</a></text>
-<text x="1935.0" y="1913.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">7</text>
-<rect x="56" y="1926.0" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
-<text x="65.0" y="1947.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">12</tspan></text>
-<text x="135.0" y="1947.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Require the checklist before moving, with a choice of entries</text>
-<text x="1235.0" y="1947.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-12">ADR 12</a></text>
-<text x="1935.0" y="1947.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">8</text>
-<rect x="56" y="1959.3" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="65.0" y="1980.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">13</tspan></text>
-<text x="135.0" y="1980.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Optional cards for opening theory, tabiyas and transformations, and endgame tablebases</text>
-<text x="1235.0" y="1980.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-14">ADR 14</a></text>
-<text x="1935.0" y="1980.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">10</text>
-<rect x="56" y="1992.6" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
-<text x="65.0" y="2013.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">14</tspan></text>
-<text x="135.0" y="2013.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Diagrams, following the pattern in TOPAK</text>
-<text x="1235.0" y="2013.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-15">ADR 15</a></text>
-<text x="1935.0" y="2013.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">11</text>
-<rect x="56" y="2025.9" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="65.0" y="2046.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">15</tspan></text>
-<text x="135.0" y="2046.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">A public repository with settings like TOPAK's, and CI/CD including the diagram checks</text>
-<text x="1235.0" y="2046.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-16">ADR 16</a></text>
-<text x="1935.0" y="2046.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">12</text>
-<rect x="56" y="2059.2" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
-<text x="65.0" y="2080.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">16</tspan></text>
-<text x="135.0" y="2080.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Console logging at levels from ERROR to TRACE, with every policy invocation and API call</text>
-<text x="1235.0" y="2080.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-17">ADR 17</a></text>
-<text x="1935.0" y="2080.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">13</text>
-<rect x="56" y="2092.5" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="65.0" y="2113.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">17</tspan></text>
-<text x="135.0" y="2113.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">The backend's log shown in the browser's developer console</text>
-<text x="1235.0" y="2113.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-18">ADR 18</a></text>
-<text x="1935.0" y="2113.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">14</text>
-<rect x="56" y="2125.8" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
-<text x="65.0" y="2146.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">18</tspan></text>
-<text x="135.0" y="2146.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">A selectable bot opponent: by policy rules alone, by a shallow search, Stockfish at a level, or the chosen AI model</text>
-<text x="1235.0" y="2146.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-19">ADR 19</a></text>
-<text x="1935.0" y="2146.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">15</text>
-<rect x="56" y="2159.1" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="65.0" y="2180.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">19</tspan></text>
-<text x="135.0" y="2180.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Docker containerization</text>
-<text x="1235.0" y="2180.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-20">ADR 20</a></text>
-<text x="1935.0" y="2180.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">16</text>
-<rect x="56" y="2192.4" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
-<text x="65.0" y="2213.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">20</tspan></text>
-<text x="135.0" y="2213.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Multi-user cloud deployment, described with OpenTofu</text>
-<text x="1235.0" y="2213.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-21">ADR 21</a></text>
-<text x="1935.0" y="2213.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">17</text>
-<rect x="56" y="2225.7" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
-<text x="65.0" y="2246.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">21</tspan></text>
-<text x="135.0" y="2246.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Describe the roles, tasks and value of a piece when it is selected on the board</text>
-<text x="1235.0" y="2246.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-22">ADR 22</a></text>
-<text x="1935.0" y="2246.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">18</text>
-<rect x="56" y="2259.0" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
-<text x="65.0" y="2280.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">22</tspan></text>
-<text x="135.0" y="2280.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Continuous deployment of a release to the hosted copy, after an approval</text>
-<text x="1235.0" y="2280.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-23">ADR 23</a></text>
-<text x="1935.0" y="2280.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">19</text>
-<line x1="126" y1="1525.4999999999995" x2="126" y2="2292.3" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<line x1="1226" y1="1525.4999999999995" x2="1226" y2="2292.3" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<line x1="1926" y1="1525.4999999999995" x2="1926" y2="2292.3" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
-<rect x="56" y="1525.4999999999995" width="2288" height="766.8" fill="none" stroke="#5f6878" class="s-grey" stroke-width="1.4"/>
+<rect x="49.0" y="1571.7" width="2302.0" height="780.8" rx="14" fill="#fdf3e4" stroke="#a35a00" class="rd-target ft-amber s-amber" stroke-width="3.5" opacity="0"/>
+<rect x="56" y="1578.7" width="2288" height="34.2" fill="#5f6878" stroke="#5f6878" class="f-grey s-grey" stroke-width="1"/>
+<text x="65.0" y="1600.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">#</tspan></text>
+<text x="135.0" y="1600.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Requirement</tspan></text>
+<text x="1235.0" y="1600.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Decision</tspan></text>
+<text x="1935.0" y="1600.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.5" fill="#ffffff" class="f-bg" text-anchor="start"><tspan font-weight="bold">Phase</tspan></text>
+<rect x="56" y="1612.9" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="1633.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">1</tspan></text>
+<text x="135.0" y="1633.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">LangGraph agents</text>
+<text x="1235.0" y="1633.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-3">ADR 3</a></text>
+<text x="1935.0" y="1633.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">3, 5</text>
+<rect x="56" y="1646.2" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="1667.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">2</tspan></text>
+<text x="135.0" y="1667.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">API key and model provider support</text>
+<text x="1235.0" y="1667.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-4">ADR 4</a></text>
+<text x="1935.0" y="1667.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">3, 6</text>
+<rect x="56" y="1679.5" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="1700.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">3</tspan></text>
+<text x="135.0" y="1700.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Free model API by default. <tspan font-weight="bold">Changed:</tspan> Mammouth is the default, and Groq is the free option</text>
+<text x="1235.0" y="1700.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-4">ADR 4</a></text>
+<text x="1935.0" y="1700.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">3</text>
+<rect x="56" y="1712.8" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="1733.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">4</tspan></text>
+<text x="135.0" y="1733.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">AI analysis windows for all nine ACE subcategories</text>
+<text x="1235.0" y="1733.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-2">ADR 2</a>, <a href="#ADR-3">ADR 3</a>, <a href="#ADR-6">ADR 6</a></text>
+<text x="1935.0" y="1733.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">2, 3</text>
+<rect x="56" y="1746.1" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="1767.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">5</tspan></text>
+<text x="135.0" y="1767.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">OPA policies for each agent</text>
+<text x="1235.0" y="1767.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-5">ADR 5</a></text>
+<text x="1935.0" y="1767.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">4, 5</text>
+<rect x="56" y="1779.4" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="1800.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">6</tspan></text>
+<text x="135.0" y="1800.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">One chat window for questions</text>
+<text x="1235.0" y="1800.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-3">ADR 3</a></text>
+<text x="1935.0" y="1800.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">5</text>
+<rect x="56" y="1812.7" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="1833.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">7</tspan></text>
+<text x="135.0" y="1833.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">ADRs and plan</text>
+<text x="1235.0" y="1833.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">docs/adr and this file</text>
+<text x="1935.0" y="1833.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Done</text>
+<rect x="56" y="1846.0" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="1867.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">8</tspan></text>
+<text x="135.0" y="1867.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Load and export FEN and PGN</text>
+<text x="1235.0" y="1867.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-7">ADR 7</a></text>
+<text x="1935.0" y="1867.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">1</text>
+<rect x="56" y="1879.3" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="1900.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">9</tspan></text>
+<text x="135.0" y="1900.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Ready for Lichess, with import by link</text>
+<text x="1235.0" y="1900.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-9">ADR 9</a>, <a href="#ADR-13">ADR 13</a></text>
+<text x="1935.0" y="1900.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">1, 9</text>
+<rect x="56" y="1912.6" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="1933.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">10</tspan></text>
+<text x="135.0" y="1933.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Chat sees and draws arrows and squares on the board</text>
+<text x="1235.0" y="1933.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-10">ADR 10</a></text>
+<text x="1935.0" y="1933.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">7</text>
+<rect x="56" y="1945.9" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="1966.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">11</tspan></text>
+<text x="135.0" y="1966.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Load and export on their own page; panels that resize and hide; facts in blue, AI analysis in green; a choice of board colours</text>
+<text x="1235.0" y="1966.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-11">ADR 11</a></text>
+<text x="1935.0" y="1966.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">7</text>
+<rect x="56" y="1979.2" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="2000.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">12</tspan></text>
+<text x="135.0" y="2000.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Require the checklist before moving, with a choice of entries</text>
+<text x="1235.0" y="2000.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-12">ADR 12</a></text>
+<text x="1935.0" y="2000.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">8</text>
+<rect x="56" y="2012.5" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="2033.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">13</tspan></text>
+<text x="135.0" y="2033.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Optional cards for opening theory, tabiyas and transformations, and endgame tablebases</text>
+<text x="1235.0" y="2033.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-14">ADR 14</a></text>
+<text x="1935.0" y="2033.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">10</text>
+<rect x="56" y="2045.8" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="2066.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">14</tspan></text>
+<text x="135.0" y="2066.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Diagrams, following the pattern in TOPAK</text>
+<text x="1235.0" y="2066.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-15">ADR 15</a></text>
+<text x="1935.0" y="2066.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">11</text>
+<rect x="56" y="2079.1" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="2100.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">15</tspan></text>
+<text x="135.0" y="2100.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">A public repository with settings like TOPAK's, and CI/CD including the diagram checks</text>
+<text x="1235.0" y="2100.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-16">ADR 16</a></text>
+<text x="1935.0" y="2100.1" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">12</text>
+<rect x="56" y="2112.4" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="2133.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">16</tspan></text>
+<text x="135.0" y="2133.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Console logging at levels from ERROR to TRACE, with every policy invocation and API call</text>
+<text x="1235.0" y="2133.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-17">ADR 17</a></text>
+<text x="1935.0" y="2133.4" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">13</text>
+<rect x="56" y="2145.7" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="2166.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">17</tspan></text>
+<text x="135.0" y="2166.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">The backend's log shown in the browser's developer console</text>
+<text x="1235.0" y="2166.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-18">ADR 18</a></text>
+<text x="1935.0" y="2166.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">14</text>
+<rect x="56" y="2179.0" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="2200.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">18</tspan></text>
+<text x="135.0" y="2200.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">A selectable bot opponent: by policy rules alone, by a shallow search, Stockfish at a level, or the chosen AI model</text>
+<text x="1235.0" y="2200.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-19">ADR 19</a></text>
+<text x="1935.0" y="2200.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">15</text>
+<rect x="56" y="2212.3" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="2233.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">19</tspan></text>
+<text x="135.0" y="2233.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Docker containerization</text>
+<text x="1235.0" y="2233.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-20">ADR 20</a></text>
+<text x="1935.0" y="2233.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">16</text>
+<rect x="56" y="2245.6" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="2266.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">20</tspan></text>
+<text x="135.0" y="2266.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Multi-user cloud deployment, described with OpenTofu</text>
+<text x="1235.0" y="2266.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-21">ADR 21</a></text>
+<text x="1935.0" y="2266.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">17</text>
+<rect x="56" y="2278.9" width="2288" height="33.3" fill="#ffffff" stroke="#d4d8e0" class="f-bg s-line" stroke-width="1"/>
+<text x="65.0" y="2299.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">21</tspan></text>
+<text x="135.0" y="2299.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Describe the roles, tasks and value of a piece when it is selected on the board</text>
+<text x="1235.0" y="2299.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-22">ADR 22</a></text>
+<text x="1935.0" y="2299.9" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">18</text>
+<rect x="56" y="2312.2" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
+<text x="65.0" y="2333.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">22</tspan></text>
+<text x="135.0" y="2333.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Continuous deployment of a release to the hosted copy, after an approval</text>
+<text x="1235.0" y="2333.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-23">ADR 23</a></text>
+<text x="1935.0" y="2333.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">19</text>
+<line x1="126" y1="1578.6999999999994" x2="126" y2="2345.5" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="1226" y1="1578.6999999999994" x2="1226" y2="2345.5" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<line x1="1926" y1="1578.6999999999994" x2="1926" y2="2345.5" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>
+<rect x="56" y="1578.6999999999994" width="2288" height="766.8" fill="none" stroke="#5f6878" class="s-grey" stroke-width="1.4"/>
 </g>
-<line x1="56" y1="2336.3" x2="2344" y2="2336.3" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1.2"/>
-<text x="56.0" y="2362.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#7d8596" class="f-faint" text-anchor="start">Sources: docs/adr/0001 to 0023 (each file's title, Status and Date lines, and its links to other records); PLAN.md, Requirements (the whole table) and the sentence under it</text>
-<text x="56.0" y="2381.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#7d8596" class="f-faint" text-anchor="start">State of record: ADRs 1 to 23, PLAN.md and the code on main, 2026.12.17 · amended 2026.12.23 · generated 2026.12.17 by diagrams/gen-ace-family.py · GPL-3.0-or-later (LICENSE)</text>
+<line x1="56" y1="2389.5000000000005" x2="2344" y2="2389.5000000000005" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1.2"/>
+<text x="56.0" y="2415.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#7d8596" class="f-faint" text-anchor="start">Sources: docs/adr/0001 to 0024 (each file's title, Status and Date lines, and its links to other records); PLAN.md, Requirements (the whole table) and the sentence under it</text>
+<text x="56.0" y="2434.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13" fill="#7d8596" class="f-faint" text-anchor="start">State of record: ADRs 1 to 24, PLAN.md and the code on main, 2026.12.17 · amended 2026.12.23 · generated 2026.12.17 by diagrams/gen-ace-family.py · GPL-3.0-or-later (LICENSE)</text>
 </svg>

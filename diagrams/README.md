@@ -505,3 +505,11 @@ processor kinds, its provenance verified, and pulled and tried here on `linux/ar
 name 0.5.3. B8 draws seven publishings: its strip has one entry for the three of 0.5, its third picture's heading
 names all seven, and 0.5.3 is both the newest release and the tree's version. H2 has phase 19's tenth box.
 Looked at in the dark theme: B8's strip and that heading. The seven cards under the heading were not looked at.
+
+**Amended 2026.12.23** for [ADR 24](../docs/adr/0024-check-what-chat-says.md), a proposal to check what a chat reply
+claims against the position: claims read from its prose, a hidden line of the model's working, and one more try
+before a reply is blocked. It is Proposed: nothing of it is built, and ADRs 5 and 10, which it would amend, are
+unchanged until it is accepted. H1 has the twenty-fourth record, drawn as a proposal that the plan's Requirements
+table gives no phase. H2 expects the plan's new Status sentence and has ADR 24 in its strip. H3 counts twenty-four
+files in `docs/adr`. B1 holds the Status line. Every footer now says "ADRs 1 to 24", which is the only change in the
+other fourteen. H1's new row was looked at in the dark theme.

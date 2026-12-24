@@ -38,6 +38,7 @@ EXPECTED = (
     (21, "Host a copy for invited users, described with OpenTofu", "Accepted"),
     (22, "Describe the selected piece", "Accepted"),
     (23, "Deploy the hosted copy from GitHub, after an approval", "Accepted"),
+    (24, "Check what chat says against the position", "Proposed"),
 )
 REQUIREMENTS = 22          # rows of PLAN.md's Requirements table
 # What a record's status line says after its status: a later record that adds to it or replaces part of it.
@@ -50,7 +51,7 @@ STATUS_NOTES = {17: "ADR 18 lets the page show this log in the browser's console
 STATUS_ACCENT = {"Accepted": "blue", "Proposed": "amber", "Superseded": "grey", "Rejected": "red"}
 NUMBERS = ("No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve",
            "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one",
-           "Twenty-two", "Twenty-three")
+           "Twenty-two", "Twenty-three", "Twenty-four")
 
 
 def band(c, x, y, title, accent="ink"):
@@ -86,7 +87,7 @@ def build():
                "records its text links to, and the requirement of the plan it answers. A record's title is its "
                "decision. **Accepted means decided, not built**: what is built, tested and tried is in the plan "
                "(PLAN.md, Phases), not here.",
-               W, "docs/adr/0001 to 0023 (each file's title, Status and Date lines, and its links to other records); "
+               W, "docs/adr/0001 to 0024 (each file's title, Status and Date lines, and its links to other records); "
                "PLAN.md, Requirements (the whole table) and the sentence under it")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
