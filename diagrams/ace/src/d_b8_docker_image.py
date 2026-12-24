@@ -37,7 +37,10 @@ says so yet, and the diagram does not draw the tag: it reads no GitHub.
 
 Amended 2026.12.23 for ADR 23's last step: `image.yml` has a fifth job, `deploy`, which needs `tag` and `publish` and
 calls `deploy.yml`. B8 holds the job, the two lines and the plan's unticked box on a deploy started by a tag, and
-says under picture 3 that it is built and untested. The job is not drawn as a card."""
+says under picture 3 that it is built and untested. The job is not drawn as a card.
+
+Amended 2026.12.23 again: the tree's version is 0.5.2, raised for a release whose app is 0.5.1's. It is the first
+tag since `image.yml` gained its `deploy` job. It is drawn as not yet published; LATEST stays 0.4.2."""
 import json
 import re
 
@@ -63,7 +66,7 @@ ADR20_STAGES_HEAD = ["Stage", "Starts from", "Does", "Kept in the image"]
 ADR20_RUN = ("docker run --rm -p 127.0.0.1:8000:8000 -v ace-data:/data ghcr.io/scottcochran/chess-ace:0.2.0",)
 ADR21_STATUS = "Accepted"             # ADR 20's Context names it; B9 draws it
 PUBLISHED = "0.2.0"                   # ADR 20's command, and the release PLAN.md's phase 16 records
-VERSION = "0.5.1"                     # backend/pyproject.toml, frontend/package.json: the tree's, not yet published
+VERSION = "0.5.2"                     # backend/pyproject.toml, frontend/package.json: the tree's, not yet published
 SECOND = "0.3.0"                      # the second release, the first with the hosted mode (PLAN.md, phase 17)
 THIRD = "0.4.1"                       # the third release, the first with the Piece panel (PLAN.md, phase 18)
 LATEST = "0.4.2"                      # compose.yaml and the README: the newest release PLAN.md records (phase 17)

@@ -472,3 +472,8 @@ by GitHub, as the plan's record. B1 holds the new Status line. The runs are the 
 diagram read a run or an account. **No diagram draws ADR 23 whole yet.** Looked at in the dark theme only: H2's
 strip, H3's `deploy/github` card and B8's new sentence. H2's rows and paragraph for phase 19, H3's workflows card
 and B9's deploy card were not looked at.
+
+**Amended 2026.12.23** for the tree's version, raised to 0.5.2 before the tag `app-v0.5.2`. The app is 0.5.1's: the
+files of the backend, the page, the policies and the image have not changed since that tag. The release is the first
+since `image.yml` gained its `deploy` job, and so the first try of a deploy started by a tag. B8 draws 0.5.2 as the
+tree's version and not yet published. Not looked at again.
