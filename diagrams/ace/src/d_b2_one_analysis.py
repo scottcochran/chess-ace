@@ -26,7 +26,10 @@ ran no browser and no model.
 Amended 2026.12.23 for ADR 24, built: the chat graph has a seventh node, `again`, and one edge that goes back, from
 `again` to `after`. ADR 3 has a seventh chat bullet that says so. The build holds the edge, and the two lines of
 chat.py that let it be taken once only. The second try is tested with a fake model and not tried with a real one
-(PLAN.md, phase 20)."""
+(PLAN.md, phase 20).
+Amended 2026.12.24: ADR 6 has a second amendment under its cache table: the sections a group's panels last showed
+are kept for chat. B2 draws the paragraph with the others under the table, in the record's words. The build does not
+read the lines of analysis.py that keep them; a test with a fake model covers them."""
 import ast
 import re
 
@@ -87,7 +90,7 @@ ADR6_CACHE = (
     ("AI text", "The group's facts, provider, model, prompt version, policy version"),
     ("Tablebase results from Lichess (ADR 14)", "FEN"),
 )
-ADR6_AFTER_TABLE = 4          # the paragraphs under the table; the last is the amendment by ADR 21
+ADR6_AFTER_TABLE = 5          # the paragraphs under the table; the last two are the amendments: by ADR 21, and of 2026.12.24
 
 # ADR 11: the table under "Hiding also affects the analysis:", whole
 ADR11_HIDING = (

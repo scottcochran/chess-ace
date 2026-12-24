@@ -536,3 +536,9 @@ H3.
 release with the checks on what chat says (ADR 24, phase 20) and the chat prompt that says what the agent is given.
 Neither has been tried with a real model. B8 draws 0.5.4 as the tree's version and not yet published; `compose.yaml`
 and the README still name 0.5.3, the newest release. Not looked at again.
+
+**Amended 2026.12.24** for what chat is given. ADR 6 has a second amendment: the sections a group's panels last
+showed are kept in the cache for chat, so chat sees a panel shown beside one that failed. B2 draws the paragraph
+under ADR 6's cache table, in the record's words, and B1 holds it; no diagram reads the code that keeps them. Tested with a fake
+model. Tried with one real model through the API, where no panel failed, so the try did not reach the case. Not
+looked at.

@@ -197,6 +197,7 @@ class Chat:
     async def _ask(self, state: State) -> State:
         board, sheet = state["board"], state["sheet"]
         commentary = self._analysis.finished(board, sheet, state["connection"])
+        log.info("chat: given the saved analysis of %d panels for this position", len(commentary))
         system = prompts.chat_prompt(
             board, sheet.panels, state["about_question"], state["about_marks"], commentary
         )

@@ -50,7 +50,10 @@ def chat_prompt(
 ) -> str:
     """Everything the chat agent knows about the position on the board."""
     parts = [_read(CHAT), user_prompt(board, facts, list(facts))]
-    heading = "The panels' AI analysis, which the player has seen. It may be wrong; facts win"
+    heading = (
+        "The panels' AI analysis of this same position, the one in the FEN above. "
+        "It is on the player's screen now. It may be wrong; facts win"
+    )
     if commentary:
         listed = "\n".join(
             f"{name}: {' '.join([section.summary, *(point.text for point in section.points)])}"
