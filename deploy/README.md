@@ -122,11 +122,14 @@ GitHub can do steps 2 and 3 above for a published release, after you approve it 
    ```json
    {
      "backend": { "bucket": "…", "region": "…" },
-     "variables": { "region": "…", "state_key": "…", "name": "…", "operator_email": "…" }
+     "variables": {
+       "region": "…", "state_key": "…", "name": "…", "zone_id": "…",
+       "operator_email": "…", "sign_in_prefix": "…"
+     }
    }
    ```
 
-   Put in `variables` every value your `terraform.tfvars` sets. Then store it, encrypted, and delete the file:
+   Those six are needed. Add every other value your `terraform.tfvars` sets, and leave out `image`. Then store it, encrypted, and delete the file:
 
    ```sh
    aws ssm put-parameter --name /ace/deploy/values --type SecureString \
