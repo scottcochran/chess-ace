@@ -47,7 +47,13 @@ Amended 2026.12.23 for ADR 24, a proposal: `docs/adr` has twenty-four files. The
 its row.
 
 Amended 2026.12.23 for phase 20, built: `backend/tests` has an eighteenth test file, `test_claims.py`. The Status
-line's new sentence on phase 20 is held by H2 and B1."""
+line's new sentence on phase 20 is held by H2 and B1.
+
+Amended 2026.12.24 for ADR 25, a proposal: `docs/adr` has twenty-five files. The record is not drawn here; H1 has
+its row.
+
+Amended 2026.12.24 for phase 21, built: `backend/tests` has a nineteenth test file, `test_aids.py`, and
+`frontend/src` a seventeenth, `board/aids.test.ts`. The Status line's sentence on phase 21 is held by H2 and B1."""
 import fnmatch
 import json
 import re
@@ -65,7 +71,7 @@ S = 14
 # ------------------------------------------------------------------------------------------- what the diagram expects
 ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"), (16, "Accepted"),
               (17, "Accepted"), (18, "Accepted"), (19, "Accepted"), (20, "Accepted"), (21, "Accepted"), (22, "Accepted"))
-ADR_COUNT = 24
+ADR_COUNT = 25
 
 GITIGNORE = (".env", "*.key", ".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/", "node_modules/", "dist/",
              "build/", "*.tsbuildinfo", ".DS_Store", "backend/data/", "deploy/**/.terraform/", "deploy/**/*.tfvars",
@@ -104,7 +110,7 @@ PLAN_PATHS = (
     "policies/cases", "policies/config", "policies/lib", "policies/tests",
 )
 PLAN_ROOT_LINE = "Dockerfile, compose.yaml, docker/"      # the one line of the layout that names files
-BACKEND_TESTS = ("test_analysis.py", "test_api.py", "test_bot.py", "test_chat.py", "test_claims.py", "test_diagrams.py", "test_engine.py",
+BACKEND_TESTS = ("test_aids.py", "test_analysis.py", "test_api.py", "test_bot.py", "test_chat.py", "test_claims.py", "test_diagrams.py", "test_engine.py",
                  "test_facts.py", "test_games.py", "test_hosted.py", "test_lichess.py", "test_logs.py", "test_marks.py", "test_piece.py", "test_policy.py",
                  "test_reference.py", "test_settings.py", "test_start.py")
 # README.md, Play against a bot, its first words; and the files of ADR 19's bot the cards name (existence read)
@@ -130,7 +136,7 @@ PHASE18_TRIED = ("- [x] Try it in a browser: select pieces of both colours, hide
                  "tried by the operator on 2026.12.21 on the hosted copy running 0.4.1",
                  "- [x] Try the Piece panel's analysis and a chat question about a piece with a real key: tried by "
                  "the operator on 2026.12.21 on the hosted copy running 0.4.1, who reported that all pass")
-FRONTEND_TESTS = 16              # *.test.ts* under frontend/src
+FRONTEND_TESTS = 17              # *.test.ts* under frontend/src
 DOCS_NOTES = ("Assess Calculate Evaluate(ACE).md", "Lichess ACE Tutor.md", "pawn-structures.md")
 POLICY_FILES = (("agents", 15), ("cases", ("agents.json", "bot.json", "chat.json")), ("config", ("data.json",)),
                 ("lib", ("chess.rego", "common.rego")), ("tests", ("agents_test.rego",)))

@@ -2,7 +2,8 @@ import { Chessground } from "@lichess-org/chessground";
 import type { Api } from "@lichess-org/chessground/api";
 import type { DrawBrushes, DrawShape } from "@lichess-org/chessground/draw";
 import type { Key } from "@lichess-org/chessground/types";
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AID_BRUSHES, type AidArrow, brushOf, ringClasses, ringCss, type SquareControl } from "./aids";
 import { type BoardTheme, MARK_COLOURS } from "./themes";
 
 /** A square, or an arrow if it has a `dest`. The source sets the colour. */
@@ -19,6 +20,7 @@ const BRUSHES = {
   [PLAYER_BRUSH]: { key: "player", color: MARK_COLOURS.player, opacity: 1, lineWidth: 10 },
   facts: { key: "facts", color: MARK_COLOURS.facts, opacity: 1, lineWidth: 10 },
   tutor: { key: "tutor", color: MARK_COLOURS.tutor, opacity: 1, lineWidth: 10 },
+  ...AID_BRUSHES,
 };
 
 const toShape = ({ orig, dest, source }: BoardMark): DrawShape => ({
@@ -26,6 +28,22 @@ const toShape = ({ orig, dest, source }: BoardMark): DrawShape => ({
   dest: (dest ?? undefined) as Key | undefined,
   brush: source === "player" ? PLAYER_BRUSH : source,
 });
+
+const toAidShape = (arrow: AidArrow): DrawShape => ({
+  orig: arrow.orig as Key,
+  dest: arrow.dest as Key,
+  brush: brushOf(arrow),
+});
+
+/** The classes of the squares that are not plain: the piece described, and the rings of the attacked. */
+const highlights = (selected: string | null, rings: Map<string, string>): Map<Key, string> => {
+  const classes = new Map(rings) as Map<Key, string>;
+  if (selected) {
+    const also = classes.get(selected as Key);
+    classes.set(selected as Key, also ? `described ${also}` : "described");
+  }
+  return classes;
+};
 
 const PROMOTIONS = [
   ["q", "Queen"],
@@ -50,6 +68,10 @@ export interface BoardProps {
   marks: BoardMark[];
   /** Whether a plain drag draws, for screens without a right button. */
   drawing: boolean;
+  /** What each piece attacks and defends, drawn under the app's marks (ADR 25). Empty when the aid is off. */
+  attacks: AidArrow[];
+  /** Who attacks each square, drawn as rings inside it (ADR 25). Empty when the aid is off. */
+  control: SquareControl[];
   /** The square of the piece being described, which is outlined. */
   selected: string | null;
   /** The colours of the squares. */
@@ -62,6 +84,11 @@ export interface BoardProps {
 
 export function Board(props: BoardProps) {
   const { fen, orientation, turn, check, dests, lastMove, drawn, marks, drawing, selected } = props;
+  const { attacks, control } = props;
+  const rings = useMemo(() => ringClasses(control), [control]);
+  const ringRules = useMemo(() => ringCss(control), [control]);
+  const ringsNow = useRef(rings);
+  ringsNow.current = rings;
   const element = useRef<HTMLDivElement>(null);
   const ground = useRef<Api | null>(null);
   const latest = useRef(props);
@@ -82,7 +109,7 @@ export function Board(props: BoardProps) {
         color: now.dests ? now.turn : undefined,
         dests: new Map(Object.entries(now.dests ?? {})) as Map<Key, Key[]>,
       },
-      highlight: { custom: new Map(now.selected ? [[now.selected as Key, "described"]] : []) },
+      highlight: { custom: highlights(now.selected, ringsNow.current) },
       // Setting a position erases what is drawn, unless it is given again.
       drawable: { shapes: now.drawn.map(toShape) },
     });
@@ -134,18 +161,20 @@ export function Board(props: BoardProps) {
   }, [fen, orientation, turn, check, dests, lastMove, sync]);
 
   useEffect(() => {
-    ground.current?.set({
-      highlight: { custom: new Map(selected ? [[selected as Key, "described"]] : []) },
-    });
-  }, [selected]);
+    ground.current?.set({ highlight: { custom: highlights(selected, rings) } });
+  }, [selected, rings]);
 
   useEffect(() => {
     ground.current?.setShapes(drawn.map(toShape));
   }, [drawn]);
 
   useEffect(() => {
-    ground.current?.setAutoShapes([...marks, ...(stroke ? [stroke] : [])].map(toShape));
-  }, [marks, stroke]);
+    // The aids come first, so that the app's marks are drawn over them.
+    ground.current?.setAutoShapes([
+      ...attacks.map(toAidShape),
+      ...[...marks, ...(stroke ? [stroke] : [])].map(toShape),
+    ]);
+  }, [attacks, marks, stroke]);
 
   const squareAt = (event: { clientX: number; clientY: number }) =>
     ground.current?.getKeyAtDomPos([event.clientX, event.clientY]);
@@ -167,6 +196,7 @@ export function Board(props: BoardProps) {
       className="board"
       style={{ "--board-light": props.theme.light, "--board-dark": props.theme.dark } as CSSProperties}
     >
+      {ringRules && <style>{ringRules}</style>}
       <div ref={element} className="board-squares" />
       {drawing && (
         <div

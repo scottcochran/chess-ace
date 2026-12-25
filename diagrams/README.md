@@ -559,3 +559,37 @@ deploy from GitHub (ADR 23, phase 19), the checks on what chat says (ADR 24, pha
 page for laptops and phones, and the app's nine published images. All 18 SVGs differ from 0.11.0, nine of them in
 the footer alone. The release's 20 files were downloaded, the checksums matched, each SVG equals the tree's at the
 tag, and the site serves the tag and the same 18 SVGs.
+
+**Amended 2026.12.24** for [ADR 25](../docs/adr/0025-board-visual-aids.md), a proposal to show attacks and control
+on the board: thin arrows for what each piece attacks and defends, dashed arrows for x-rays and pins, and a nested
+border in each square for each piece that attacks it, red for Black and blue for White. It is Proposed, and nothing
+of it is built. PLAN.md's Status line says ADRs 1 to 24 are accepted and ADR 25 is proposed; the plan gives it no
+phase and no requirement. H1 has its row, H2 its strip entry, H3 counts twenty-five records, and B1 holds the Status
+line. Every footer now says ADRs 1 to 25. No diagram draws the aids. Not looked at.
+
+**Amended 2026.12.24** again, for ADR 25 accepted. Nothing of it is built. PLAN.md has a twenty-first phase, Show
+attacks and control on the board, with four boxes and none ticked, a twenty-fourth requirement that names it, and a
+Status line that says it is decided and not yet built. Its first box is a trial of dashed arrows and nested rings.
+H1 has ADR 25 accepted and requirement 24. H2 has the phase's card, its pill "Decided, not built", and a strip
+entry, planned; it is titled for twenty-one phases. B1 holds the Status line. Looked at in the dark theme: the top of
+H2's card for phase 21.
+
+**Amended 2026.12.24** a third time, for phase 21 built ([ADR 25](../docs/adr/0025-board-visual-aids.md)). The
+board has two switches, **Attacks** and **Control**, and the backend a request that gives them their data. PLAN.md
+ticks three of phase 21's four boxes, and its Status line says the phase is built and tested, and not yet tried by
+a person: the try was in a headless browser only. H2 and B1 hold the new line; H2's card for the phase has the
+pill "Not tried by a person", and its strip draws the phase tested, with the headless browser beside that word, and
+untested by a person or on a phone. C2 gains a band, "On the board and not a mark", which says in ADR 25's words
+that the aids are not marks and have no source, and holds the four aid colours, the rule that dashes a line and
+the switches' words against the code. C2 draws ADR 25 in part only, and no diagram draws it in full yet. C1 holds
+README.md's eleventh bullet under "Use the board and panels" and a second test file in `frontend/src/board`. H3
+holds `test_aids.py` and a seventeenth page test file. Looked at, after generating: C2's new band in the dark
+theme, and H2's card and strip entry for phase 21 in the light theme. C1's and H3's changed words were not looked at.
+
+**Amended 2026.12.24** a fourth time, for three changes the operator asked for after phase 21 was built. Arrows end
+on enemy pieces only, rings show only for a clicked piece or square, and a clicked piece shows all the rings of
+every square it controls. ADR 25 is amended and says what was built first. PLAN.md's requirement 24, phase 21's
+second and fourth boxes and its "Done when" are reworded; three of the four boxes are ticked, as before. C2's band
+holds the plan's longer sentence on the try and names `controlShown`; the sentences it quotes from ADR 25 are
+unchanged. H1 and H2 draw the plan's new words, which they read from the file. Looked at, after generating: C2's
+band in the dark theme. H1's and H2's changed words were not looked at.

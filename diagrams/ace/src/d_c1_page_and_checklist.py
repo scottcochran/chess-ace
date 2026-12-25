@@ -44,7 +44,12 @@ Amended 2026.12.23 for ADR 11's added part, The board stays in view: its paragra
 their own words beside a schematic of the one-column page, and the widths, heights and sizes the record states are
 compared with `styles.css` (LAYOUT_CSS). The record does not say the layout was tested or tried, so it is drawn
 built. `App.tsx` now wraps the board's buttons' words in a span, each still on a line of its own.
-Merged with the board colours the same day: the part is drawn after "Board colours", as the record has it."""
+Merged with the board colours the same day: the part is drawn after "Board colours", as the record has it.
+
+Amended 2026.12.24 for the visual aids (ADR 25, phase 21). README.md's "Use the board and panels" has an eleventh
+bullet, on **Attacks** and **Control**: seven are drawn here and four are not, and the aids are C2's to draw.
+`frontend/src/board` has a second test file, `aids.test.ts`, so the card on the wheel says `themes.test.ts` is the
+only test file of the colours there."""
 import math
 import re
 
@@ -205,7 +210,7 @@ PHASE_18 = ((True, "Facts about one piece, each with a kind"),
 README_BULLETS = ("Colours show the source", "Drag the lines between and under the panels", "**Checklist** makes you",
                   "**Reference** panels are optional", "**Board colours**, under the board",
                   "**Piece:** click any piece", "**Load / Export** opens a page")
-README_COUNT = 10     # the bullets under "Use the board and panels": seven drawn here, three not
+README_COUNT = 11     # the bullets under "Use the board and panels": seven drawn here, four not
 TUTOR_SETTINGS = ("Toggle: require checklist before turn", "Toggle: require checklist each ply",
                   "Toggles: choose which checklist entries are required")
 
@@ -287,7 +292,8 @@ THEME_TESTS = ("the usual theme is brown, and every theme has its own id and nam
                "the wheel's colours are the usual ones",
                "a colour goes to the wheel and back unchanged")
 RULE_TESTS = 6                       # the first six are of the six pairs; the rest are of the custom pair
-BOARD_TEST_FILES = ("themes.test.ts",)       # every test file in frontend/src/board: the wheel has none of its own
+# every test file in frontend/src/board: the wheel has none of its own. `aids.test.ts` is of the visual aids (ADR 25)
+BOARD_TEST_FILES = ("aids.test.ts", "themes.test.ts")
 # themes.test.ts, "the wheel's colours are the usual ones": what `toHex` gives round the rim, by its angle in degrees
 WHEEL_HUES = ((0, "#ff0000"), (60, "#ffff00"), (120, "#00ff00"), (180, "#00ffff"), (240, "#0000ff"),
               (300, "#ff00ff"), (360, "#ff0000"))
@@ -741,7 +747,7 @@ def title_of(name):
     return name[0].upper() + name[1:]
 
 
-NUMBER = {7: "seven", 10: "ten"}      # the counts the README's card spells out
+NUMBER = {7: "seven", 11: "eleven"}      # the counts the README's card spells out
 NUM = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱"
 
 
@@ -1208,8 +1214,9 @@ def board_colours(c, X0, y, WW, head, rows, lis, box):
         "same ratios, which the last table of this diagram lists.",
         f"**Tested, the custom pair's arithmetic**: the other {len(custom_tests)} tests are named \""
         + "\", \"".join(custom_tests[:-1]) + f"\" and \"{custom_tests[-1]}\". They are read by name, not run.",
-        "**Not tested, the wheel itself**: `themes.test.ts` is the only test file in `frontend/src/board`, so "
-        "`ColourWheel.tsx` and `BoardColours.tsx` have none beside them, and it names neither `FAINT` nor the note. "
+        "**Not tested, the wheel itself**: `themes.test.ts` is the only test file of the colours in "
+        "`frontend/src/board`, so `ColourWheel.tsx` and `BoardColours.tsx` have none beside them, and it names "
+        "neither `FAINT` nor the note. "
         f"ADR 11's bullet on the tests speaks of the six pairs, and says \"{BOARD_FAINT.split(':')[0]}\".",
         f"**Looked at, once**: \"{box}\" (PLAN.md, phase 7). The box names the custom pair and does not say whether "
         "that look took it in; no record says the wheel was tried in a browser.",

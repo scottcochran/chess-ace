@@ -18,6 +18,7 @@ from ace.api.security import LocalOnly
 from ace.cache import Cache
 from ace.engine import BotEngine, BotPool, Engine, EnginePool, pool_size, spare_processors
 from ace.errors import AceError
+from ace.facts.aids import Aids, aids
 from ace.facts.marks import MAX_SHOWN, Mark
 from ace.facts.models import FactSheet, Wanted
 from ace.facts.service import fact_sheet
@@ -293,6 +294,12 @@ def health(request: Request) -> dict[str, str | bool | None]:
 @router.post("/positions")
 def position(body: FenRequest) -> Position:
     return describe(parse_fen(body.fen))
+
+
+@router.post("/positions/aids")
+def position_aids(body: FenRequest) -> Aids:
+    """What each piece attacks and who attacks each square, for the board to draw (ADR 25)."""
+    return aids(parse_fen(body.fen))
 
 
 @router.post("/positions/play")

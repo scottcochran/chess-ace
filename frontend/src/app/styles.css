@@ -357,6 +357,19 @@ input[type="radio"] {
     font-size: 1rem;
   }
 }
+/* The visual aids (ADR 25). A ring is a twentieth of a square wide, whatever the board's size. */
+.board-squares {
+  container-type: inline-size;
+}
+.board cg-board square {
+  --ring: 0.625cqw;
+  --ring-gap: rgb(255 255 255 / 0.85);
+}
+/* An x-ray or a pin: the library has no dashed brush, so a dashed arrow is told by its colour. */
+.board .cg-shapes line[stroke="#2f7bfe"],
+.board .cg-shapes line[stroke="#d32f2e"] {
+  stroke-dasharray: 0.09 0.13;
+}
 /* The piece being described in the Piece panel (ADR 22). */
 .board cg-board square.described {
   box-shadow: inset 0 0 0 4px #1f5fb0;
@@ -441,7 +454,7 @@ input[type="radio"] {
   z-index: 1;
 }
 /* Under a narrow board the buttons keep their drawings and lose their words. */
-@container dock (max-width: 40rem) {
+@container dock (max-width: 52rem) {
   .controls .label {
     position: absolute;
     width: 1px;
@@ -479,6 +492,16 @@ input[type="radio"] {
     border: 1.5px solid currentColor;
     border-radius: 3px;
     background: conic-gradient(currentColor 90deg, transparent 0 180deg, currentColor 0 270deg, transparent 0);
+  }
+}
+/* Under a phone's board the row would not fit, so the steps take a row of their own. */
+@container dock (max-width: 26rem) {
+  .controls {
+    flex-wrap: wrap;
+  }
+  .stepper {
+    flex-basis: 100%;
+    max-width: none;
   }
 }
 .wide {
