@@ -559,3 +559,10 @@ deploy from GitHub (ADR 23, phase 19), the checks on what chat says (ADR 24, pha
 page for laptops and phones, and the app's nine published images. All 18 SVGs differ from 0.11.0, nine of them in
 the footer alone. The release's 20 files were downloaded, the checksums matched, each SVG equals the tree's at the
 tag, and the site serves the tag and the same 18 SVGs.
+
+**Amended 2026.12.24** for [ADR 25](../docs/adr/0025-board-visual-aids.md), a proposal to show attacks and control
+on the board: thin arrows for what each piece attacks and defends, dashed arrows for x-rays and pins, and a nested
+border in each square for each piece that attacks it, red for Black and blue for White. It is Proposed, and nothing
+of it is built. PLAN.md's Status line says ADRs 1 to 24 are accepted and ADR 25 is proposed; the plan gives it no
+phase and no requirement. H1 has its row, H2 its strip entry, H3 counts twenty-five records, and B1 holds the Status
+line. Every footer now says ADRs 1 to 25. No diagram draws the aids. Not looked at.

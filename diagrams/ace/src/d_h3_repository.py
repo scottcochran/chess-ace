@@ -47,7 +47,10 @@ Amended 2026.12.23 for ADR 24, a proposal: `docs/adr` has twenty-four files. The
 its row.
 
 Amended 2026.12.23 for phase 20, built: `backend/tests` has an eighteenth test file, `test_claims.py`. The Status
-line's new sentence on phase 20 is held by H2 and B1."""
+line's new sentence on phase 20 is held by H2 and B1.
+
+Amended 2026.12.24 for ADR 25, a proposal: `docs/adr` has twenty-five files. The record is not drawn here; H1 has
+its row."""
 import fnmatch
 import json
 import re
@@ -65,7 +68,7 @@ S = 14
 # ------------------------------------------------------------------------------------------- what the diagram expects
 ADR_STATUS = ((1, "Accepted"), (5, "Accepted"), (7, "Accepted"), (8, "Accepted"), (15, "Accepted"), (16, "Accepted"),
               (17, "Accepted"), (18, "Accepted"), (19, "Accepted"), (20, "Accepted"), (21, "Accepted"), (22, "Accepted"))
-ADR_COUNT = 24
+ADR_COUNT = 25
 
 GITIGNORE = (".env", "*.key", ".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/", "node_modules/", "dist/",
              "build/", "*.tsbuildinfo", ".DS_Store", "backend/data/", "deploy/**/.terraform/", "deploy/**/*.tfvars",
