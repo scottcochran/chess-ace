@@ -56,7 +56,12 @@ the strip has ADR 25 with its own status. The plan gives it no phase and no requ
 
 Amended 2026.12.24 again, ADR 25 accepted: the plan has a twenty-first phase, Show attacks and control on the board,
 with four boxes and none ticked, a twenty-fourth requirement that names it, and a Status line that says it is decided
-and not yet built and that all twenty-five ADRs are accepted. H2 gains the phase's card and a strip entry, planned."""
+and not yet built and that all twenty-five ADRs are accepted. H2 gains the phase's card and a strip entry, planned.
+
+Amended 2026.12.24 a third time, phase 21 built: three of its four boxes are ticked, and the Status line says it is
+built and tested, and not yet tried by a person. The box left is the try in a browser, which has been made in a
+headless browser only. So the phase's pill says a person has not tried it, and the strip draws it tested, with the
+headless browser beside that word and not as a try for real, and untested by a person or on a phone."""
 import re
 
 import records
@@ -90,12 +95,12 @@ PHASES = (
     (18, "The selected piece", 8, 0),
     (19, "Deploy from GitHub", 10, 0),
     (20, "Check what chat says", 5, 1),
-    (21, "Show attacks and control on the board", 0, 4),
+    (21, "Show attacks and control on the board", 3, 1),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
 UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 16: "AI analysis in a container not tried",
                  17: "Two at once, prices: not tried", 20: "Real models not tried",
-                 21: "Decided, not built"}
+                 21: "Not tried by a person"}
 # The pill of a phase whose boxes are all ticked and which the Status line does not call built: the Status line's
 # own words for it (the diagram's wording) and an accent: phase 12 in that of *tried*, since the records state runs on
 # GitHub; phase 13 in that of the backend, since no record states a real run; phase 14 in that of *tried*, since its
@@ -119,8 +124,8 @@ STATUS_LINE = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "tried in a browser and with a real model on that hosted copy. Phase 19 deploys a release to the hosted "
                "copy from GitHub after an approval; it deployed `app-v0.5.1` on 2026.12.23 when started by hand, and "
                "`app-v0.5.3` the same day when started by its tag. Phase 20 checks what a chat reply says against "
-               "the position; it is built and tested, and not yet tried with a real model. Phase 21 will show attacks and control "
-               "on the board; it is decided and not yet built. All twenty-five ADRs are accepted. "
+               "the position; it is built and tested, and not yet tried with a real model. Phase 21 shows attacks and control "
+               "on the board; it is built and tested, and not yet tried by a person. All twenty-five ADRs are accepted. "
                "See the [README](README.md) to run the app.")
 # What the Status line says of the phases, sentence by sentence (each must be in STATUS_LINE).
 STATUS_BUILT = re.compile(r"phases (\d+) to (\d+) and (\d+) are built\.")
@@ -134,8 +139,8 @@ STATUS_OTHER = (re.compile(r"Phase (\d+) (has all eighteen diagrams, with some f
                            r"emails arrived)\."),
                 re.compile(r"Phase (\d+) (checks what a chat reply says against the position; it is built and tested, "
                            r"and not yet tried with a real model)\."),
-                re.compile(r"Phase (\d+) (will show attacks and control on the board; it is decided and not yet "
-                           r"built)\."))
+                re.compile(r"Phase (\d+) (shows attacks and control on the board; it is built and tested, and "
+                           r"not yet tried by a person)\."))
 # The phase the Status line calls built, tested, and tried: its boxes are all ticked, and its card has the three pills.
 STATUS_TRIED = re.compile(r"Phase (\d+) (describes the piece you click in a panel of its own; it is (built, tested, "
                           r"and tried in a browser and with a real model on that hosted copy))\.")
@@ -680,7 +685,8 @@ def build():
         ("going back; a wider plan stopped on GitHub", "untested", ""),
         ("Checking what chat says (phase 20)", "tested", "a fake model"),
         ("with a real model", "untested", ""),
-        ("Attacks and control on the board (phase 21)", "planned", ""),
+        ("Attacks and control on the board (phase 21)", "tested", "and a headless browser"),
+        ("by a person; on a phone", "untested", ""),
         ("Mammouth, Ollama, Groq, Anthropic", "tried", ""),
         ("OpenRouter, Gemini, OpenAI", "untested", ""),
         ("Open questions", "open", str(len(questions))),

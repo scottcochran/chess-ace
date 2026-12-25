@@ -50,7 +50,10 @@ Amended 2026.12.24 for ADR 25, a proposal: the Status line ends with ADRs 1 to 2
 holds the line and draws nothing new for it.
 
 Amended 2026.12.24 again, ADR 25 accepted: the Status line has a sentence on phase 21, decided and not yet built, and
-ends "All twenty-five ADRs are accepted." B1 holds the line and draws nothing new for it."""
+ends "All twenty-five ADRs are accepted." B1 holds the line and draws nothing new for it.
+
+Amended 2026.12.24 a third time, phase 21 built: the Status line's sentence on phase 21 says it is built and tested,
+and not yet tried by a person. B1 holds the line and draws nothing new for it."""
 import re
 
 import records
@@ -87,8 +90,8 @@ PLAN_STATUS = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "with a real model on that hosted copy. Phase 19 deploys a release to the hosted copy from GitHub after an "
                "approval; it deployed `app-v0.5.1` on 2026.12.23 when started by hand, and `app-v0.5.3` the same day "
                "when started by its tag. Phase 20 checks what a chat reply says against the position; it "
-               "is built and tested, and not yet tried with a real model. Phase 21 will show attacks and "
-               "control on the board; it is decided and not yet built. All twenty-five ADRs are accepted. "
+               "is built and tested, and not yet tried with a real model. Phase 21 shows attacks and "
+               "control on the board; it is built and tested, and not yet tried by a person. All twenty-five ADRs are accepted. "
                "See the [README](README.md) to run the app.")
 # ADR 1, Decision: the paragraph after its Network bullet, a line of the file
 A1_AMENDED = ("**Amended by [ADR 20](0020-docker-image.md):** `127.0.0.1` is now the default, not the only address. "

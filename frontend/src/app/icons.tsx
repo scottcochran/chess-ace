@@ -59,6 +59,18 @@ export const ClearIcon = () => (
   </Icon>
 );
 
+export const AttacksIcon = () => (
+  <Icon>
+    <path d="M4 16 15.5 4.5m0 0H10m5.5 0V10" />
+  </Icon>
+);
+
+export const ControlIcon = () => (
+  <Icon>
+    <path d="M3.5 3.5h13v13h-13zM7 7h6v6H7z" />
+  </Icon>
+);
+
 export const FlipIcon = () => (
   <Icon>
     <path d="M6 3.5v13m0 0-3-3m3 3 3-3M14 16.5v-13m0 0-3 3m3-3 3 3" />

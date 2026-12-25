@@ -573,3 +573,15 @@ Status line that says it is decided and not yet built. Its first box is a trial 
 H1 has ADR 25 accepted and requirement 24. H2 has the phase's card, its pill "Decided, not built", and a strip
 entry, planned; it is titled for twenty-one phases. B1 holds the Status line. Looked at in the dark theme: the top of
 H2's card for phase 21.
+
+**Amended 2026.12.24** a third time, for phase 21 built ([ADR 25](../docs/adr/0025-board-visual-aids.md)). The
+board has two switches, **Attacks** and **Control**, and the backend a request that gives them their data. PLAN.md
+ticks three of phase 21's four boxes, and its Status line says the phase is built and tested, and not yet tried by
+a person: the try was in a headless browser only. H2 and B1 hold the new line; H2's card for the phase has the
+pill "Not tried by a person", and its strip draws the phase tested, with the headless browser beside that word, and
+untested by a person or on a phone. C2 gains a band, "On the board and not a mark", which says in ADR 25's words
+that the aids are not marks and have no source, and holds the four aid colours, the rule that dashes a line and
+the switches' words against the code. C2 draws ADR 25 in part only, and no diagram draws it in full yet. C1 holds
+README.md's eleventh bullet under "Use the board and panels" and a second test file in `frontend/src/board`. H3
+holds `test_aids.py` and a seventeenth page test file. Looked at, after generating: C2's new band in the dark
+theme, and H2's card and strip entry for phase 21 in the light theme. C1's and H3's changed words were not looked at.

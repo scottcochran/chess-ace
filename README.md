@@ -94,6 +94,7 @@ With Ollama, pick a model that fits in memory with room to spare. On a Mac with 
 ## Use the board and panels
 
 - **Draw** squares and arrows by dragging with the right mouse button, or press **Draw** to use a plain drag. Drawing the same mark again removes it.
+- **Attacks** draws a thin arrow from each piece to every piece it attacks or defends: blue for White's pieces, red for Black's. A dashed arrow is an x-ray or a pin, with one piece in between. **Control** rings each square once for each piece that attacks it, with the side that has more attackers on the outside, and blue outside when they are even ([ADR 25](docs/adr/0025-board-visual-aids.md)).
 - Point at a fact to see it on the board. Click it to keep it there, so that you can ask the tutor about it.
 - Colours show the source: blue for facts, green for the AI tutor, orange for you.
 - Drag the lines between and under the panels to resize them. The square button makes one panel fill the whole area, **<<** and **>>** beside its title show the previous and next one, and Escape restores the rest. Hide a panel with **✕** and bring it back under **Panels**. A category with every panel hidden isn't analyzed, which saves a request.

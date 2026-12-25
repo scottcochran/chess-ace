@@ -18,7 +18,13 @@ boards.
 
 Amended 2026.12.23 for ADR 24, built: ADR 10's Decision ends with a paragraph on the model's hidden working, a second
 line of notation that is checked and never drawn. C2 draws the paragraph in the Policy card, where the record has
-it, in the record's words. C2 does not read the working's own code or cases; B4 holds the policy's rules for it."""
+it, in the record's words. C2 does not read the working's own code or cases; B4 holds the policy's rules for it.
+
+Amended 2026.12.24 for the visual aids (ADR 25, phase 21), built. The aids are on the board and are not marks, so C2
+gains a band that says so in ADR 25's words, each sentence looked up in the record, beside what the code gives them:
+the four aid colours (`aids.ts`), the rule that dashes a line by its colour (`styles.css`), the two switches' words
+(`App.tsx`) and the request (`app.py`). C2 does not draw ADR 25 in full, and no diagram does yet. The phase's try was
+in a headless browser only, which the band says in the plan's words."""
 import ast
 import json
 import re
@@ -58,6 +64,10 @@ BOARD_TSX = "frontend/src/board/Board.tsx"
 THEMES_TS = "frontend/src/board/themes.ts"    # MARK_COLOURS: the brushes' colours, since 2026.12.23
 CHAT_TSX = "frontend/src/ace-panels/Chat.tsx"
 APP_TSX = "frontend/src/app/App.tsx"
+ADR25 = "docs/adr/0025-board-visual-aids.md"
+AIDS_TS = "frontend/src/board/aids.ts"
+STYLES_CSS = "frontend/src/app/styles.css"
+AIDS_PY = "backend/ace/facts/aids.py"
 
 # ---------------------------------------------------------------------------------------------- what is expected
 # ADR 10's sections, and in each the order of paragraphs (p), bullets (li) and tables (t), on 2026.12.17
@@ -112,12 +122,38 @@ MAX_SENT = 20
 BRUSHES = (("player", "#d96b00"), ("facts", "#1f5fb0"), ("tutor", "#1c7f3f"))
 BRUSH_HUE = {"player": "Orange", "facts": "Blue", "tutor": "Green"}
 PAGE_WORDS = {CHAT_TSX: ("The tutor sees: ", "The drawing was left out. "),
-              APP_TSX: ("Draw", "Clear marks", "Show on board")}
+              APP_TSX: ("Draw", "Clear marks", "Show on board", "Attacks", "Control")}
+# The visual aids (ADR 25): AID_COLOURS in aids.ts, in the file's order; the dashed ones differ in the last digit
+AID_COLOURS = (("white", "#2f7bff"), ("black", "#d32f2f"), ("whiteDashed", "#2f7bfe"), ("blackDashed", "#d32f2e"))
+AID_DASH = "stroke-dasharray: 0.09 0.13;"       # styles.css: what a line of a dashed colour is given
+AID_ROUTE = '@router.post("/positions/aids")'    # app.py: the request the page makes when a switch is on
 # ADR 11, Colour by source: the text colours ADR 10 says the marks match
 ADR11_TEXT = (("Facts", "#1d4f91", "#8ab8f0"), ("AI analysis", "#1f6b3a", "#7fcf9a"))
 
 # sentences of other records the diagram quotes, each looked up in its file: key -> (file, citation, words)
 QUOTES = {
+    "a25.colours": (ADR25, "ADR 25, The colours", "Red is for Black's pieces and blue is for White's, in both aids."),
+    "a25.thin": (ADR25, "ADR 25, The colours", "Blue is also the colour of the facts' marks. So an aid's arrows are "
+                 "**thin and see-through**: a thick, solid blue arrow is still a fact's mark. Green and orange are "
+                 "unchanged."),
+    "a25.notmarks": (ADR25, "ADR 25, On the page", "**The aids are not marks.** They are not sent with a chat "
+                     "question, they do not count against the 20 marks a question may carry, and **Clear marks** "
+                     "leaves them alone. The facts already tell chat what attacks what."),
+    "a25.over": (ADR25, "ADR 25, On the page", "**The facts' and the tutor's marks are drawn over the aids.** The "
+                 "player's own marks are drawn under them, because the board library draws what the player drew "
+                 "before anything the app gives it. They are thick and solid, so they still read."),
+    "a25.switches": (ADR25, "ADR 25, On the page", "**Two switches,** beside **Draw**. Each is independent of the "
+                     "other and of **Show on board**."),
+    "a25.table": (ADR25, "ADR 25, Consequences", "ADR 10's table of sources and colours is unchanged, and gains no "
+                  "fourth source."),
+    "a25.two": (ADR25, "ADR 25, Consequences", "**Blue means two things on the board:** White's pieces in an aid, "
+                "and the facts in a mark. Width and opacity tell them apart, and colour alone does not."),
+    "a25.dashed": (ADR25, "ADR 25, How it is built and tried", "A dashed arrow is an ordinary arrow whose brush "
+                   "colour differs from the plain one in its last digit, which no eye can see, and the style sheet "
+                   "dashes a line of that colour."),
+    "plan.21": ("PLAN.md", "PLAN.md, phase 21", "tried on 2026.12.24 in a headless browser only, at both sizes and "
+                "in all three, where every ring matched the backend's count. Not yet tried by a person, or on a "
+                "phone itself"),
     "a3.section": (ADR3, "ADR 3, Decision", "Each section has a summary, key points with fact IDs, cited lines of "
                    "moves, and squares or arrows to highlight."),
     "a3.marks": (ADR3, "ADR 3, Decision, Chat", "Chat also sees and draws marks on the board (ADR 10)."),
@@ -399,6 +435,23 @@ def check_code(adr):
             pat = rf"^\s*{re.escape(w)}$" if rel == APP_TSX else re.escape(w)
             if not re.search(pat, page, re.M):
                 raise records.RecordError(f"{rel}: the page no longer says {w!r}")
+
+    # --- the visual aids (ADR 25): on the board, and not marks
+    aids_ts = records.read(AIDS_TS)
+    block = _one(AIDS_TS, r"^export const AID_COLOURS = \{\n(.*?)^\} as const;", aids_ts, re.M | re.S)
+    records.expect(f"{AIDS_TS}: AID_COLOURS", tuple(re.findall(r'^  (\w+): "(#[0-9a-f]{6})",$', block, re.M)),
+                   AID_COLOURS)
+    css = records.read(STYLES_CSS)
+    for name, colour in AID_COLOURS:
+        dashed = bool(re.search(rf'line\[stroke="{colour}"\][,\s]', css))
+        if dashed != name.endswith("Dashed"):
+            raise records.RecordError(f"{STYLES_CSS}: {colour} is {'now' if dashed else 'no longer'} a dashed line's")
+    _one(STYLES_CSS, r'line\[stroke="#2f7bfe"\],\n\.board \.cg-shapes line\[stroke="#d32f2e"\] \{\n  '
+         + re.escape(AID_DASH) + r"\n\}", css)
+    if AID_ROUTE not in records.read(APP_PY):
+        raise records.RecordError(f"{APP_PY}: no longer has {AID_ROUTE}")
+    if '"source"' in aids_ts or "Source" in aids_ts or "source" in records.read(AIDS_PY):
+        raise records.RecordError(f"{AIDS_TS}, {AIDS_PY}: an aid now has a source, which C2 says it has not")
 
     # --- the three sides against ADR 10's table
     adr_sources = sorted(s.lower() for s, _ in ADR10_SOURCES)
@@ -806,6 +859,23 @@ def build():
         ("Seeing", [trial[1][1]], "green", {"bullets": False}),
         ("Drawing when asked", [trial[2][1]], "green", {"bullets": False}),
         ("Correct marks", [trial[3][1]], "amber", {"bullets": False}),
+    ]) + 44
+
+    # ---- the visual aids: on the board, and not marks
+    y = band(c, X0, y, "On the board and not a mark: the visual aids (ADR 25, in part)", status="tested",
+             extra="a headless browser only")
+    aid_hex = ", ".join(f"`{k}` `{v}`" for k, v in AID_COLOURS)
+    y += row_cards(c, X0, y, WW, 36, [
+        ("Not marks, and no fourth source", [q("a25.notmarks"), q("a25.table"), q("a25.switches"),
+          "The page's words are **Attacks** and **Control**, beside **Draw** (`App.tsx`). A switch that is on asks "
+          "`/positions/aids` for the position (`app.py`). An aid has no `source` in `aids.ts` or `aids.py`."],
+         "grey", {}),
+        ("Blue twice: an aid's arrow and a fact's mark", [q("a25.colours"), q("a25.thin"), q("a25.two"),
+          f"`AID_COLOURS` (`aids.ts`): {aid_hex}. The facts' brush is `{dict(BRUSHES)['facts']}` (`Board.tsx`)."],
+         "blue", {}),
+        ("Which is drawn over which", [q("a25.over"), q("a25.dashed"),
+          f"`styles.css` gives a line of either dashed colour `{AID_DASH}`",
+          "Phase 21's try: " + q("plan.21") + ". The diagram ran no browser."], "amber", {}),
     ]) + 44
 
     # ---- the other records

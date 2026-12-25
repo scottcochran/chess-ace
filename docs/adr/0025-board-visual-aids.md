@@ -33,6 +33,7 @@ A button, **Attacks**, draws an arrow from each piece to every piece it attacks 
 - **Empty squares get no arrow.** The control borders show them.
 - **A pinned piece's attacks are drawn.** It still guards those squares against the king, and whether it can move there is another question.
 - A pawn's arrows are its two captures, never its push. A king has arrows as any piece has.
+- **No arrow ends on a side's own king,** plain or dashed. A king is not defended: it is kept out of check, and the facts say how.
 
 ### X-rays and pins
 
@@ -48,6 +49,7 @@ With **Attacks** on, a bishop, rook or queen also gets a **dashed** arrow to a p
 - The dashed arrow is drawn the same way for all four. It runs from the long-range piece to the piece behind, through the one in between. The page does not name which it is: the facts do that, where they state it.
 - **Only one piece in between.** Two or more are not drawn.
 - The dashed arrow has the colour of the piece it starts from.
+- **The start has dashed arrows already.** Each rook looks through the pawn in front of it at the other side's pawn, and through its knight at its bishop. The rule draws them, and no rule here hides them.
 
 ### Control borders
 
@@ -58,7 +60,7 @@ A second button, **Control**, draws a border inside each square for each piece t
 - **When the sides are even, blue is outside.**
 - **Every attacker counts,** pinned or not, and the king too. A piece attacks the squares of its own side's pieces as well, so a defended piece's square has its defenders' rings.
 - **A piece behind another does not count.** X-rays are not control.
-- **No limit on rings.** A square with six attackers has six. On a small board each is then about two pixels wide.
+- **No limit on rings.** A square with six attackers has six. A ring is a twentieth of a square wide, with a pale hairline inside it, so that two rings of one colour can be counted. On a phone's board that is about two pixels.
 - A square that nothing attacks has no border.
 
 Control here counts pieces. It does not weigh them: a square held by a queen against a pawn is drawn as even.
@@ -74,8 +76,9 @@ Control here counts pieces. It does not weigh them: a square held by a queen aga
 - **Two switches,** beside **Draw**. Each is independent of the other and of **Show on board**.
 - **They are not remembered** between visits, and they stay on while the player steps through a game.
 - **The aids are not marks.** They are not sent with a chat question, they do not count against the 20 marks a question may carry, and **Clear marks** leaves them alone. The facts already tell chat what attacks what.
-- **The player's, the facts' and the tutor's marks are drawn over the aids.**
-- Each switch says in words what it shows, for people who cannot see the board. The same information is in the facts' text, under Attacks and Position.
+- **The facts' and the tutor's marks are drawn over the aids.** The player's own marks are drawn under them, because the board library draws what the player drew before anything the app gives it. They are thick and solid, so they still read. The border of the piece being described ([ADR 22](0022-describe-the-selected-piece.md)) stays outside the rings.
+- A line under the board says in words what the switches show: which colour is which side, and how many arrows and ringed squares there are. The detail is in the facts' text, under Attacks and Position.
+- **Under a phone's board the buttons take two rows:** the four steps on one, and the rest below. Seven buttons do not fit one row there.
 
 ### How it is built and tried
 
@@ -83,6 +86,12 @@ Control here counts pieces. It does not weigh them: a square held by a queen aga
 2. The data, in Python, with tests on positions written for the purpose: each kind of arrow, each row of the table above, and squares that are held, lost and even.
 3. The two switches and the drawing.
 4. A try in a browser, on a laptop and on a phone, in an opening, a middlegame and an endgame.
+
+**Amended 2026-12-24, as it was built.** The trial drew both well, with made-up data on the real board, in a headless browser at a laptop's size and a phone's: a 640-pixel board and a 360-pixel one at twice the pixels, on the brown board and the blue one. Six rings could be counted on the phone's. So the decision stands. What the trial and the build changed:
+
+- **Neither needs its own SVG.** A dashed arrow is an ordinary arrow whose brush colour differs from the plain one in its last digit, which no eye can see, and the style sheet dashes a line of that colour. A ring is an inset shadow on the square, set by a class the library is given for that square.
+- **The arrows are less see-through than first drawn:** thin blue was faint on the blue board.
+- No arrow ends on a side's own king, the start already has dashed arrows, the player's marks are under the aids, and the buttons take two rows on a phone. Each is said above, where it belongs.
 
 ## Consequences
 
