@@ -39,9 +39,9 @@ EXPECTED = (
     (22, "Describe the selected piece", "Accepted"),
     (23, "Deploy the hosted copy from GitHub, after an approval", "Accepted"),
     (24, "Check what chat says against the position", "Accepted"),
-    (25, "Show attacks and control on the board", "Proposed"),
+    (25, "Show attacks and control on the board", "Accepted"),
 )
-REQUIREMENTS = 23          # rows of PLAN.md's Requirements table
+REQUIREMENTS = 24          # rows of PLAN.md's Requirements table
 # What a record's status line says after its status: a later record that adds to it or replaces part of it.
 STATUS_NOTES = {17: "ADR 18 lets the page show this log in the browser's console",
                 3: "ADR 14 adds three optional agents and a fourth grouped call. ADR 22 adds an agent for the selected piece and a fifth "

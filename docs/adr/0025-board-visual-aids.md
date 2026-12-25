@@ -1,6 +1,6 @@
 # 25. Show attacks and control on the board
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-24)
 - **Date:** 2026-12-24
 
 ## Context

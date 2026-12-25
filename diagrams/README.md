@@ -566,3 +566,10 @@ border in each square for each piece that attacks it, red for Black and blue for
 of it is built. PLAN.md's Status line says ADRs 1 to 24 are accepted and ADR 25 is proposed; the plan gives it no
 phase and no requirement. H1 has its row, H2 its strip entry, H3 counts twenty-five records, and B1 holds the Status
 line. Every footer now says ADRs 1 to 25. No diagram draws the aids. Not looked at.
+
+**Amended 2026.12.24** again, for ADR 25 accepted. Nothing of it is built. PLAN.md has a twenty-first phase, Show
+attacks and control on the board, with four boxes and none ticked, a twenty-fourth requirement that names it, and a
+Status line that says it is decided and not yet built. Its first box is a trial of dashed arrows and nested rings.
+H1 has ADR 25 accepted and requirement 24. H2 has the phase's card, its pill "Decided, not built", and a strip
+entry, planned; it is titled for twenty-one phases. B1 holds the Status line. Looked at in the dark theme: the top of
+H2's card for phase 21.

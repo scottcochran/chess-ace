@@ -2,7 +2,7 @@
 
 A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evaluate%28ACE%29.md) to any chess position. Nine AI panels comment on the board, three optional Reference panels can join them, a Piece panel describes the piece you click, and a chat window answers questions.
 
-**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all eighteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for invited users, published in the image as `app-v0.3.0`, and its description for AWS, which was applied on 2026.12.19, signed in to, and taken down the same day, and applied again on 2026.12.21 with `app-v0.4.1` and on 2026.12.22 with `app-v0.4.2` and a heartbeat alarm, whose emails arrived. Phase 18 describes the piece you click in a panel of its own; it is built, tested, and tried in a browser and with a real model on that hosted copy. Phase 19 deploys a release to the hosted copy from GitHub after an approval; it deployed `app-v0.5.1` on 2026.12.23 when started by hand, and `app-v0.5.3` the same day when started by its tag. Phase 20 checks what a chat reply says against the position; it is built and tested, and not yet tried with a real model. ADRs 1 to 24 are accepted, and ADR 25, to show attacks and control on the board, is proposed. See the [README](README.md) to run the app.
+**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but not yet tried on Lichess. Phase 11 has all eighteen diagrams, with some findings still to settle. Phase 12 has published the repository, its checks and the first release of the diagrams. Phase 13 has console logging, and phase 14 shows the log in the browser's console. Phase 15 adds four bot opponents, each tried in a real game. Phase 16 adds a Docker image, first published as `app-v0.2.0`. Phase 17 adds a hosted mode for invited users, published in the image as `app-v0.3.0`, and its description for AWS, which was applied on 2026.12.19, signed in to, and taken down the same day, and applied again on 2026.12.21 with `app-v0.4.1` and on 2026.12.22 with `app-v0.4.2` and a heartbeat alarm, whose emails arrived. Phase 18 describes the piece you click in a panel of its own; it is built, tested, and tried in a browser and with a real model on that hosted copy. Phase 19 deploys a release to the hosted copy from GitHub after an approval; it deployed `app-v0.5.1` on 2026.12.23 when started by hand, and `app-v0.5.3` the same day when started by its tag. Phase 20 checks what a chat reply says against the position; it is built and tested, and not yet tried with a real model. Phase 21 will show attacks and control on the board; it is decided and not yet built. All twenty-five ADRs are accepted. See the [README](README.md) to run the app.
 
 ## Requirements
 
@@ -31,6 +31,7 @@ A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evalu
 | 21 | Describe the roles, tasks and value of a piece when it is selected on the board | [ADR 22](docs/adr/0022-describe-the-selected-piece.md) | 18 |
 | 22 | Continuous deployment of a release to the hosted copy, after an approval | [ADR 23](docs/adr/0023-deploy-from-github.md) | 19 |
 | 23 | Check what a chat reply claims against the position, and ask once more before blocking it | [ADR 24](docs/adr/0024-check-what-chat-says.md) | 20 |
+| 24 | Show on the board what each piece attacks and defends, and who controls each square | [ADR 25](docs/adr/0025-board-visual-aids.md) | 21 |
 
 The app's form and licence are covered by [ADR 1](docs/adr/0001-local-web-app.md) and [ADR 8](docs/adr/0008-licensing.md).
 
@@ -310,6 +311,15 @@ This replaces the Lichess extension planned earlier.
 - [x] Publish `app-v0.5.5`, with the checks on what chat says and chat given the panels that are shown: published on 2026.12.24 for both processor kinds, its provenance verified, deployed to the hosted copy by its tag (run 51524418827), and the published image pulled and run here on `linux/arm64`, where it answered its health check, served the page and gave facts with Stockfish; AI analysis and chat were not tried in it. `app-v0.5.4`, published and deployed by its tag the same day (run 51517503238) with its provenance verified, has the checks without that fix
 
 **Done when** a reply that calls an impossible move possible, or puts a piece on the wrong square, is corrected or blocked, and the page still answers an ordinary question in one reply.
+
+### 21. Show attacks and control on the board
+
+- [ ] Try dashed arrows and nested rings on the board with made-up data, on a laptop and on a phone, and amend ADR 25 if they cannot be drawn well
+- [ ] Work out the aids' data in Python: each piece's attacks and defences, its x-rays and pins, and each square's attackers by side; tests on positions written for the purpose
+- [ ] The page asks for the data with the position, and the **Attacks** and **Control** switches draw it
+- [ ] Try it in a browser, on a laptop and on a phone, in an opening, a middlegame and an endgame
+
+**Done when** a learner can turn on **Attacks** and **Control** and see what each piece attacks and who holds each square, and the facts', the tutor's and the player's marks still read on top.
 
 ## Testing
 
