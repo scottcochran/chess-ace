@@ -553,3 +553,9 @@ published for both processor kinds, its provenance verified, deployed to the hos
 run here; `app-v0.5.4` was published and deployed the same day. `compose.yaml` and the README name 0.5.5. B8 draws
 nine publishings, with 0.5.5 the newest and the tree's version. H2 expects the new box: five of phase 20's six are
 ticked, and the try with real models is still open. Not looked at.
+
+**Released 2026.12.24:** `diagrams-v0.12.0`, at commit `2db09b7`, release run 51527128759: a minor release, for the
+deploy from GitHub (ADR 23, phase 19), the checks on what chat says (ADR 24, phase 20), the board's colours and the
+page for laptops and phones, and the app's nine published images. All 18 SVGs differ from 0.11.0, nine of them in
+the footer alone. The release's 20 files were downloaded, the checksums matched, each SVG equals the tree's at the
+tag, and the site serves the tag and the same 18 SVGs.
