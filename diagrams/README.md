@@ -585,3 +585,11 @@ the switches' words against the code. C2 draws ADR 25 in part only, and no diagr
 README.md's eleventh bullet under "Use the board and panels" and a second test file in `frontend/src/board`. H3
 holds `test_aids.py` and a seventeenth page test file. Looked at, after generating: C2's new band in the dark
 theme, and H2's card and strip entry for phase 21 in the light theme. C1's and H3's changed words were not looked at.
+
+**Amended 2026.12.24** a fourth time, for three changes the operator asked for after phase 21 was built. Arrows end
+on enemy pieces only, rings show only for a clicked piece or square, and a clicked piece shows all the rings of
+every square it controls. ADR 25 is amended and says what was built first. PLAN.md's requirement 24, phase 21's
+second and fourth boxes and its "Done when" are reworded; three of the four boxes are ticked, as before. C2's band
+holds the plan's longer sentence on the try and names `controlShown`; the sentences it quotes from ADR 25 are
+unchanged. H1 and H2 draw the plan's new words, which they read from the file. Looked at, after generating: C2's
+band in the dark theme. H1's and H2's changed words were not looked at.

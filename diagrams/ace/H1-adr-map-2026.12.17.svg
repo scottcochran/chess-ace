@@ -455,7 +455,7 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 <text x="1935.0" y="2399.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">20</text>
 <rect x="56" y="2411.5" width="2288" height="33.3" fill="#fafbfc" stroke="#d4d8e0" class="f-zebra s-line" stroke-width="1"/>
 <text x="65.0" y="2432.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold">24</tspan></text>
-<text x="135.0" y="2432.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Show on the board what each piece attacks and defends, and who controls each square</text>
+<text x="135.0" y="2432.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Show on the board which enemy pieces each piece attacks, and who controls the squares of a clicked piece or square</text>
 <text x="1235.0" y="2432.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-25">ADR 25</a></text>
 <text x="1935.0" y="2432.5" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">21</text>
 <line x1="126" y1="1611.3999999999994" x2="126" y2="2444.8" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>

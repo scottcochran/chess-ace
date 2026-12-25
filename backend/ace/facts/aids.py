@@ -1,4 +1,4 @@
-"""The board's visual aids (ADR 25): what each piece attacks, and who attacks each square.
+"""The board's visual aids (ADR 25): the enemy pieces each piece attacks, and who attacks a square.
 
 Found by rule, with no engine and no model. The page only draws what is found here.
 """
@@ -14,7 +14,7 @@ Side = Literal["white", "black"]
 
 
 class AidArrow(BaseModel):
-    """One piece attacks or defends another, or would if the one piece in between were gone."""
+    """One piece attacks a piece of the other side, or would if the one piece between were gone."""
 
     orig: str
     dest: str
@@ -30,6 +30,8 @@ class SquareControl(BaseModel):
     square: str
     white: int
     black: int
+    by: list[str]
+    """The squares of the pieces that attack it, of both sides, in the board's order."""
 
 
 class Aids(BaseModel):
@@ -40,14 +42,18 @@ class Aids(BaseModel):
 def aids(board: chess.Board) -> Aids:
     """Both aids for a position, whoever is to move. A pinned piece's attacks count.
 
-    No arrow ends on the king of the piece's own side: a king is not defended, only kept safe.
+    An arrow ends on a piece of the other side only: what a piece defends is not drawn.
     """
     arrows = []
     for square, piece in sorted(board.piece_map().items()):
         side: Side = "white" if piece.color else "black"
-        own_king = board.king(piece.color)
-        direct = [target for target in board.attacks(square) if board.piece_at(target)]
-        behind = _behind(board, square) if piece.piece_type in SLIDERS else []
+        enemy = board.occupied_co[not piece.color]
+        direct = list(board.attacks(square) & enemy)
+        behind = [
+            target
+            for target in (_behind(board, square) if piece.piece_type in SLIDERS else [])
+            if enemy & chess.BB_SQUARES[target]
+        ]
         for targets, dashed in ((direct, False), (behind, True)):
             arrows += [
                 AidArrow(
@@ -57,15 +63,19 @@ def aids(board: chess.Board) -> Aids:
                     dashed=dashed,
                 )
                 for target in targets
-                if target != own_king
             ]
     control = []
     for square in chess.SQUARES:
-        white = len(board.attackers(chess.WHITE, square))
-        black = len(board.attackers(chess.BLACK, square))
+        white = board.attackers(chess.WHITE, square)
+        black = board.attackers(chess.BLACK, square)
         if white or black:
             control.append(
-                SquareControl(square=chess.square_name(square), white=white, black=black)
+                SquareControl(
+                    square=chess.square_name(square),
+                    white=len(white),
+                    black=len(black),
+                    by=[chess.square_name(attacker) for attacker in white | black],
+                )
             )
     return Aids(arrows=arrows, control=control)
 

@@ -4,6 +4,7 @@ import {
   AID_COLOURS,
   aidsInWords,
   brushOf,
+  controlShown,
   ringClass,
   ringClasses,
   ringCss,
@@ -11,7 +12,12 @@ import {
   type SquareControl,
 } from "./aids";
 
-const square = (white: number, black: number, name = "e4"): SquareControl => ({ square: name, white, black });
+const square = (white: number, black: number, name = "e4", by: string[] = []): SquareControl => ({
+  square: name,
+  white,
+  black,
+  by,
+});
 
 describe("the rings of a square", () => {
   it("gives one ring for each attacker", () => {
@@ -100,26 +106,57 @@ describe("the arrows", () => {
   });
 });
 
+describe("the squares that are ringed", () => {
+  // A knight on c3 and a pawn on d5: e4 is attacked by both, d5 by the knight, c4 by the pawn.
+  const control = [
+    square(1, 1, "e4", ["c3", "d5"]),
+    square(1, 0, "d5", ["c3"]),
+    square(0, 1, "c4", ["d5"]),
+    square(1, 0, "c3", ["b2"]),
+  ];
+
+  it("rings nothing until a square is clicked", () => {
+    expect(controlShown(control, null)).toEqual([]);
+  });
+
+  it("rings a clicked empty square alone, with all its rings", () => {
+    expect(controlShown(control, "e4")).toEqual([control[0]]);
+    expect(controlShown(control, "h8")).toEqual([]);
+  });
+
+  it("rings every square a clicked piece attacks, and its own, each with all its rings", () => {
+    expect(controlShown(control, "c3").map((found) => found.square)).toEqual(["e4", "d5", "c3"]);
+    expect(controlShown(control, "c3")[0]).toEqual(square(1, 1, "e4", ["c3", "d5"]));
+    expect(controlShown(control, "d5").map((found) => found.square)).toEqual(["e4", "d5", "c4"]);
+  });
+});
+
 describe("the aids in words", () => {
   const aids = {
     arrows: [
-      { orig: "a1", dest: "a2", side: "white" as const, dashed: false },
-      { orig: "a1", dest: "a7", side: "white" as const, dashed: true },
+      { orig: "a1", dest: "a7", side: "white" as const, dashed: false },
+      { orig: "a1", dest: "a8", side: "white" as const, dashed: true },
     ],
-    control: [square(1, 0, "a2"), square(1, 1, "b1")],
+    control: [square(1, 0, "a2", ["a1"]), square(1, 1, "b1", ["a1", "b8"])],
   };
 
   it("says what each switch shows", () => {
-    expect(aidsInWords(aids, true, false)).toBe(
-      "Blue is White and red is Black. Showing 1 attacks and defences, and 1 x-rays and pins as dashed arrows.",
+    expect(aidsInWords(aids, true, false, null)).toBe(
+      "Blue is White and red is Black. Showing 1 attacks, and 1 x-rays and pins as dashed arrows.",
     );
-    expect(aidsInWords(aids, false, true)).toBe(
-      "Blue is White and red is Black. Showing 2 squares ringed by their attackers.",
+    expect(aidsInWords(aids, false, true, "a1")).toBe(
+      "Blue is White and red is Black. Showing 2 squares ringed for a1.",
     );
-    expect(aidsInWords(aids, true, true)).toContain("; 2 squares ringed");
+    expect(aidsInWords(aids, false, true, "a2")).toContain("1 square ringed for a2");
+    expect(aidsInWords(aids, true, true, "a1")).toContain("; 2 squares ringed");
+  });
+
+  it("asks for a click when Control is on and nothing is clicked", () => {
+    expect(aidsInWords(aids, false, true, null)).toBe("Click a piece or a square to ring the squares it controls.");
+    expect(aidsInWords(aids, true, true, null)).toMatch(/dashed arrows\. Click a piece or a square/);
   });
 
   it("says nothing when both are off", () => {
-    expect(aidsInWords(aids, false, false)).toBe("");
+    expect(aidsInWords(aids, false, false, "a1")).toBe("");
   });
 });

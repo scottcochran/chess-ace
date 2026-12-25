@@ -24,7 +24,12 @@ Amended 2026.12.24 for the visual aids (ADR 25, phase 21), built. The aids are o
 gains a band that says so in ADR 25's words, each sentence looked up in the record, beside what the code gives them:
 the four aid colours (`aids.ts`), the rule that dashes a line by its colour (`styles.css`), the two switches' words
 (`App.tsx`) and the request (`app.py`). C2 does not draw ADR 25 in full, and no diagram does yet. The phase's try was
-in a headless browser only, which the band says in the plan's words."""
+in a headless browser only, which the band says in the plan's words.
+
+Amended 2026.12.24 again: the operator asked for arrows to enemy pieces only and rings for the clicked piece or
+square, and ADR 25 and the plan say so. The sentences C2 quotes from ADR 25 are unchanged; the plan's sentence on the
+try is longer, and the band's own line now says a switch that is on asks for the position's data and **Control**
+rings what the clicked piece or square controls."""
 import ast
 import json
 import re
@@ -152,8 +157,9 @@ QUOTES = {
                    "colour differs from the plain one in its last digit, which no eye can see, and the style sheet "
                    "dashes a line of that colour."),
     "plan.21": ("PLAN.md", "PLAN.md, phase 21", "tried on 2026.12.24 in a headless browser only, at both sizes and "
-                "in all three, where every ring matched the backend's count. Not yet tried by a person, or on a "
-                "phone itself"),
+                "in all three, where every ring matched the backend's count. The operator then asked for arrows to "
+                "enemy pieces only and rings for the clicked piece or square, which was tried the same way in a "
+                "middlegame. Not yet tried by a person on the changed build, or on a phone itself"),
     "a3.section": (ADR3, "ADR 3, Decision", "Each section has a summary, key points with fact IDs, cited lines of "
                    "moves, and squares or arrows to highlight."),
     "a3.marks": (ADR3, "ADR 3, Decision, Chat", "Chat also sees and draws marks on the board (ADR 10)."),
@@ -448,6 +454,8 @@ def check_code(adr):
             raise records.RecordError(f"{STYLES_CSS}: {colour} is {'now' if dashed else 'no longer'} a dashed line's")
     _one(STYLES_CSS, r'line\[stroke="#2f7bfe"\],\n\.board \.cg-shapes line\[stroke="#d32f2e"\] \{\n  '
          + re.escape(AID_DASH) + r"\n\}", css)
+    if "export function controlShown(" not in aids_ts:
+        raise records.RecordError(f"{AIDS_TS}: no longer has controlShown")
     if AID_ROUTE not in records.read(APP_PY):
         raise records.RecordError(f"{APP_PY}: no longer has {AID_ROUTE}")
     if '"source"' in aids_ts or "Source" in aids_ts or "source" in records.read(AIDS_PY):
@@ -868,7 +876,8 @@ def build():
     y += row_cards(c, X0, y, WW, 36, [
         ("Not marks, and no fourth source", [q("a25.notmarks"), q("a25.table"), q("a25.switches"),
           "The page's words are **Attacks** and **Control**, beside **Draw** (`App.tsx`). A switch that is on asks "
-          "`/positions/aids` for the position (`app.py`). An aid has no `source` in `aids.ts` or `aids.py`."],
+          "`/positions/aids` for the position (`app.py`), and **Control** rings what the clicked piece or square "
+          "controls (`controlShown`, `aids.ts`). An aid has no `source` in `aids.ts` or `aids.py`."],
          "grey", {}),
         ("Blue twice: an aid's arrow and a fact's mark", [q("a25.colours"), q("a25.thin"), q("a25.two"),
           f"`AID_COLOURS` (`aids.ts`): {aid_hex}. The facts' brush is `{dict(BRUSHES)['facts']}` (`Board.tsx`)."],

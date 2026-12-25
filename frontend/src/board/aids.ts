@@ -1,8 +1,8 @@
-/** The board's visual aids (ADR 25): what each piece attacks, and who controls each square. */
+/** The board's visual aids (ADR 25): the enemy pieces each piece attacks, and who controls each square. */
 
 export type Side = "white" | "black";
 
-/** One piece attacks or defends another. `dashed` is an x-ray or a pin: one piece stands in between. */
+/** One piece attacks a piece of the other side. `dashed` is an x-ray or a pin: one piece stands in between. */
 export interface AidArrow {
   orig: string;
   dest: string;
@@ -15,6 +15,8 @@ export interface SquareControl {
   square: string;
   white: number;
   black: number;
+  /** The squares of the pieces that attack it. */
+  by: string[];
 }
 
 /** What the backend works out for a position. The page only draws it. */
@@ -45,6 +47,13 @@ export type AidBrush = keyof typeof AID_BRUSHES;
 export function brushOf({ side, dashed }: AidArrow): AidBrush {
   if (side === "white") return dashed ? "aidWhiteDashed" : "aidWhite";
   return dashed ? "aidBlackDashed" : "aidBlack";
+}
+
+/** The squares that are ringed: none until a square is selected. An empty square shows its own rings. A
+    piece shows the rings of every square it attacks, and of its own. Each has all its rings, whoever's. */
+export function controlShown(control: SquareControl[], selected: string | null): SquareControl[] {
+  if (!selected) return [];
+  return control.filter((square) => square.square === selected || square.by.includes(selected));
 }
 
 /** A square's rings from the outside in, one letter for each attacker: `w` or `b`. The side with more
@@ -98,12 +107,15 @@ export function ringCss(control: SquareControl[]): string {
 }
 
 /** What the switches show, in words, for a reader who cannot see the board. */
-export function aidsInWords(aids: Aids, attacks: boolean, control: boolean): string {
+export function aidsInWords(aids: Aids, attacks: boolean, control: boolean, selected: string | null): string {
   const parts: string[] = [];
   if (attacks) {
     const dashed = aids.arrows.filter((arrow) => arrow.dashed).length;
-    parts.push(`${aids.arrows.length - dashed} attacks and defences, and ${dashed} x-rays and pins as dashed arrows`);
+    parts.push(`${aids.arrows.length - dashed} attacks, and ${dashed} x-rays and pins as dashed arrows`);
   }
-  if (control) parts.push(`${aids.control.length} squares ringed by their attackers`);
-  return parts.length ? `Blue is White and red is Black. Showing ${parts.join("; ")}.` : "";
+  const ringed = controlShown(aids.control, selected).length;
+  if (control && selected) parts.push(`${ringed} ${ringed === 1 ? "square" : "squares"} ringed for ${selected}`);
+  const shown = parts.length ? `Blue is White and red is Black. Showing ${parts.join("; ")}.` : "";
+  const ask = control && !selected ? "Click a piece or a square to ring the squares it controls." : "";
+  return [shown, ask].filter(Boolean).join(" ");
 }

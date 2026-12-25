@@ -31,7 +31,7 @@ A local web app that applies the [ACE checklist](docs/Assess%20Calculate%20Evalu
 | 21 | Describe the roles, tasks and value of a piece when it is selected on the board | [ADR 22](docs/adr/0022-describe-the-selected-piece.md) | 18 |
 | 22 | Continuous deployment of a release to the hosted copy, after an approval | [ADR 23](docs/adr/0023-deploy-from-github.md) | 19 |
 | 23 | Check what a chat reply claims against the position, and ask once more before blocking it | [ADR 24](docs/adr/0024-check-what-chat-says.md) | 20 |
-| 24 | Show on the board what each piece attacks and defends, and who controls each square | [ADR 25](docs/adr/0025-board-visual-aids.md) | 21 |
+| 24 | Show on the board which enemy pieces each piece attacks, and who controls the squares of a clicked piece or square | [ADR 25](docs/adr/0025-board-visual-aids.md) | 21 |
 
 The app's form and licence are covered by [ADR 1](docs/adr/0001-local-web-app.md) and [ADR 8](docs/adr/0008-licensing.md).
 
@@ -315,11 +315,11 @@ This replaces the Lichess extension planned earlier.
 ### 21. Show attacks and control on the board
 
 - [x] Try dashed arrows and nested rings on the board with made-up data, on a laptop and on a phone, and amend ADR 25 if they cannot be drawn well: tried on 2026.12.24 in a headless browser at a laptop's size and a phone's, not on a phone itself. Both drew well, and ADR 25 says what changed
-- [x] Work out the aids' data in Python: each piece's attacks and defences, its x-rays and pins, and each square's attackers by side; tests on positions written for the purpose
+- [x] Work out the aids' data in Python: each piece's attacks, its x-rays and pins, and each square's attackers by side; tests on positions written for the purpose
 - [x] The page asks for the data with the position, and the **Attacks** and **Control** switches draw it
-- [ ] Try it in a browser, on a laptop and on a phone, in an opening, a middlegame and an endgame: tried on 2026.12.24 in a headless browser only, at both sizes and in all three, where every ring matched the backend's count. Not yet tried by a person, or on a phone itself
+- [ ] Try it in a browser, on a laptop and on a phone, in an opening, a middlegame and an endgame: tried on 2026.12.24 in a headless browser only, at both sizes and in all three, where every ring matched the backend's count. The operator then asked for arrows to enemy pieces only and rings for the clicked piece or square, which was tried the same way in a middlegame. Not yet tried by a person on the changed build, or on a phone itself
 
-**Done when** a learner can turn on **Attacks** and **Control** and see what each piece attacks and who holds each square, and the facts', the tutor's and the player's marks still read on top.
+**Done when** a learner can turn on **Attacks** and **Control** and see what each piece attacks and who holds the squares of the piece or square they click, and the facts', the tutor's and the player's marks still read on top.
 
 ## Testing
 

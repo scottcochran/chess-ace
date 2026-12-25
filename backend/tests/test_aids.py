@@ -22,43 +22,40 @@ def control(fen: str) -> dict[str, tuple[int, int]]:
     return {c.square: (c.white, c.black) for c in aids(chess.Board(fen)).control}
 
 
-# Attacks and defences
+def attackers(fen: str) -> dict[str, set[str]]:
+    return {c.square: set(c.by) for c in aids(chess.Board(fen)).control}
 
 
-def test_at_the_start_every_plain_arrow_is_a_defence():
-    found = [arrow for arrow in aids(START).arrows if not arrow.dashed]
-    assert found
-    for arrow in found:
-        orig, dest = chess.parse_square(arrow.orig), chess.parse_square(arrow.dest)
-        assert START.color_at(orig) == START.color_at(dest) == (arrow.side == "white")
-    assert ("d1", "d2", "white") in arrows(chess.STARTING_FEN)
-    assert ("g8", "e7", "black") in arrows(chess.STARTING_FEN)
+# Attacks
+
+
+def test_at_the_start_no_piece_attacks_another():
+    assert not arrows(chess.STARTING_FEN), "what a piece defends is not drawn"
     # The rooks and queens look through their own pawn at the pawn across the board.
     looking = arrows(chess.STARTING_FEN, dashed=True)
-    assert {(f"{file}1", f"{file}7", "white") for file in "adh"} <= looking
-    assert {(f"{file}8", f"{file}2", "black") for file in "adh"} <= looking
-    # And along the back rank, through the piece beside them.
-    assert ("a1", "c1", "white") in looking and ("d8", "b8", "black") in looking
+    assert looking == {(f"{file}1", f"{file}7", "white") for file in "adh"} | {
+        (f"{file}8", f"{file}2", "black") for file in "adh"
+    }
 
 
-def test_an_attack_and_a_defence_have_the_colour_of_the_piece_they_start_from():
+def test_an_arrow_ends_on_a_piece_of_the_other_side_only():
     # White's knight attacks the pawn on d5 and defends the pawn on e2.
     found = arrows("4k3/8/8/3p4/8/2N5/4P3/4K3 w - - 0 1")
-    assert ("c3", "d5", "white") in found and ("c3", "e2", "white") in found
-    assert not {arrow for arrow in found if arrow[2] == "black"}
+    assert found == {("c3", "d5", "white")}
+    board = chess.Board("r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN2/PP1N1PPP/R2QK2R w KQ - 4 8")
+    for arrow in aids(board).arrows:
+        orig, dest = chess.parse_square(arrow.orig), chess.parse_square(arrow.dest)
+        assert board.color_at(orig) == (arrow.side == "white")
+        assert board.color_at(dest) == (arrow.side == "black"), "plain or dashed"
 
 
-def test_empty_squares_get_no_arrow_and_nor_does_a_side_s_own_king():
-    board = chess.Board("4k3/8/8/8/8/8/3P4/R3K3 w - - 0 1")
-    found = aids(board).arrows
-    assert all(board.piece_at(chess.parse_square(arrow.dest)) for arrow in found)
-    assert {(a.orig, a.dest) for a in found} == {("e1", "d2")}, (
-        "the rook looks at its king, with no arrow"
-    )
+def test_empty_squares_and_a_side_s_own_pieces_get_no_arrow():
+    assert not aids(chess.Board("4k3/8/8/8/8/8/3P4/R3K3 w - - 0 1")).arrows
     # A check is an arrow: it ends on the other side's king.
     assert ("e1", "e8", "white") in arrows("4k3/8/8/8/8/8/8/4R1K1 b - - 0 1")
-    # Nor a dashed arrow through a piece to the side's own king.
+    # No dashed arrow through a piece to the side's own piece: a battery is drawn by its aim.
     assert not arrows("6k1/8/8/8/8/8/8/R2NK3 w - - 0 1", dashed=True)
+    assert not arrows("6k1/8/8/8/8/3R4/8/3R2K1 w - - 0 1", dashed=True)
 
 
 def test_a_pawn_has_arrows_for_its_captures_and_never_its_push():
@@ -170,6 +167,18 @@ def test_every_count_agrees_with_python_chess():
         assert found.get(chess.square_name(square), (0, 0)) == counts
 
 
+def test_each_square_names_the_pieces_that_attack_it():
+    found = attackers("4k3/8/8/3p4/8/2N5/4P3/4K3 w - - 0 1")
+    assert found["e4"] == {"c3", "d5"}, "the knight, and Black's pawn"
+    assert found["d3"] == {"e2"} and found["d2"] == {"e1"}
+    # So the squares one piece controls can be picked out: the knight's eight, empty or not.
+    assert {square for square, by in found.items() if "c3" in by} == {
+        "a2", "a4", "b1", "b5", "d1", "d5", "e2", "e4",
+    }  # fmt: skip
+    for square in aids(START).control:
+        assert len(square.by) == square.white + square.black
+
+
 # Over HTTP
 
 
@@ -179,6 +188,11 @@ def test_aids_over_http(guard):
         found = api.post("/api/v1/positions/aids", json={"fen": chess.STARTING_FEN})
         assert found.status_code == 200
         body = found.json()
-        assert {"orig": "d1", "dest": "d2", "side": "white", "dashed": False} in body["arrows"]
-        assert {"square": "d2", "white": 4, "black": 0} in body["control"]
+        assert {"orig": "d1", "dest": "d7", "side": "white", "dashed": True} in body["arrows"]
+        assert {
+            "square": "d2",
+            "white": 4,
+            "black": 0,
+            "by": ["b1", "c1", "d1", "e1"],
+        } in body["control"]
         assert api.post("/api/v1/positions/aids", json={"fen": "nonsense"}).status_code == 422

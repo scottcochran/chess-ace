@@ -17,7 +17,7 @@ import { allKept, type Kept, type Mark, NOTHING_KEPT, unique } from "../ace-pane
 import { pieceAt, selectionAfter } from "../ace-panels/piece";
 import { Board } from "../board/Board";
 import { BoardColours } from "../board/BoardColours";
-import { type Aids, aidsInWords } from "../board/aids";
+import { type Aids, aidsInWords, controlShown } from "../board/aids";
 import { boardTheme, CUSTOM, readBoardTheme, readCustom } from "../board/themes";
 import { annotated } from "./annotate";
 import { findPosition, OPEN, readShared, type Shared } from "./bookmark";
@@ -132,6 +132,8 @@ export function App({ visitor }: { visitor: Visitor }) {
   const [showControl, setShowControl] = useState(false);
   /** The aids' data by position, as the backend worked it out. */
   const [aids, setAids] = useState<Record<string, Aids>>({});
+  /** The square last clicked, by position: a piece's or an empty one. **Control** rings what it controls. */
+  const [clicked, setClicked] = useState<Record<string, string | null>>({});
   /** Marks by position. Cleared when another game is loaded. */
   const [kept, setKept] = useState<Record<string, Kept>>({});
   /** The square of the piece being described, by position. Cleared when another game is loaded. */
@@ -377,6 +379,11 @@ export function App({ visitor }: { visitor: Visitor }) {
   const here = kept[node.fen] ?? NOTHING_KEPT;
   const aidsOn = showAttacks || showControl;
   const aidsHere = aidsOn ? aids[node.fen] : undefined;
+  const clickedHere = clicked[node.fen] ?? null;
+  const ringed = useMemo(
+    () => (showControl && aidsHere ? controlShown(aidsHere.control, clickedHere) : NO_CONTROL),
+    [showControl, aidsHere, clickedHere],
+  );
   useEffect(() => {
     if (!aidsOn || aids[node.fen]) return;
     const controller = new AbortController();
@@ -484,6 +491,7 @@ export function App({ visitor }: { visitor: Visitor }) {
     setSession((now) => ({ key: now.key + 1, game: next, current, unsaved: false }));
     setKept({});
     setSelections({});
+    setClicked({});
     setProgress({});
     setPlaying(null);
     setBotNotes({});
@@ -680,12 +688,17 @@ export function App({ visitor }: { visitor: Visitor }) {
             onDraw={(player) => keep(node.fen, () => ({ player }))}
             marks={fromApp}
             selected={selected}
-            onSelect={(square) =>
-              setSelections((all) => ({ ...all, [node.fen]: selectionAfter(node.fen, square) }))
-            }
+            onSelect={(square) => {
+              setSelections((all) => ({ ...all, [node.fen]: selectionAfter(node.fen, square) }));
+              // A second click on an empty square takes its rings away again.
+              setClicked((all) => ({
+                ...all,
+                [node.fen]: all[node.fen] === square && !pieceAt(node.fen, square) ? null : square,
+              }));
+            }}
             drawing={drawing}
             attacks={showAttacks ? (aidsHere?.arrows ?? NO_ARROWS) : NO_ARROWS}
-            control={showControl ? (aidsHere?.control ?? NO_CONTROL) : NO_CONTROL}
+            control={ringed}
             theme={theme}
             onMove={play}
           />
@@ -718,7 +731,7 @@ export function App({ visitor }: { visitor: Visitor }) {
             <button
               type="button"
               aria-pressed={showAttacks}
-              title="Show what every piece attacks and defends. Blue is White and red is Black. A dashed arrow is an x-ray or a pin."
+              title="Show the enemy pieces every piece attacks. Blue is White and red is Black. A dashed arrow is an x-ray or a pin."
               onClick={() => setShowAttacks((on) => !on)}
             >
               <AttacksIcon />
@@ -729,7 +742,7 @@ export function App({ visitor }: { visitor: Visitor }) {
             <button
               type="button"
               aria-pressed={showControl}
-              title="Ring every square once for each piece that attacks it. Blue is White and red is Black. The side with more attackers has the outside."
+              title="Click a piece or a square to ring the squares it controls, once for each piece that attacks them. Blue is White and red is Black. The side with more attackers has the outside."
               onClick={() => setShowControl((on) => !on)}
             >
               <ControlIcon />
@@ -766,7 +779,7 @@ export function App({ visitor }: { visitor: Visitor }) {
           </div>
           {aidsHere && (
             <p className="hint aids-key" role="status">
-              {aidsInWords(aidsHere, showAttacks, showControl)}
+              {aidsInWords(aidsHere, showAttacks, showControl, clickedHere)}
             </p>
           )}
           <div className="row play">
