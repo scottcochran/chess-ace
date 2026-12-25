@@ -593,3 +593,12 @@ second and fourth boxes and its "Done when" are reworded; three of the four boxe
 holds the plan's longer sentence on the try and names `controlShown`; the sentences it quotes from ADR 25 are
 unchanged. H1 and H2 draw the plan's new words, which they read from the file. Looked at, after generating: C2's
 band in the dark theme. H1's and H2's changed words were not looked at.
+
+**Released 2026.12.25:** `diagrams-v0.13.0`, at commit `ebd3ab7`, release run 51704495844: a minor release, for
+attacks and control on the board (ADR 25, phase 21). All 18 SVGs differ from 0.12.0, thirteen of them in the footer
+alone. The release's 20 files were downloaded, the checksums matched, each SVG equals the tree's at the tag, and
+the site serves the tag and the same 18 SVGs.
+
+**Amended 2026.12.25** for the tree's version, raised to 0.6.0 before the tag `app-v0.6.0`. It will be the first
+release with the **Attacks** and **Control** switches (ADR 25). B8 draws 0.6.0 as the tree's version and not yet
+published; `compose.yaml` and the README still name 0.5.5. Not looked at.
