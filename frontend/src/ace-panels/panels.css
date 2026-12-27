@@ -269,13 +269,13 @@
   padding: 0.85rem;
   box-shadow: var(--shadow-md);
 }
-.ace-menu fieldset {
+:is(.ace-menu, .ace-options) fieldset {
   border: 0;
   margin: 0;
   padding: 0;
   display: grid;
 }
-.ace-menu label {
+:is(.ace-menu, .ace-options) label {
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -294,26 +294,34 @@
   border-radius: var(--radius-sm);
 }
 @media (pointer: coarse) {
-  .ace-menu label {
+  :is(.ace-menu, .ace-options) label {
     min-height: var(--tap);
   }
 }
 .ace-menu-panel {
   padding-inline-start: 1.2rem;
 }
-.ace-menu [role="radiogroup"] {
+:is(.ace-menu, .ace-options) [role="radiogroup"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.9rem;
   font-size: 0.9rem;
 }
+.ace-wide {
+  white-space: pre;
+}
+.ace-options {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+}
 .ace-menu-note {
   max-width: 16rem;
   font-size: 0.8rem;
   color: var(--muted);
 }
-.ace-menu label:has(:disabled) {
+:is(.ace-menu, .ace-options) label:has(:disabled) {
   opacity: 0.6;
 }
 .ace-think {

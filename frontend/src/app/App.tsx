@@ -8,7 +8,9 @@ import {
   readChecklist,
   requiredFor,
 } from "../ace-panels/checklist";
-import { ChecklistMenu } from "../ace-panels/ChecklistMenu";
+import { ChecklistOptions } from "../ace-panels/ChecklistOptions";
+import { closeMenu, Menu } from "../ace-panels/Menu";
+import { PanelsOptions } from "../ace-panels/PanelsOptions";
 import { ChecklistProgress } from "../ace-panels/ChecklistProgress";
 import { Commentator, type Group, groupsDue, NOTHING } from "../ace-panels/commentary";
 import { type Extras, FactLoader, type FactSheet, OPTIONAL } from "../ace-panels/facts";
@@ -23,10 +25,13 @@ import { annotated } from "./annotate";
 import { findPosition, OPEN, readShared, type Shared } from "./bookmark";
 import { api, type Position, type Settings } from "./api";
 import { detect, download, readText } from "./files";
-import { AttacksIcon, ClearIcon, ControlIcon, DrawIcon, EndIcon, FilesIcon, FlipIcon, ForwardIcon, BackIcon, Logo, StartIcon } from "./icons";
+import { AttacksIcon, ClearIcon, ControlIcon, DrawIcon, EndIcon, FlipIcon, ForwardIcon, BackIcon, Logo, MenuIcon, StartIcon } from "./icons";
+import { FOLD_NAMES, FOLDS, readFolded, toggled } from "./folds";
 import { type Choice, FilesPage } from "./FilesPage";
 import { MoveList } from "./MoveList";
-import { SettingsDialog } from "./SettingsDialog";
+import { AiSettings } from "./AiSettings";
+import { BOARD, FILES_PAGE, hashOf, type Place, placeOf } from "./pages";
+import { SettingsPage } from "./SettingsPage";
 import { Version } from "./Version";
 import { commitOf, type Visitor } from "./session";
 import { follow, LOG_ADDRESS } from "./backendLog";
@@ -68,12 +73,12 @@ const LOG_KEY = "ace.log";
 const BOT_KEY = "ace.bot";
 const BOARD_KEY = "ace.board";
 const BOARD_CUSTOM_KEY = "ace.board.custom";
+const FOLDS_KEY = "ace.folded";
 
 /** Whether endgames may be looked up on Lichess. Null until the user has answered. */
 type Lookups = "allow" | "refuse" | null;
 const readLookups = (saved: string | null): Lookups =>
   saved === '"allow"' ? "allow" : saved === '"refuse"' ? "refuse" : null;
-const FILES = "#files";
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -121,7 +126,6 @@ export function App({ visitor }: { visitor: Visitor }) {
     () => new Commentator(api.analyze, () => redraw((count) => count + 1)),
   );
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [choosing, setChoosing] = useState(false);
   // Never remembered between visits, because it spends requests.
   const [automatic, setAutomatic] = useState(false);
   const [appMarks, setAppMarks] = useState(true);
@@ -154,6 +158,10 @@ export function App({ visitor }: { visitor: Visitor }) {
   const [botChoice, setBotChoice] = useRemembered(BOT_KEY, readBot);
   const [boardColours, setBoardColours] = useRemembered(BOARD_KEY, readBoardTheme);
   const [ownColours, setOwnColours] = useRemembered(BOARD_CUSTOM_KEY, readCustom);
+  // The rows folded away while they are not in use.
+  const [folded, setFolded] = useRemembered(FOLDS_KEY, readFolded);
+  // Where the panels draw the Analyze position button: the header.
+  const [analyzeSlot, setAnalyzeSlot] = useState<HTMLElement | null>(null);
   const theme = boardTheme(boardColours, ownColours);
   const [playing, setPlaying] = useState<Playing | null>(null);
   const [thinking, setThinking] = useState(false);
@@ -164,7 +172,9 @@ export function App({ visitor }: { visitor: Visitor }) {
   const [progress, setProgress] = useState<Record<string, Progress>>({});
   /** The position the player tried to leave before finishing its checklist. */
   const [refused, setRefused] = useState<string | null>(null);
-  const [onFiles, setOnFiles] = useState(() => location.hash === FILES);
+  const [showing, setShowing] = useState<Place>(() => placeOf(location.hash));
+  const onFiles = showing.page === "files";
+  const onBoardPage = showing.page === "board";
   const [withAnalysis, setWithAnalysis] = useState(false);
 
   const { game, current } = session;
@@ -409,17 +419,23 @@ export function App({ visitor }: { visitor: Visitor }) {
   );
 
   useEffect(() => {
-    const follow = () => setOnFiles(location.hash === FILES);
+    const follow = () => setShowing(placeOf(location.hash));
     window.addEventListener("popstate", follow);
     return () => window.removeEventListener("popstate", follow);
   }, []);
-  const turnTo = (files: boolean) => {
-    if (files !== (location.hash === FILES)) {
-      window.history.pushState(null, "", files ? FILES : location.pathname);
+  /** Shows a page. Moving between the tabs of Settings does not add to the browser's history. */
+  const go = (to: Place) => {
+    if (hashOf(to) !== location.hash) {
+      const from = placeOf(location.hash);
+      const address = hashOf(to) || location.pathname + location.search;
+      if (from.page === "settings" && to.page === "settings") window.history.replaceState(null, "", address);
+      else window.history.pushState(null, "", address);
     }
-    setOnFiles(files);
-    window.scrollTo(0, 0);
+    if (to.page !== showing.page) window.scrollTo(0, 0);
+    setShowing(to);
   };
+  const turnTo = (files: boolean) => go(files ? FILES_PAGE : BOARD);
+  const toAi = () => go({ page: "settings", tab: "ai" });
 
   const goTo = useCallback(
     (id: number) => setSession((now) => (now.current === id ? now : { ...now, current: id })),
@@ -447,7 +463,7 @@ export function App({ visitor }: { visitor: Visitor }) {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (location.hash === FILES) return;
+      if (placeOf(location.hash).page !== "board") return;
       if (target.closest("input, textarea, select, details, [role=dialog], [role=separator]")) return;
       const where = keys[event.key as keyof typeof keys];
       if (!where) return;
@@ -626,23 +642,40 @@ export function App({ visitor }: { visitor: Visitor }) {
           <Logo />
           ACE Chess Tutor <Version />
         </h1>
-        {!onFiles && (
-          <button type="button" onClick={() => turnTo(true)}>
-            <FilesIcon />
-            Load / Export
-          </button>
-        )}
-        {hosted && (
-          <span className="visitor">
-            <span className="visitor-name">{visitor.email}</span>
+        <div className="header-end">
+          {hosted && (
+            <span className="visitor">
+              <span className="visitor-name">{visitor.email}</span>
+              <button
+                type="button"
+                onClick={() => void api.signOut().then((next) => window.location.assign(next))}
+              >
+                Sign out
+              </button>
+            </span>
+          )}
+          <span className="header-slot" ref={setAnalyzeSlot} hidden={!onBoardPage} />
+          <Menu name="Menu" label={<MenuIcon />} className="main-menu">
             <button
               type="button"
-              onClick={() => void api.signOut().then((next) => window.location.assign(next))}
+              onClick={(event) => {
+                closeMenu(event.currentTarget);
+                go({ page: "settings", tab: "view" });
+              }}
             >
-              Sign out
+              Settings
             </button>
-          </span>
-        )}
+            <button
+              type="button"
+              onClick={(event) => {
+                closeMenu(event.currentTarget);
+                turnTo(true);
+              }}
+            >
+              Load / Export
+            </button>
+          </Menu>
+        </div>
       </header>
       {onFiles && (
         <FilesPage
@@ -673,7 +706,7 @@ export function App({ visitor }: { visitor: Visitor }) {
         </FilesPage>
       )}
       {/* Kept while hidden, so that the chat and its replies are not lost. */}
-      <main className="study" hidden={onFiles}>
+      <main className="study" hidden={!onBoardPage}>
         <section className="board-column" aria-label="Board">
           <div className="board-dock">
           <Board
@@ -702,7 +735,7 @@ export function App({ visitor }: { visitor: Visitor }) {
             theme={theme}
             onMove={play}
           />
-          <div className="controls">
+          <div className="controls" hidden={folded.includes("controls")}>
             <div className="stepper" role="group" aria-label="Step through the game">
               <button type="button" aria-label="Start" title="Start (Home)" disabled={current === 0} onClick={() => step("start")}>
                 <StartIcon />
@@ -777,12 +810,12 @@ export function App({ visitor }: { visitor: Visitor }) {
             />
           </div>
           </div>
-          {aidsHere && (
+          {aidsHere && !folded.includes("controls") && (
             <p className="hint aids-key" role="status">
               {aidsInWords(aidsHere, showAttacks, showControl, clickedHere)}
             </p>
           )}
-          <div className="row play">
+          <div className="row play" hidden={folded.includes("play")}>
             <PlayMenu
               choice={botChoice}
               onChange={setBotChoice}
@@ -839,7 +872,7 @@ export function App({ visitor }: { visitor: Visitor }) {
               onSkip={() => study(() => ({ skipped: true }))}
             />
           )}
-          {!onFiles && said}
+          {onBoardPage && said}
 
           <Chat
             key={session.key}
@@ -853,7 +886,7 @@ export function App({ visitor }: { visitor: Visitor }) {
               if (tutor) setAppMarks(true);
               keep(fen, () => ({ tutor }));
             }}
-            onKeyNeeded={settings && !settings.ready ? () => setChoosing(true) : null}
+            onKeyNeeded={settings && !settings.ready ? toAi : null}
           />
         </section>
 
@@ -867,7 +900,9 @@ export function App({ visitor }: { visitor: Visitor }) {
               {details.length > 0 && <p>{details.join(", ")}</p>}
             </div>
           )}
-          <MoveList game={game} current={current} onSelect={goTo} />
+          <div className="moves-fold" hidden={folded.includes("game")}>
+            <MoveList game={game} current={current} onSelect={goTo} />
+          </div>
 
           <AcePanels
             sheet={shownSheet}
@@ -884,6 +919,8 @@ export function App({ visitor }: { visitor: Visitor }) {
                 : null
             }
             factsError={factsError}
+            analyzeIn={analyzeSlot}
+            onPanels={() => go({ page: "settings", tab: "panels" })}
             commentary={commentary}
             layout={layout}
             onLayout={setLayout}
@@ -919,7 +956,7 @@ export function App({ visitor }: { visitor: Visitor }) {
             }
             onAnalyze={(group) =>
               settings && !settings.ready
-                ? setChoosing(true)
+                ? toAi()
                 : group === "pce"
                   ? selected &&
                     void commentator.run(
@@ -940,29 +977,42 @@ export function App({ visitor }: { visitor: Visitor }) {
                     )
             }
           >
-            <ChecklistMenu checklist={checklist} onChange={setChecklist} />
-            {settings && (
-              <>
-                <button type="button" onClick={() => setChoosing(true)}>
+            {settings && !settings.ready && (
+              <span className="hint">
+                Finish setting up {provider?.name} to use AI analysis.{" "}
+                <button type="button" onClick={toAi}>
                   Settings
                 </button>
-                <span className="hint">
-                  {settings.ready
-                    ? `${settings.model} on ${provider?.name}`
-                    : `Finish setting up ${provider?.name} to use AI analysis`}
-                </span>
-                <label className="option">
-                  <input
-                    type="checkbox"
-                    checked={automatic}
-                    onChange={(event) => {
-                      if (settings.ready) setAutomatic(event.target.checked);
-                      else setChoosing(true);
-                    }}
-                  />
-                  Analyze every position
-                </label>
-                <label className="option">
+              </span>
+            )}
+            {automatic && (
+              <span className="hint" role="status">
+                Analyzing every position you stay on.
+              </span>
+            )}
+          </AcePanels>
+        </section>
+      </main>
+      {showing.page === "settings" && (
+        <SettingsPage
+          tab={showing.tab}
+          onTab={(tab) => go({ page: "settings", tab })}
+          onBack={() => go(BOARD)}
+          panes={{
+            view: (
+              <div className="ace-options">
+                <h3>On the page</h3>
+                {FOLDS.map((name) => (
+                  <label key={name}>
+                    <input
+                      type="checkbox"
+                      checked={!folded.includes(name)}
+                      onChange={() => setFolded((now) => toggled(now, name))}
+                    />
+                    {FOLD_NAMES[name]}
+                  </label>
+                ))}
+                <label>
                   <input
                     type="checkbox"
                     checked={appMarks}
@@ -970,40 +1020,44 @@ export function App({ visitor }: { visitor: Visitor }) {
                   />
                   Show on board
                 </label>
-                {automatic && (
-                  <p className="hint wide" role="status">
-                    Each new position you stay on uses {groups.length} model{" "}
-                    {groups.length === 1 ? "request" : "requests"}
-                    {provider?.cost === "paid" && ", which cost money"}. Saved positions use none.
-                  </p>
-                )}
-              </>
-            )}
-          </AcePanels>
-        </section>
-      </main>
-      {choosing && settings && (
-        <SettingsDialog
-          settings={settings}
-          hosted={hosted}
-          lookups={lookups === "allow"}
-          onLookups={(allowed) => setLookups(allowed ? "allow" : "refuse")}
-          log={showLog}
-          onLog={setShowLog}
-          onCleared={() => {
-            setAutomatic(false);
-            commentator.clear();
-          }}
-          onClose={() => setChoosing(false)}
-          onChange={(next) => {
-            if (
-              next.provider !== settings.provider ||
-              next.model !== settings.model ||
-              next.custom_url !== settings.custom_url
-            ) {
-              commentator.clear();
-            }
-            setSettings(next);
+                <p className="hint">
+                  A row you turn off is hidden until you turn it on again here. The arrow keys
+                  still step through the game. Show on board draws the marks of the facts and the
+                  tutor on the board, and is on whenever you open the page.
+                </p>
+              </div>
+            ),
+            panels: <PanelsOptions layout={layout} onLayout={setLayout} locked={locked} />,
+            checklist: <ChecklistOptions checklist={checklist} onChange={setChecklist} />,
+            ai: settings ? (
+              <AiSettings
+                settings={settings}
+                hosted={hosted}
+                lookups={lookups === "allow"}
+                onLookups={(allowed) => setLookups(allowed ? "allow" : "refuse")}
+                log={showLog}
+                onLog={setShowLog}
+                automatic={automatic}
+                onAutomatic={setAutomatic}
+                requests={groups.length}
+                onCleared={() => {
+                  setAutomatic(false);
+                  commentator.clear();
+                }}
+                onChange={(next) => {
+                  if (
+                    next.provider !== settings.provider ||
+                    next.model !== settings.model ||
+                    next.custom_url !== settings.custom_url
+                  ) {
+                    commentator.clear();
+                  }
+                  setSettings(next);
+                }}
+              />
+            ) : (
+              <p className="hint">The settings could not be read from the backend.</p>
+            ),
           }}
         />
       )}

@@ -13,7 +13,7 @@
 
 ### Load and export on their own page
 
-- A **Load / Export** button in the header opens a page with both cards, the list of games in a file, and **New game**.
+- **Load / Export**, in the header's menu, opens a page with both cards, the list of games in a file, and **New game**.
 - It has its own address, `#files`, so the browser's Back button returns to the board. The game, chat and analysis stay as they were.
 - Loading a game returns to the board. If loading fails, the page stays open and shows why.
 - Dropping a file on the board still works.
@@ -26,7 +26,7 @@
 - **Hide:** each card has a hide button. The rest of the row fills the space.
 - **Maximize:** each card has a button that makes it fill the space all the cards had, with larger text. The same button, or Escape, restores the layout. Its title reads `<< Title >>`, with buttons for the previous and next card on show. This isn't remembered between visits, and doesn't change what is analyzed.
 - **A category with no visible cards is hidden completely**, including its heading.
-- **Show again:** a **Panels** button next to **Analyze position** lists all nine cards by category, with a checkbox for each card and for each whole category, and **Reset layout**. It stays visible even if every card is hidden.
+- **Show again:** the **Panels** tab of Settings lists all nine cards by category, with a checkbox for each card and for each whole category, and **Reset layout**. It is there even if every card is hidden.
 - On a narrow screen the cards stack, so only their height can be changed.
 - The browser remembers the layout between visits. It stores sizes and hidden cards, never games, questions or keys.
 
@@ -74,13 +74,29 @@ Amended 2026-12-23.
 
 ### The board stays in view
 
-**Added 2026-12-23**, in a design pass for laptops and phones. The same things are on the page, in the same columns, with the same colours.
+**Added 2026-12-23**, in a design pass for laptops and phones. The same things are on the page, in the same columns, with the same colours. Amended 2026-12-27 by the operator: the page's width, and the rows that can be hidden.
 
 - **Wide window:** from 900 pixels wide, or 640 for a phone on its side, the board's column stays put while the moves and panels scroll. The board is never larger than lets its buttons fit under it in the window. A column taller than the window scrolls on its own.
 - **Narrow window:** one column. The board and its buttons stay at the top while the rest scrolls under them, so a fact's marks can be seen while it is read. The board takes at most 52% of the screen's height. On a screen less than 600 pixels high it scrolls away with the rest.
 - **Order in one column:** the moves come right under the board, before the chat. The Tab key still reaches the chat first.
 - **Touch:** buttons and menus are at least 44 pixels high on a touch screen. Moves and facts, which sit in running text, get more room around them instead. Fields use 16-pixel text there, so that the browser does not zoom in on them. On a narrow screen, Settings open from the bottom.
 - **Board buttons:** start, back, forward and end are one control. **Draw**, **Clear marks**, **Flip board** and the **Board colours** menu show only their drawings under a narrow board, and keep their names for screen readers.
+- **Width:** the page is as wide as the window, with no widest size. Zooming out makes the text smaller and gives the board and the cards the room, not the margins. Before 2026-12-27 the page stopped at 1560 pixels.
+- **Rows that can be hidden:** Settings, under **View**, has a switch for each of three rows, to hide it while it is not in use: the board's buttons with the sentence about the visual aids, the **Play** menu with whose turn it is, and the moves. A hidden row still works from the keyboard where it did, so the arrow keys still step through the game. The browser remembers which rows are hidden, with the layout.
+
+### One menu, and Settings on a page
+
+**Added 2026-12-27**, by the operator, to give the board and the cards the room the buttons took.
+
+- **Menu:** one button at the end of the header, drawn as three lines, opens a list of two: **Settings** and **Load / Export**. Each opens a page of its own, with **Back to the board**, and the chat and the analysis are kept meanwhile.
+- **Analyze position** is in the header, before the menu, while the board is on show. A narrow header shows **Analyze** alone.
+- **Settings** is a page with four tabs. Each tab has its own address, so a link can open one.
+- **View:** the three switches for rows, and **Show on board**.
+- **Panels:** every card by category, with a checkbox for each card and each whole category, and **Reset layout**. It was a menu above the panels.
+- **Checklist:** when the checklist is required, and which entries count ([ADR 12](0012-required-checklist.md)). It was a menu above the panels.
+- **AI:** the provider, model and key, **Analyze every position** with what it uses, endgame lookups, the backend's log, and **Clear saved analysis**. It was a dialog. **Save** keeps the page open and says that it saved.
+- Above the panels nothing is left but notes: that Stockfish is thinking, that every position is being analyzed, or that the provider still needs setting up.
+- Anything that needs a key opens Settings at **AI**. The line that says every panel is hidden opens it at **Panels**.
 
 ## Consequences
 
@@ -91,6 +107,7 @@ Amended 2026-12-23.
 - A green or blue board lies closer to the tutor's green and the facts' blue marks than brown does in hue, though not in brightness. The marks are wide arrows and rings over several squares, and were looked at on the six boards only at the starting position, with no mark drawn.
 - A custom pair can hide the pieces or the marks. That is the player's choice, and one click on another pair undoes it.
 - Resizing needs no new library, but dividers, keyboard support and the saved layout are ours to test.
+- Turning the checklist on, hiding or showing a card from a list, and **Analyze every position** each take more clicks than they did: the menu, **Settings**, and a tab. A hidden row can be brought back only from Settings.
 
 ## Alternatives
 

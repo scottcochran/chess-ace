@@ -71,6 +71,13 @@ export const ControlIcon = () => (
   </Icon>
 );
 
+/** Three lines: the button that opens the page's menu. */
+export const MenuIcon = () => (
+  <Icon>
+    <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" />
+  </Icon>
+);
+
 export const FlipIcon = () => (
   <Icon>
     <path d="M6 3.5v13m0 0-3-3m3 3 3-3M14 16.5v-13m0 0-3 3m3-3 3 3" />

@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { flushSync } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { nextAfter, QUESTIONS } from "./checklist";
 import { type Commentary, type Group, type PanelResult } from "./commentary";
 import { Divider } from "./Divider";
@@ -26,7 +26,6 @@ import {
   width,
 } from "./layout";
 import { type Mark, marksOf, type Pointed, pointedMarks } from "./marks";
-import { PanelsMenu } from "./PanelsMenu";
 import "./panels.css";
 
 interface Props {
@@ -53,6 +52,10 @@ interface Props {
   children?: ReactNode;
   /** A message above the panels, such as a question for the user. */
   notice?: ReactNode;
+  /** Where the Analyze position button is drawn: the page's header. Nowhere while this is null. */
+  analyzeIn?: Element | null;
+  /** Opens the list of panels, in Settings. */
+  onPanels?: () => void;
 }
 
 /** The nine ACE panels. Shows whatever facts and commentary it is given. */
@@ -62,7 +65,6 @@ export function AcePanels(props: Props) {
   const { results, running, error } = commentary;
   const [hovered, setHovered] = useState<Pointed | null>(null);
   const [focused, setFocused] = useState<Pointed | null>(null);
-  const menu = useRef<{ focus: () => void }>(null);
   const frame = useRef<HTMLDivElement>(null);
   /** The panel that fills the frame, and the height the frame had before. */
   const [large, setLarge] = useState<{ panel: string; height: number } | null>(null);
@@ -133,6 +135,7 @@ export function AcePanels(props: Props) {
         (name) => !results[name]?.section && !results[name]?.denied && !results[name]?.idle,
       ),
   );
+  const pending = sheet?.engine === "pending" && !factsError;
   return (
     <section
       className="ace"
@@ -142,25 +145,33 @@ export function AcePanels(props: Props) {
         if (event.key === "Escape") setLarge(null);
       }}
     >
-      <div className="ace-bar">
-        <button
-          type="button"
-          className="primary"
-          disabled={running.length > 0 || !missing}
-          onClick={() => onAnalyze()}
-        >
-          {running.length
-            ? "Analyzing…"
-            : missing || !asking.length
-              ? "Analyze position"
-              : "Analyzed"}
-        </button>
-        <PanelsMenu layout={layout} onLayout={onLayout} locked={locked} ref={menu} />
-        {children}
-        {sheet?.engine === "pending" && !factsError && (
-          <span className="ace-pending">Stockfish is thinking…</span>
+      {props.analyzeIn &&
+        createPortal(
+          <button
+            type="button"
+            className="primary"
+            disabled={running.length > 0 || !missing}
+            onClick={() => onAnalyze()}
+          >
+            {running.length ? (
+              "Analyzing…"
+            ) : missing || !asking.length ? (
+              // A narrow header shows the first word alone.
+              <>
+                Analyze<span className="ace-wide"> position</span>
+              </>
+            ) : (
+              "Analyzed"
+            )}
+          </button>,
+          props.analyzeIn,
         )}
-      </div>
+      {(children || pending) && (
+        <div className="ace-bar">
+          {children}
+          {pending && <span className="ace-pending">Stockfish is thinking…</span>}
+        </div>
+      )}
       {factsError && (
         <p className="ace-note" role="alert">
           The panels could not be updated. {factsError}
@@ -183,7 +194,14 @@ export function AcePanels(props: Props) {
         </p>
       )}
       {!groups.length && (
-        <p className="ace-warning">Every panel is hidden. Choose some under Panels.</p>
+        <p className="ace-warning">
+          Every panel is hidden. Choose some in Settings, under Panels.{" "}
+          {props.onPanels && (
+            <button type="button" onClick={props.onPanels}>
+              Choose panels
+            </button>
+          )}
+        </p>
       )}
       <div
         ref={frame}
@@ -298,12 +316,15 @@ export function AcePanels(props: Props) {
                             type="button"
                             className="quiet"
                             aria-label={`Hide ${title(name)}`}
-                            title="Hide. Bring it back under Panels."
+                            title="Hide. Bring it back in Settings, under Panels."
                             onClick={() => {
-                              onLayout(show(layout, [name], false));
-                              setLarge(null);
-                              setHovered(null);
-                              menu.current?.focus();
+                              // The button goes with its card, so the focus moves to a card that stays.
+                              flushSync(() => {
+                                onLayout(show(layout, [name], false));
+                                setLarge(null);
+                                setHovered(null);
+                              });
+                              frame.current?.querySelector<HTMLElement>(".ace-scroll")?.focus();
                             }}
                           >
                             ✕

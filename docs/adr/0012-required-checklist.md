@@ -33,7 +33,7 @@ The player thinks about it and presses **Done**. The card then uncovers its fact
 
 ### When it is required
 
-A **Checklist** button next to **Panels** opens the settings:
+The **Checklist** tab of Settings, next to **Panels**, holds the settings:
 
 | Setting | Effect |
 |---|---|

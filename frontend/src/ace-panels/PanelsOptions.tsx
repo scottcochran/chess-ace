@@ -1,21 +1,21 @@
-import type { Ref } from "react";
 import { GROUPS, title } from "./facts";
 import { isShown, type Layout, show, shownIn, USUAL } from "./layout";
-import { Menu } from "./Menu";
 
 interface Props {
   layout: Layout;
   onLayout: (layout: Layout) => void;
   /** Panels that must stay on show. */
   locked: string[];
-  ref?: Ref<{ focus: () => void }>;
 }
 
-/** Lists every panel, so that hidden ones can be brought back. */
-export function PanelsMenu({ layout, onLayout, locked, ref }: Props) {
+/** Lists every panel, so that hidden ones can be brought back. A tab of Settings. */
+export function PanelsOptions({ layout, onLayout, locked }: Props) {
   const { hidden } = layout;
   return (
-    <Menu label={hidden.length ? `Panels (${hidden.length} hidden)` : "Panels"} ref={ref}>
+    <div className="ace-options">
+      <p className="ace-menu-note" role="status">
+        {hidden.length ? `${hidden.length} of the usual panels hidden.` : "Every usual panel is on show."}
+      </p>
       {GROUPS.map((group) => {
         const shown = shownIn(layout, group.id).length;
         const all = shown === group.panels.length;
@@ -54,6 +54,6 @@ export function PanelsMenu({ layout, onLayout, locked, ref }: Props) {
       <button type="button" onClick={() => onLayout(USUAL)}>
         Reset layout
       </button>
-    </Menu>
+    </div>
   );
 }

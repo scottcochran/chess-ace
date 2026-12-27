@@ -1,14 +1,13 @@
 import { type Checklist, ENTRIES } from "./checklist";
 import { CORE, title } from "./facts";
-import { Menu } from "./Menu";
 
 interface Props {
   checklist: Checklist;
   onChange: (checklist: Checklist) => void;
 }
 
-/** When the checklist is required, and which entries. */
-export function ChecklistMenu({ checklist, onChange }: Props) {
+/** When the checklist is required, and which entries. A tab of Settings. */
+export function ChecklistOptions({ checklist, onChange }: Props) {
   const { myTurn, everyPly, side, required } = checklist;
   const on = myTurn || everyPly;
   const change = (part: Partial<Checklist>) => onChange({ ...checklist, ...part });
@@ -17,7 +16,10 @@ export function ChecklistMenu({ checklist, onChange }: Props) {
       required: ENTRIES.filter((name) => (names.includes(name) ? chosen : required.includes(name))),
     });
   return (
-    <Menu label={on ? "Checklist (on)" : "Checklist"}>
+    <div className="ace-options">
+      <p className="ace-menu-note" role="status">
+        {on ? "The checklist is on." : "The checklist is off."}
+      </p>
       <fieldset>
         <label>
           <input
@@ -82,6 +84,6 @@ export function ChecklistMenu({ checklist, onChange }: Props) {
           </fieldset>
         );
       })}
-    </Menu>
+    </div>
   );
 }
