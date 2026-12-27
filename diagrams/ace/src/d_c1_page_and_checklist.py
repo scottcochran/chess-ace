@@ -56,7 +56,17 @@ stays in view, has seven bullets where it had five (**Width**, **Rows that fold 
 with the other five. `App.tsx` remembers the folded rows under an eighth key, `ace.folded`, read back by
 `readFolded` of the new `folds.ts`; the table of what is remembered has a row for it. README.md's "Use the board
 and panels" has a twelfth bullet, on both: eight are drawn here and four are not. The record's bullets do not say
-the change was tested or tried, and the diagram ran no browser."""
+the change was tested or tried, and the diagram ran no browser.
+
+Amended again 2026.12.27 for the menu and the Settings page, which the operator asked for the same day. ADR 11 has
+a new part, One menu, and Settings on a page (a paragraph and nine bullets), drawn in its own words; its seventh
+bullet of The board stays in view is now **Rows that can be hidden**, since the fold lines became switches under
+Settings; and Consequences has an eighth bullet. Picture 1 draws **Analyze position** and the menu in the header,
+no row of buttons above the panels, and the Settings page with its four tabs beside the Load / Export page. The
+key's rows for **Panels**, **Checklist**, **Settings** and **Analyze every position** say where each now is.
+`PanelsMenu.tsx`, `ChecklistMenu.tsx` and `SettingsDialog.tsx` are `PanelsOptions.tsx`, `ChecklistOptions.tsx` and
+`AiSettings.tsx`; the addresses are read from the new `pages.ts`; the fields' rule in `styles.css` names the
+Settings page where it named the dialog."""
 import math
 import re
 
@@ -96,7 +106,8 @@ SHAPE_11 = (
     ("Colour by source", 0, 3, (2,)),
     ("Board colours", 1, 7, (6,)),
     ("The board stays in view", 1, 7, ()),
-    ("Consequences", 0, 7, ()),
+    ("One menu, and Settings on a page", 1, 9, ()),
+    ("Consequences", 0, 8, ()),
     ("Alternatives", 0, 4, ()),
 )
 SHAPE_12 = (
@@ -142,12 +153,20 @@ PANEL_TITLES = ("Width", "Height", "Keys and reset", "Hide", "Maximize", "A cate
 # The diagram's own titles for the seven bullets of ADR 11, "The board stays in view", in the file's order
 VIEW = "The board stays in view"
 VIEW_TITLES = ("Wide window", "Narrow window", "Order in one column", "Touch", "Board buttons", "Width",
-               "Rows that fold away")
+               "Rows that can be hidden")
 VIEW_ADDED = "2026-12-23"
+# The diagram's own titles for the nine bullets of ADR 11, "One menu, and Settings on a page", in the file's order
+MENU = "One menu, and Settings on a page"
+MENU_TITLES = ("The menu", "Analyze position", "Settings: a page with tabs", "Tab: View", "Tab: Panels",
+               "Tab: Checklist", "Tab: AI", "Above the panels", "What opens a tab")
+MENU_ADDED = "2026-12-27"
+PAGES_TS = "frontend/src/app/pages.ts"
+PAGE_TABS = ("view", "panels", "checklist", "ai")       # pages.ts: the tabs of Settings, in order
+PAGE_TAB_NAMES = ("View", "Panels", "Checklist", "AI")  # and what each is called
 # what the record's bullets state in numbers: (bullet, the words)
 VIEW_NUMBERS = ((0, "from 900 pixels wide, or 640 for a phone on its side"), (1, "at most 52% of the screen's height"),
                 (1, "less than 600 pixels high"), (3, "at least 44 pixels high"), (3, "16-pixel text"),
-                (5, "with no widest size"), (6, "three small lines"))
+                (5, "with no widest size"), (6, "a switch for each of three rows"))
 # styles.css: the lines that set those numbers, each found once. 2.75rem of a 16px root is 44 pixels.
 LAYOUT_CSS = (("the wide layout", "@media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {"),
               ("the board's share of a narrow screen", "  --board: min(100%, 52svh);"),
@@ -156,7 +175,7 @@ LAYOUT_CSS = (("the wide layout", "@media (min-width: 900px), (orientation: land
               ("the smallest size of anything pressed on a touch screen", "    --tap: 2.75rem;"))
 TOUCH_REM, ROOT_PX, TOUCH_PX = 2.75, 16, 44
 # styles.css: under `@media (pointer: coarse)`, the fields' text is one rem, the root's size
-FIELD_RULE = ("  textarea,\n  dialog input:not([type=\"checkbox\"], [type=\"radio\"]),\n  select,\n  dialog select {\n"
+FIELD_RULE = ("  textarea,\n  .settings-page input:not([type=\"checkbox\"], [type=\"radio\"]),\n  select,\n  .settings-page select {\n"
               "    font-size: 1rem;\n  }")
 # PLAN.md: (ticked, how the item starts) for phases 7 and 8
 PHASE_7 = ((True, "Marks from the player, facts and tutor"), (True, "Chat that sees and draws marks"),
@@ -528,6 +547,12 @@ def read_code():
                    tuple(sorted((k, c, readers.get(c)) for k, c in consts.items())), STORAGE_KEYS)
     records.expect("frontend/src: every string literal that starts with ace.", tuple(sorted(literals)),
                    tuple((APP, k) for k, _, _ in STORAGE_KEYS))
+    pages = records.read(PAGES_TS)
+    tabs = re.search(r"^export const TABS = \[([^\]]*)\] as const;$", pages, re.M)
+    records.expect(f"{PAGES_TS}: the tabs of Settings", tuple(re.findall(r'"(\w+)"', tabs.group(1))) if tabs else None,
+                   PAGE_TABS)
+    records.expect(f"{PAGES_TS}: what the tabs are called",
+                   tuple(re.findall(r'^  (\w+): "([^"]+)",$', pages, re.M)), tuple(zip(PAGE_TABS, PAGE_TAB_NAMES)))
     folds = re.search(r"^export const FOLDS = \[([^\]]*)\] as const;$", records.read(FOLDS_TS), re.M)
     records.expect(f"{FOLDS_TS}: the rows that fold", tuple(re.findall(r'"(\w+)"', folds.group(1))) if folds else None,
                    FOLDS)
@@ -536,16 +561,23 @@ def read_code():
         raise records.RecordError(f"{APP}: `due` no longer waits for `{DUE_WAITS}` alone")
     if HELD_WAITS not in app:
         raise records.RecordError(f"{APP}: no line {HELD_WAITS!r}")
-    for label, rel, src in (("Load / Export", APP, app), ("Settings", APP, app), ("Analyze every position", APP, app),
-                            ("Analyze position", PANELS_TSX, records.read(PANELS_TSX)),
+    for label, rel, src in (("Load / Export", APP, app), ("Settings", APP, app), ("Show on board", APP, app),
+                            ('Analyze<span className="ace-wide"> position</span>', PANELS_TSX,
+                             records.read(PANELS_TSX)),
+                            ("          props.analyzeIn,", PANELS_TSX, records.read(PANELS_TSX)),
+                            ('<span className="header-slot" ref={setAnalyzeSlot} hidden={!onBoardPage} />', APP, app),
+                            ('<Menu name="Menu" label={<MenuIcon />} className="main-menu">', APP, app),
                             ("Analyze this piece", PANELS_TSX, records.read(PANELS_TSX)),
                             (SELECTION_LINE, APP, app),
-                            ('label={on ? "Checklist (on)" : "Checklist"}',
-                             "frontend/src/ace-panels/ChecklistMenu.tsx",
-                             records.read("frontend/src/ace-panels/ChecklistMenu.tsx")),
-                            (': "Panels"}', "frontend/src/ace-panels/PanelsMenu.tsx",
-                             records.read("frontend/src/ace-panels/PanelsMenu.tsx")),
-                            ('const FILES = "#files";', APP, app),
+                            ("export function ChecklistOptions(",
+                             "frontend/src/ace-panels/ChecklistOptions.tsx",
+                             records.read("frontend/src/ace-panels/ChecklistOptions.tsx")),
+                            ("export function PanelsOptions(", "frontend/src/ace-panels/PanelsOptions.tsx",
+                             records.read("frontend/src/ace-panels/PanelsOptions.tsx")),
+                            ("        Analyze every position\n", "frontend/src/app/AiSettings.tsx",
+                             records.read("frontend/src/app/AiSettings.tsx")),
+                            ('const FILES = "#files";', PAGES_TS, records.read(PAGES_TS)),
+                            ('const SETTINGS = "#settings";', PAGES_TS, records.read(PAGES_TS)),
                             (THEME_LINE, APP, app), (THEME_PROP, APP, app), (CONTROLS_END, APP, app),
                             (BOARD_STYLE, BOARD_TSX, records.read(BOARD_TSX)),
                             *((ln, COLOURS_TSX, records.read(COLOURS_TSX)) for ln in MENU_LINES + CUSTOM_LINES),
@@ -782,8 +814,10 @@ def wireframe(c, X0, y, WW, a11, a12, questions):
     hy = top + 26
     c.rect(ix, hy, iw, 50, "brown", tint=True, rx=6)
     c.text(ix + 16, hy + 31, "ACE Chess Tutor", 17, "brown", bold=True)
-    bw = c.pill(ix + iw - 16, hy + 13, "Load / Export", "brown", 13, anchor="end")
+    bw = c.pill(ix + iw - 16, hy + 13, "≡ Menu", "brown", 13, anchor="end")
     mark(c, ix + iw - 16 - bw - 22, hy + 25, NUM[0])
+    aw = c.pill(ix + iw - 16 - bw - 48, hy + 13, "Analyze position", "brown", 13, solid=True, anchor="end")
+    mark(c, ix + iw - 16 - bw - 48 - aw - 22, hy + 25, NUM[4])
 
     # left column: board, the line under it, chat
     cy = hy + 50 + 22
@@ -832,15 +866,8 @@ def wireframe(c, X0, y, WW, a11, a12, questions):
     rw = ix + iw - rx
     c.rect(rx, cy, rw, 36, "grey", tint=True, rx=5, dash="4 3")
     c.text(rx + 14, cy + 23, "The move list   1. e4 e5 2. Nf3 …", 13, "muted")
-    by = cy + 36 + 16
-    px = rx
-    for i, (lab, acc, solid) in enumerate((("Analyze position", "brown", True), ("Panels", "brown", False),
-                                           ("Checklist", "red", False), ("Settings", "grey", False),
-                                           ("Analyze every position", "grey", False))):
-        w = c.pill(px, by, lab, acc, 13.5, solid=solid, dash="4 3" if lab.startswith("Analyze every") else None)
-        mark(c, px + w / 2, by + 44, NUM[4 + i], acc if acc != "grey" else "grey")
-        px += w + 30
-    fy = by + 74
+    # no row of buttons is above the panels: they are in the header and on the Settings page
+    fy = cy + 36 + 16
     gap = 22
     cw = (rw - 36 - 2 * gap) / 3
     ch = 112
@@ -923,14 +950,31 @@ def wireframe(c, X0, y, WW, a11, a12, questions):
     c.region(fx, fy0, fw, f_bottom - fy0, "The Load / Export page, at its own address `#files`", "brown")
     ay = hy + 25
     c.arrow([(ix + iw, ay), (fx, ay)], "brown", both=True)
+    # the Settings page, opened from the same menu: one card for each tab
+    sy0 = f_bottom + 26
+    tabs = [("View", "the switches for three rows of the page, and **Show on board**", None),
+            ("Panels", "every card by category, and **Reset layout**", NUM[5]),
+            ("Checklist", "when it is required, and which entries count", NUM[6]),
+            ("AI", "the provider, model and key; **Analyze every position** " + NUM[8] + "; endgame lookups; "
+                   "the backend's log; **Clear saved analysis**", None)]
+    records.expect("the Settings page's tabs, as drawn", tuple(t for t, _, _ in tabs), PAGE_TAB_NAMES)
+    sh = max(c.card(0, 0, fcw, t, [b], draw=False, size=13, bullets=False) for t, b, _ in tabs)
+    for i, (t, b, n) in enumerate(tabs):
+        c.card(fx + 24 + i * (fcw + 16), sy0 + 30, fcw, t, [b], accent="red" if t == "Checklist" else "brown", h=sh,
+               size=13, bullets=False, tint=False)
+        if n:
+            mark(c, fx + 24 + i * (fcw + 16) + fcw, sy0 + 30, n, "red" if t == "Checklist" else "brown")
+    f_bottom = sy0 + 30 + sh + 22
+    c.region(fx, sy0, fw, f_bottom - sy0,
+             "The Settings page " + NUM[7] + ", at `#settings`, opened from the same menu: four tabs", "brown")
 
     # the key
     ky = f_bottom + 30
     c.text(KX, ky + 15, "Key: what the records say of each part", 16, "ink", bold=True)
     ky += 30
     rows = [
-        [NUM[0], "**Load / Export**",
-         f"\"{a11.li('Load and export on their own page')[0]}\" Back returns to the board; loading a game returns "
+        [NUM[0], "The menu: **Settings** and **Load / Export**",
+         f"\"{a11.li(MENU)[0]}\" \"{a11.li('Load and export on their own page')[0]}\" Back returns to the board; loading a game returns "
          "to the board; dropping a file on the board still works (ADR 11, Load and export on their own page)."],
         [NUM[1] + " " + NUM[3], "The board and chat",
          f"\"{a11.li('Consequences')[0]}\" (ADR 11, Consequences)."],
@@ -939,20 +983,23 @@ def wireframe(c, X0, y, WW, a11, a12, questions):
                    "(ADR 12, What waits for it). \"Checklist: 4 of 9 done\" is ADR 12's own example."],
          "accent": "red"},
         [NUM[4], "**Analyze position**",
-         "Disabled when every category is hidden (ADR 11, Consequences). It never waits for the checklist, though "
+         f"\"{a11.li(MENU)[1]}\" (ADR 11, One menu, and Settings on a page). Disabled when every category is hidden (ADR 11, Consequences). It never waits for the checklist, though "
          "its text stays covered on unfinished cards (ADR 12, What waits for it)."],
         [NUM[5], "**Panels**",
-         "Next to **Analyze position**. Lists the cards by category, with a checkbox for each card and each whole "
-         "category, and **Reset layout**. It stays visible even if every card is hidden (ADR 11, Show again)."],
+         "A tab of Settings. Lists the cards by category, with a checkbox for each card and each whole "
+         "category, and **Reset layout**. It is there even if every card is hidden (ADR 11, Show again). It was "
+         "a menu above the panels (ADR 11, One menu, and Settings on a page)."],
         {"cells": [NUM[6], "**Checklist**",
-                   "Next to **Panels**. Opens the checklist's settings (ADR 12, When it is required)."],
+                   "A tab of Settings, next to **Panels**. Holds the checklist's settings (ADR 12, When it is "
+                   "required). It was a menu above the panels (ADR 11, One menu, and Settings on a page)."],
          "accent": "red"},
         [NUM[7], "**Settings**",
-         "Another provider is chosen under **Settings** (README.md, Add an API key). **No record says where "
-         "the button is**: it is drawn where `App.tsx` puts it, as is the move list. The diagram's own reading. "
-         f"Under it is the setting **{A18_SETTING}**, off by default (ADR 18, The page)."],
+         f"\"{a11.li(MENU)[2]}\" (ADR 11, One menu, and Settings on a page). Another provider is chosen under "
+         "**Settings** (README.md, Add an API key), on the **AI** tab. "
+         f"On the same tab is the setting **{A18_SETTING}**, off by default (ADR 18, The page)."],
         [NUM[8], "**Analyze every position**",
-         "Does nothing with every category hidden (ADR 11, Consequences). Waits until every required entry is done "
+         "On the **AI** tab of Settings (ADR 11, One menu, and Settings on a page). Does nothing with every "
+         "category hidden (ADR 11, Consequences). Waits until every required entry is done "
          "(ADR 12, What waits for it). Off whenever the page is opened (README.md, Add an API key)."],
         [NUM[9], "A card",
          "A hide button and a maximize button on each card (ADR 11, Hide, Maximize). Facts in blue and AI analysis "
@@ -1315,6 +1362,10 @@ def build():
     for i, words in VIEW_NUMBERS:
         if words not in view[i]:
             raise records.RecordError(f"ADR 11, {VIEW}, bullet {i + 1}: no longer says {words!r}")
+    records.expect("ADR 11, One menu, and Settings on a page: one title for each bullet", len(a11.li(MENU)),
+                   len(MENU_TITLES))
+    if not a11.p(MENU)[0].startswith(f"**Added {MENU_ADDED}**"):
+        raise records.RecordError(f"ADR 11, {MENU}: no longer starts 'Added {MENU_ADDED}'")
     if not a11.p(VIEW)[0].startswith(f"**Added {VIEW_ADDED}**"):
         raise records.RecordError(f"ADR 11, {VIEW}: no longer starts 'Added {VIEW_ADDED}'")
     lowest = min(CONTRASTS.values())
@@ -1384,7 +1435,7 @@ def build():
                "board and panels; "
                "docs/Lichess ACE Tutor.md, Checklist Settings; read as a check: frontend/src/app/App.tsx and "
                "styles.css, frontend/src/ace-panels/checklist.ts, facts.ts, layout.ts, panels.css, AcePanels.tsx, "
-               "ChecklistMenu.tsx and PanelsMenu.tsx; frontend/src/app/bot.ts; frontend/src/board/themes.ts, "
+               "ChecklistOptions.tsx and PanelsOptions.tsx; frontend/src/app/pages.ts, AiSettings.tsx and bot.ts; frontend/src/board/themes.ts, "
                "themes.test.ts, BoardColours.tsx, ColourWheel.tsx and Board.tsx")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
@@ -1510,6 +1561,17 @@ def build():
     h2 += 20 + row_cards(c, X0, y + h1 + 20 + h2 + 20, vw, G, [(t, [b], "brown", {"bullets": False})
                                                              for t, b in zip(VIEW_TITLES[5:], view[5:])])
     y = max(y + h1 + 20 + h2, narrow(c, X0 + vw + 60, y, NW)) + 34
+    # the part added on 2026.12.27: its nine bullets, three to a row
+    menu = a11.li(MENU)
+    y = sub(c, X0, y, f"Decision: {MENU} (ADR 11; added {MENU_ADDED.replace('-', '.')})", "brown")
+    c.status(X0 + text_width(f"Decision: {MENU} (ADR 11; added {MENU_ADDED.replace('-', '.')})", 17, True) + 20,
+             y - 34, "built")
+    y += c.para(X0, y, WW, a11.p(MENU)[0] + " The record does not say this was tested or tried. The diagram ran no "
+                "browser.", 14.5, "ink") + 16
+    for i in range(0, len(menu), 3):
+        y += row_cards(c, X0, y, WW, G, [(t, [b], "brown", {"bullets": False})
+                                         for t, b in zip(MENU_TITLES[i:i + 3], menu[i:i + 3])]) + 20
+    y += 14
     y += row_cards(c, X0, y, WW, G, [
         ("Consequences", a11.li("Consequences"), "brown", {}),
         ("Alternatives: considered, not chosen", a11.li("Alternatives"), "grey", {"dash": "2 3"}),
@@ -1542,7 +1604,7 @@ def build():
     shead, srows = a12.table("When it is required")
     yl = y + c.table(X0, y, [(shead[0], 330, {"bold": True}), (shead[1], tw - 330)], srows, size=S,
                      anchor="checklist-settings")
-    yr = y + c.card(rxx, y, rww, "The Checklist button and its defaults",
+    yr = y + c.card(rxx, y, rww, "The Checklist tab and its defaults",
                     a12.p("When it is required") + a12.li("When it is required"), accent="red", size=S)
     y = max(yl, yr) + 34
     # What waits for it
@@ -1663,7 +1725,7 @@ def build():
          "`askedGroups` is the shown groups other than `pce`.",
          "Nine cards in three categories (ADR 11, Show again); a fourth, Reference, with three cards (ADR 14); a "
          "Piece card in a row of its own, which **Analyze position** leaves out (ADR 22).",
-         "[[blue|Agrees]]. ADR 11 itself still says the **Panels** button \"lists all nine cards\": with ADR 14 "
+         "[[blue|Agrees]]. ADR 11 itself still says the **Panels** tab \"lists all nine cards\": with ADR 14 "
          "it lists twelve, and ADR 22 says the Piece card can be hidden under **Panels** too."],
         ["The checklist's entries", "`checklist.ts`: `ENTRIES`, `OFF`",
          f"`ENTRIES` is the panels of `CORE`, in order: {core}. `OFF` has both requirements off, side white, every "

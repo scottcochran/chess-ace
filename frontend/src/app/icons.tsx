@@ -71,10 +71,10 @@ export const ControlIcon = () => (
   </Icon>
 );
 
-/** Points right while a row is folded. The page's styles turn it down when the row is open. */
-export const FoldIcon = () => (
+/** Three lines: the button that opens the page's menu. */
+export const MenuIcon = () => (
   <Icon>
-    <path d="m7.5 4.5 5.5 5.5-5.5 5.5" />
+    <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" />
   </Icon>
 );
 

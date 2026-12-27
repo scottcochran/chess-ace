@@ -610,3 +610,14 @@ amended: it draws the seven bullets in their own words, lists the eighth key `ac
 draws the README's twelfth bullet, and now fails if the page gets a widest size again or the fold names change. H3
 counts 18 test files in the page (`folds.test.ts`). Looked at, after generating: C1's seven cards and the README
 card in the light theme, and the row for `ace.folded` in the dark theme. H3's changed count was not looked at.
+
+**Amended again 2026.12.27** for the menu and the Settings page, which the operator asked for the same day. The
+header has **Analyze position** and one menu, for **Settings** and **Load / Export**. Settings is a page with four
+tabs (**View**, **Panels**, **Checklist**, **AI**), which hold what the fold lines, the two menus above the panels,
+the dialog, **Analyze every position** and **Show on board** held. ADR 11 has a new part for it, and ADR 12 says
+the checklist's settings are a tab. C1 stopped building and was amended: picture 1 draws the new header, no row of
+buttons above the panels, and the Settings page beside the Load / Export page; the new part of ADR 11 is drawn in
+its own words; the key says where each control now is. B6 and B9 read the same lines from the renamed or
+re-indented files (`AiSettings.tsx`, `App.tsx`). H3 counts 19 test files in the page (`pages.test.ts`). Looked at,
+after generating: C1's picture 1 and its key in the light theme, and the new part's nine cards in the dark theme.
+B6, B9 and H3 were not looked at.

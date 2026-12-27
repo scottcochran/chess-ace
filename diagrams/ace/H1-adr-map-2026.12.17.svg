@@ -167,7 +167,7 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 <text x="175.0" y="828.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Give the page to the board and panels, and colour text by source</text>
 <text x="795.0" y="828.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" fill="#2f5aa8" class="f-blue">Accepted</tspan></text>
 <text x="1125.0" y="828.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">2026.12.17</text>
-<text x="1255.0" y="828.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">—</text>
+<text x="1255.0" y="828.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-12">ADR 12</a></text>
 <text x="1555.0" y="828.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-6">ADR 6</a>, <a href="#ADR-7">ADR 7</a>, <a href="#ADR-10">ADR 10</a>, <a href="#ADR-19">ADR 19</a>, <a href="#ADR-25">ADR 25</a></text>
 <text x="1855.0" y="828.3" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">requirement 11, phase 7</text>
 </g>
@@ -178,7 +178,7 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 <text x="795.0" y="861.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" fill="#2f5aa8" class="f-blue">Accepted</tspan></text>
 <text x="1125.0" y="861.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">2026.12.17</text>
 <text x="1255.0" y="861.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-9">ADR 9</a></text>
-<text x="1555.0" y="861.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-22">ADR 22</a></text>
+<text x="1555.0" y="861.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-11">ADR 11</a>, <a href="#ADR-22">ADR 22</a></text>
 <text x="1855.0" y="861.6" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">requirement 12, phase 8</text>
 </g>
 <g id="ADR-13" class="rd-row">

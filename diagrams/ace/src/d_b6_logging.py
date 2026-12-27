@@ -11,7 +11,7 @@ Reads at build time, strictly (a mismatch raises and the build fails):
   docs/adr/0018-log-in-the-browser-console.md
                                           every section, bullet, table and fenced block (SHAPE_18, A18_BLOCKS)
   backend/ace/logs.py, api/app.py, api/logged.py, __main__.py, frontend/src/app/backendLog.ts, App.tsx and
-  SettingsDialog.tsx                      by exact line (LOG_CODE, METHOD_FOR, LINE_FIELDS)
+  AiSettings.tsx                      by exact line (LOG_CODE, METHOD_FOR, LINE_FIELDS)
   backend/tests/test_logs.py, frontend/src/app/backendLog.test.ts
                                           the tests' names (LOG_TESTS, LOG_TESTS_PY, LOG_TESTS_TS); nothing is run
   PLAN.md                                 requirements 16 and 17, phases 13 and 14, Testing (the Logging line)
@@ -40,7 +40,7 @@ GUARD_PY = "backend/ace/policy/guard.py"
 APP_PY = "backend/ace/api/app.py"
 MAIN_PY = "backend/ace/__main__.py"
 BACKENDLOG_TS = "frontend/src/app/backendLog.ts"
-SETTINGS_TSX = "frontend/src/app/SettingsDialog.tsx"
+SETTINGS_TSX = "frontend/src/app/AiSettings.tsx"
 APP = "frontend/src/app/App.tsx"
 
 # ---------------------------------------------------------------------------------------------- what is expected
@@ -155,7 +155,7 @@ A18_BLOCKS = (
                             '"ace.policy.guard", "message": "policy material/pre: allow (0.4 ms)"}',)),
     ("The page", "text", ("ace 21:35:10 INFO    72311c ace.policy.guard: policy material/pre: allow (0.4 ms)",)),
 )
-A18_SETTING = "Show the backend's log in the browser console"      # ADR 18, The page; README.md; SettingsDialog.tsx
+A18_SETTING = "Show the backend's log in the browser console"      # ADR 18, The page; README.md; AiSettings.tsx
 A18_METHODS_HEAD = ["Level", "Console method"]
 # PLAN.md, phase 14: (ticked, how the item starts); and its row of the Requirements table
 PHASE_14 = ((True, "The log as a stream at `/api/v1/logs`"), (True, "A reader that falls behind loses lines"),
@@ -220,9 +220,9 @@ LOG_CODE = (
     (APP, '  const [showLog, setShowLog] = useRemembered(LOG_KEY, (saved) => saved === "true");'),
     (APP, "    if (!showLog || hosted) return;"),       # a hosted copy does not follow the stream (ADR 21)
     (APP, '  const hosted = visitor.mode === "hosted";'),
-    (SETTINGS_TSX, "        {!hosted && (", 1),
+    (SETTINGS_TSX, "      {!hosted && (", 1),
     (APP, "    return follow(() => new EventSource(LOG_ADDRESS), console);"),
-    (SETTINGS_TSX, "              Show the backend&apos;s log in the browser console"),
+    (SETTINGS_TSX, "            Show the backend&apos;s log in the browser console"),
 )
 # the tests of the stream (backend/tests/test_logs.py, those named for the stream or its readers) and of the page's
 # part (frontend/src/app/backendLog.test.ts, all of its tests)
@@ -708,7 +708,7 @@ def build():
                "bullet, table and fenced line); PLAN.md, Requirements rows 16 and 17, phases 13 and 14, Testing "
                "(Logging); README.md, Read the log (its sample line and the sentence on the setting). Read as a "
                "check: backend/ace/logs.py, api/logged.py, api/app.py, policy/guard.py, graph/analysis.py, "
-               "graph/chat.py and __main__.py; frontend/src/app/backendLog.ts, App.tsx and SettingsDialog.tsx; the "
+               "graph/chat.py and __main__.py; frontend/src/app/backendLog.ts, App.tsx and AiSettings.tsx; the "
                "names of the tests in backend/tests/test_logs.py and frontend/src/app/backendLog.test.ts")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
@@ -851,7 +851,7 @@ def build():
     y += c.para(X0, y, WW,
                 "Every section of the record, in its own words, with its table and its two fenced lines. **The columns "
                 "and sentences marked as the code's are the diagram's own**: what `backend/ace/logs.py`, `api/app.py`, "
-                "`api/logged.py`, `__main__.py` and the page's `backendLog.ts`, `App.tsx` and `SettingsDialog.tsx` say, "
+                "`api/logged.py`, `__main__.py` and the page's `backendLog.ts`, `App.tsx` and `AiSettings.tsx` say, "
                 "each an exact line read when this is built. Nothing is run. ADR 17, which this record adds to, is "
                 "drawn whole above.", 14.5, "muted") + 18
     y += row_cards(c, X0, y, WW, G, [
@@ -905,7 +905,7 @@ def build():
             "diagram's own)", "brown")
     pg = a18.li("The page")
     pg_code = [
-        f"`SettingsDialog.tsx`: a checkbox labelled \"{A18_SETTING}\". `App.tsx` remembers it under `ace.log` and "
+        f"`AiSettings.tsx`: a checkbox labelled \"{A18_SETTING}\". `App.tsx` remembers it under `ace.log` and "
         "reads anything but `\"true\"` as off; while it is off the effect returns before it opens an `EventSource`.",
         "`backendLog.ts`: `methodFor`, compared with the record's table on the right.",
         "`backendLog.ts`: `textOf` joins `ace`, the time, the level padded to 7, the request and the logger. The "
@@ -951,7 +951,7 @@ def build():
             "The second paragraph is ADR 21's amendment. A test named `" + HOSTED_LOG_TESTS[0] + "` exists in "
             "`test_hosted.py` (checked at build, not what it asserts). The code, read at build time: `app.py` answers "
             "the stream with 403 and \"This is not offered on a hosted copy.\" when the mode is not local; "
-            "`App.tsx` does not follow the stream when the visitor's mode is `hosted`, and `SettingsDialog.tsx` "
+            "`App.tsx` does not follow the stream when the visitor's mode is `hosted`, and `AiSettings.tsx` "
             "leaves the setting out. B9 draws ADR 21 whole."], "grey", {}),
     ]) + 30
     y += row_cards(c, X0, y, WW, G, [

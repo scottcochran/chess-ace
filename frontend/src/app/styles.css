@@ -119,6 +119,36 @@ header h1 {
   line-height: 1;
   font-weight: 400;
 }
+/* The far end of the header: who is signed in, Analyze position, and the menu. */
+.header-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+.header-slot {
+  display: flex;
+}
+.header-slot button {
+  white-space: nowrap;
+}
+/* The menu's button shows three lines and no arrow, and its list opens leftwards from it. */
+.main-menu > summary {
+  min-width: var(--tap);
+  padding-inline: 0.55rem;
+}
+.main-menu > summary::after {
+  content: none;
+}
+.main-menu .ace-menu-list {
+  right: 0;
+  left: auto;
+  min-width: 11rem;
+}
+.main-menu .ace-menu-list button {
+  justify-content: flex-start;
+}
 /* Which build this is, after the title. */
 h1 .version {
   color: var(--muted);
@@ -503,36 +533,10 @@ input[type="radio"] {
     max-width: none;
   }
 }
-/* A line that folds a row of the page away while it is not in use. */
-.fold {
-  justify-self: start;
-  justify-content: flex-start;
-  gap: 0.2rem;
-  min-height: 1.5rem;
-  padding: 0 0.4rem 0 0.15rem;
-  color: var(--muted);
-  font-size: 0.78rem;
-}
-.fold .icon {
-  width: 14px;
-  height: 14px;
-  transition: transform 0.12s;
-}
-.fold[aria-expanded="true"] .icon {
-  transform: rotate(90deg);
-}
-/* Under the board the line starts at the board's left edge. */
-.board-dock > .fold {
-  width: var(--board);
-}
+/* The moves, in a box of their own so that Settings can hide them. */
 .moves-fold {
   display: grid;
   min-width: 0;
-}
-@media (pointer: coarse) {
-  .fold {
-    min-height: 2rem;
-  }
 }
 .wide {
   flex-basis: 100%;
@@ -652,8 +656,8 @@ input[type="radio"] {
   overflow-wrap: anywhere;
 }
 textarea,
-dialog input:not([type="checkbox"], [type="radio"]),
-dialog select {
+.settings-page input:not([type="checkbox"], [type="radio"]),
+.settings-page select {
   width: 100%;
   resize: vertical;
   font: 0.85rem/1.4 ui-monospace, monospace;
@@ -664,12 +668,12 @@ dialog select {
   padding: 0.55rem 0.65rem;
   transition: border-color 0.12s;
 }
-dialog input:not([type="checkbox"], [type="radio"]),
-dialog select {
+.settings-page input:not([type="checkbox"], [type="radio"]),
+.settings-page select {
   min-height: var(--tap);
 }
 textarea:focus-visible,
-dialog input:focus-visible,
+.settings-page input:focus-visible,
 select:focus-visible {
   outline-offset: 0;
   border-color: var(--accent);
@@ -682,9 +686,9 @@ select {
 /* A phone's browser zooms in on any field whose text is smaller than this. */
 @media (pointer: coarse) {
   textarea,
-  dialog input:not([type="checkbox"], [type="radio"]),
+  .settings-page input:not([type="checkbox"], [type="radio"]),
   select,
-  dialog select {
+  .settings-page select {
     font-size: 1rem;
   }
   input[type="checkbox"],
@@ -693,33 +697,14 @@ select {
     height: 1.25rem;
   }
 }
-dialog {
-  width: min(32rem, calc(100vw - 2rem));
-  max-height: calc(100dvh - 2rem);
-  overflow-y: auto;
-  color: inherit;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 1.5rem;
-  box-shadow: var(--shadow-md);
-  overscroll-behavior: contain;
-}
-dialog::backdrop {
-  background: rgb(20 15 10 / 50%);
-  backdrop-filter: blur(3px);
-}
-dialog form {
+.settings-form {
   display: grid;
   gap: 0.6rem;
 }
-dialog h2 {
-  font-size: 1.25rem;
-}
-dialog label:not(.option) {
+.settings-form label:not(.option) {
   margin-top: 0.35rem;
 }
-dialog .row {
+.settings-form .row {
   margin-top: 0.5rem;
 }
 code {
@@ -754,6 +739,43 @@ code {
 .notice.error {
   border-inline-start-color: var(--error);
   color: var(--error);
+}
+
+/* Settings, on a page of their own, one tab for each kind */
+.settings-page {
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+  margin-inline: auto;
+}
+.settings-page > h2 {
+  font-size: 1.4rem;
+  letter-spacing: -0.01em;
+}
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--line-strong);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs button {
+  flex: none;
+  margin-bottom: -1px;
+  border-color: transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+}
+.tabs button[aria-selected="true"] {
+  border-color: var(--line-strong) var(--line-strong) var(--card);
+  background: var(--card);
+  color: var(--accent);
+  font-weight: 600;
+}
+.tabs button:focus-visible {
+  outline-offset: -2px;
 }
 
 /* Load and export, on a page of their own */
@@ -931,7 +953,6 @@ header .visitor {
     order: -2;
   }
   .players,
-  .fold-game,
   .moves-fold {
     order: -1;
   }
@@ -970,22 +991,15 @@ header .visitor {
   .visitor-name {
     display: none;
   }
-  header > button .icon {
+  /* The header has room for the name, Analyze position and the menu, and not for the build. */
+  h1 .version {
     display: none;
   }
-  /* Settings come up from the bottom, where a thumb reaches. */
-  dialog {
-    width: 100vw;
-    max-width: 100vw;
-    max-height: 92dvh;
-    margin: auto 0 0;
-    border-width: 1px 0 0;
-    border-radius: 18px 18px 0 0;
-    padding: 1.25rem max(1rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom))
-      max(1rem, env(safe-area-inset-left));
+  header {
+    gap: 0.4rem;
   }
-  dialog .row .apart {
-    margin-inline-start: 0;
+  .header-slot .ace-wide {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

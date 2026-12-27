@@ -1,13 +1,13 @@
-/** The rows of the page that can be folded away while they are not in use. */
+/** The rows of the page that can be hidden while they are not in use. */
 
 export const FOLDS = ["controls", "play", "game"] as const;
 export type Fold = (typeof FOLDS)[number];
 
-/** What each row is called on its fold line. */
+/** What each row is called in Settings, under View. */
 export const FOLD_NAMES: Record<Fold, string> = {
   controls: "Board buttons",
-  play: "Play and turn",
-  game: "Moves and options",
+  play: "Play and whose turn it is",
+  game: "Moves",
 };
 
 /** The rows that were folded at the last visit. Anything unreadable folds nothing. */

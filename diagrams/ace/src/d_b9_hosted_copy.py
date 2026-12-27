@@ -242,7 +242,7 @@ PAGE_LINES = (
     ("frontend/src/app/Gate.tsx", "        <h2>What this server sees</h2>"),
     ("frontend/src/app/Gate.tsx", "          <li>Your games stay in your browser.</li>"),
     ("frontend/src/app/session.ts", '  return visitor.mode === "hosted" && !visitor.signedIn;'),
-    ("frontend/src/app/App.tsx", "              Sign out"),
+    ("frontend/src/app/App.tsx", "                Sign out"),
     ("frontend/src/app/App.tsx", "          . Positions and questions pass through this server to the AI provider you choose."),
     ("frontend/src/app/api.ts", '    const response = await fetch("/auth/logout", { method: "POST" });'),
 )

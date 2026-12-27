@@ -1,7 +1,11 @@
 import { type ReactNode, type Ref, useEffect, useImperativeHandle, useRef } from "react";
 
 interface Props {
-  label: string;
+  /** What the button shows. */
+  label: ReactNode;
+  /** The button's name for screen readers, when what it shows is a drawing. */
+  name?: string;
+  className?: string;
   children: ReactNode;
   ref?: Ref<{ focus: () => void }>;
 }
@@ -15,7 +19,7 @@ export function closeMenu(inside: Element) {
 }
 
 /** A button that opens a list of options. Closes on Escape, or when the user goes elsewhere. */
-export function Menu({ label, children, ref }: Props) {
+export function Menu({ label, name, className, children, ref }: Props) {
   const menu = useRef<HTMLDetailsElement>(null);
   useImperativeHandle(ref, () => ({
     focus: () => menu.current?.querySelector("summary")?.focus(),
@@ -35,7 +39,7 @@ export function Menu({ label, children, ref }: Props) {
 
   return (
     <details
-      className="ace-menu"
+      className={className ? `ace-menu ${className}` : "ace-menu"}
       ref={menu}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || !menu.current!.open) return;
@@ -44,7 +48,9 @@ export function Menu({ label, children, ref }: Props) {
         menu.current!.querySelector("summary")!.focus();
       }}
     >
-      <summary>{label}</summary>
+      <summary aria-label={name} title={name}>
+        {label}
+      </summary>
       <div className="ace-menu-list">{children}</div>
     </details>
   );
