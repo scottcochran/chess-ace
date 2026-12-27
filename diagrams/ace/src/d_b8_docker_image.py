@@ -72,7 +72,13 @@ the third picture says nine publishings. The diagram read no registry: the box's
 the provenance check and of the image run here.
 
 Amended 2026.12.25: the tree's version is 0.6.0, raised for a release that shows attacks and control on the board
-(ADR 25, phase 21). It is drawn as the tree's version and not yet published; LATEST stays 0.5.5."""
+(ADR 25, phase 21). It is drawn as the tree's version and not yet published; LATEST stays 0.5.5.
+
+Amended 2026.12.27: the tree's version is 0.7.0, raised for a release with the page as wide as the window, one menu
+in the header, and Settings on a page with tabs (ADR 11). It is drawn as the tree's version and not yet published.
+`app-v0.6.0` was tagged on 2026.12.25 and every job of its image run, 51705973915, passed, the deploy included.
+PLAN.md does not record that release, its provenance was not checked and its image was not pulled here, so it is
+not drawn; LATEST stays 0.5.5, which `compose.yaml` and the README still name."""
 import json
 import re
 
@@ -98,7 +104,7 @@ ADR20_STAGES_HEAD = ["Stage", "Starts from", "Does", "Kept in the image"]
 ADR20_RUN = ("docker run --rm -p 127.0.0.1:8000:8000 -v ace-data:/data ghcr.io/scottcochran/chess-ace:0.2.0",)
 ADR21_STATUS = "Accepted"             # ADR 20's Context names it; B9 draws it
 PUBLISHED = "0.2.0"                   # ADR 20's command, and the release PLAN.md's phase 16 records
-VERSION = "0.6.0"                     # backend/pyproject.toml, frontend/package.json: the tree's, not yet published
+VERSION = "0.7.0"                     # backend/pyproject.toml, frontend/package.json: the tree's, not yet published
 SECOND = "0.3.0"                      # the second release, the first with the hosted mode (PLAN.md, phase 17)
 THIRD = "0.4.1"                       # the third release, the first with the Piece panel (PLAN.md, phase 18)
 FOURTH = "0.4.2"                      # the fourth release, with the higher ceiling and the page's wait (phase 17)
