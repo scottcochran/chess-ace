@@ -621,3 +621,9 @@ its own words; the key says where each control now is. B6 and B9 read the same l
 re-indented files (`AiSettings.tsx`, `App.tsx`). H3 counts 19 test files in the page (`pages.test.ts`). Looked at,
 after generating: C1's picture 1 and its key in the light theme, and the new part's nine cards in the dark theme.
 B6, B9 and H3 were not looked at.
+
+**Amended 2026.12.27** for the tree's version, raised to 0.7.0 before the tag `app-v0.7.0`. It will be the first
+release with the page as wide as the window, the header's menu, and Settings on a page with tabs (ADR 11). B8 draws
+0.7.0 as the tree's version and not yet published. `app-v0.6.0` was tagged on 2026.12.25 and every job of its image
+run, 51705973915, passed; the plan does not record it, and its provenance and image were not checked, so B8 does
+not draw it. `compose.yaml` and the README still name 0.5.5. Not looked at.
