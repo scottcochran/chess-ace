@@ -73,10 +73,9 @@ label {
 }
 
 /* The page */
+/* As wide as the window, so that zooming out gives the cards more room and not the margins. */
 .app {
   min-height: 100dvh;
-  max-width: 1560px;
-  margin: 0 auto;
   padding: 0 max(var(--pad), env(safe-area-inset-right)) max(var(--pad), env(safe-area-inset-bottom))
     max(var(--pad), env(safe-area-inset-left));
 }
@@ -504,6 +503,37 @@ input[type="radio"] {
     max-width: none;
   }
 }
+/* A line that folds a row of the page away while it is not in use. */
+.fold {
+  justify-self: start;
+  justify-content: flex-start;
+  gap: 0.2rem;
+  min-height: 1.5rem;
+  padding: 0 0.4rem 0 0.15rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.fold .icon {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.12s;
+}
+.fold[aria-expanded="true"] .icon {
+  transform: rotate(90deg);
+}
+/* Under the board the line starts at the board's left edge. */
+.board-dock > .fold {
+  width: var(--board);
+}
+.moves-fold {
+  display: grid;
+  min-width: 0;
+}
+@media (pointer: coarse) {
+  .fold {
+    min-height: 2rem;
+  }
+}
 .wide {
   flex-basis: 100%;
 }
@@ -901,7 +931,8 @@ header .visitor {
     order: -2;
   }
   .players,
-  .moves {
+  .fold-game,
+  .moves-fold {
     order: -1;
   }
   .moves {

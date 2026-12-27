@@ -71,6 +71,13 @@ export const ControlIcon = () => (
   </Icon>
 );
 
+/** Points right while a row is folded. The page's styles turn it down when the row is open. */
+export const FoldIcon = () => (
+  <Icon>
+    <path d="m7.5 4.5 5.5 5.5-5.5 5.5" />
+  </Icon>
+);
+
 export const FlipIcon = () => (
   <Icon>
     <path d="M6 3.5v13m0 0-3-3m3 3 3-3M14 16.5v-13m0 0-3 3m3-3 3 3" />

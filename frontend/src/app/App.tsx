@@ -23,7 +23,8 @@ import { annotated } from "./annotate";
 import { findPosition, OPEN, readShared, type Shared } from "./bookmark";
 import { api, type Position, type Settings } from "./api";
 import { detect, download, readText } from "./files";
-import { AttacksIcon, ClearIcon, ControlIcon, DrawIcon, EndIcon, FilesIcon, FlipIcon, ForwardIcon, BackIcon, Logo, StartIcon } from "./icons";
+import { AttacksIcon, ClearIcon, ControlIcon, DrawIcon, EndIcon, FilesIcon, FlipIcon, FoldIcon, ForwardIcon, BackIcon, Logo, StartIcon } from "./icons";
+import { type Fold, FOLD_NAMES, readFolded, toggled } from "./folds";
 import { type Choice, FilesPage } from "./FilesPage";
 import { MoveList } from "./MoveList";
 import { SettingsDialog } from "./SettingsDialog";
@@ -68,6 +69,7 @@ const LOG_KEY = "ace.log";
 const BOT_KEY = "ace.bot";
 const BOARD_KEY = "ace.board";
 const BOARD_CUSTOM_KEY = "ace.board.custom";
+const FOLDS_KEY = "ace.folded";
 
 /** Whether endgames may be looked up on Lichess. Null until the user has answered. */
 type Lookups = "allow" | "refuse" | null;
@@ -154,6 +156,11 @@ export function App({ visitor }: { visitor: Visitor }) {
   const [botChoice, setBotChoice] = useRemembered(BOT_KEY, readBot);
   const [boardColours, setBoardColours] = useRemembered(BOARD_KEY, readBoardTheme);
   const [ownColours, setOwnColours] = useRemembered(BOARD_CUSTOM_KEY, readCustom);
+  // The rows folded away while they are not in use.
+  const [folded, setFolded] = useRemembered(FOLDS_KEY, readFolded);
+  const foldLine = (name: Fold) => (
+    <FoldLine name={name} open={!folded.includes(name)} onToggle={() => setFolded((now) => toggled(now, name))} />
+  );
   const theme = boardTheme(boardColours, ownColours);
   const [playing, setPlaying] = useState<Playing | null>(null);
   const [thinking, setThinking] = useState(false);
@@ -702,7 +709,8 @@ export function App({ visitor }: { visitor: Visitor }) {
             theme={theme}
             onMove={play}
           />
-          <div className="controls">
+          {foldLine("controls")}
+          <div className="controls" hidden={folded.includes("controls")}>
             <div className="stepper" role="group" aria-label="Step through the game">
               <button type="button" aria-label="Start" title="Start (Home)" disabled={current === 0} onClick={() => step("start")}>
                 <StartIcon />
@@ -777,12 +785,13 @@ export function App({ visitor }: { visitor: Visitor }) {
             />
           </div>
           </div>
-          {aidsHere && (
+          {aidsHere && !folded.includes("controls") && (
             <p className="hint aids-key" role="status">
               {aidsInWords(aidsHere, showAttacks, showControl, clickedHere)}
             </p>
           )}
-          <div className="row play">
+          {foldLine("play")}
+          <div className="row play" hidden={folded.includes("play")}>
             <PlayMenu
               choice={botChoice}
               onChange={setBotChoice}
@@ -867,7 +876,10 @@ export function App({ visitor }: { visitor: Visitor }) {
               {details.length > 0 && <p>{details.join(", ")}</p>}
             </div>
           )}
-          <MoveList game={game} current={current} onSelect={goTo} />
+          {foldLine("game")}
+          <div className="moves-fold" hidden={folded.includes("game")}>
+            <MoveList game={game} current={current} onSelect={goTo} />
+          </div>
 
           <AcePanels
             sheet={shownSheet}
@@ -884,6 +896,7 @@ export function App({ visitor }: { visitor: Visitor }) {
                 : null
             }
             factsError={factsError}
+            barHidden={folded.includes("game")}
             commentary={commentary}
             layout={layout}
             onLayout={setLayout}
@@ -1017,5 +1030,21 @@ export function App({ visitor }: { visitor: Visitor }) {
         </footer>
       )}
     </div>
+  );
+}
+
+/** One line that folds a row of the page away, or opens it again. */
+function FoldLine({ name, open, onToggle }: { name: Fold; open: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      className={`quiet fold fold-${name}`}
+      aria-expanded={open}
+      title={`${open ? "Hide" : "Show"} ${FOLD_NAMES[name].toLowerCase()}`}
+      onClick={onToggle}
+    >
+      <FoldIcon />
+      {FOLD_NAMES[name]}
+    </button>
   );
 }

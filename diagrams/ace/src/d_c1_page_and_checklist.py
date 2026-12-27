@@ -49,7 +49,14 @@ Merged with the board colours the same day: the part is drawn after "Board colou
 Amended 2026.12.24 for the visual aids (ADR 25, phase 21). README.md's "Use the board and panels" has an eleventh
 bullet, on **Attacks** and **Control**: seven are drawn here and four are not, and the aids are C2's to draw.
 `frontend/src/board` has a second test file, `aids.test.ts`, so the card on the wheel says `themes.test.ts` is the
-only test file of the colours there."""
+only test file of the colours there.
+
+Amended 2026.12.27 for the page's width and the rows that fold away, which the operator asked for. ADR 11, The board
+stays in view, has seven bullets where it had five (**Width**, **Rows that fold away**), drawn in their own words
+with the other five. `App.tsx` remembers the folded rows under an eighth key, `ace.folded`, read back by
+`readFolded` of the new `folds.ts`; the table of what is remembered has a row for it. README.md's "Use the board
+and panels" has a twelfth bullet, on both: eight are drawn here and four are not. The record's bullets do not say
+the change was tested or tried, and the diagram ran no browser."""
 import math
 import re
 
@@ -88,7 +95,7 @@ SHAPE_11 = (
     ("Panels that resize and hide", 2, 9, (2,)),
     ("Colour by source", 0, 3, (2,)),
     ("Board colours", 1, 7, (6,)),
-    ("The board stays in view", 1, 5, ()),
+    ("The board stays in view", 1, 7, ()),
     ("Consequences", 0, 7, ()),
     ("Alternatives", 0, 4, ()),
 )
@@ -132,13 +139,15 @@ PIECE_GROUP = "pce"
 # The diagram's own titles for the nine bullets of ADR 11, "Panels that resize and hide", in the file's order
 PANEL_TITLES = ("Width", "Height", "Keys and reset", "Hide", "Maximize", "A category with nothing on show",
                 "Show again", "Narrow screens", "Remembered")
-# The diagram's own titles for the five bullets of ADR 11, "The board stays in view", in the file's order
+# The diagram's own titles for the seven bullets of ADR 11, "The board stays in view", in the file's order
 VIEW = "The board stays in view"
-VIEW_TITLES = ("Wide window", "Narrow window", "Order in one column", "Touch", "Board buttons")
+VIEW_TITLES = ("Wide window", "Narrow window", "Order in one column", "Touch", "Board buttons", "Width",
+               "Rows that fold away")
 VIEW_ADDED = "2026-12-23"
 # what the record's bullets state in numbers: (bullet, the words)
 VIEW_NUMBERS = ((0, "from 900 pixels wide, or 640 for a phone on its side"), (1, "at most 52% of the screen's height"),
-                (1, "less than 600 pixels high"), (3, "at least 44 pixels high"), (3, "16-pixel text"))
+                (1, "less than 600 pixels high"), (3, "at least 44 pixels high"), (3, "16-pixel text"),
+                (5, "with no widest size"), (6, "three small lines"))
 # styles.css: the lines that set those numbers, each found once. 2.75rem of a 16px root is 44 pixels.
 LAYOUT_CSS = (("the wide layout", "@media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {"),
               ("the board's share of a narrow screen", "  --board: min(100%, 52svh);"),
@@ -209,8 +218,11 @@ PHASE_18 = ((True, "Facts about one piece, each with a kind"),
 # README.md, "Use the board and panels": how the bullets drawn here start
 README_BULLETS = ("Colours show the source", "Drag the lines between and under the panels", "**Checklist** makes you",
                   "**Reference** panels are optional", "**Board colours**, under the board",
-                  "**Piece:** click any piece", "**Load / Export** opens a page")
-README_COUNT = 11     # the bullets under "Use the board and panels": seven drawn here, four not
+                  "**Piece:** click any piece", "The page is as wide as the window",
+                  "**Load / Export** opens a page")
+README_COUNT = 12     # the bullets under "Use the board and panels": eight drawn here, four not
+FOLDS_TS = "frontend/src/app/folds.ts"
+FOLDS = ("controls", "play", "game")      # folds.ts: the rows that fold, in the page's order
 TUTOR_SETTINGS = ("Toggle: require checklist before turn", "Toggle: require checklist each ply",
                   "Toggles: choose which checklist entries are required")
 
@@ -222,6 +234,7 @@ STORAGE_KEYS = (("ace.board", "BOARD_KEY", "readBoardTheme"),     # the board's 
                 ("ace.board.custom", "BOARD_CUSTOM_KEY", "readCustom"),     # the custom pair, since 2026.12.23
                 ("ace.bot", "BOT_KEY", "readBot"),        # the bot opponent of ADR 19, drawn on B7
                 ("ace.checklist", "CHECKLIST_KEY", "readChecklist"),
+                ("ace.folded", "FOLDS_KEY", "readFolded"),      # the rows folded away, since 2026.12.27
                 ("ace.layout", "LAYOUT_KEY", "readLayout"),
                 ("ace.log", "LOG_KEY", None),             # read back in place: `(saved) => saved === "true"`
                 ("ace.tablebase", "TABLEBASE_KEY", "readLookups"))
@@ -515,6 +528,9 @@ def read_code():
                    tuple(sorted((k, c, readers.get(c)) for k, c in consts.items())), STORAGE_KEYS)
     records.expect("frontend/src: every string literal that starts with ace.", tuple(sorted(literals)),
                    tuple((APP, k) for k, _, _ in STORAGE_KEYS))
+    folds = re.search(r"^export const FOLDS = \[([^\]]*)\] as const;$", records.read(FOLDS_TS), re.M)
+    records.expect(f"{FOLDS_TS}: the rows that fold", tuple(re.findall(r'"(\w+)"', folds.group(1))) if folds else None,
+                   FOLDS)
     due = re.search(r"\n  const due =\n(.*?);\n", app, re.S)
     if not due or DUE_WAITS not in due.group(1) or "skipped" in due.group(1):
         raise records.RecordError(f"{APP}: `due` no longer waits for `{DUE_WAITS}` alone")
@@ -592,6 +608,9 @@ def read_code():
     if re.search(r"color: var\(--(?:fact|ai)\)", css):
         raise records.RecordError(f"{STYLES_CSS}: it sets a text colour to --fact or --ai, which this diagram "
                                   "expects only panels.css to do")
+    page = re.search(r"^\.app \{\n(.*?)^\}", css, re.M | re.S)
+    if not page or "max-width" in page.group(1):
+        raise records.RecordError(f"{STYLES_CSS}: the page has a widest size again, which ADR 11 says it has not")
     for what, line in LAYOUT_CSS:
         if css.count("\n" + line + "\n") != 1:
             raise records.RecordError(f"{STYLES_CSS}: {what} is no longer the one line {line!r}")
@@ -747,7 +766,7 @@ def title_of(name):
     return name[0].upper() + name[1:]
 
 
-NUMBER = {7: "seven", 11: "eleven"}      # the counts the README's card spells out
+NUMBER = {8: "eight", 12: "twelve"}      # the counts the README's card spells out
 NUM = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱"
 
 
@@ -1476,7 +1495,7 @@ def build():
     yr += c.card(cx, yr, half, "", a11.li("Colour by source"), accent="brown", size=S)
     y = max(yl, yr) + 34
     y = board_colours(c, X0, y, WW, bhead, brows, blis, p7[-1][1]) + 34
-    # the part added later: its five bullets, and the one-column page as a schematic
+    # the part added later: its seven bullets, and the one-column page as a schematic
     y = sub(c, X0, y, f"Decision: {VIEW} (ADR 11; added {VIEW_ADDED.replace('-', '.')})", "brown")
     c.status(X0 + text_width(f"Decision: {VIEW} (ADR 11; added {VIEW_ADDED.replace('-', '.')})", 17, True) + 20,
              y - 34, "built")
@@ -1487,7 +1506,9 @@ def build():
     h1 = row_cards(c, X0, y, vw, G, [(t, [b], "brown", {"bullets": False})
                                      for t, b in zip(VIEW_TITLES[:3], view[:3])])
     h2 = row_cards(c, X0, y + h1 + 20, vw, G, [(t, [b], "brown", {"bullets": False})
-                                               for t, b in zip(VIEW_TITLES[3:], view[3:])])
+                                               for t, b in zip(VIEW_TITLES[3:5], view[3:5])])
+    h2 += 20 + row_cards(c, X0, y + h1 + 20 + h2 + 20, vw, G, [(t, [b], "brown", {"bullets": False})
+                                                             for t, b in zip(VIEW_TITLES[5:], view[5:])])
     y = max(y + h1 + 20 + h2, narrow(c, X0 + vw + 60, y, NW)) + 34
     y += row_cards(c, X0, y, WW, G, [
         ("Consequences", a11.li("Consequences"), "brown", {}),
@@ -1572,6 +1593,10 @@ def build():
                    "`ace.board.custom`", "`Pair`: " + ", ".join(f"`{f}`" for f in PAIR_FIELDS) + ", used only when "
                    "both are `#rrggbb` in lower case. Anything else, or nothing yet, is no pair."],
          "accent": "brown"},
+        {"cells": ["The rows folded away", "[[brown|Remembered]]",
+                   f"\"{view[6].rsplit('. ', 1)[1]}\" (ADR 11, The board stays in view).",
+                   "`ace.folded`", "A list of the folded rows' names: " + ", ".join(f"`{f}`" for f in FOLDS) +
+                   ". Anything else, or nothing yet, folds nothing."], "accent": "brown"},
         {"cells": ["The answer about endgame lookups on Lichess", "[[amber|Remembered]]",
                    "\"The first lookup asks for permission, and the answer is remembered.\" (ADR 14, Endgame). "
                    "**Neither ADR 11 nor ADR 12 lists it**: it came with the optional cards.",
@@ -1625,7 +1650,7 @@ def build():
     y += c.para(X0, y, WW,
                 "Phase 7's first two items (the marks, and chat that sees and draws them) belong to ADR 10 and are "
                 "not drawn here. Phase 18's facts, agent and chat items belong to the backend, which B3 draws. The README's "
-                "other three bullets are about drawing, pointing at a fact and the "
+                "other four bullets are about drawing, the visual aids, pointing at a fact and the "
                 f"**Open in ACE** bookmark ({len(readme)} bullets in all).", 14, "muted") + 44
 
     # ================================================================================== the code, read as a check
@@ -1657,7 +1682,7 @@ def build():
         ["What is remembered", "`App.tsx`: `useRemembered`",
          "; ".join(f"`{k}` (`{const}`, read back " + (f"by `{reader}`)" if reader else "in place)")
                    for k, const, reader in STORAGE_KEYS),
-         "The layout, the board's colours and the custom pair (ADR 11); the checklist's settings (ADR 12); the log "
+         "The layout, the folded rows, the board's colours and the custom pair (ADR 11); the checklist's settings (ADR 12); the log "
          "setting (ADR 18).",
          "[[blue|Agrees]], with [[amber|two more keys than these three records name]]: `ace.tablebase`, which "
          "ADR 14 states, and `ace.bot`, which ADR 19 states."],

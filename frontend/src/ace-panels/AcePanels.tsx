@@ -53,6 +53,8 @@ interface Props {
   children?: ReactNode;
   /** A message above the panels, such as a question for the user. */
   notice?: ReactNode;
+  /** Hide the row of buttons above the panels, kept so that its menus keep their place. */
+  barHidden?: boolean;
 }
 
 /** The nine ACE panels. Shows whatever facts and commentary it is given. */
@@ -142,7 +144,7 @@ export function AcePanels(props: Props) {
         if (event.key === "Escape") setLarge(null);
       }}
     >
-      <div className="ace-bar">
+      <div className="ace-bar" hidden={props.barHidden}>
         <button
           type="button"
           className="primary"

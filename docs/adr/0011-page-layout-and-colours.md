@@ -74,13 +74,15 @@ Amended 2026-12-23.
 
 ### The board stays in view
 
-**Added 2026-12-23**, in a design pass for laptops and phones. The same things are on the page, in the same columns, with the same colours.
+**Added 2026-12-23**, in a design pass for laptops and phones. The same things are on the page, in the same columns, with the same colours. Amended 2026-12-27 by the operator: the page's width, and the rows that fold away.
 
 - **Wide window:** from 900 pixels wide, or 640 for a phone on its side, the board's column stays put while the moves and panels scroll. The board is never larger than lets its buttons fit under it in the window. A column taller than the window scrolls on its own.
 - **Narrow window:** one column. The board and its buttons stay at the top while the rest scrolls under them, so a fact's marks can be seen while it is read. The board takes at most 52% of the screen's height. On a screen less than 600 pixels high it scrolls away with the rest.
 - **Order in one column:** the moves come right under the board, before the chat. The Tab key still reaches the chat first.
 - **Touch:** buttons and menus are at least 44 pixels high on a touch screen. Moves and facts, which sit in running text, get more room around them instead. Fields use 16-pixel text there, so that the browser does not zoom in on them. On a narrow screen, Settings open from the bottom.
 - **Board buttons:** start, back, forward and end are one control. **Draw**, **Clear marks**, **Flip board** and the **Board colours** menu show only their drawings under a narrow board, and keep their names for screen readers.
+- **Width:** the page is as wide as the window, with no widest size. Zooming out makes the text smaller and gives the board and the cards the room, not the margins. Before 2026-12-27 the page stopped at 1560 pixels.
+- **Rows that fold away:** three small lines each fold a row away while it is not in use, and open it again: the board's buttons with the sentence about the visual aids, the **Play** menu with whose turn it is, and the moves with the buttons above the panels. A folded row still works from the keyboard where it did, so the arrow keys still step through the game. The browser remembers which rows are folded, with the layout.
 
 ## Consequences
 
