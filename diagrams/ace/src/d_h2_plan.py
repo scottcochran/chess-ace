@@ -61,7 +61,10 @@ and not yet built and that all twenty-five ADRs are accepted. H2 gains the phase
 Amended 2026.12.24 a third time, phase 21 built: three of its four boxes are ticked, and the Status line says it is
 built and tested, and not yet tried by a person. The box left is the try in a browser, which has been made in a
 headless browser only. So the phase's pill says a person has not tried it, and the strip draws it tested, with the
-headless browser beside that word and not as a try for real, and untested by a person or on a phone."""
+headless browser beside that word and not as a try for real, and untested by a person or on a phone.
+
+Amended 2026.12.27: phase 21 has a fifth box, ticked, for `app-v0.7.0` published and deployed, which also records
+`app-v0.6.0`. Four of its five boxes are ticked; the try by a person is still the one left."""
 import re
 
 import records
@@ -95,7 +98,7 @@ PHASES = (
     (18, "The selected piece", 8, 0),
     (19, "Deploy from GitHub", 10, 0),
     (20, "Check what chat says", 5, 1),
-    (21, "Show attacks and control on the board", 3, 1),
+    (21, "Show attacks and control on the board", 4, 1),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
 UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 16: "AI analysis in a container not tried",
