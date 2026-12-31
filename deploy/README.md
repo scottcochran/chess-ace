@@ -94,10 +94,21 @@ Caddy can only get its certificate once the `NS` records answer. Check with `dig
 ## Invite someone
 
 ```sh
-aws cognito-idp admin-create-user --region REGION --user-pool-id POOL --username someone@example.org
+deploy/invite.sh someone@example.org another@example.org
 ```
 
-`tofu output invite` prints the command with the region and the pool filled in. Cognito emails them a temporary password. Nobody can sign themselves up. Users are deliberately not in this description, so no email address is in the repository or the state.
+Cognito emails each of them a temporary password, which works for 7 days. Nobody can sign themselves up. Users are deliberately not in this description, so no email address is in the repository or the state, and the script writes none anywhere.
+
+- **Many at once:** `deploy/invite.sh < addresses.txt` reads one address on a line. Keep that file outside the repository.
+- **Again:** `--resend` sends a new temporary password to someone who has not signed in yet. Someone who has signed in is left alone.
+- **First look:** `--dry-run` says what would be done and changes nothing.
+- **Who is there:** `deploy/invite.sh --list` lists everyone, with when they were added and whether they have signed in.
+
+The script reads the pool with `tofu output` in this folder, or from `ACE_USER_POOL`, and needs the AWS CLI signed in as someone who may manage the pool. It runs one command for each person, which `tofu output invite` also prints:
+
+```sh
+aws cognito-idp admin-create-user --region REGION --user-pool-id POOL --username someone@example.org
+```
 
 Remove someone with `admin-delete-user`. Their session here lasts until it ends, up to eight hours, or until the next deploy.
 
@@ -194,4 +205,5 @@ The state's bucket and key from `bootstrap/` stay too. To remove the disk or the
 | `start.sh.tftpl` | What the server runs once when it starts |
 | `watch.tf` | The log, the alarm and the budget |
 | `bootstrap/` | The state's bucket and key, and GitHub's identity provider and two roles, made once |
+| `invite.sh` | Invites people, sends an invitation again, or lists who is in the pool |
 | `github/` | The scripts GitHub's deploy runs: install OpenTofu, sign in, read the private values, plan |

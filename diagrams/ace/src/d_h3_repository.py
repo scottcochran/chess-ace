@@ -53,7 +53,10 @@ Amended 2026.12.24 for ADR 25, a proposal: `docs/adr` has twenty-five files. The
 its row.
 
 Amended 2026.12.24 for phase 21, built: `backend/tests` has a nineteenth test file, `test_aids.py`, and
-`frontend/src` a seventeenth, `board/aids.test.ts`. The Status line's sentence on phase 21 is held by H2 and B1."""
+`frontend/src` a seventeenth, `board/aids.test.ts`. The Status line's sentence on phase 21 is held by H2 and B1.
+
+Amended 2026.12.30: `deploy/` has a thirteenth file, `invite.sh`, which invites people in the user pool. The card
+says it was tried against a stand-in for the AWS CLI only, and has invited nobody yet."""
 import fnmatch
 import json
 import re
@@ -167,7 +170,8 @@ DEVDEPS_FRONTEND = ("@types/react", "@types/react-dom", "@vitejs/plugin-react", 
 GAMES_LIMITS = (("models.py", "MAX_TEXT_CHARS", "2_000_000"), ("models.py", "MAX_NODES", "20_000"),
                 ("pgn.py", "MAX_GAMES", "500"))
 # deploy/ and deploy/bootstrap: their files, ignored names left out (ADR 21); and docker/ (ADR 20)
-DEPLOY_FILES = (".terraform.lock.hcl", "README.md", "backend.hcl.example", "network.tf", "outputs.tf", "server.tf",
+DEPLOY_FILES = (".terraform.lock.hcl", "README.md", "backend.hcl.example", "invite.sh",
+                "network.tf", "outputs.tf", "server.tf",
                 "signin.tf", "start.sh.tftpl", "terraform.tfvars.example", "variables.tf", "versions.tf", "watch.tf")
 BOOTSTRAP_FILES = (".terraform.lock.hcl", "main.tf")
 DOCKER_FILES = ("fetch_opa.py", "healthcheck.py", "try_image.py")
@@ -1030,6 +1034,9 @@ def build():
                  "ADR 21, Decision, goes on: \"" + records.plain(A21_APPLIED_AGAIN) + "\" PLAN.md, phase 17, ticked, "
                  "of the third apply: \"" + records.plain(PHASE17_BOXES[6][6:]) + "\"; and of the alarm: \""
                  + records.plain(PHASE17_BOXES[5][6:]) + "\".",
+                 "`invite.sh` invites people in the user pool (deploy/README.md, Invite someone). It is not part of "
+                 "what was applied: it was tried on 2026.12.30 against a stand-in for the AWS CLI only, and has "
+                 "invited nobody yet.",
                  "The diagram reads the file names only, and runs no `tofu`."], "amber",
                 {"status": "tried", "status_extra": "applied three times: 2026.12.19, 12.21, 12.22"}),
                ("`deploy/bootstrap`: the state's bucket and key",
