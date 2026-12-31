@@ -638,3 +638,8 @@ a person is still open. Not looked at.
 **Amended 2026.12.30** for `deploy/invite.sh`, a script that invites people to the hosted copy, sends an invitation
 again, or lists who is in the pool. H3 stopped building and was amended: `deploy/` has thirteen files, and the card
 says the script was tried against a stand-in for the AWS CLI only and has invited nobody yet. Not looked at.
+
+**Released 2026.12.30:** `diagrams-v0.14.0`, at commit `0c333ba`, release run 52873420600: a minor release, for the
+wider page, the header's menu and Settings on a page (ADR 11), and for app 0.6.0 and 0.7.0 on record. Seven SVGs
+differ from 0.13.0 (B6, B8, C1, C3, H1, H2, H3) and eleven are the same. The release's 20 files were downloaded,
+the checksums matched, each SVG equals the tree's at the tag, and the site serves the tag and the same 18 SVGs.
