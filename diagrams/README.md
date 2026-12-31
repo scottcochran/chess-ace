@@ -627,3 +627,14 @@ release with the page as wide as the window, the header's menu, and Settings on 
 0.7.0 as the tree's version and not yet published. `app-v0.6.0` was tagged on 2026.12.25 and every job of its image
 run, 51705973915, passed; the plan does not record it, and its provenance and image were not checked, so B8 does
 not draw it. `compose.yaml` and the README still name 0.5.5. Not looked at.
+
+**Amended 2026.12.27** for the releases 0.6.0 and 0.7.0. PLAN.md's phase 21 has a fifth box: `app-v0.7.0` is
+published for both processor kinds, its provenance verified, pulled and run here, and deployed by hand after its
+tag's deploy stopped; `app-v0.6.0` was published and deployed by its tag on 2026.12.25, with its provenance
+verified and its image not pulled. `compose.yaml` and the README name 0.7.0. B8 draws eleven publishings, with
+0.7.0 the newest and the tree's version. H2 expects the new box: four of phase 21's five are ticked, and the try by
+a person is still open. Not looked at.
+
+**Amended 2026.12.30** for `deploy/invite.sh`, a script that invites people to the hosted copy, sends an invitation
+again, or lists who is in the pool. H3 stopped building and was amended: `deploy/` has thirteen files, and the card
+says the script was tried against a stand-in for the AWS CLI only and has invited nobody yet. Not looked at.
