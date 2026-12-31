@@ -20,6 +20,15 @@ Amended 2026.12.23 for ADR 24, built: ADR 10's Decision ends with a paragraph on
 line of notation that is checked and never drawn. C2 draws the paragraph in the Policy card, where the record has
 it, in the record's words. C2 does not read the working's own code or cases; B4 holds the policy's rules for it.
 
+Amended 2026.12.30 for marks coloured by side, which the operator asked for. ADR 10's table says "By side" for the
+facts and the tutor, and its first bullet says how: blue on White's piece, red on Black's, grey on an empty square,
+the visual aids' colours. `Board.tsx` has four brushes for marks (the player's and three by side) and picks one by
+`sideAt`; `themes.ts`'s MARK_COLOURS names two of AID_COLOURS. C2 checks each of these, and that the brushes' hues
+are orange, blue, red and grey. The sentences quoted from ADR 25 and README.md are the reworded ones, and
+`read_drawing`'s docstring is reworded with them. The table "ADR 10 against the code" and the aids' band were looked
+at in the light theme. The blue and red marks were seen in a headless browser on three boards; a grey mark and a
+tutor's mark were not seen.
+
 Amended 2026.12.24 for the visual aids (ADR 25, phase 21), built. The aids are on the board and are not marks, so C2
 gains a band that says so in ADR 25's words, each sentence looked up in the record, beside what the code gives them:
 the four aid colours (`aids.ts`), the rule that dashes a line by its colour (`styles.css`), the two switches' words
@@ -84,7 +93,7 @@ SHAPE = (
     ("Trial result", "p li li li"),
 )
 ADR10_TABLE_HEAD = ["Source", "Colour", "How it gets on the board"]
-ADR10_SOURCES = (("Facts", "Blue"), ("Tutor", "Green"), ("Player", "Orange"))   # the table's first two columns
+ADR10_SOURCES = (("Facts", "By side"), ("Tutor", "By side"), ("Player", "Orange"))   # the table's first two columns
 ADR10_SENT, ADR10_DRAWN = 20, 6          # "up to 20"; "at most 6" and "no more than 6"
 
 # policies/agents/chat.rego
@@ -124,8 +133,13 @@ TEST_COUNT = 12                                              # test functions in
 TS_SOURCES = ("player", "facts", "tutor")
 TS_MARK_FIELDS = ("orig", "dest", "source")
 MAX_SENT = 20
-BRUSHES = (("player", "#d96b00"), ("facts", "#1f5fb0"), ("tutor", "#1c7f3f"))
-BRUSH_HUE = {"player": "Orange", "facts": "Blue", "tutor": "Green"}
+# Board.tsx's brushes for marks, since 2026.12.30: the player's, and three by the side of the piece on the square
+BRUSHES = (("player", "#d96b00"), ("markWhite", "#2f7bff"), ("markBlack", "#d32f2f"), ("markNeither", "#6e6e6e"))
+BRUSH_HUE = {"player": "Orange", "markWhite": "Blue", "markBlack": "Red", "markNeither": "Grey"}
+# themes.ts: MARK_COLOURS, each a hex of its own or one of AID_COLOURS
+MARK_COLOURS = (("player", "#d96b00"), ("white", "AID_COLOURS.white"), ("black", "AID_COLOURS.black"),
+                ("neither", "#6e6e6e"))
+MARK_BY_SIDE = "MARK_BRUSH[sideAt(fen, orig) ?? \"neither\"]"      # Board.tsx: how a mark that is not the player's is coloured
 PAGE_WORDS = {CHAT_TSX: ("The tutor sees: ", "The drawing was left out. "),
               APP_TSX: ("Draw", "Clear marks", "Show on board", "Attacks", "Control")}
 # The visual aids (ADR 25): AID_COLOURS in aids.ts, in the file's order; the dashed ones differ in the last digit
@@ -138,9 +152,10 @@ ADR11_TEXT = (("Facts", "#1d4f91", "#8ab8f0"), ("AI analysis", "#1f6b3a", "#7fcf
 # sentences of other records the diagram quotes, each looked up in its file: key -> (file, citation, words)
 QUOTES = {
     "a25.colours": (ADR25, "ADR 25, The colours", "Red is for Black's pieces and blue is for White's, in both aids."),
-    "a25.thin": (ADR25, "ADR 25, The colours", "Blue is also the colour of the facts' marks. So an aid's arrows are "
-                 "**thin and see-through**: a thick, solid blue arrow is still a fact's mark. Green and orange are "
-                 "unchanged."),
+    "a25.thin": (ADR25, "ADR 25, The colours", "Blue was also the colour of the facts' marks. So an aid's arrows are "
+                 "**thin and see-through**: a thick, solid arrow is still a mark. Since 2026-12-30 the facts' and "
+                 "the tutor's marks take these same colours by side, with grey on an empty square (ADR 10), so "
+                 "blue means White and red means Black in a mark as in an aid. Orange is unchanged."),
     "a25.notmarks": (ADR25, "ADR 25, On the page", "**The aids are not marks.** They are not sent with a chat "
                      "question, they do not count against the 20 marks a question may carry, and **Clear marks** "
                      "leaves them alone. The facts already tell chat what attacks what."),
@@ -149,10 +164,12 @@ QUOTES = {
                  "before anything the app gives it. They are thick and solid, so they still read."),
     "a25.switches": (ADR25, "ADR 25, On the page", "**Two switches,** beside **Draw**. Each is independent of the "
                      "other and of **Show on board**."),
-    "a25.table": (ADR25, "ADR 25, Consequences", "ADR 10's table of sources and colours is unchanged, and gains no "
-                  "fourth source."),
-    "a25.two": (ADR25, "ADR 25, Consequences", "**Blue means two things on the board:** White's pieces in an aid, "
-                "and the facts in a mark. Width and opacity tell them apart, and colour alone does not."),
+    "a25.table": (ADR25, "ADR 25, Consequences", "ADR 10's table gains no fourth source. This record left its "
+                  "colours unchanged; ADR 10's own amendment of 2026-12-30 changed them."),
+    "a25.two": (ADR25, "ADR 25, Consequences", "**Blue meant two things on the board** until 2026-12-30: White's "
+                "pieces in an aid, and the facts in a mark. Now a mark of the facts or the tutor is coloured by "
+                "side as an aid is, and blue means White in both. Width and opacity still tell a mark from an "
+                "aid."),
     "a25.dashed": (ADR25, "ADR 25, How it is built and tried", "A dashed arrow is an ordinary arrow whose brush "
                    "colour differs from the plain one in its last digit, which no eye can see, and the style sheet "
                    "dashes a line of that colour."),
@@ -202,8 +219,10 @@ QUOTES = {
                     "again removes it."),
     "readme.point": ("README.md", "README.md, Use the board and panels", "Point at a fact to see it on the board. "
                      "Click it to keep it there, so that you can ask the tutor about it."),
-    "readme.colours": ("README.md", "README.md, Use the board and panels", "Colours show the source: blue for facts, "
-                       "green for the AI tutor, orange for you."),
+    "readme.colours": ("README.md", "README.md, Use the board and panels", "Colours show the source in the panels "
+                       "and chat: blue for facts, green for the AI tutor. On the board a mark goes by side, like "
+                       "the visual aids: blue for White's piece, red for Black's, grey on an empty square. Your own "
+                       "marks are orange."),
     "plan.req": ("PLAN.md", "PLAN.md, Requirements, row 10", "Chat sees and draws arrows and squares on the board"),
     "plan.6": ("PLAN.md", "PLAN.md, phase 6", "- [x] Board highlights when hovering over or focusing a panel, with "
                "an on/off toggle"),
@@ -338,8 +357,12 @@ def hue(hexcode):
         return "Blue"
     if g > r and g > b:
         return "Green"
-    if r > g > b:
+    if r == g == b:
+        return "Grey"
+    if r > g > b and g - b > 60:
         return "Orange"
+    if r > g and r > b:
+        return "Red"
     return "another colour"
 
 
@@ -430,8 +453,13 @@ def check_code(adr):
     records.expect(f"{BOARD_TSX}: BoardMark's sources",
                    tuple(re.findall(r'"(\w+)"', _one(BOARD_TSX, r"^  source: (.+);$", tsx))), TS_SOURCES)
     # each brush names its colour in themes.ts's MARK_COLOURS, where the board's colour tests read it too
-    colours = dict(re.findall(r'(\w+): "(#[0-9a-f]{6})"', _one(
-        THEMES_TS, r"^export const MARK_COLOURS = \{ (.+) \} as const;$", records.read(THEMES_TS), re.M)))
+    named = tuple(re.findall(r'^  (\w+): "?([#\w.]+?)"?,$', _one(
+        THEMES_TS, r"^export const MARK_COLOURS = \{\n(.*?)^\} as const;$", records.read(THEMES_TS), re.M | re.S), re.M))
+    records.expect(f"{THEMES_TS}: MARK_COLOURS", named, MARK_COLOURS)
+    aid_hex = {f"AID_COLOURS.{k}": v for k, v in AID_COLOURS}
+    colours = {k: aid_hex.get(v, v) for k, v in named}
+    if MARK_BY_SIDE not in tsx:
+        raise records.RecordError(f"{BOARD_TSX}: a mark is no longer coloured by {MARK_BY_SIDE!r}")
     brushes = tuple((k, colours.get(v)) for k, v in re.findall(
         r'^  (?:\[PLAYER_BRUSH\]|\w+): \{ key: "(\w+)", color: MARK_COLOURS\.(\w+), ', tsx, re.M))
     records.expect(f"{BOARD_TSX}: BRUSHES", brushes, BRUSHES)
@@ -464,10 +492,11 @@ def check_code(adr):
     # --- the three sides against ADR 10's table
     adr_sources = sorted(s.lower() for s, _ in ADR10_SOURCES)
     for what, side in ((f"{MARKS_PY}: Mark.source", WHO), (f"{MARKS_TS}: Source", sources),
-                       (f"{BOARD_TSX}: BRUSHES", tuple(k for k, _ in brushes))):
+                       (f"{BOARD_TSX}: BoardMark's sources", TS_SOURCES)):
         records.expect(f"{what}, against ADR 10's sources", sorted(side), adr_sources)
-    records.expect(f"{BOARD_TSX}: the brushes' colours, against ADR 10's",
-                   {k: hue(v) for k, v in brushes}, {s.lower(): col for s, col in ADR10_SOURCES})
+    records.expect(f"{BOARD_TSX}: the brushes' colours, by hue", {k: hue(v) for k, v in brushes}, BRUSH_HUE)
+    if "blue if White's piece is on its square, red if Black's is, and grey if the square is empty" not in text10:
+        raise records.RecordError(f"{ADR10}: no longer says how a mark is coloured by side")
     records.expect("the most marks sent with a question: ADR 10, the backend, the page",
                    (MAX_SHOWN, MAX_SENT), (ADR10_SENT, ADR10_SENT))
     records.expect("the most marks in a reply: ADR 10 and the policy's limit", limits["marks"], ADR10_DRAWN)
@@ -717,8 +746,9 @@ def build():
          "`marks_allow` (`chat.rego`): every mark `valid == true` and `known == true`, and `few_marks`, which is "
          f"`{FEW_MARKS}`; the limit is {LIMIT_MARKS} (`data.json`). `default marks_allow := false`."],
         ["⑧", "Allowed: drawn on the board", f"{D[12]} {D[1][1][1][0]}, {D[1][1][1][1].lower()}: {D[1][1][1][2]}.",
-         f"The reply's `marks`, each with the source `tutor` (`chat.py`); the brush `tutor` is `{brush['tutor']}` "
-         "(`Board.tsx`)."],
+         f"The reply's `marks`, each with the source `tutor` (`chat.py`); its brush is `markWhite`, `markBlack` or "
+         f"`markNeither` by the piece on its square: `{brush['markWhite']}`, `{brush['markBlack']}`, "
+         f"`{brush['markNeither']}` (`Board.tsx`)."],
         {"cells": ["⑨", "Denied: the text and a note", D[18],
                    "The reply's `marks_denied` holds the reasons (`chat.py`); the page says \"The drawing was left "
                    "out.\" and the reasons (`Chat.tsx`). The reasons: \"" + "…\", \"".join(
@@ -737,7 +767,7 @@ def build():
     y = band(c, X0, y, "Decision: what a mark is, and whose (ADR 10, Decision)", status=status[10])
     y += c.para(X0, y, WW, D[0], 15, "ink") + 14
     head, rows = D[1]
-    ACC = {"Blue": "blue", "Green": "green", "Orange": "brown"}
+    ACC = {"By side": "grey", "Orange": "brown"}
     tw = 1500
     th = c.table(X0, y, [(head[0], 180, {"bold": True}), (head[1], 160), (head[2], tw - 340)],
                  [{"cells": [r[0], f"[[{ACC[r[1]]}|{r[1]}]]", r[2]], "accent": ACC[r[1]]} for r in rows], size=14.5,
@@ -774,14 +804,16 @@ def build():
         ["Sources", ", ".join(s for s, _ in ADR10_SOURCES) + " (the table)",
          "None. The policy is given each mark's `text`, `valid` and `known`, not its source.",
          "`Mark.source` is one of " + ", ".join(f"`{s}`" for s in WHO) + ".",
-         "`Source` is " + ", ".join(f"`{s}`" for s in TS_SOURCES) + "; one brush each.",
+         "`Source` is " + ", ".join(f"`{s}`" for s in TS_SOURCES) + ". The player has a brush; the other two "
+         "share three, by the side of the piece on the mark's square.",
          "[[teal|Yes]]: the same three, checked."],
-        ["Colours", "; ".join(f"{s} {col.lower()}" for s, col in ADR10_SOURCES) + ". \"Blue and green match the text "
-         "colours in ADR 11.\"", "None.",
-         "None. \"The colour letter is accepted but not used, because the app colours marks by who drew them\" "
+        ["Colours", "; ".join(f"{s} {col.lower()}" for s, col in ADR10_SOURCES) + ". By side: \"blue if White's "
+         "piece is on its square, red if Black's is, and grey if the square is empty\" (amended 2026.12.30).", "None.",
+         "None. \"The colour letter is accepted but not used, because the app colours marks itself\" "
          "(`read_drawing`'s docstring).",
          "Brushes: " + b_hex + ".",
-         "[[teal|Yes]] by hue (computed from each hex). [[amber|The hexes are not ADR 11's text colours]]: " + t11 +
+         "[[teal|Yes]] by hue (computed from each hex), and the brushes for White and Black are `AID_COLOURS`'s "
+         "(`aids.ts`), read through `MARK_COLOURS`. ADR 11's text colours, which the marks no longer follow: " + t11 +
          "."],
         ["Kinds of mark", "\"plain squares and arrows\"", "A mark is `valid` or not; an arrow is `known` or not.",
          f"`Mark`: `orig`, an optional `dest`, `source`. \"{MARK_DOC.replace('``', '`')}\" Each square must match "
@@ -879,8 +911,9 @@ def build():
           "`/positions/aids` for the position (`app.py`), and **Control** rings what the clicked piece or square "
           "controls (`controlShown`, `aids.ts`). An aid has no `source` in `aids.ts` or `aids.py`."],
          "grey", {}),
-        ("Blue twice: an aid's arrow and a fact's mark", [q("a25.colours"), q("a25.thin"), q("a25.two"),
-          f"`AID_COLOURS` (`aids.ts`): {aid_hex}. The facts' brush is `{dict(BRUSHES)['facts']}` (`Board.tsx`)."],
+        ("One colour for a side: an aid's arrow and a mark", [q("a25.colours"), q("a25.thin"), q("a25.two"),
+          f"`AID_COLOURS` (`aids.ts`): {aid_hex}. The marks' brushes for White and Black are `{dict(BRUSHES)['markWhite']}` and "
+          f"`{dict(BRUSHES)['markBlack']}` (`Board.tsx`), read from `AID_COLOURS` through `MARK_COLOURS` (`themes.ts`)."],
          "blue", {}),
         ("Which is drawn over which", [q("a25.over"), q("a25.dashed"),
           f"`styles.css` gives a line of either dashed colour `{AID_DASH}`",

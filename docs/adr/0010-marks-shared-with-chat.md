@@ -15,15 +15,15 @@ What exists today:
 
 ## Decision
 
-**Marks** are plain squares and arrows, as in [ADR 9](0009-lichess-readiness.md). Each has a source, and the source sets its colour:
+**Marks** are plain squares and arrows, as in [ADR 9](0009-lichess-readiness.md). Each has a source. The player's marks have a colour of their own, and the others take the colour of a side:
 
 | Source | Colour | How it gets on the board |
 |---|---|---|
-| Facts | Blue | Point at a fact or panel. Click a fact to keep its marks on the board |
-| Tutor | Green | Part of a chat reply, or the squares chosen in AI analysis |
+| Facts | By side | Point at a fact or panel. Click a fact to keep its marks on the board |
+| Tutor | By side | Part of a chat reply, or the squares chosen in AI analysis |
 | Player | Orange | Drag with the right button or Shift, or use the **Draw** button |
 
-- Blue and green match the text colours in [ADR 11](0011-page-layout-and-colours.md). Orange is new for the player, because the board library's usual green would look like the tutor's.
+- **By side**, amended 2026-12-30 by the operator: a mark of the facts or the tutor is blue if White's piece is on its square, red if Black's is, and grey if the square is empty. An arrow goes by the square it starts from. They are the colours of the visual aids ([ADR 25](0025-board-visual-aids.md)), so one colour means one side everywhere on the board. Before that the facts' marks were blue and the tutor's green, to match the text colours in [ADR 11](0011-page-layout-and-colours.md); the text keeps those colours. The board no longer shows whether a mark is the facts' or the tutor's: the fact or reply pointed at does. Orange is the player's, because the board library's usual green would have looked like the tutor's.
 - The **Draw** button is for touch screens and trackpads. **Clear marks** removes everything drawn.
 - Marks belong to a position. They disappear when the player moves on and return when they come back, until another game is loaded or the page is closed.
 - **Show on board** becomes a switch for fact and tutor marks. The player's own marks always show.

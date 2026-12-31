@@ -643,3 +643,10 @@ says the script was tried against a stand-in for the AWS CLI only and has invite
 wider page, the header's menu and Settings on a page (ADR 11), and for app 0.6.0 and 0.7.0 on record. Seven SVGs
 differ from 0.13.0 (B6, B8, C1, C3, H1, H2, H3) and eleven are the same. The release's 20 files were downloaded,
 the checksums matched, each SVG equals the tree's at the tag, and the site serves the tag and the same 18 SVGs.
+
+**Amended 2026.12.30** for marks coloured by side, which the operator asked for after the release. A mark of the facts
+or the tutor is blue on White's piece, red on Black's and grey on an empty square, in the visual aids' colours (ADR
+10, amended; ADR 25 and ADR 11 reworded). C2 has the new table, brushes and quotes. C1 has the new mark colours and
+contrast figures, and one named exception to ADR 11's third rule: White's blue on the purple board's dark squares,
+1.03 to 1. H1's map gains the two links the records now have: ADR 10 names ADR 25, and ADR 25 names ADR 10. C2's table "ADR 10 against the code" and its aids' band, and
+C1's row "The board's contrast", were looked at in the light theme; the dark theme was not looked at.

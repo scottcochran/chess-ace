@@ -68,9 +68,9 @@ Amended 2026-12-23.
 - A seventh choice, **Custom**, is a pair the player mixes. It opens a colour wheel for the light squares or the dark squares: the angle is the hue, the distance from the middle is how strong the colour is, and a slider under it is the brightness. The colour can also be typed as `#rrggbb`. The first custom pair starts from the colours then on the board, and the pair is kept when another choice is made.
 - The wheel also works with the arrow keys. It is the page's own, with no new library.
 - The browser remembers the choice and the custom pair between visits, with the layout. The backend is not told.
-- Only the squares change. The pieces, the marks' three colours (ADR 10) and the highlights of the last move, the selected piece and check stay as they are.
+- Only the squares change. The pieces, the marks' colours (ADR 10) and the highlights of the last move, the selected piece and check stay as they are.
 - The page draws the squares itself from the two colours. Brown is the board library's own pair, so the board looks as it did.
-- Tests hold three rules for each of the six pairs: the two squares differ in brightness by at least 2 to 1, a black piece has at least 4.5 to 1 against the dark squares, and no mark is closer in brightness to a square than the closest is on brown (1.10 to 1). Brightness is a rough guide to what can be seen, because hue also tells colours apart. A custom pair is held to no rule: the menu only says so when its two colours are hard to tell apart, below 1.3 to 1.
+- Tests hold three rules for each of the six pairs: the two squares differ in brightness by at least 2 to 1, a black piece has at least 4.5 to 1 against the dark squares, and no mark is closer in brightness to a square than the closest is on brown (1.10 to 1), with one exception since 2026-12-30: the blue of White's marks on the purple board's dark squares (1.03 to 1), which hue tells apart. Brightness is a rough guide to what can be seen, because hue also tells colours apart. A custom pair is held to no rule: the menu only says so when its two colours are hard to tell apart, below 1.3 to 1.
 
 ### The board stays in view
 

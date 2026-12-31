@@ -105,7 +105,7 @@ def read_drawing(reply: str) -> tuple[str, list[Drawn]]:
     """Split a reply into its text and the marks written in PGN's notation.
 
     ``[%csl Ge5][%cal Gf3e5]`` marks e5 and draws an arrow. The colour letter
-    is accepted but not used, because the app colours marks by who drew them.
+    is accepted but not used, because the app colours marks itself.
     """
     marks: dict[str, Drawn] = {}
     for items in DRAWING.findall(reply):
