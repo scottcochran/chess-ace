@@ -634,3 +634,7 @@ tag's deploy stopped; `app-v0.6.0` was published and deployed by its tag on 2026
 verified and its image not pulled. `compose.yaml` and the README name 0.7.0. B8 draws eleven publishings, with
 0.7.0 the newest and the tree's version. H2 expects the new box: four of phase 21's five are ticked, and the try by
 a person is still open. Not looked at.
+
+**Amended 2026.12.30** for `deploy/invite.sh`, a script that invites people to the hosted copy, sends an invitation
+again, or lists who is in the pool. H3 stopped building and was amended: `deploy/` has thirteen files, and the card
+says the script was tried against a stand-in for the AWS CLI only and has invited nobody yet. Not looked at.
