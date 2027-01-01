@@ -328,7 +328,15 @@ input[type="radio"] {
 }
 .eval-white {
   background: #f4f4f4;
-  transition: height 0.25s ease;
+  /* A new evaluation: the bars move to it, and turn white again, in a quarter of a second. */
+  transition:
+    height 0.25s ease,
+    background-color 0.25s ease;
+}
+/* A move was made and Stockfish has not answered yet: the last bars stay, in light grey, at once. */
+.eval-bars.stale .eval-white {
+  background: #c9c9c9;
+  transition: none;
 }
 .eval-number {
   position: absolute;
