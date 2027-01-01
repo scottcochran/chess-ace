@@ -295,9 +295,12 @@ input[type="radio"] {
   position: relative;
   display: flex;
   flex: none;
-  gap: 2px;
   width: calc(var(--eval) - 0.4rem);
   margin-inline-end: 0.4rem;
+  /* One lane: the three bars touch, with one border round them all. */
+  overflow: hidden;
+  border: 1px solid #6e6e6e;
+  border-radius: 3px;
 }
 .eval-bars.waiting {
   opacity: 0.55;
@@ -308,9 +311,6 @@ input[type="radio"] {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  overflow: hidden;
-  border: 1px solid #6e6e6e;
-  border-radius: 3px;
   background: #3a3a3a;
 }
 .eval-bars[data-white="top"] .eval-bar {

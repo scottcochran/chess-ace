@@ -327,7 +327,7 @@ This replaces the Lichess extension planned earlier.
 
 - [x] The reply, in Python: Stockfish's three best lines from the facts' own search, best first for the side to move, and the result of a finished game; tests on lines made for the purpose and one with Stockfish itself
 - [x] The arithmetic of a bar and the number in the page, with tests, and the **Evaluation** switch that draws the bars
-- [ ] Try it in a browser, on a laptop and on a phone: tried on 2026.12.31 in a headless browser only, at a laptop's size and a phone's, not on a phone itself and not by a person. A level position, one lost for White, a mate in one, a checkmate and a stalemate each drew as ADR 26 says, the bars were as tall as the board, and nothing scrolled sideways. The board flipped was looked at on the laptop's size. A position with fewer than three moves, and a missing Stockfish, were not tried in the browser
+- [ ] Try it in a browser, on a laptop and on a phone: tried on 2026.12.31 in a headless browser only, at a laptop's size and a phone's, not on a phone itself and not by a person. A level position, one lost for White, a mate in one, a checkmate and a stalemate each drew as ADR 26 says, the bars were as tall as the board, and nothing scrolled sideways. The board flipped was looked at on the laptop's size. The operator then asked for one lane ordered by White's share, and that was tried the same way: with White to move, with Black to move, and with one legal move, the most for White stood next to the board and the empty bars at the edge. A missing Stockfish was not tried in the browser
 
 **Done when** a learner can turn on **Evaluation** and see three bars for Stockfish's three best lines, with the best line's score as the number.
 

@@ -21,12 +21,14 @@ The operator asked for three bars in place of the usual one, from Stockfish's to
 
 ### What a bar shows
 
-- **One bar for one line.** The first bar is the best line, the second the second best, the third the third best. They stand side by side at the board's left, as tall as the board.
+- **One bar for one line,** in one lane at the board's left, as tall as the board. The three bars touch, with one border round the lane and none between them.
+- **The most for White is next to the board, and the least is at the edge.** So the white in the lane steps down from the board outward, whoever is to move. With White to move the best line is next to the board; with Black to move it is at the edge.
+- A level step says the moves are as good as each other. A tall step says one is better.
 - **A bar is part white and part black.** White's part is at White's end of the board, and turns with the board when it is flipped.
 - **White's part grows with the score** by the usual curve from a score to a chance of winning: an even position is a half, a pawn up is about 59 in 100, three pawns up about 75, and no score fills the bar. A mate fills it for the side that mates.
 - A thin line across the middle of each bar marks an even position.
-- **Best first, for the side to move.** Stockfish's lines can end a search a little out of order, so Python sorts them.
-- **Fewer moves, fewer bars.** A side with two legal moves has two bars filled, and the third is drawn empty.
+- **Python gives the lines best first, for the side to move.** Stockfish's lines can end a search a little out of order, so Python sorts them. The page puts them in the lane's order.
+- **Fewer moves, fewer bars.** A side with two legal moves has two bars filled, and the third is drawn empty, at the edge.
 - **A finished game** fills all three bars alike: for the winner in a checkmate, and half and half in a stalemate or when neither side has the material to mate. Stockfish is not asked.
 
 ### The number
@@ -34,7 +36,7 @@ The operator asked for three bars in place of the usual one, from Stockfish's to
 - **The number is the best line's score,** whatever the other two say. It is written from White's side, as the rest of the app writes scores: `+0.8`, `-1.2`, `0.0`, and `M3` or `-M3` for a mate.
 - It is written over the bars at the end of the side it favours, as chess sites write it.
 - A finished game shows its result instead: `1-0`, `0-1` or `½-½`.
-- **The other two scores are in words:** a line under the board names each line's first move and score, and each bar's title does too. That line also serves people who can't see the bars.
+- **The other two scores are in words:** a line under the board names each line's first move and score, best first, and each bar's title names its own, and says which is the best move. That line also serves people who can't see the bars.
 
 ### Where it is worked out
 
@@ -59,10 +61,13 @@ The operator asked for three bars in place of the usual one, from Stockfish's to
 3. The switch and the bars.
 4. A try in a browser, on a laptop and on a phone: a level position, a winning one for each side, a mate, a finished game, and the board flipped.
 
+**Amended 2026-12-31 by the operator, after it was built.** It was first built as three bars apart, each with its own border, in the order best, second, third from the left. The operator asked for one lane with no borders between the bars, ordered from the most for White at the board to the least at the edge. The text above now says so.
+
 ## Consequences
 
 - A learner sees at a glance whether one move holds the position or several do.
-- **Three bars can look alike.** In a quiet position the three scores are close, and the bars differ by a hair. That is the answer: several moves are as good.
+- **Three bars can look like one.** In a quiet position the three scores are close, and with no border between them the lane reads as one bar. That is the answer: several moves are as good.
+- **A bar's place does not say its rank.** The best line is next to the board for White and at the edge for Black. The number, the titles and the line under the board say which is best.
 - **The bars cost a search** for each position the facts have not already searched, when the switch is on. On the hosted copy it counts toward the minute's ceiling and waits for a free engine, as the facts do ([ADR 21](0021-multi-user-cloud-deployment.md)).
 - The page asks the backend once more for each position, when the switch is on.
 - **A fixed node count is not a deep search.** The scores are the facts' scores, and can miss what a longer search finds.
@@ -70,6 +75,8 @@ The operator asked for three bars in place of the usual one, from Stockfish's to
 - A hosted engine's scores can be misused in a live game elsewhere, as ADR 21 already says of the facts.
 
 ## Alternatives
+
+- **Three bars apart, best first from the left:** a bar's place says its rank. It was built first. The operator chose one lane ordered by how much each gives White.
 
 - **One bar, as chess sites have:** familiar. It does not show whether the best move is the only one. The operator asked for three.
 - **A longer or deeper search for the bars:** stronger scores. The bars would then disagree with the facts' Stockfish lines beside them, and each position would cost a second search.

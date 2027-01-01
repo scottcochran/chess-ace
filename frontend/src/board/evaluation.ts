@@ -1,4 +1,5 @@
-/** The evaluation bars (ADR 26): Stockfish's three best lines for a position, one bar for each. */
+/** The evaluation bars (ADR 26): Stockfish's three best lines for a position, one bar for each, side by
+    side in one lane. */
 
 /** A score from White's side: hundredths of a pawn, or moves to mate. */
 export interface Score {
@@ -43,6 +44,22 @@ export function shares(evaluation: Evaluation | undefined): (number | null)[] {
   if (!evaluation) return bars;
   if (evaluation.result) return bars.map(() => ({ white: 1, black: 0, draw: 0.5 })[evaluation.result!]);
   return bars.map((_, at) => (evaluation.lines[at] ? whiteShare(evaluation.lines[at].score) : null));
+}
+
+/** One bar of the lane: White's share of it, and the line it stands for. */
+export interface Bar {
+  share: number | null;
+  line: EvaluatedLine | null;
+}
+
+/** The three bars in the order they stand, from the board out to the edge: the most for White first, the
+    least last, and a bar with no line at the edge. A finished game's three bars are alike. */
+export function lane(evaluation: Evaluation | undefined): Bar[] {
+  const bars = shares(evaluation).map((share, at) => ({ share, line: evaluation?.lines[at] ?? null }));
+  return bars
+    .map((bar, at) => ({ bar, at }))
+    .sort((a, b) => (b.bar.share ?? -1) - (a.bar.share ?? -1) || a.at - b.at)
+    .map(({ bar }) => bar);
 }
 
 /** A score as a short number: `+0.8`, `-1.2`, `0.0`, or `M3` and `-M3` for a mate. */

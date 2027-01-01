@@ -5,6 +5,7 @@ import {
   evaluationInWords,
   favours,
   headline,
+  lane,
   shares,
   short,
   whiteShare,
@@ -68,6 +69,30 @@ describe("the three bars", () => {
     expect(shares(ready([], "white"))).toEqual([1, 1, 1]);
     expect(shares(ready([], "black"))).toEqual([0, 0, 0]);
     expect(shares(ready([], "draw"))).toEqual([0.5, 0.5, 0.5]);
+  });
+});
+
+describe("the lane", () => {
+  const a = line("e4", cp(30), "+0.3");
+  const b = line("d4", cp(-200), "-2.0");
+  const c = line("a4", cp(90), "+0.9");
+
+  test("the most for White is next to the board and the least at the edge", () => {
+    expect(lane(ready([a, b, c])).map((bar) => bar.line?.san)).toEqual(["a4", "e4", "d4"]);
+    // Black to move: the best line is the least for White, so it stands at the edge.
+    expect(lane(ready([b, a, c])).map((bar) => bar.line?.san)).toEqual(["a4", "e4", "d4"]);
+  });
+
+  test("a mate for White is nearest the board, and one for Black at the edge", () => {
+    const found = lane(ready([line("Qh5", mate(-2), ""), a, line("Ra8", mate(1), "")]));
+    expect(found.map((bar) => bar.line?.san)).toEqual(["Ra8", "e4", "Qh5"]);
+  });
+
+  test("a bar with no line is at the edge, and equal bars keep their order", () => {
+    expect(lane(ready([b])).map((bar) => bar.share)).toEqual([whiteShare(cp(-200)), null, null]);
+    const same = lane(ready([a, { ...a, san: "Nf3" }, { ...a, san: "c4" }]));
+    expect(same.map((bar) => bar.line?.san)).toEqual(["e4", "Nf3", "c4"]);
+    expect(lane(ready([], "draw")).map((bar) => bar.share)).toEqual([0.5, 0.5, 0.5]);
   });
 });
 
