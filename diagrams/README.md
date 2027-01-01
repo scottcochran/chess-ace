@@ -663,3 +663,8 @@ new row and H2's new card were looked at in the light theme; the dark theme was 
 release with marks coloured by side (ADR 10), the three evaluation bars (ADR 26) and the promotion choices in a ring.
 B8 draws 0.8.0 as the tree's version and not yet published. `compose.yaml` and the README still name 0.7.0. Not
 looked at.
+
+**Amended 2026.12.31** for the release 0.8.0. PLAN.md's phase 22 has a fourth box: `app-v0.8.0` is published for
+both processor kinds, its provenance verified, pulled and run here, and deployed by its tag's own run.
+`compose.yaml` and the README name 0.8.0. B8 draws twelve publishings, with 0.8.0 the newest and the tree's version.
+H2 expects the new box: three of phase 22's four are ticked, and the try by a person is still open. Not looked at.
