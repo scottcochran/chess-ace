@@ -49,7 +49,7 @@ The operator asked for three bars in place of the usual one, from Stockfish's to
 
 - **One switch, Evaluation,** beside **Attacks** and **Control**. It is independent of them and of **Show on board**.
 - **It is off at first and not remembered** between visits, like the aids. It stays on while the player steps through a game.
-- **After a move the last bars stay, in light grey,** until Stockfish answers for the new position. The number shows a wait. Then the bars turn white again and move to the new evaluation, in a quarter of a second. Nobody who asks for less motion sees the movement.
+- **After a move the last bars stay, dimmed,** until Stockfish answers for the new position: their white keeps its colour and is a fifth less bright. The number shows a wait. Then the bars brighten again and move to the new evaluation, in a quarter of a second. Nobody who asks for less motion sees the movement.
 - **The board gives up the bars' width.** The board and the bars together are as wide as the board was alone.
 - **The bars are not marks,** and are not sent with a chat question.
 - **The checklist does not cover the bars** ([ADR 12](0012-required-checklist.md)). A bar answers part of what a covered card asks, such as who stands better. The player who wants to look first leaves the switch off.
@@ -64,7 +64,7 @@ The operator asked for three bars in place of the usual one, from Stockfish's to
 
 **Amended 2026-12-31 by the operator, after it was built.** It was first built as three bars apart, each with its own border, in the order best, second, third from the left. The operator asked for one lane with no borders between the bars, ordered from the most for White at the board to the least at the edge. The text above now says so.
 
-**Amended 2026-12-31 again, by the operator.** It was first built to empty the bars while Stockfish worked on a new position. The operator asked for the last bars to stay in light grey, and for the change to the new evaluation to be animated over 0.25 seconds. The text above now says so. The operator also asked for the bars' white to be the board's light square colour, where it was one near-white on every board.
+**Amended 2026-12-31 again, by the operator.** It was first built to empty the bars while Stockfish worked on a new position. The operator asked for the last bars to stay in light grey, and for the change to the new evaluation to be animated over 0.25 seconds. The text above now says so. The operator also asked for the bars' white to be the board's light square colour, where it was one near-white on every board, and for the waiting bars to keep that colour a fifth less bright, where they were light grey.
 
 ## Consequences
 

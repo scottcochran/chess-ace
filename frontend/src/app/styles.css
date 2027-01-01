@@ -329,14 +329,15 @@ input[type="radio"] {
 .eval-white {
   /* The white of a bar is the board's light square, whichever colours are chosen. */
   background: var(--board-light, #f4f4f4);
-  /* A new evaluation: the bars move to it, and turn white again, in a quarter of a second. */
+  filter: brightness(1);
+  /* A new evaluation: the bars move to it, and brighten again, in a quarter of a second. */
   transition:
     height 0.25s ease,
-    background-color 0.25s ease;
+    filter 0.25s ease;
 }
-/* A move was made and Stockfish has not answered yet: the last bars stay, in light grey, at once. */
+/* A move was made and Stockfish has not answered yet: the last bars stay, a fifth less bright, at once. */
 .eval-bars.stale .eval-white {
-  background: #c9c9c9;
+  filter: brightness(0.8);
   transition: none;
 }
 .eval-number {

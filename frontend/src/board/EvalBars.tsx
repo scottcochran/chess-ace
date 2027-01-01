@@ -14,8 +14,8 @@ interface Props {
     (ADR 26). The bar with the most for White is next to the board and the one with the least is at the
     edge. The number is the best line's score.
 
-    While Stockfish works out a new position, the last position's bars stay, in light grey. When the answer
-    comes they turn white again and move to it, in a quarter of a second (the style sheet's transition). */
+    While Stockfish works out a new position, the last position's bars stay, a fifth less bright. When the
+    answer comes they brighten again and move to it, in a quarter of a second (the style sheet's transition). */
 export function EvalBars({ evaluation, orientation, light }: Props) {
   const last = useRef<Evaluation | undefined>(undefined);
   if (evaluation) last.current = evaluation;
