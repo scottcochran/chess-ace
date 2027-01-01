@@ -69,7 +69,10 @@ Amended 2026.12.27: phase 21 has a fifth box, ticked, for `app-v0.7.0` published
 Amended 2026.12.31 for ADR 26 and phase 22, Show three evaluation bars: the plan has a twenty-second phase with three
 boxes, two ticked, and the try in a browser open, made so far in a headless browser only. The Status line says it is
 built and tested and not yet tried by a person, and that all twenty-six ADRs are accepted. There are twenty-five
-requirements. H2 gains the phase's card and a strip entry. The card was looked at in the light theme."""
+requirements. H2 gains the phase's card and a strip entry. The card was looked at in the light theme.
+
+Amended 2026.12.31 again: phase 22 has a fourth box, ticked, for `app-v0.8.0` published and deployed. Three of its
+four boxes are ticked; the try by a person is still the one left."""
 import re
 
 import records
@@ -104,7 +107,7 @@ PHASES = (
     (19, "Deploy from GitHub", 10, 0),
     (20, "Check what chat says", 5, 1),
     (21, "Show attacks and control on the board", 4, 1),
-    (22, "Show three evaluation bars", 2, 1),
+    (22, "Show three evaluation bars", 3, 1),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
 UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 16: "AI analysis in a container not tried",
