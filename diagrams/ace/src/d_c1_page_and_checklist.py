@@ -66,7 +66,13 @@ no row of buttons above the panels, and the Settings page with its four tabs bes
 key's rows for **Panels**, **Checklist**, **Settings** and **Analyze every position** say where each now is.
 `PanelsMenu.tsx`, `ChecklistMenu.tsx` and `SettingsDialog.tsx` are `PanelsOptions.tsx`, `ChecklistOptions.tsx` and
 `AiSettings.tsx`; the addresses are read from the new `pages.ts`; the fields' rule in `styles.css` names the
-Settings page where it named the dialog."""
+Settings page where it named the dialog.
+
+Amended 2026.12.30 for marks coloured by side (ADR 10, which C2 draws). MARK_COLOURS has the player's orange, the
+visual aids' blue and red, and a grey; the two aid colours are read from `aids.ts`. The closest mark to a square is
+recomputed for each pair. One is now under brown's floor: White's blue on the purple board's dark squares, 1.03 to 1.
+ADR 11's bullet on the tests and the test itself both name it as the one exception, and C1 checks that no other mark
+on any pair is under the floor. The last table's row "The board's contrast" was looked at in the light theme."""
 import math
 import re
 
@@ -295,8 +301,14 @@ CONTRASTS = {("fact", "light", "card"): 8.14, ("fact", "light", "page"): 7.28,
 BOARD_THEMES = (("brown", "Brown", "#f0d9b5", "#b58863"), ("green", "Green", "#ecebd3", "#86a666"),
                 ("blue", "Blue", "#e3e9ee", "#86a3bf"), ("purple", "Purple", "#ebe4f0", "#8c74ad"),
                 ("grey", "Grey", "#e6e6e6", "#9a9a9a"), ("contrast", "High contrast", "#ffffff", "#7a7a7a"))
-# themes.ts: MARK_COLOURS, what each source draws its marks in (ADR 10, which C2 draws)
-MARK_COLOURS = (("player", "#d96b00"), ("facts", "#1f5fb0"), ("tutor", "#1c7f3f"))
+# themes.ts: MARK_COLOURS, what marks are drawn in (ADR 10, which C2 draws). Since 2026.12.30 the facts' and the
+# tutor's go by the side of the piece on the square; `white` and `black` are AID_COLOURS's in aids.ts, read there
+MARK_COLOURS = (("player", "#d96b00"), ("white", "#2f7bff"), ("black", "#d32f2f"), ("neither", "#6e6e6e"))
+AIDS_TS = "frontend/src/board/aids.ts"
+# the one mark on one pair that is under brown's floor, which the test and ADR 11 both name (since 2026.12.30)
+MARK_EXCEPTION = ("purple", "white", "dark")
+MARK_EXCEPTION_SAID = ("with one exception since 2026-12-30: the blue of White's marks on the purple board's dark "
+                       "squares (1.03 to 1), which hue tells apart")
 # themes.ts: how what the browser remembered becomes a theme's id
 # and how the remembered pair becomes the custom theme's, or no pair
 THEME_LINES = ("export function boardTheme(id: unknown, custom: Pair | null = null): BoardTheme {\n"
@@ -318,7 +330,7 @@ THEME_TESTS = ("the usual theme is brown, and every theme has its own id and nam
                "contrast is 1 for one colour and 21 for black on white",
                "the two squares of a theme can be told apart",
                "a black piece stands out on every dark square",
-               "no theme hides a mark more than the brown board does",
+               "no theme hides a mark more than the brown board does, but for White's blue on purple",
                "the custom theme is the player's pair, and brown until there is one",
                "a remembered pair is used only when both are colours",
                "the wheel's colours are the usual ones",
@@ -332,13 +344,13 @@ WHEEL_HUES = ((0, "#ff0000"), (60, "#ffff00"), (120, "#00ff00"), (180, "#00ffff"
 THEME_FLOORS = ("    expect(contrast(light, dark), id).toBeGreaterThanOrEqual(2);",
                 '  for (const { id, dark } of BOARD_THEMES) expect(contrast("#000000", dark), id)'
                 ".toBeGreaterThanOrEqual(4.5);",
-                "  for (const theme of BOARD_THEMES) expect(worst(theme), theme.id).toBeGreaterThanOrEqual(brown);")
+                '  expect(under).toEqual(["white on purple"]);')
 SQUARES_FLOOR, PIECE_FLOOR = 2, 4.5          # ADR 11, Board colours: "at least 2 to 1", "at least 4.5 to 1"
 # the three ratios this diagram computes for each pair, to two places: the two squares; a black piece (#000000) on
 # the dark squares; and the mark closest in brightness to either square, with which mark and which square it is
 BOARD_CONTRASTS = {"brown": (2.29, 6.67, 1.1, "player", "dark"), "green": (2.27, 7.66, 1.27, "player", "dark"),
-                   "blue": (2.14, 8.0, 1.32, "player", "dark"), "purple": (3.24, 5.22, 1.16, "player", "dark"),
-                   "grey": (2.25, 7.46, 1.23, "player", "dark"), "contrast": (4.29, 4.89, 1.18, "tutor", "dark")}
+                   "blue": (2.14, 8.0, 1.32, "player", "dark"), "purple": (3.24, 5.22, 1.03, "white", "dark"),
+                   "grey": (2.25, 7.46, 1.23, "player", "dark"), "contrast": (4.29, 4.89, 1.1, "white", "dark")}
 # BoardColours.tsx: the menu, its six pairs and that one is chosen at a time
 MENU_LINES = ('    <Menu label="Board colours">', "        {BOARD_THEMES.map(({ id, name, light, dark }) => (",
               '            <input type="radio" name="board-colours" checked={id === theme.id} '
@@ -681,10 +693,13 @@ def read_themes():
     if not all(rest):
         raise records.RecordError(f"{THEMES_TS}: a line of BOARD_THEMES is not a theme")
     records.expect(f"{THEMES_TS}: BOARD_THEMES", (usual[0], *(x.groups() for x in rest)), BOARD_THEMES)
-    m = re.search(r"^export const MARK_COLOURS = \{ (.*?) \} as const;$", src, re.M)
-    if not m:
-        raise records.RecordError(f"{THEMES_TS}: no MARK_COLOURS")
-    records.expect(f"{THEMES_TS}: MARK_COLOURS", tuple(re.findall(r'(\w+): "(#[0-9a-f]{6})"', m.group(1))),
+    m = re.search(r"^export const MARK_COLOURS = \{\n(.*?)^\} as const;$", src, re.M | re.S)
+    aids = re.search(r"^export const AID_COLOURS = \{\n(.*?)^\} as const;", records.read(AIDS_TS), re.M | re.S)
+    if not m or not aids:
+        raise records.RecordError(f"{THEMES_TS}: no MARK_COLOURS, or {AIDS_TS}: no AID_COLOURS")
+    aid = {f"AID_COLOURS.{k}": v for k, v in re.findall(r'^  (\w+): "(#[0-9a-f]{6})",$', aids.group(1), re.M)}
+    records.expect(f"{THEMES_TS}: MARK_COLOURS, with the aids' colours read from {AIDS_TS}",
+                   tuple((k, aid.get(v, v)) for k, v in re.findall(r'^  (\w+): "?([#\w.]+?)"?,$', m.group(1), re.M)),
                    MARK_COLOURS)
     for line in THEME_LINES:
         if line not in src:
@@ -719,8 +734,14 @@ def read_themes():
     records.expect("the contrast ratios computed from themes.ts", found, BOARD_CONTRASTS)
     brown = BOARD_CONTRASTS[BOARD_THEMES[0][0]][2]
     for tid, (squares, piece, mark_, _, _) in BOARD_CONTRASTS.items():
-        if squares < SQUARES_FLOOR or piece < PIECE_FLOOR or mark_ < brown:
-            raise records.RecordError(f"{THEMES_TS}: the pair {tid!r} is under one of ADR 11's three rules")
+        if squares < SQUARES_FLOOR or piece < PIECE_FLOOR:
+            raise records.RecordError(f"{THEMES_TS}: the pair {tid!r} is under one of ADR 11's first two rules")
+    # the third rule, mark by mark: only the named exception is under brown's floor
+    under = tuple((tid, who, where) for tid, _, light, dark in BOARD_THEMES for who, col in MARK_COLOURS
+                  for where, sq in (("light", light), ("dark", dark)) if contrast(col, sq) < brown)
+    records.expect("the marks under brown's floor, computed from themes.ts", under, (MARK_EXCEPTION,))
+    if f"({BOARD_CONTRASTS[MARK_EXCEPTION[0]][2]:.2f} to 1)" not in MARK_EXCEPTION_SAID:
+        raise records.RecordError("ADR 11, Board colours: the exception's ratio is not the one computed here")
 
 
 def to_hsv(hexa):
@@ -1403,6 +1424,8 @@ def build():
                                          f"{BOARD_CONTRASTS['brown'][2]:.2f} to 1")):
         if floor not in said:
             raise records.RecordError(f"ADR 11, Board colours: {said!r} does not hold {floor!r}")
+    if MARK_EXCEPTION_SAID not in a11.li("Board colours")[-1]:
+        raise records.RecordError(f"ADR 11, Board colours: the tests' bullet no longer says {MARK_EXCEPTION_SAID!r}")
     if sum(b.endswith(BOARD_LOOKED) for b in a11.li("Consequences")) != 1:
         raise records.RecordError(f"ADR 11, Consequences: no one bullet ends {BOARD_LOOKED!r}")
     names = ", ".join(n.lower() for _, n, _, _ in BOARD_THEMES[:-2]) + f", {BOARD_THEMES[-2][1].lower()} or " \
@@ -1782,13 +1805,16 @@ def build():
          "Computed here for each pair, as the two squares, a black piece on the dark squares, and the closest mark: "
          + "; ".join(f"{name.lower()} {BOARD_CONTRASTS[tid][0]:.2f}, {BOARD_CONTRASTS[tid][1]:.2f}, "
                      f"{BOARD_CONTRASTS[tid][2]:.2f}" for tid, name, _, _ in BOARD_THEMES) +
-         ". The closest mark is the player's orange on the dark squares, except on high contrast, where it is the "
-         f"tutor's green. `themes.test.ts` has {len(THEME_TESTS)} tests, {RULE_TESTS} of them of the six pairs, with "
-         "the floors 2, 4.5 and brown's own.",
+         ". The closest mark is the player's orange on the dark squares, except on purple and high contrast, where "
+         "it is the blue of White's marks (since 2026.12.30, when the facts' and the tutor's marks took the visual "
+         f"aids' colours). `themes.test.ts` has {len(THEME_TESTS)} tests, {RULE_TESTS} of them of the six pairs, with "
+         "the floors 2, 4.5 and brown's own, and the one mark it names as under the last.",
          f"\"{b_tests[:-len(BOARD_FAINT) - 1]}\" (ADR 11, Board colours).",
          f"[[blue|Agrees]]: the lowest are {min(v[0] for v in BOARD_CONTRASTS.values()):.2f} (blue), "
          f"{min(v[1] for v in BOARD_CONTRASTS.values()):.2f} (high contrast) and "
-         f"{BOARD_CONTRASTS['brown'][2]:.2f} (brown). The tests are read by name, not run."],
+         f"{BOARD_CONTRASTS['brown'][2]:.2f} (brown), but for the exception both name: "
+         f"{BOARD_CONTRASTS[MARK_EXCEPTION[0]][2]:.2f} for White's blue on purple's dark squares, and no other mark "
+         "on any pair is under brown's. The tests are read by name, not run."],
         ["The custom pair", "`themes.ts`: `CUSTOM`, `Pair`, `boardTheme`, `readCustom`; `App.tsx`; `BoardColours.tsx`",
          f"`CUSTOM` is `{CUSTOM_ID}`. `boardTheme` gives the player's pair under the name \"Custom\" when the id is "
          f"`{CUSTOM_ID}` and there is a pair, and otherwise one of the six or the usual one. `readCustom` uses what "

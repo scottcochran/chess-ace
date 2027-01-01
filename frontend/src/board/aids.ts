@@ -34,7 +34,7 @@ export const AID_COLOURS = {
   blackDashed: "#d32f2e",
 } as const;
 
-/** Thin and see-through, so that a thick, solid blue arrow is still a fact's mark. */
+/** Thin and see-through, so that a thick, solid arrow is still a mark of the facts or the tutor. */
 export const AID_BRUSHES = {
   aidWhite: { key: "aidWhite", color: AID_COLOURS.white, opacity: 0.7, lineWidth: 4 },
   aidBlack: { key: "aidBlack", color: AID_COLOURS.black, opacity: 0.7, lineWidth: 4 },
@@ -43,6 +43,26 @@ export const AID_BRUSHES = {
 } as const;
 
 export type AidBrush = keyof typeof AID_BRUSHES;
+
+/** Whose piece stands on a square of a position: nobody's if it is empty, or is no square at all. */
+export function sideAt(fen: string, square: string): Side | null {
+  if (!/^[a-h][1-8]$/.test(square)) return null;
+  const rows = fen.split(" ")[0]!.split("/");
+  const row = rows[8 - Number(square[1])];
+  if (rows.length !== 8 || row === undefined) return null;
+  let file = square.charCodeAt(0) - 97;
+  for (const letter of row) {
+    if (/\d/.test(letter)) {
+      file -= Number(letter);
+      if (file < 0) return null;
+    } else if (file === 0) {
+      return letter === letter.toUpperCase() ? "white" : "black";
+    } else {
+      file -= 1;
+    }
+  }
+  return null;
+}
 
 export function brushOf({ side, dashed }: AidArrow): AidBrush {
   if (side === "white") return dashed ? "aidWhiteDashed" : "aidWhite";

@@ -3,10 +3,19 @@ import type { Api } from "@lichess-org/chessground/api";
 import type { DrawBrushes, DrawShape } from "@lichess-org/chessground/draw";
 import type { Key } from "@lichess-org/chessground/types";
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AID_BRUSHES, type AidArrow, brushOf, ringClasses, ringCss, type SquareControl } from "./aids";
+import {
+  AID_BRUSHES,
+  type AidArrow,
+  brushOf,
+  ringClasses,
+  ringCss,
+  sideAt,
+  type SquareControl,
+} from "./aids";
 import { type BoardTheme, MARK_COLOURS } from "./themes";
 
-/** A square, or an arrow if it has a `dest`. The source sets the colour. */
+/** A square, or an arrow if it has a `dest`. The player's are orange. The others take the colour of the
+    side whose piece is on the square, or the square an arrow starts from: grey if it is empty. */
 export interface BoardMark {
   orig: string;
   dest: string | null;
@@ -18,16 +27,21 @@ export interface BoardMark {
 const PLAYER_BRUSH = "green";
 const BRUSHES = {
   [PLAYER_BRUSH]: { key: "player", color: MARK_COLOURS.player, opacity: 1, lineWidth: 10 },
-  facts: { key: "facts", color: MARK_COLOURS.facts, opacity: 1, lineWidth: 10 },
-  tutor: { key: "tutor", color: MARK_COLOURS.tutor, opacity: 1, lineWidth: 10 },
+  markWhite: { key: "markWhite", color: MARK_COLOURS.white, opacity: 1, lineWidth: 10 },
+  markBlack: { key: "markBlack", color: MARK_COLOURS.black, opacity: 1, lineWidth: 10 },
+  markNeither: { key: "markNeither", color: MARK_COLOURS.neither, opacity: 1, lineWidth: 10 },
   ...AID_BRUSHES,
 };
 
-const toShape = ({ orig, dest, source }: BoardMark): DrawShape => ({
-  orig: orig as Key,
-  dest: (dest ?? undefined) as Key | undefined,
-  brush: source === "player" ? PLAYER_BRUSH : source,
-});
+const MARK_BRUSH = { white: "markWhite", black: "markBlack", neither: "markNeither" } as const;
+
+const toShape =
+  (fen: string) =>
+  ({ orig, dest, source }: BoardMark): DrawShape => ({
+    orig: orig as Key,
+    dest: (dest ?? undefined) as Key | undefined,
+    brush: source === "player" ? PLAYER_BRUSH : MARK_BRUSH[sideAt(fen, orig) ?? "neither"],
+  });
 
 const toAidShape = (arrow: AidArrow): DrawShape => ({
   orig: arrow.orig as Key,
@@ -111,7 +125,7 @@ export function Board(props: BoardProps) {
       },
       highlight: { custom: highlights(now.selected, ringsNow.current) },
       // Setting a position erases what is drawn, unless it is given again.
-      drawable: { shapes: now.drawn.map(toShape) },
+      drawable: { shapes: now.drawn.map(toShape(now.fen)) },
     });
   }, []);
 
@@ -165,16 +179,16 @@ export function Board(props: BoardProps) {
   }, [selected, rings]);
 
   useEffect(() => {
-    ground.current?.setShapes(drawn.map(toShape));
-  }, [drawn]);
+    ground.current?.setShapes(drawn.map(toShape(fen)));
+  }, [drawn, fen]);
 
   useEffect(() => {
     // The aids come first, so that the app's marks are drawn over them.
     ground.current?.setAutoShapes([
       ...attacks.map(toAidShape),
-      ...[...marks, ...(stroke ? [stroke] : [])].map(toShape),
+      ...[...marks, ...(stroke ? [stroke] : [])].map(toShape(fen)),
     ]);
-  }, [attacks, marks, stroke]);
+  }, [attacks, marks, stroke, fen]);
 
   const squareAt = (event: { clientX: number; clientY: number }) =>
     ground.current?.getKeyAtDomPos([event.clientX, event.clientY]);

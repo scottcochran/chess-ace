@@ -10,6 +10,7 @@ import {
   ringCss,
   ringsOf,
   type SquareControl,
+  sideAt,
 } from "./aids";
 
 const square = (white: number, black: number, name = "e4", by: string[] = []): SquareControl => ({
@@ -158,5 +159,28 @@ describe("the aids in words", () => {
 
   it("says nothing when both are off", () => {
     expect(aidsInWords(aids, false, false, "a1")).toBe("");
+  });
+});
+
+describe("whose piece is on a square", () => {
+  const fen = "r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN2/PP1N1PPP/R2QK2R w KQ - 4 8";
+
+  it("is White's for a capital letter and Black's for a small one", () => {
+    expect(sideAt(fen, "f3")).toBe("white");
+    expect(sideAt(fen, "a1")).toBe("white");
+    expect(sideAt(fen, "h1")).toBe("white");
+    expect(sideAt(fen, "f6")).toBe("black");
+    expect(sideAt(fen, "a8")).toBe("black");
+    expect(sideAt(fen, "g8")).toBe("black");
+  });
+
+  it("is nobody's on an empty square", () => {
+    for (const square of ["e5", "b1", "h8", "a3", "g1"]) expect(sideAt(fen, square), square).toBeNull();
+  });
+
+  it("is nobody's for what is not a square, or not a position", () => {
+    expect(sideAt(fen, "i9")).toBeNull();
+    expect(sideAt(fen, "")).toBeNull();
+    expect(sideAt("8/8", "a1")).toBeNull();
   });
 });

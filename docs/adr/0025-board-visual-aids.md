@@ -23,7 +23,7 @@ What exists today:
 
 Red is for Black's pieces and blue is for White's, in both aids.
 
-Blue is also the colour of the facts' marks. So an aid's arrows are **thin and see-through**: a thick, solid blue arrow is still a fact's mark. Green and orange are unchanged.
+Blue was also the colour of the facts' marks. So an aid's arrows are **thin and see-through**: a thick, solid arrow is still a mark. Since 2026-12-30 the facts' and the tutor's marks take these same colours by side, with grey on an empty square ([ADR 10](0010-marks-shared-with-chat.md)), so blue means White and red means Black in a mark as in an aid. Orange is unchanged.
 
 ### Attack arrows
 
@@ -112,11 +112,11 @@ In the middlegame used for the try, this is 8 arrows where there were 65, and 9 
 - A learner can see what each piece attacks, and who holds the squares a piece controls, without reading a fact.
 - **The board stays readable.** Attacks alone are few, and rings show for one piece or square at a time. The cost is that the board no longer shows what is defended, or who holds every square, at one glance.
 - **Rings get thin.** With no limit, a much-attacked square on a phone has rings too thin to count. The outer colour still reads.
-- **Blue means two things on the board:** White's pieces in an aid, and the facts in a mark. Width and opacity tell them apart, and colour alone does not.
+- **Blue meant two things on the board** until 2026-12-30: White's pieces in an aid, and the facts in a mark. Now a mark of the facts or the tutor is coloured by side as an aid is, and blue means White in both. Width and opacity still tell a mark from an aid.
 - **An even square looks like White's.** Blue outside is the rule for even, so the outer ring alone cannot tell even from a lead of one. Counting the rings can.
 - The page asks the backend once more for each position, when an aid is on.
 - The aids show what is attacked, not what is good. A square with more attackers is not always safe to take on.
-- ADR 10's table of sources and colours is unchanged, and gains no fourth source.
+- ADR 10's table gains no fourth source. This record left its colours unchanged; ADR 10's own amendment of 2026-12-30 changed them.
 
 ## Alternatives
 

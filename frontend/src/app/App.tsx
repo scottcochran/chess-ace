@@ -1023,7 +1023,8 @@ export function App({ visitor }: { visitor: Visitor }) {
                 <p className="hint">
                   A row you turn off is hidden until you turn it on again here. The arrow keys
                   still step through the game. Show on board draws the marks of the facts and the
-                  tutor on the board, and is on whenever you open the page.
+                  tutor on the board: blue for White&apos;s piece, red for Black&apos;s, and grey on an
+                  empty square. It is on whenever you open the page.
                 </p>
               </div>
             ),

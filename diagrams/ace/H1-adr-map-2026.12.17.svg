@@ -157,7 +157,7 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 <text x="175.0" y="795.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">Let the player and the tutor both draw on the board</text>
 <text x="795.0" y="795.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" fill="#2f5aa8" class="f-blue">Accepted</tspan></text>
 <text x="1125.0" y="795.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">2026.12.17</text>
-<text x="1255.0" y="795.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-9">ADR 9</a>, <a href="#ADR-11">ADR 11</a>, <a href="#ADR-24">ADR 24</a></text>
+<text x="1255.0" y="795.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-9">ADR 9</a>, <a href="#ADR-11">ADR 11</a>, <a href="#ADR-24">ADR 24</a>, <a href="#ADR-25">ADR 25</a></text>
 <text x="1555.0" y="795.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-3">ADR 3</a>, <a href="#ADR-5">ADR 5</a>, <a href="#ADR-24">ADR 24</a>, <a href="#ADR-25">ADR 25</a></text>
 <text x="1855.0" y="795.0" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">requirement 10, phase 7</text>
 </g>
@@ -318,7 +318,7 @@ a:hover tspan,a:focus tspan,a:hover>text{text-decoration:underline}
 <text x="795.0" y="1468.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><tspan font-weight="bold" fill="#2f5aa8" class="f-blue">Accepted</tspan></text>
 <text x="1125.0" y="1468.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">2026.12.24</text>
 <text x="1255.0" y="1468.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-1">ADR 1</a>, <a href="#ADR-10">ADR 10</a>, <a href="#ADR-11">ADR 11</a>, <a href="#ADR-22">ADR 22</a></text>
-<text x="1555.0" y="1468.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">—</text>
+<text x="1555.0" y="1468.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start"><a href="#ADR-10">ADR 10</a></text>
 <text x="1855.0" y="1468.2" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" fill="#1e2430" class="f-ink" text-anchor="start">requirement 24, phase 21</text>
 </g>
 <line x1="166" y1="305" x2="166" y2="1480.5" fill="none" stroke="#d4d8e0" class="s-line" stroke-width="1"/>

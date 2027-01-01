@@ -1,3 +1,4 @@
+import { AID_COLOURS } from "./aids";
 /** The colours of the board's squares, which the player chooses (ADR 11, Board colours). */
 export interface BoardTheme {
   id: string;
@@ -20,8 +21,15 @@ export const BOARD_THEMES: readonly BoardTheme[] = [
   { id: "contrast", name: "High contrast", light: "#ffffff", dark: "#7a7a7a" },
 ];
 
-/** What each source draws its marks in (ADR 10). They are the same on every board. */
-export const MARK_COLOURS = { player: "#d96b00", facts: "#1f5fb0", tutor: "#1c7f3f" } as const;
+/** What marks are drawn in (ADR 10). The player's are orange. The facts' and the tutor's take the side of
+    the piece on their square, in the visual aids' colours (ADR 25): blue for White, red for Black, and grey
+    for an empty square. They are the same on every board. */
+export const MARK_COLOURS = {
+  player: "#d96b00",
+  white: AID_COLOURS.white,
+  black: AID_COLOURS.black,
+  neither: "#6e6e6e",
+} as const;
 
 /** The id of the pair the player mixes on the colour wheel. */
 export const CUSTOM = "custom";

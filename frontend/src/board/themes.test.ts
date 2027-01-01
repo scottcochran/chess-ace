@@ -49,14 +49,19 @@ test("a black piece stands out on every dark square", () => {
   for (const { id, dark } of BOARD_THEMES) expect(contrast("#000000", dark), id).toBeGreaterThanOrEqual(4.5);
 });
 
-test("no theme hides a mark more than the brown board does", () => {
-  const worst = (theme: { light: string; dark: string }) =>
-    Math.min(
-      ...Object.values(MARK_COLOURS).flatMap((mark) => [contrast(mark, theme.light), contrast(mark, theme.dark)]),
-    );
-  const brown = worst(USUAL_THEME);
+test("no theme hides a mark more than the brown board does, but for White's blue on purple", () => {
+  const worst = (mark: string, theme: { light: string; dark: string }) =>
+    Math.min(contrast(mark, theme.light), contrast(mark, theme.dark));
+  const marks = Object.entries(MARK_COLOURS);
+  const brown = Math.min(...marks.map(([, mark]) => worst(mark, USUAL_THEME)));
   expect(brown).toBeGreaterThan(1.09);
-  for (const theme of BOARD_THEMES) expect(worst(theme), theme.id).toBeGreaterThanOrEqual(brown);
+  // The aids' blue (ADR 25) is as bright as the purple board's dark squares. Its hue tells it apart, and
+  // brightness does not: a darker square or another blue would be needed to hold the rule everywhere.
+  const under = BOARD_THEMES.flatMap((theme) =>
+    marks.filter(([, mark]) => worst(mark, theme) < brown).map(([name]) => `${name} on ${theme.id}`),
+  );
+  expect(under).toEqual(["white on purple"]);
+  expect(worst(MARK_COLOURS.white, BOARD_THEMES.find((theme) => theme.id === "purple")!)).toBeGreaterThan(1.03);
 });
 
 test("the custom theme is the player's pair, and brown until there is one", () => {
