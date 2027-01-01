@@ -72,7 +72,12 @@ Amended 2026.12.30 for marks coloured by side (ADR 10, which C2 draws). MARK_COL
 visual aids' blue and red, and a grey; the two aid colours are read from `aids.ts`. The closest mark to a square is
 recomputed for each pair. One is now under brown's floor: White's blue on the purple board's dark squares, 1.03 to 1.
 ADR 11's bullet on the tests and the test itself both name it as the one exception, and C1 checks that no other mark
-on any pair is under the floor. The last table's row "The board's contrast" was looked at in the light theme."""
+on any pair is under the floor. The last table's row "The board's contrast" was looked at in the light theme.
+
+Amended 2026.12.31 for the evaluation bars (ADR 26, phase 22). README.md's "Use the board and panels" has a
+thirteenth bullet, on **Evaluation**: eight are drawn here and five are not. The board's width in `styles.css` now
+gives up the bars' width when they show, and `frontend/src/board` has a third test file, `evaluation.test.ts`. C1
+does not draw the bars or the switch, and no diagram draws ADR 26 yet."""
 import math
 import re
 
@@ -175,7 +180,7 @@ VIEW_NUMBERS = ((0, "from 900 pixels wide, or 640 for a phone on its side"), (1,
                 (5, "with no widest size"), (6, "a switch for each of three rows"))
 # styles.css: the lines that set those numbers, each found once. 2.75rem of a 16px root is 44 pixels.
 LAYOUT_CSS = (("the wide layout", "@media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {"),
-              ("the board's share of a narrow screen", "  --board: min(100%, 52svh);"),
+              ("the board's share of a narrow screen", "  --board: calc(min(100%, 52svh) - var(--eval));"),
               ("the height under which the board scrolls away", "  @media (min-height: 600px) {"),
               ("the root's text size", "  font: 16px/1.5 system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif;"),
               ("the smallest size of anything pressed on a touch screen", "    --tap: 2.75rem;"))
@@ -245,7 +250,7 @@ README_BULLETS = ("Colours show the source", "Drag the lines between and under t
                   "**Reference** panels are optional", "**Board colours**, under the board",
                   "**Piece:** click any piece", "The page is as wide as the window",
                   "**Load / Export** opens a page")
-README_COUNT = 12     # the bullets under "Use the board and panels": eight drawn here, four not
+README_COUNT = 13     # the bullets under "Use the board and panels": eight drawn here, five not
 FOLDS_TS = "frontend/src/app/folds.ts"
 FOLDS = ("controls", "play", "game")      # folds.ts: the rows that fold, in the page's order
 TUTOR_SETTINGS = ("Toggle: require checklist before turn", "Toggle: require checklist each ply",
@@ -337,7 +342,8 @@ THEME_TESTS = ("the usual theme is brown, and every theme has its own id and nam
                "a colour goes to the wheel and back unchanged")
 RULE_TESTS = 6                       # the first six are of the six pairs; the rest are of the custom pair
 # every test file in frontend/src/board: the wheel has none of its own. `aids.test.ts` is of the visual aids (ADR 25)
-BOARD_TEST_FILES = ("aids.test.ts", "themes.test.ts")
+# and `evaluation.test.ts` of the evaluation bars (ADR 26)
+BOARD_TEST_FILES = ("aids.test.ts", "evaluation.test.ts", "themes.test.ts")
 # themes.test.ts, "the wheel's colours are the usual ones": what `toHex` gives round the rim, by its angle in degrees
 WHEEL_HUES = ((0, "#ff0000"), (60, "#ffff00"), (120, "#00ff00"), (180, "#00ffff"), (240, "#0000ff"),
               (300, "#ff00ff"), (360, "#ff0000"))
@@ -819,7 +825,7 @@ def title_of(name):
     return name[0].upper() + name[1:]
 
 
-NUMBER = {8: "eight", 12: "twelve"}      # the counts the README's card spells out
+NUMBER = {8: "eight", 13: "thirteen"}      # the counts the README's card spells out
 NUM = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱"
 
 
@@ -1735,7 +1741,8 @@ def build():
     y += c.para(X0, y, WW,
                 "Phase 7's first two items (the marks, and chat that sees and draws them) belong to ADR 10 and are "
                 "not drawn here. Phase 18's facts, agent and chat items belong to the backend, which B3 draws. The README's "
-                "other four bullets are about drawing, the visual aids, pointing at a fact and the "
+                "other five bullets are about drawing, the visual aids, the evaluation bars (ADR 26), pointing at a "
+                "fact and the "
                 f"**Open in ACE** bookmark ({len(readme)} bullets in all).", 14, "muted") + 44
 
     # ================================================================================== the code, read as a check
@@ -1840,7 +1847,7 @@ def build():
          f"\"{BOARD_FAINT}\" (ADR 11, Board colours). \"{BOARD_HIDE}\" (ADR 11, Consequences).",
          f"[[blue|Agrees]]: {FAINT} in both. No test in `themes.test.ts` names `FAINT` or the note."],
         ["The layout", "`styles.css`: its `@media` lines, `--board`, `--tap`",
-         "Two columns from 900px wide, or from 640px in landscape. In one column the board is `min(100%, 52svh)`, "
+         "Two columns from 900px wide, or from 640px in landscape. In one column the board is `min(100%, 52svh)`, less the evaluation bars' width when they show (ADR 26), "
          "and stays at the top only from 600px high. On a touch screen `--tap` is "
          f"{TOUCH_REM}rem of a {ROOT_PX}px root, {TOUCH_PX} pixels, and the fields' text is 1rem.",
          "\"from 900 pixels wide, or 640 for a phone on its side\"; \"at most 52% of the screen's height\"; \"less "

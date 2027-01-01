@@ -71,6 +71,13 @@ export const ControlIcon = () => (
   </Icon>
 );
 
+/** Three upright bars, each filled to its own height. */
+export const EvalIcon = () => (
+  <Icon>
+    <path d="M4 3.5h3v13H4zM8.5 3.5h3v13h-3zM13 3.5h3v13h-3zM4 9h3M8.5 11h3M13 7h3" />
+  </Icon>
+);
+
 /** Three lines: the button that opens the page's menu. */
 export const MenuIcon = () => (
   <Icon>

@@ -650,3 +650,10 @@ or the tutor is blue on White's piece, red on Black's and grey on an empty squar
 contrast figures, and one named exception to ADR 11's third rule: White's blue on the purple board's dark squares,
 1.03 to 1. H1's map gains the two links the records now have: ADR 10 names ADR 25, and ADR 25 names ADR 10. C2's table "ADR 10 against the code" and its aids' band, and
 C1's row "The board's contrast", were looked at in the light theme; the dark theme was not looked at.
+
+**Amended 2026.12.31** for the evaluation bars (ADR 26, phase 22), which the operator asked for: three upright bars
+beside the board, one for each of Stockfish's three best lines, with the best line's score as the number. H1 has the
+twenty-sixth record and the twenty-fifth requirement. H2 has the twenty-second phase, with its try in a browser open.
+H3 counts the new record and the two new test files. B1 holds the plan's new Status line. C1 holds the README's
+thirteenth bullet, the board's new width rule and the new test file. No diagram draws ADR 26 or the bars yet. H1's
+new row and H2's new card were looked at in the light theme; the dark theme was not looked at.

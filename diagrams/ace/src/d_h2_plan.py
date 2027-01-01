@@ -64,7 +64,12 @@ headless browser only. So the phase's pill says a person has not tried it, and t
 headless browser beside that word and not as a try for real, and untested by a person or on a phone.
 
 Amended 2026.12.27: phase 21 has a fifth box, ticked, for `app-v0.7.0` published and deployed, which also records
-`app-v0.6.0`. Four of its five boxes are ticked; the try by a person is still the one left."""
+`app-v0.6.0`. Four of its five boxes are ticked; the try by a person is still the one left.
+
+Amended 2026.12.31 for ADR 26 and phase 22, Show three evaluation bars: the plan has a twenty-second phase with three
+boxes, two ticked, and the try in a browser open, made so far in a headless browser only. The Status line says it is
+built and tested and not yet tried by a person, and that all twenty-six ADRs are accepted. There are twenty-five
+requirements. H2 gains the phase's card and a strip entry. The card was looked at in the light theme."""
 import re
 
 import records
@@ -99,11 +104,12 @@ PHASES = (
     (19, "Deploy from GitHub", 10, 0),
     (20, "Check what chat says", 5, 1),
     (21, "Show attacks and control on the board", 4, 1),
+    (22, "Show three evaluation bars", 2, 1),
 )
 # The pill of a phase with an unticked box: what its unticked box is about (the diagram's wording of that line).
 UNTICKED_PILL = {9: "Not tried on Lichess", 11: "Other findings not settled", 16: "AI analysis in a container not tried",
                  17: "Two at once, prices: not tried", 20: "Real models not tried",
-                 21: "Not tried by a person"}
+                 21: "Not tried by a person", 22: "Not tried by a person"}
 # The pill of a phase whose boxes are all ticked and which the Status line does not call built: the Status line's
 # own words for it (the diagram's wording) and an accent: phase 12 in that of *tried*, since the records state runs on
 # GitHub; phase 13 in that of the backend, since no record states a real run; phase 14 in that of *tried*, since its
@@ -128,7 +134,9 @@ STATUS_LINE = ("**Status:** phases 1 to 8 and 10 are built. Phase 9 is built but
                "copy from GitHub after an approval; it deployed `app-v0.5.1` on 2026.12.23 when started by hand, and "
                "`app-v0.5.3` the same day when started by its tag. Phase 20 checks what a chat reply says against "
                "the position; it is built and tested, and not yet tried with a real model. Phase 21 shows attacks and control "
-               "on the board; it is built and tested, and not yet tried by a person. All twenty-five ADRs are accepted. "
+               "on the board; it is built and tested, and not yet tried by a person. Phase 22 shows three evaluation bars "
+               "beside the board; it is built and tested, and not yet tried by a person. All twenty-six ADRs are "
+               "accepted. "
                "See the [README](README.md) to run the app.")
 # What the Status line says of the phases, sentence by sentence (each must be in STATUS_LINE).
 STATUS_BUILT = re.compile(r"phases (\d+) to (\d+) and (\d+) are built\.")
@@ -184,8 +192,8 @@ STATUS_PUBLISHED = (re.compile(r"Phase (\d+) (has published the repository, its 
                                r"it deployed `app-v0\.5\.1` on 2026\.12\.23 when started by hand, and "
                                r"`app-v0\.5\.3` the same day when started by its tag)\."))
 # checked against each record's own status
-STATUS_ADRS = "All twenty-five ADRs are accepted."
-ADR_STATUSES = ("Accepted",) * 25
+STATUS_ADRS = "All twenty-six ADRs are accepted."
+ADR_STATUSES = ("Accepted",) * 26
 TESTING_NO_DEPLOY = "nothing tests the deploy from GitHub"     # words of PLAN.md's Testing section
 HOSTED_TESTS = 60                      # test functions in backend/tests/test_hosted.py
 LOG_TESTS = 27                         # test functions in backend/tests/test_logs.py
@@ -208,7 +216,7 @@ README_STATUS = ("**Status:** phases 1 to 8 and 10 of the [plan](PLAN.md) are bu
                  "applied three times and signed in to. Phase 18 describes the piece you click, and has been tried "
                  "in a browser and with a real model.")
 README_REAL = "Only Mammouth, Ollama, Groq and Anthropic have been tested with real models so far."
-REQUIREMENTS = 24                      # rows of PLAN.md's Requirements table
+REQUIREMENTS = 25                      # rows of PLAN.md's Requirements table
 REQ_NOT_A_PHASE = (("7", "Done"),)    # rows whose Phase cell is not a list of phase numbers
 OPEN_QUESTIONS = 3                     # rows of PLAN.md's Open questions table
 NOT_IN_FIRST = 3                       # bullets of "Not in the first version"
@@ -641,7 +649,7 @@ def build():
                "statement that something is built or was done; this diagram runs nothing.** The ticks and the "
                "counts are read from PLAN.md when the diagram is built.",
                W, "PLAN.md (every section: the opening paragraph, Status, Requirements (the # and Phase columns; the "
-               "table whole is on H1), Architecture, Project layout, Phases 1 to 21, Testing, Not in the first "
+               "table whole is on H1), Architecture, Project layout, Phases 1 to 22, Testing, Not in the first "
                "version, Open questions); README.md (the Status line's first six sentences; Add an API key, “Only "
                "Mammouth and Ollama …”); docs/adr/0001 to 0025 (each file's Status line); docs/adr/0015 (First diagrams, the "
                "row count); docs/adr/0016 (Workflows; Rulesets, row 03; First release; Consequences); diagrams/README.md (the note "
@@ -689,6 +697,7 @@ def build():
         ("Checking what chat says (phase 20)", "tested", "a fake model"),
         ("with a real model", "untested", ""),
         ("Attacks and control on the board (phase 21)", "tested", "and a headless browser"),
+        ("Three evaluation bars (phase 22)", "tested", "and a headless browser"),
         ("by a person; on a phone", "untested", ""),
         ("Mammouth, Ollama, Groq, Anthropic", "tried", ""),
         ("OpenRouter, Gemini, OpenAI", "untested", ""),
