@@ -3,6 +3,7 @@ import { type Group, readEvents, type Results } from "../ace-panels/commentary";
 import type { Mark } from "../ace-panels/marks";
 import type { Extras, FactSheet } from "../ace-panels/facts";
 import type { Aids } from "../board/aids";
+import type { Evaluation } from "../board/evaluation";
 import type { BotMove, Opponent } from "./bot";
 import { patiently } from "./patience";
 import { readVisitor, type Visitor } from "./session";
@@ -106,6 +107,8 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal, patien
 export const api = {
   position: (fen: string, signal?: AbortSignal) => post<Position>("/positions", { fen }, signal, true),
   aids: (fen: string, signal?: AbortSignal) => post<Aids>("/positions/aids", { fen }, signal, true),
+  evaluation: (fen: string, signal?: AbortSignal) =>
+    post<Evaluation>("/positions/evaluation", { fen }, signal, true),
   play: (fen: string, uci: string) => post<PlayedMove>("/positions/play", { fen, uci }, undefined, true),
   facts: (fen: string, history: string[], engine: boolean, signal: AbortSignal, extras: Extras) =>
     post<FactSheet>("/facts", { fen, history, engine, ...extras }, signal, true),

@@ -2,7 +2,10 @@
 
 Reads docs/adr/*.md and PLAN.md's Requirements table at build time. EXPECTED holds what the diagram expects each
 record's title and status to be, compared both ways: a record added, renamed or moved to another status fails the
-build until this diagram is amended."""
+build until this diagram is amended.
+
+Amended 2026.12.31 for ADR 26, Show three evaluation bars beside the board, accepted: a twenty-sixth record, and a
+twenty-fifth requirement that names it. Its row of the map was looked at in the light theme."""
 import re
 
 import records
@@ -40,8 +43,9 @@ EXPECTED = (
     (23, "Deploy the hosted copy from GitHub, after an approval", "Accepted"),
     (24, "Check what chat says against the position", "Accepted"),
     (25, "Show attacks and control on the board", "Accepted"),
+    (26, "Show three evaluation bars beside the board", "Accepted"),
 )
-REQUIREMENTS = 24          # rows of PLAN.md's Requirements table
+REQUIREMENTS = 25          # rows of PLAN.md's Requirements table
 # What a record's status line says after its status: a later record that adds to it or replaces part of it.
 STATUS_NOTES = {17: "ADR 18 lets the page show this log in the browser's console",
                 3: "ADR 14 adds three optional agents and a fourth grouped call. ADR 22 adds an agent for the selected piece and a fifth "
@@ -52,7 +56,7 @@ STATUS_NOTES = {17: "ADR 18 lets the page show this log in the browser's console
 STATUS_ACCENT = {"Accepted": "blue", "Proposed": "amber", "Superseded": "grey", "Rejected": "red"}
 NUMBERS = ("No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve",
            "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one",
-           "Twenty-two", "Twenty-three", "Twenty-four", "Twenty-five")
+           "Twenty-two", "Twenty-three", "Twenty-four", "Twenty-five", "Twenty-six")
 
 
 def band(c, x, y, title, accent="ink"):
@@ -88,7 +92,7 @@ def build():
                "records its text links to, and the requirement of the plan it answers. A record's title is its "
                "decision. **Accepted means decided, not built**: what is built, tested and tried is in the plan "
                "(PLAN.md, Phases), not here.",
-               W, "docs/adr/0001 to 0025 (each file's title, Status and Date lines, and its links to other records); "
+               W, "docs/adr/0001 to 0026 (each file's title, Status and Date lines, and its links to other records); "
                "PLAN.md, Requirements (the whole table) and the sentence under it")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0

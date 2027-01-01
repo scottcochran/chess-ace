@@ -19,6 +19,7 @@ from ace.cache import Cache
 from ace.engine import BotEngine, BotPool, Engine, EnginePool, pool_size, spare_processors
 from ace.errors import AceError
 from ace.facts.aids import Aids, aids
+from ace.facts.evaluation import Evaluation, evaluation
 from ace.facts.marks import MAX_SHOWN, Mark
 from ace.facts.models import FactSheet, Wanted
 from ace.facts.service import fact_sheet
@@ -300,6 +301,12 @@ def position(body: FenRequest) -> Position:
 def position_aids(body: FenRequest) -> Aids:
     """What each piece attacks and who attacks each square, for the board to draw (ADR 25)."""
     return aids(parse_fen(body.fen))
+
+
+@router.post("/positions/evaluation")
+async def position_evaluation(body: FenRequest, request: Request) -> Evaluation:
+    """Stockfish's three best lines and their scores, for the evaluation bars (ADR 26)."""
+    return await evaluation(parse_fen(body.fen), request.app.state.engine)
 
 
 @router.post("/positions/play")

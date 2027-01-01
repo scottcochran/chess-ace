@@ -263,7 +263,8 @@ input[type="radio"] {
 }
 .board-dock {
   /* The board never takes so much of a tall, narrow screen that nothing else shows. */
-  --board: min(100%, 52svh);
+  --eval: 0rem;
+  --board: calc(min(100%, 52svh) - var(--eval));
   position: relative;
   display: grid;
   gap: 0.6rem;
@@ -280,6 +281,94 @@ input[type="radio"] {
 .board-squares {
   width: 100%;
   height: 100%;
+}
+/* The evaluation bars (ADR 26) stand beside the board and take their width from it. */
+.board-dock.with-eval {
+  --eval: 2.9rem;
+}
+.board-row {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.eval-bars {
+  position: relative;
+  display: flex;
+  flex: none;
+  width: calc(var(--eval) - 0.4rem);
+  margin-inline-end: 0.4rem;
+  /* One lane: the three bars touch, with one border round them all. */
+  overflow: hidden;
+  border: 1px solid #6e6e6e;
+  border-radius: 3px;
+}
+.eval-bars.waiting {
+  opacity: 0.55;
+}
+.eval-bar {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: #3a3a3a;
+}
+.eval-bars[data-white="top"] .eval-bar {
+  justify-content: flex-start;
+}
+.eval-bar.empty {
+  background: repeating-linear-gradient(135deg, transparent 0 4px, var(--line) 4px 5px);
+}
+/* A line across the middle of each bar: where an even position stands. */
+.eval-bar:not(.empty)::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid #d96b00;
+}
+.eval-white {
+  /* The white of a bar is the board's light square, whichever colours are chosen. */
+  background: var(--board-light, #f4f4f4);
+  filter: brightness(1);
+  /* A new evaluation: the bars move to it, and brighten again, in a quarter of a second. */
+  transition:
+    height 0.25s ease,
+    filter 0.25s ease;
+}
+/* A move was made and Stockfish has not answered yet: the last bars stay, a fifth less bright, at once. */
+.eval-bars.stale .eval-white {
+  filter: brightness(0.8);
+  transition: none;
+}
+.eval-number {
+  position: absolute;
+  inset-inline: 0;
+  padding-block: 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+}
+.eval-number.bottom {
+  bottom: 1px;
+}
+.eval-number.top {
+  top: 1px;
+}
+.eval-number.for-white {
+  color: #1a1a1a;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+}
+.eval-number.for-black {
+  color: #fff;
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
+}
+@media (prefers-reduced-motion: reduce) {
+  .eval-white {
+    transition: none;
+  }
 }
 .board cg-board {
   border-radius: 6px;
@@ -407,21 +496,47 @@ input[type="radio"] {
   position: absolute;
   inset: 0;
   z-index: 300;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-content: center;
-  justify-content: center;
-  padding: 1rem;
   border-radius: 6px;
   background: rgb(0 0 0 / 60%);
   backdrop-filter: blur(2px);
+  /* The choices are sized from the board, whatever its width. */
+  container-type: size;
 }
+/* The choices stand in a ring: each is a round button placed by its middle (promotion.ts). */
 .promotion button {
-  min-height: 2.75rem;
-  padding-inline: 1.1rem;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 15cqw;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  translate: -50% -50%;
+  line-height: 1;
+}
+.promotion button.choice {
+  font-size: 10.5cqw;
+  border: 2px solid #6e6e6e;
+  background: #e9e3d8;
+  color: #fff;
+  -webkit-text-stroke: 0.25cqw #1a1a1a;
+  box-shadow: var(--shadow-md);
+}
+.promotion.for-black button.choice {
+  color: #1a1a1a;
+  -webkit-text-stroke: 0;
+}
+.promotion button.choice:hover,
+.promotion button.choice:focus-visible {
+  background: #fff;
+  border-color: #d96b00;
 }
 .promotion button.quiet {
+  /* Big enough to tap on a phone's board, and clear of the choices round it. */
+  width: max(10cqw, 2.75rem);
+  font-size: 4.5cqw;
   color: #fff;
 }
 
@@ -434,7 +549,7 @@ input[type="radio"] {
 }
 .controls {
   flex-wrap: nowrap;
-  width: var(--board);
+  width: calc(var(--board) + var(--eval));
 }
 /* Flip board, and the Board colours menu after it, sit at the far end. */
 .controls > button:last-of-type {
@@ -900,7 +1015,7 @@ header .visitor {
     gap: clamp(1rem, 2vw, 1.75rem);
   }
   .board-dock {
-    --board: 100%;
+    --board: calc(100% - var(--eval));
   }
   .board-column {
     position: sticky;

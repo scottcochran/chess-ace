@@ -20,12 +20,14 @@ import { pieceAt, selectionAfter } from "../ace-panels/piece";
 import { Board } from "../board/Board";
 import { BoardColours } from "../board/BoardColours";
 import { type Aids, aidsInWords, controlShown } from "../board/aids";
+import { EvalBars } from "../board/EvalBars";
+import { type Evaluation, evaluationInWords } from "../board/evaluation";
 import { boardTheme, CUSTOM, readBoardTheme, readCustom } from "../board/themes";
 import { annotated } from "./annotate";
 import { findPosition, OPEN, readShared, type Shared } from "./bookmark";
 import { api, type Position, type Settings } from "./api";
 import { detect, download, readText } from "./files";
-import { AttacksIcon, ClearIcon, ControlIcon, DrawIcon, EndIcon, FlipIcon, ForwardIcon, BackIcon, Logo, MenuIcon, StartIcon } from "./icons";
+import { AttacksIcon, ClearIcon, ControlIcon, DrawIcon, EndIcon, EvalIcon, FlipIcon, ForwardIcon, BackIcon, Logo, MenuIcon, StartIcon } from "./icons";
 import { FOLD_NAMES, FOLDS, readFolded, toggled } from "./folds";
 import { type Choice, FilesPage } from "./FilesPage";
 import { MoveList } from "./MoveList";
@@ -134,6 +136,12 @@ export function App({ visitor }: { visitor: Visitor }) {
   // The visual aids (ADR 25). Off at first, and never remembered between visits.
   const [showAttacks, setShowAttacks] = useState(false);
   const [showControl, setShowControl] = useState(false);
+  // The evaluation bars (ADR 26). Off at first, and never remembered, like the aids.
+  const [showEval, setShowEval] = useState(false);
+  /** Stockfish's three best lines by position, as the backend found them. */
+  const [evaluations, setEvaluations] = useState<Record<string, Evaluation>>({});
+  /** What was said the last time Stockfish could not answer, and for which position. */
+  const [evalProblem, setEvalProblem] = useState<{ fen: string; found: Evaluation } | null>(null);
   /** The aids' data by position, as the backend worked it out. */
   const [aids, setAids] = useState<Record<string, Aids>>({});
   /** The square last clicked, by position: a piece's or an empty one. **Control** rings what it controls. */
@@ -406,6 +414,24 @@ export function App({ visitor }: { visitor: Visitor }) {
       });
     return () => controller.abort();
   }, [aidsOn, aids, node.fen]);
+  const evaluationHere = showEval ? evaluations[node.fen] : undefined;
+  useEffect(() => {
+    if (!showEval || evaluations[node.fen]) return;
+    const controller = new AbortController();
+    const fen = node.fen;
+    api
+      .evaluation(fen, controller.signal)
+      .then((found) => {
+        // A Stockfish that stopped is asked again the next time the position is opened.
+        if (found.engine === "ready") setEvaluations((all) => ({ ...all, [fen]: found }));
+        else if (!controller.signal.aborted) setEvalProblem({ fen, found });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setNotice({ kind: "error", lines: [message(error)] });
+      });
+    return () => controller.abort();
+  }, [showEval, evaluations, node.fen]);
+  const evaluationShown = evaluationHere ?? (evalProblem?.fen === node.fen ? evalProblem.found : undefined);
   const keep = (fen: string, change: (now: Kept) => Partial<Kept>) =>
     setKept((all) => {
       const now = all[fen] ?? NOTHING_KEPT;
@@ -708,7 +734,9 @@ export function App({ visitor }: { visitor: Visitor }) {
       {/* Kept while hidden, so that the chat and its replies are not lost. */}
       <main className="study" hidden={!onBoardPage}>
         <section className="board-column" aria-label="Board">
-          <div className="board-dock">
+          <div className={`board-dock${showEval ? " with-eval" : ""}`}>
+          <div className="board-row">
+          {showEval && <EvalBars evaluation={evaluationShown} orientation={orientation} light={theme.light} />}
           <Board
             fen={node.fen}
             orientation={orientation}
@@ -735,6 +763,7 @@ export function App({ visitor }: { visitor: Visitor }) {
             theme={theme}
             onMove={play}
           />
+          </div>
           <div className="controls" hidden={folded.includes("controls")}>
             <div className="stepper" role="group" aria-label="Step through the game">
               <button type="button" aria-label="Start" title="Start (Home)" disabled={current === 0} onClick={() => step("start")}>
@@ -785,6 +814,17 @@ export function App({ visitor }: { visitor: Visitor }) {
             </button>
             <button
               type="button"
+              aria-pressed={showEval}
+              title="Show three evaluation bars beside the board, one for each of Stockfish's three best moves. The number is the best move's score, from White's side."
+              onClick={() => setShowEval((on) => !on)}
+            >
+              <EvalIcon />
+              <span className="label">
+                Evaluation
+              </span>
+            </button>
+            <button
+              type="button"
               disabled={!allKept(here, true).length}
               onClick={() => keep(node.fen, () => NOTHING_KEPT)}
             >
@@ -813,6 +853,11 @@ export function App({ visitor }: { visitor: Visitor }) {
           {aidsHere && !folded.includes("controls") && (
             <p className="hint aids-key" role="status">
               {aidsInWords(aidsHere, showAttacks, showControl, clickedHere)}
+            </p>
+          )}
+          {showEval && !folded.includes("controls") && (
+            <p className="hint aids-key" role="status">
+              {evaluationInWords(evaluationShown)}
             </p>
           )}
           <div className="row play" hidden={folded.includes("play")}>
