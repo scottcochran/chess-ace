@@ -658,3 +658,8 @@ H3 counts the new record and the new test files, with a third for the promotion 
 which the operator asked for the same day and no record describes. B1 holds the plan's new Status line. C1 holds the README's
 thirteenth bullet, the board's new width rule and the new test files. No diagram draws ADR 26 or the bars yet. H1's
 new row and H2's new card were looked at in the light theme; the dark theme was not looked at.
+
+**Amended 2026.12.31** for the tree's version, raised to 0.8.0 before the tag `app-v0.8.0`. It will be the first
+release with marks coloured by side (ADR 10), the three evaluation bars (ADR 26) and the promotion choices in a ring.
+B8 draws 0.8.0 as the tree's version and not yet published. `compose.yaml` and the README still name 0.7.0. Not
+looked at.
