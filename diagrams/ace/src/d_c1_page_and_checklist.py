@@ -77,7 +77,8 @@ on any pair is under the floor. The last table's row "The board's contrast" was 
 Amended 2026.12.31 for the evaluation bars (ADR 26, phase 22). README.md's "Use the board and panels" has a
 thirteenth bullet, on **Evaluation**: eight are drawn here and five are not. The board's width in `styles.css` now
 gives up the bars' width when they show, and `frontend/src/board` has a third test file, `evaluation.test.ts`. C1
-does not draw the bars or the switch, and no diagram draws ADR 26 yet."""
+does not draw the bars or the switch, and no diagram draws ADR 26 yet. The same day the folder gained a fourth test
+file, `promotion.test.ts`, for the promotion choices laid out in a ring, which no record or diagram describes."""
 import math
 import re
 
@@ -342,8 +343,8 @@ THEME_TESTS = ("the usual theme is brown, and every theme has its own id and nam
                "a colour goes to the wheel and back unchanged")
 RULE_TESTS = 6                       # the first six are of the six pairs; the rest are of the custom pair
 # every test file in frontend/src/board: the wheel has none of its own. `aids.test.ts` is of the visual aids (ADR 25)
-# and `evaluation.test.ts` of the evaluation bars (ADR 26)
-BOARD_TEST_FILES = ("aids.test.ts", "evaluation.test.ts", "themes.test.ts")
+# `evaluation.test.ts` of the evaluation bars (ADR 26), and `promotion.test.ts` of the ring of promotion choices
+BOARD_TEST_FILES = ("aids.test.ts", "evaluation.test.ts", "promotion.test.ts", "themes.test.ts")
 # themes.test.ts, "the wheel's colours are the usual ones": what `toHex` gives round the rim, by its angle in degrees
 WHEEL_HUES = ((0, "#ff0000"), (60, "#ffff00"), (120, "#00ff00"), (180, "#00ffff"), (240, "#0000ff"),
               (300, "#ff00ff"), (360, "#ff0000"))

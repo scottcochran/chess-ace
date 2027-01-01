@@ -59,7 +59,8 @@ Amended 2026.12.30: `deploy/` has a thirteenth file, `invite.sh`, which invites 
 says it was tried against a stand-in for the AWS CLI only, and has invited nobody yet.
 
 Amended 2026.12.31 for ADR 26 and phase 22: `docs/adr` has twenty-six files, `backend/tests` a twentieth test file,
-`test_evaluation.py`, and `frontend/src` a twentieth, `board/evaluation.test.ts`. The record is not drawn here."""
+`test_evaluation.py`, and `frontend/src` a twentieth, `board/evaluation.test.ts`. The record is not drawn here.
+The same day `frontend/src` gained a twenty-first, `board/promotion.test.ts`, for the ring of promotion choices."""
 import fnmatch
 import json
 import re
@@ -142,7 +143,7 @@ PHASE18_TRIED = ("- [x] Try it in a browser: select pieces of both colours, hide
                  "tried by the operator on 2026.12.21 on the hosted copy running 0.4.1",
                  "- [x] Try the Piece panel's analysis and a chat question about a piece with a real key: tried by "
                  "the operator on 2026.12.21 on the hosted copy running 0.4.1, who reported that all pass")
-FRONTEND_TESTS = 20              # *.test.ts* under frontend/src
+FRONTEND_TESTS = 21              # *.test.ts* under frontend/src
 DOCS_NOTES = ("Assess Calculate Evaluate(ACE).md", "Lichess ACE Tutor.md", "pawn-structures.md")
 POLICY_FILES = (("agents", 15), ("cases", ("agents.json", "bot.json", "chat.json")), ("config", ("data.json",)),
                 ("lib", ("chess.rego", "common.rego")), ("tests", ("agents_test.rego",)))

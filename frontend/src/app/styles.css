@@ -327,7 +327,8 @@ input[type="radio"] {
   border-top: 1px solid #d96b00;
 }
 .eval-white {
-  background: #f4f4f4;
+  /* The white of a bar is the board's light square, whichever colours are chosen. */
+  background: var(--board-light, #f4f4f4);
   /* A new evaluation: the bars move to it, and turn white again, in a quarter of a second. */
   transition:
     height 0.25s ease,
@@ -494,21 +495,47 @@ input[type="radio"] {
   position: absolute;
   inset: 0;
   z-index: 300;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-content: center;
-  justify-content: center;
-  padding: 1rem;
   border-radius: 6px;
   background: rgb(0 0 0 / 60%);
   backdrop-filter: blur(2px);
+  /* The choices are sized from the board, whatever its width. */
+  container-type: size;
 }
+/* The choices stand in a ring: each is a round button placed by its middle (promotion.ts). */
 .promotion button {
-  min-height: 2.75rem;
-  padding-inline: 1.1rem;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 15cqw;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  translate: -50% -50%;
+  line-height: 1;
+}
+.promotion button.choice {
+  font-size: 10.5cqw;
+  border: 2px solid #6e6e6e;
+  background: #e9e3d8;
+  color: #fff;
+  -webkit-text-stroke: 0.25cqw #1a1a1a;
+  box-shadow: var(--shadow-md);
+}
+.promotion.for-black button.choice {
+  color: #1a1a1a;
+  -webkit-text-stroke: 0;
+}
+.promotion button.choice:hover,
+.promotion button.choice:focus-visible {
+  background: #fff;
+  border-color: #d96b00;
 }
 .promotion button.quiet {
+  /* Big enough to tap on a phone's board, and clear of the choices round it. */
+  width: max(10cqw, 2.75rem);
+  font-size: 4.5cqw;
   color: #fff;
 }
 

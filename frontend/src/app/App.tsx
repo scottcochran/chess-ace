@@ -736,7 +736,7 @@ export function App({ visitor }: { visitor: Visitor }) {
         <section className="board-column" aria-label="Board">
           <div className={`board-dock${showEval ? " with-eval" : ""}`}>
           <div className="board-row">
-          {showEval && <EvalBars evaluation={evaluationShown} orientation={orientation} />}
+          {showEval && <EvalBars evaluation={evaluationShown} orientation={orientation} light={theme.light} />}
           <Board
             fen={node.fen}
             orientation={orientation}

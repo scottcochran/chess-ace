@@ -24,7 +24,7 @@ The operator asked for three bars in place of the usual one, from Stockfish's to
 - **One bar for one line,** in one lane at the board's left, as tall as the board. The three bars touch, with one border round the lane and none between them.
 - **The most for White is next to the board, and the least is at the edge.** So the white in the lane steps down from the board outward, whoever is to move. With White to move the best line is next to the board; with Black to move it is at the edge.
 - A level step says the moves are as good as each other. A tall step says one is better.
-- **A bar is part white and part black.** White's part is at White's end of the board, and turns with the board when it is flipped.
+- **A bar is part white and part black.** White's part is at White's end of the board, and turns with the board when it is flipped. Its white is the colour of the board's light squares, whichever board colours are chosen ([ADR 11](0011-page-layout-and-colours.md)); the black part is the same dark grey on every board.
 - **White's part grows with the score** by the usual curve from a score to a chance of winning: an even position is a half, a pawn up is about 59 in 100, three pawns up about 75, and no score fills the bar. A mate fills it for the side that mates.
 - A thin line across the middle of each bar marks an even position.
 - **Python gives the lines best first, for the side to move.** Stockfish's lines can end a search a little out of order, so Python sorts them. The page puts them in the lane's order.
@@ -64,7 +64,7 @@ The operator asked for three bars in place of the usual one, from Stockfish's to
 
 **Amended 2026-12-31 by the operator, after it was built.** It was first built as three bars apart, each with its own border, in the order best, second, third from the left. The operator asked for one lane with no borders between the bars, ordered from the most for White at the board to the least at the edge. The text above now says so.
 
-**Amended 2026-12-31 again, by the operator.** It was first built to empty the bars while Stockfish worked on a new position. The operator asked for the last bars to stay in light grey, and for the change to the new evaluation to be animated over 0.25 seconds. The text above now says so.
+**Amended 2026-12-31 again, by the operator.** It was first built to empty the bars while Stockfish worked on a new position. The operator asked for the last bars to stay in light grey, and for the change to the new evaluation to be animated over 0.25 seconds. The text above now says so. The operator also asked for the bars' white to be the board's light square colour, where it was one near-white on every board.
 
 ## Consequences
 

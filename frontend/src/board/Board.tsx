@@ -12,6 +12,7 @@ import {
   sideAt,
   type SquareControl,
 } from "./aids";
+import { PROMOTIONS, ring } from "./promotion";
 import { type BoardTheme, MARK_COLOURS } from "./themes";
 
 /** A square, or an arrow if it has a `dest`. The player's are orange. The others take the colour of the
@@ -58,13 +59,6 @@ const highlights = (selected: string | null, rings: Map<string, string>): Map<Ke
   }
   return classes;
 };
-
-const PROMOTIONS = [
-  ["q", "Queen"],
-  ["r", "Rook"],
-  ["b", "Bishop"],
-  ["n", "Knight"],
-] as const;
 
 export interface BoardProps {
   fen: string;
@@ -205,6 +199,13 @@ export function Board(props: BoardProps) {
     sync();
   };
 
+  // The promotion choices stand in a ring round the square the pawn promotes on.
+  const choosing = promoting ? ring(promoting.slice(2, 4), orientation) : null;
+  const placed = (spot: { x: number; y: number }): CSSProperties => ({
+    left: `${(spot.x * 100).toFixed(2)}%`,
+    top: `${(spot.y * 100).toFixed(2)}%`,
+  });
+
   return (
     <div
       className="board"
@@ -232,28 +233,39 @@ export function Board(props: BoardProps) {
           onContextMenu={(event) => event.preventDefault()}
         />
       )}
-      {promoting && (
+      {promoting && choosing && (
         <div
-          className="promotion"
+          className={`promotion for-${turn}`}
           role="dialog"
           aria-label="Choose a promotion piece"
           onKeyDown={(event) => event.key === "Escape" && cancel()}
         >
-          {PROMOTIONS.map(([letter, name], index) => (
+          {PROMOTIONS.map(([letter, name, glyph], index) => (
             <button
               key={letter}
               type="button"
+              className="choice"
+              style={placed(choosing.choices[index]!)}
               autoFocus={index === 0}
+              aria-label={name}
+              title={name}
               onClick={() => {
                 setPromoting(null);
                 void send(promoting + letter);
               }}
             >
-              {name}
+              <span aria-hidden="true">{glyph}</span>
             </button>
           ))}
-          <button type="button" className="quiet" onClick={cancel}>
-            Cancel
+          <button
+            type="button"
+            className="quiet"
+            style={placed(choosing.middle)}
+            aria-label="Cancel"
+            title="Cancel (Escape)"
+            onClick={cancel}
+          >
+            <span aria-hidden="true">✕</span>
           </button>
         </div>
       )}
